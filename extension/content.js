@@ -25,6 +25,7 @@
   const EPS = 0.001;
   const SITE_RESET_GRACE_MS = 1500; // rate changes right after a new source are the site's, not the viewer's
   const MAX_FIGHTS = 12; // give up re-applying after this many site resets per source
+  const SEEK_RESET_MS = 400; // a speed change this close to a seek is the player's doing
   const MIN_OVERLAY_W = 160; // no pill on thumbnails and tiny previews
   const MIN_OVERLAY_H = 90;
   const NEAR_PX = 56; // "near the pill" reveal: how close the pointer has to come
@@ -74,7 +75,7 @@
     if (!st) {
       st = { expected: null, userRate: null, fights: 0, loadAt: performance.now(), live: false, durLast: null, durGrowths: 0 };
       tracked.set(media, st);
-      for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ratechange', 'volumechange', 'ended', 'seeking', 'timeupdate']) {
+      for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ratechange', 'volumechange', 'ended', 'seeking', 'timeupdate', 'waiting', 'playing']) {
         media.addEventListener(type, onMediaEvent, true);
       }
     }
@@ -106,7 +107,8 @@
   /** The speed this media should play at: the site's, or 1x for a live stream. */
   function targetFor(st) {
     if (target == null) return null;
-    return st.live && liveHere() ? 1 : target;
+    if (st.live && liveHere()) return 1;
+    return st.cap != null ? Math.min(target, st.cap) : target; // eased off for buffering
   }
 
   /** A live stream being held at 1x instead of the site's speed. */
@@ -264,6 +266,10 @@
         st.live = false;
         st.durLast = null;
         st.durGrowths = 0;
+        st.cap = null;
+        st.stalls = [];
+        st.stallAt = 0;
+        st.noEase = false;
         // A new video the site started straight away (its play can arrive
         // before this loadstart): it needs the viewer's go-ahead too.
         if (!media.paused && !stopNext(media)) blockAutoplay(media, st);
@@ -291,6 +297,7 @@
         if (viewerJustActedOn(media)) st.userPaused = true;
         break;
       case 'seeking':
+        st.seekAt = performance.now();
         siteReplaying(media, st);
         break;
       case 'timeupdate':
@@ -339,6 +346,12 @@
           tryUnmute(media);
         }
         break;
+      case 'waiting':
+        noteWaiting(media, st);
+        break;
+      case 'playing':
+        notePlaying(media, st);
+        break;
       case 'ratechange':
         onRateChange(media, st);
         overlay.refresh(media);
@@ -365,12 +378,86 @@
       navigator.userActivation.isActive;
 
     if (userDriven) {
-      st.userRate = rate; // the viewer chose this speed in the site's own player
+      // Right after a click, but players reset the speed around a seek too
+      // (Facebook goes to 1x when you click its progress bar). A change that
+      // comes with a seek is the site's; otherwise, it's the viewer's choice.
+      const at = performance.now();
+      if (at - (st.seekAt || -Infinity) < SEEK_RESET_MS) return siteReset(media, st, want, true);
+      clearTimeout(st.rateTimer);
+      st.rateTimer = setTimeout(() => {
+        if (Math.abs(media.playbackRate - rate) > EPS) return; // changed again since
+        if ((st.seekAt || -Infinity) >= at - SEEK_RESET_MS) siteReset(media, st, targetFor(st), true);
+        else st.userRate = rate; // the viewer chose this speed in the site's own player
+      }, SEEK_RESET_MS);
       return;
     }
-    // The site reset the speed on its own (YouTube does this between videos).
-    if (st.fights++ < MAX_FIGHTS) setRate(media, want);
+    siteReset(media, st, want);
   }
+
+  /** The site reset the speed on its own (YouTube between videos, Facebook on a seek): put it back. */
+  function siteReset(media, st, want, bySeek = false) {
+    if (want == null) return;
+    // Resets around the viewer's seeks don't count towards giving up.
+    if (bySeek || st.fights++ < MAX_FIGHTS) setRate(media, want);
+  }
+
+  // ------------------------------------------------- easing off for buffering
+
+  // "Slow down when a video keeps buffering": a video above 1x that stalls
+  // twice within a minute (not just after loading or a seek) drops a step,
+  // for this video only; after two minutes without a stall it steps back up.
+  const STALL_MIN_MS = 400; // shorter hiccups don't count
+  const STALL_WINDOW_MS = 60000;
+  const STALLS_TO_EASE = 2;
+  const EASE_BACK_MS = 120000;
+
+  function noteWaiting(media, st) {
+    if (!settings.easeOnBuffer || !(media instanceof HTMLVideoElement) || media.paused || media.seeking || st.live) return;
+    const now = performance.now();
+    if (now - st.loadAt < 3000 || now - (st.seekAt || -Infinity) < 2000) return; // loading, or after a seek
+    if (media.playbackRate <= 1 + EPS) return;
+    st.stallAt = now;
+  }
+
+  function notePlaying(media, st) {
+    if (!st.stallAt) return;
+    const now = performance.now();
+    const length = now - st.stallAt;
+    st.stallAt = 0;
+    if (length < STALL_MIN_MS) return;
+    st.stalls = (st.stalls || []).filter((t) => now - t < STALL_WINDOW_MS);
+    st.stalls.push(now);
+    st.lastStallAt = now;
+    debug(`buffering: stalled ${Math.round(length)}ms at ${S.formatSpeed(media.playbackRate)} (${st.stalls.length} in the last minute)`, media);
+    if (st.stalls.length < STALLS_TO_EASE || st.userRate != null || st.noEase) return;
+    const from = media.playbackRate;
+    const to = Math.max(1, S.stepSpeed(from, -1, settings.step));
+    if (to >= from - EPS) return;
+    st.cap = to;
+    st.stalls = [];
+    debug(`buffering: easing off to ${S.formatSpeed(to)}`, media);
+    apply(media);
+    overlay.notify(media, `Buffering: eased to ${S.formatSpeed(to)}`, 'Undo', () => {
+      st.cap = null;
+      st.noEase = true; // the viewer said no: leave this video at their speed
+      apply(media);
+    });
+  }
+
+  // Step back up once it's been playing smoothly for a while.
+  setInterval(() => {
+    if (!ready || !settings.easeOnBuffer) return;
+    const now = performance.now();
+    for (const m of liveMedia()) {
+      const st = tracked.get(m);
+      if (!st || st.cap == null || m.paused || now - (st.lastStallAt || 0) < EASE_BACK_MS) continue;
+      const next = S.stepSpeed(st.cap, 1, settings.step);
+      st.cap = target == null || next >= target - EPS ? null : next;
+      st.lastStallAt = now; // wait again before the next step
+      debug(`buffering: smooth for a while; back up to ${S.formatSpeed(targetFor(st) || next)}`, m);
+      apply(m);
+    }
+  }, 5000);
 
   // ------------------------------------------------------------ discovery
 
@@ -1033,9 +1120,11 @@
     debug('autoplay:', button ? `clicking the player’s own control (${describe(button) || button.className})`
       : unloaded ? 'not loaded yet and no Play control found; leaving it' : 'calling play()', media);
     if (button) button.click();
-    if (unloaded) return;
-    setTimeout(() => {
-      if (!media.paused || !media.isConnected) return;
+    if (unloaded && !button) return;
+    // After pressing the site's own Play, give its player time to start (it
+    // may still be loading), then check on it.
+    const playDirectly = () => {
+      if (!media.isConnected || st.userPaused || !media.paused || !hasSource(media)) return;
       media.play().catch((err) => {
         if (err && err.name === 'NotAllowedError' && !media.muted) {
           // Chrome won't play sound yet: play muted ("Force unmute" adds it after a click).
@@ -1044,7 +1133,28 @@
           media.play().catch(() => {});
         }
       });
-    }, button ? 300 : 0);
+    };
+    if (!button) return playDirectly();
+    setTimeout(() => {
+      if (!media.isConnected || st.userPaused) return;
+      if (!media.paused && media.readyState === 0 && media.currentTime === 0) {
+        // "Playing" with nothing loaded: the player took the press half-way.
+        // Pause and play it through the player itself, as a viewer clicking
+        // the video would.
+        debug('autoplay: the player says it is playing but has loaded nothing; clicking the video to pause and play it');
+        media.click();
+        setTimeout(() => media.isConnected && media.paused && media.click(), 400);
+        return;
+      }
+      if (!media.paused) return;
+      // The press didn't start it (Rumble ignores a scripted press on its big
+      // Play button). Click the video, which most players take as play, and
+      // only then fall back to play(): play() under a player that hasn't
+      // loaded the video leaves it "playing" with nothing to show.
+      debug('autoplay: the player didn’t start; clicking the video');
+      media.click();
+      setTimeout(playDirectly, 1200);
+    }, 3000);
   }
 
   /** Whether the video has something to play yet (a src, a <source>, or a stream attached). */
@@ -1133,50 +1243,71 @@
   let theaterHere = false;
   let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
-  const tweaks = { url: '', since: 0, theater: false, chat: false };
+  const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0 };
+  const VIEW_RETRY_MS = 1500; // after pressing a view button, check it took this long after
+  const VIEW_MAX_PRESSES = 4;
+
+  /** An element's text with its parts kept apart ("T" icon + "Theater mode" → "T Theater mode"). */
+  function textOf(el) {
+    return [...el.childNodes].map((n) => (n.textContent || '').trim()).filter(Boolean).join(' ').slice(0, 60);
+  }
 
   /** Buttons anywhere on the page, with what they say (labels and visible text). */
   function pageControls(selector = 'button, [role="button"], [title]') {
     return [...document.querySelectorAll(selector)]
       .filter((el) => el.getBoundingClientRect().width > 0 || el.hasAttribute('title'))
-      .map((el) => ({ el, label: `${describe(el)} | ${(el.textContent || '').trim().slice(0, 40)}` }));
+      .map((el) => ({ el, label: `${describe(el)} | ${textOf(el)}` }));
   }
 
   /**
    * Viewing mode: switch the player to theater view (`want` true) or back
-   * to its standard view (false). Returns true once it's that way (or
-   * there's nothing to do).
+   * to its standard view (false). Returns 'ok' when it's that way, 'pressed'
+   * after pressing a button whose effect can be checked next time round,
+   * 'done' after pressing one whose can't, or false with nothing to press yet.
    */
   function applyViewMode(want) {
     const what = want ? 'theater' : 'standard view';
     // YouTube marks theater view on <ytd-watch-flexy theater>.
     const flexy = document.querySelector('ytd-watch-flexy');
     if (flexy) {
-      if (flexy.hasAttribute('fullscreen')) return true; // leave full screen alone
-      if (flexy.hasAttribute('theater') === want) return true;
+      if (flexy.hasAttribute('fullscreen')) return 'ok'; // leave full screen alone
+      if (flexy.hasAttribute('theater') === want) return 'ok';
       const size = document.querySelector('.ytp-size-button');
       if (!size) return false;
       debug(`${what}: pressing YouTube’s theater button`);
       size.click();
-      return true;
+      return 'pressed';
     }
     const controls = pageControls().filter((c) => THEATER_LABEL.test(c.label));
     if (!controls.length) return false;
     const onControl = controls.find((c) => THEATER_ON_LABEL.test(c.label)); // "Exit theater mode", "Default view"
     let isOn = !!onControl;
+    let checkable = !!onControl;
     const toggle = controls.find((c) => /\btoggle\b/i.test(c.label));
-    if (!onControl && toggle) {
+    if (!onControl && window !== window.top) {
+      // In a player's frame (BitChute's) the video always fills the frame:
+      // theater view is when the frame itself is about as wide as the window.
+      try {
+        isOn = window.innerWidth >= window.top.innerWidth * 0.85;
+        checkable = true;
+      } catch (_) {
+        isOn = false; // another site's page: can't tell, so take it as standard
+      }
+    } else if (!onControl && toggle) {
       // A plain "toggle" that doesn't say which way it's set (Rumble): theater
       // view when the video is about as wide as the window.
       const v = [...document.querySelectorAll('video')].map((m) => m.getBoundingClientRect()).sort((a, b) => b.width - a.width)[0];
       isOn = !!v && v.width >= window.innerWidth * 0.85;
+      checkable = !!v;
     }
-    if (isOn === want) return true;
-    const c = want ? toggle || controls[0] : onControl || toggle;
-    if (!c) return true; // nothing that would switch it back
+    if (isOn === want) return 'ok';
+    const c = want ? toggle || controls[0] : onControl || toggle || (window !== window.top ? controls[0] : null);
+    if (!c) return 'done'; // nothing that would switch it back
     debug(`${what}: pressing`, c.label.trim(), c.el);
     c.el.click();
-    return true;
+    // A plain "Theater mode" whose label doesn't change: no telling whether it
+    // worked, and pressing again would undo it.
+    return checkable || THEATER_ON_LABEL.test(c.label) ? 'pressed' : 'done';
   }
 
   /** Returns true once the live chat is closed (false while there may be one still to come). */
@@ -1210,18 +1341,35 @@
   }
 
   function checkTweaks() {
-    if (window !== window.top || !ready || (!theaterHere && !standardHere && !hideChatHere)) return;
+    const top = window === window.top;
+    // Viewing mode also works in a frame holding the player (BitChute's
+    // player, theater button and all, is in a frame); live chat is the page's.
+    if (!ready || (!theaterHere && !standardHere && !(top && hideChatHere))) return;
     if (tweaks.url !== location.href) {
       tweaks.url = location.href; // a new page: do each once more
       tweaks.since = performance.now();
       tweaks.theater = tweaks.chat = false;
+      tweaks.pressedAt = 0;
+      tweaks.presses = 0;
     }
     if (performance.now() - tweaks.since > TWEAK_TRIES_MS) return;
     // Only on pages with a video, once the player is there.
     if (!liveMedia().some((m) => m instanceof HTMLVideoElement)) return;
     try {
-      if ((theaterHere || standardHere) && !tweaks.theater) tweaks.theater = applyViewMode(theaterHere);
-      if (hideChatHere && !tweaks.chat) tweaks.chat = applyHideChat();
+      if ((theaterHere || standardHere) && tweaks.theater !== true) {
+        // Pressed last time round: give the player a moment, then check it
+        // took (a player still starting up can miss the first press).
+        const now = performance.now();
+        if (!tweaks.pressedAt || now - tweaks.pressedAt > VIEW_RETRY_MS) {
+          const r = applyViewMode(theaterHere);
+          if (r === 'ok' || r === 'done') tweaks.theater = true;
+          else if (r === 'pressed') {
+            tweaks.pressedAt = now;
+            if (++tweaks.presses >= VIEW_MAX_PRESSES) tweaks.theater = true;
+          }
+        }
+      }
+      if (top && hideChatHere && !tweaks.chat) tweaks.chat = applyHideChat();
     } catch (_) { /* never break the page */ }
   }
   setInterval(checkTweaks, 1000);
@@ -1267,6 +1415,7 @@
       return null;
     }
     overlay.flash(media);
+    overlay.progress(media, t);
     return t;
   }
 
@@ -1638,13 +1787,14 @@
         const br = parts.bar.getBoundingClientRect();
         if (br.height > 0 && br.top > box.top + box.height * 0.5) top = Math.min(top, br.top - 4);
       }
-      const inRow = (r) => r && r.width > 0 && r.height >= 10 && r.height <= 64 && r.width < box.width * 0.5 &&
+      // Thin sliders count too (a volume bar that slides out beside its button).
+      const inRow = (r, thin) => r && r.width > 0 && (r.height >= 10 || (thin && r.height >= 2)) && r.height <= 64 && r.width < box.width * 0.5 &&
         r.left >= box.left - 2 && r.right <= box.right + 2 &&
         r.top + r.height / 2 > top && r.top + r.height / 2 < box.bottom + 8;
       const row = [];
       for (const el of parts.controls) {
         const r = el.isConnected && el.getBoundingClientRect();
-        if (inRow(r)) row.push({ el, r });
+        if (inRow(r, el.matches('[role="slider"], input[type="range"]'))) row.push({ el, r });
       }
       const timeRects = [];
       const seen = new Set();
@@ -1978,6 +2128,68 @@
       if (pill) pill.classList.remove('noting');
     }
 
+    // ------------------------------------------- progress after a skip
+
+    const PROGRESS_SHOW_MS = 1000;
+    let progHost = null;
+    let progFill = null;
+    let progPct = null;
+    let progTime = null;
+    let progTimer = 0;
+
+    function buildProgress() {
+      progHost = document.createElement('speedrunner-progress');
+      progHost.style.cssText =
+        'all:initial!important;position:fixed!important;top:0!important;left:0!important;' +
+        'z-index:2147483647!important;display:block!important;pointer-events:none!important;';
+      const root = progHost.attachShadow({ mode: 'closed' });
+      root.innerHTML = `
+        <style>
+          .box {
+            box-sizing: border-box; width: var(--w, 280px); padding: 12px 16px 10px; border-radius: 12px;
+            background: rgba(0, 0, 0, .6); color: #fff; text-align: center;
+            font: 600 15px/1.2 "YouTube Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+            text-shadow: 0 0 2px rgba(0, 0, 0, .6);
+            opacity: 0; transition: opacity 250ms ease;
+          }
+          .box.show { opacity: 1; transition-duration: 80ms; }
+          .track { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+          .fill { height: 100%; width: 0; border-radius: 3px; background: #fff; }
+          .pct { margin-top: 8px; font-size: 18px; font-variant-numeric: tabular-nums; }
+          .time { margin-top: 2px; font-size: 12px; font-weight: 500; opacity: .8; font-variant-numeric: tabular-nums; }
+        </style>
+        <div class="box" role="status"><div class="track"><div class="fill"></div></div><div class="pct"></div><div class="time"></div></div>`;
+      progFill = root.querySelector('.fill');
+      progPct = root.querySelector('.pct');
+      progTime = root.querySelector('.time');
+    }
+
+    function showProgress(media, t) {
+      const d = media.duration;
+      if (!(media instanceof HTMLVideoElement) || !Number.isFinite(d) || d <= 0 || S.isLiveDuration(d)) return;
+      if (!progHost) buildProgress();
+      const yt = media.closest('.html5-video-player');
+      const box = yt ? yt.getBoundingClientRect() : visibleBox(media);
+      if (box.width < MIN_OVERLAY_W || box.height < MIN_OVERLAY_H) return;
+      // Over everything (or inside the full-screen element, the only place that shows then).
+      const fs = document.fullscreenElement;
+      const parent = fs && fs !== media && contains(fs, media) ? fs : document.documentElement;
+      if (progHost.parentNode !== parent) parent.appendChild(progHost);
+      const frac = Math.min(1, Math.max(0, t / d));
+      const w = Math.round(Math.min(360, Math.max(180, box.width * 0.4)));
+      progFill.style.width = `${(frac * 100).toFixed(1)}%`;
+      progPct.textContent = `${Math.round(frac * 100)}%`;
+      progTime.textContent = `${S.formatTime(t)} / ${S.formatTime(d)}`;
+      const el = progFill.parentNode.parentNode; // .box
+      el.style.setProperty('--w', `${w}px`);
+      const x = box.left + (box.width - w) / 2;
+      const y = box.top + box.height / 2 - 36;
+      progHost.style.setProperty('transform', `translate(${Math.round(x)}px, ${Math.round(y)}px)`, 'important');
+      el.classList.add('show');
+      clearTimeout(progTimer);
+      progTimer = setTimeout(() => el.classList.remove('show'), PROGRESS_SHOW_MS);
+    }
+
     function enabledHere() {
       return ready && active && overlayMode !== 'off';
     }
@@ -2022,6 +2234,10 @@
       },
       refresh(media) {
         if (media === current && label) setLabel(media);
+      },
+      /** After a skip: a progress line with the percentage, over the middle of the video, for a moment. */
+      progress(media, t) {
+        showProgress(media, t);
       },
       sync() {
         // Settings changed: restyle, and drop the pill if it's no longer wanted here.

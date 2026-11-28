@@ -27,6 +27,7 @@
     skipAhead: 30, // seconds
     liveNormal: true, // play live streams at 1x, whatever the site's speed
     rememberPosition: false, // pick videos up where they were left, for 24 hours
+    easeOnBuffer: false, // drop a step when a video above 1x keeps buffering
     siteRules: Object.freeze({}), // { "youtube.com": 2, "example.org": "off" }
     siteOverlay: Object.freeze({}), // per-site overlay mode, overriding the above: { "reddit.com": "near" }
     sitePosition: Object.freeze({}), // per-site pill position, overriding overlayPosition: { "x.com": "bl" }
@@ -202,6 +203,7 @@
       skipAhead: skip(s.skipAhead, DEFAULTS.skipAhead),
       liveNormal: bool('liveNormal'),
       rememberPosition: bool('rememberPosition'),
+      easeOnBuffer: bool('easeOnBuffer'),
       siteRules: rules,
       siteOverlay,
       sitePosition,

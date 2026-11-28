@@ -264,6 +264,11 @@
         <span class="switch"><input type="checkbox" id="rememberPosition"><span></span></span>
       </label>
       <label class="row">
+        <span><strong>Slow down when a video keeps buffering</strong><br>
+          <span class="muted">If a video playing above 1x stops to buffer twice within a minute, it drops one speed step (2x to 1.75x, and so on, not below 1x), for that video only. After two minutes of smooth playing it steps back up. The pill says when it eases off, with an Undo button.</span></span>
+        <span class="switch"><input type="checkbox" id="easeOnBuffer"><span></span></span>
+      </label>
+      <label class="row">
         <span><strong>Also speed up audio players</strong><br>
           <span class="muted">Podcasts and other <code>&lt;audio&gt;</code> elements get the same speed.</span></span>
         <span class="switch"><input type="checkbox" id="includeAudio"><span></span></span>
