@@ -30,8 +30,8 @@
   const NEAR_PX = 56; // "near the pill" reveal: how close the pointer has to come
   const NEAR_DELAY_MS = 300; // ...and for how long, so sweeping past it doesn't flash it up
   const MIN_SKIP_W = 240; // narrower players get speed only, so the pill doesn't cover the picture
-  const LIVE_CHECK_MS = 4000;
-  const LIVE_GROWTHS = 3; // duration grew this many checks running: a live stream
+  const LIVE_CHECK_MS = 1500;
+  const LIVE_GROWTHS = 2; // the duration grew by a second or more this many times: a live stream
   // Netflix's player errors out when its video is seeked directly.
   const skipBlocked = /(^|\.)netflix\.com$/i.test(location.hostname);
 
@@ -71,7 +71,7 @@
   function stateOf(media) {
     let st = tracked.get(media);
     if (!st) {
-      st = { expected: null, userRate: null, fights: 0, loadAt: performance.now(), live: false, durLast: null, durAt: 0, durGrowths: 0 };
+      st = { expected: null, userRate: null, fights: 0, loadAt: performance.now(), live: false, durLast: null, durGrowths: 0 };
       tracked.set(media, st);
       for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ratechange', 'volumechange', 'ended', 'seeking', 'timeupdate']) {
         media.addEventListener(type, onMediaEvent, true);
@@ -143,14 +143,55 @@
       const badge = yt.querySelector('.ytp-live-badge');
       if (badge && badge.offsetWidth > 0 && getComputedStyle(badge).display !== 'none') return true;
     }
-    if (sample) {
+    // Players like Rumble's give a live stream an ordinary, growing length.
+    // Signs of that, quickest first:
+    // a "LIVE" label on the player itself...
+    if (sample && hasLiveLabel(media, st)) return true;
+    // ...playback near the end of a window that has slid on from 0...
+    const d = media.duration;
+    const ranges = media.seekable;
+    if (Number.isFinite(d) && ranges && ranges.length && !media.paused) {
+      const start = ranges.start(0);
+      const end = ranges.end(ranges.length - 1);
+      if (start > 1 && media.currentTime > start && end - media.currentTime < 45) return true;
+    }
+    // ...or a length that keeps growing as new parts of the stream arrive.
+    if (Number.isFinite(d) && d > 0) {
       const now = performance.now();
-      const d = media.duration;
-      if (Number.isFinite(d) && d > 0 && now - st.loadAt > 8000 && now - st.durAt >= LIVE_CHECK_MS - 500) {
-        if (st.durLast != null && d >= st.durLast + 1) st.durGrowths++;
-        st.durLast = d;
-        st.durAt = now;
-        if (st.durGrowths >= LIVE_GROWTHS) return true;
+      const nearEnd = d - media.currentTime < 90; // live viewers watch near the newest part
+      if (st.durLast != null && d >= st.durLast + 1 && nearEnd && now - st.loadAt > 2000) st.durGrowths++;
+      if (st.durLast == null || d > st.durLast) st.durLast = d;
+      if (st.durGrowths >= LIVE_GROWTHS) return true;
+    }
+    return false;
+  }
+
+  // "LIVE" or "• LIVE" as the whole text of something on or beside the video.
+  const LIVE_TEXT = /^\s*[•●·]?\s*live\s*$/i;
+
+  /** A visible "LIVE" label in the player around the video (checked at most every 3 s). */
+  function hasLiveLabel(media, st) {
+    const now = performance.now();
+    if (now - (st.labelAt || -Infinity) < 3000) return false;
+    st.labelAt = now;
+    const vr = overlay.boxOf(media);
+    if (vr.width < MIN_OVERLAY_W || vr.height < MIN_OVERLAY_H) return false;
+    const up = (n) => n.parentElement || (n.getRootNode && n.getRootNode().host) || null;
+    let scope = null;
+    for (let n = up(media), i = 0; n && i < 8; n = up(n), i++) {
+      if (n === document.body || n === document.documentElement) break;
+      const r = n.getBoundingClientRect();
+      if (r.width > vr.width + 120 || r.height > vr.height + 160) break;
+      scope = n;
+    }
+    if (!scope) return false;
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(), seen = 0; node && seen < 2000; node = walker.nextNode(), seen++) {
+      if (!LIVE_TEXT.test(node.data)) continue;
+      const el = node.parentElement;
+      if (el && onVideo(el.getBoundingClientRect(), vr, 48) && isShown(el)) {
+        debug('live: found a LIVE label on the player', el);
+        return true;
       }
     }
     return false;
@@ -221,7 +262,7 @@
         break;
       case 'loadedmetadata':
       case 'durationchange':
-        checkLive(media);
+        checkLive(media, true);
         apply(media);
         break;
       case 'volumechange':
@@ -514,8 +555,13 @@
     const now = performance.now();
     st.unmuteTimes = (st.unmuteTimes || []).filter((t) => now - t < UNMUTE_WINDOW_MS);
     if (st.unmuteTimes.length >= MAX_UNMUTES) return debug('unmute: site keeps re-muting; giving up for now');
-    const activated = navigator.userActivation && navigator.userActivation.hasBeenActive;
-    if (soundBlocked && !activated) return debug('unmute: waiting for a click (Chrome autoplay rules)');
+    // Chrome only allows sound once the viewer has clicked or pressed a key on
+    // the page; trying sooner gets the video paused and a warning logged.
+    const activated = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    if (!activated) {
+      soundBlocked = true; // the first click or key press tries again
+      return debug('unmute: waiting for a click (Chrome autoplay rules)');
+    }
     st.unmuteTimes.push(now);
 
     // Prefer the player's own sound button, so the site knows it has sound:
@@ -681,6 +727,9 @@
 
   function startPlaying(media, st) {
     st.autoplayed = true;
+    // Before the viewer has clicked anything, Chrome won't play sound: start
+    // muted rather than have play() refused ("Unmute videos" adds the sound later).
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive && !media.muted) media.muted = true;
     const button = playerControl(media, (label) => label.split(' | ').some((part) => PLAY_LABEL.test(part.trim())), 'play');
     debug('autoplay:', button ? `clicking the player’s own control (${describe(button)})` : 'calling play()', media);
     if (button) button.click();
