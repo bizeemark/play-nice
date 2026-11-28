@@ -225,20 +225,30 @@
         st.loadAt = performance.now();
         st.toggleFrom = null;
         st.userMuted = false;
+        st.userUnmuted = false;
+        st.muteTimes = [];
         st.unmuteTimes = [];
         st.endedAt = 0;
         st.lastTime = null;
         st.userPaused = false;
         st.autoplayed = false;
         st.autoplayPaused = false;
+        st.viewerPlayed = false;
+        st.blockTimes = [];
         st.live = false;
         st.durLast = null;
         st.durGrowths = 0;
+        // A new video the site started straight away (its play can arrive
+        // before this loadstart): it needs the viewer's go-ahead too.
+        if (!media.paused) blockAutoplay(media, st);
+        forceMute(media, st);
         apply(media);
         overlay.refresh(media);
         break;
       case 'play':
         if (siteReplaying(media, st)) break;
+        if (blockAutoplay(media, st)) break;
+        forceMute(media, st);
         checkLive(media);
         apply(media);
         tryUnmute(media);
@@ -266,6 +276,17 @@
         apply(media);
         break;
       case 'volumechange':
+        if (muteHere && !media.muted && !st.userUnmuted) {
+          // Sound came on. After a click or key press that came after our
+          // own mute, it's the viewer using the player's sound button.
+          if (lastInputAt > (st.mutedAt || -Infinity) && viewerJustActedOn(media)) {
+            st.userUnmuted = true;
+            debug('force mute: viewer unmuted the video; leaving its sound on');
+          } else {
+            forceMute(media, st);
+          }
+          break;
+        }
         if (!unmuteHere || !media.muted) break;
         // Muted right after a click or key press: the viewer used the player's
         // mute button, so leave this video muted.
@@ -396,8 +417,9 @@
       (e) => {
         const el = e.target;
         if (isWanted(el) && !tracked.has(el)) {
-          stateOf(el);
+          const st = stateOf(el);
           apply(el);
+          if (e.type === 'play' && ready) blockAutoplay(el, st); // its own listener missed this play
         }
       },
       true
@@ -525,7 +547,7 @@
 
   // ---------------------------------------------------------------- sound
 
-  // Sites like x.com start every feed video muted. With "Unmute videos" on
+  // Sites like x.com start every feed video muted. With "Force unmute" on
   // for the site, a muted video gets its sound when it starts playing.
   // Chrome only lets a page play sound once the viewer has clicked or typed
   // on it (or the site is one they often watch with sound); otherwise it
@@ -540,8 +562,8 @@
   let lastInput = null; // { key } or { x, y } of the viewer's latest click or key press
 
   /** The viewer clicked on or beside this video (its mute button), or pressed a key, just now. */
-  function viewerJustActedOn(media) {
-    if (!lastInput || performance.now() - lastInputAt > USER_MUTE_MS) return false;
+  function viewerJustActedOn(media, within = USER_MUTE_MS) {
+    if (!lastInput || performance.now() - lastInputAt > within) return false;
     if (lastInput.key) return true;
     const p = { left: lastInput.x, right: lastInput.x, top: lastInput.y, bottom: lastInput.y, width: 1, height: 1 };
     return onVideo(p, overlay.boxOf(media), 48);
@@ -587,6 +609,24 @@
     };
     check();
     setTimeout(check, 60);
+  }
+
+  // "Force mute": every video on the site starts muted, and stays muted
+  // when the site turns its sound on, unless the viewer unmutes it.
+  let muteHere = false;
+  const MAX_MUTES = 20; // against a site that keeps turning the sound back on
+
+  function forceMute(media, st) {
+    if (!ready || !muteHere || !(media instanceof HTMLVideoElement) || st.userUnmuted) return;
+    const now = performance.now();
+    // Sound that comes on after this, without a fresh click or key press, is the site's doing.
+    st.mutedAt = now;
+    if (media.muted) return;
+    st.muteTimes = (st.muteTimes || []).filter((t) => now - t < UNMUTE_WINDOW_MS);
+    if (st.muteTimes.length >= MAX_MUTES) return debug('force mute: site keeps unmuting; giving up for now');
+    st.muteTimes.push(now);
+    debug('force mute: muting', media);
+    media.muted = true;
   }
 
   // Labels of a player's sound control while the video is muted: "Unmute"
@@ -705,7 +745,7 @@
 
   // -------------------------------------------------------------- autoplay
 
-  // With "Autoplay videos here" on, the video that's mostly on screen plays
+  // With "Force autoplay" on, the video that's mostly on screen plays
   // (pressing the site's own Play control when there is one, so its player
   // knows), and one Speedrunner started pauses again once scrolled away.
   // Videos the viewer paused stay paused; nothing plays in a background tab.
@@ -714,6 +754,38 @@
   const AUTOPLAY_CHECK_MS = 500;
   // "Play", "Play video", YouTube's "Play (k)"; not "Playback speed" or "Playlist".
   const PLAY_LABEL = /^play( video)?( \(k\))?$/i;
+  // ------------------------------------------------------- block autoplay
+
+  // "Block autoplay": a video that starts without the viewer pressing play
+  // (or clicking it, or a key) is paused at once. Once the viewer has started
+  // it, the video is theirs until it loads something new.
+  const VIEWER_PLAY_MS = 3000; // a click can take a moment to start the player
+  const MAX_BLOCKS = 12;
+  const BLOCK_WINDOW_MS = 8000;
+  let blockAutoplayHere = false;
+
+  function blockAutoplay(media, st) {
+    if (!blockAutoplayHere || !(media instanceof HTMLVideoElement) || st.viewerPlayed) return false;
+    if (viewerJustActedOn(media, VIEWER_PLAY_MS)) {
+      st.viewerPlayed = true;
+      return false;
+    }
+    const now = performance.now();
+    st.blockTimes = (st.blockTimes || []).filter((t) => now - t < BLOCK_WINDOW_MS);
+    if (st.blockTimes.length >= MAX_BLOCKS) {
+      // The site keeps starting it again: settle for silence instead.
+      if (!media.muted) {
+        debug('block autoplay: the site keeps restarting this video; muting it instead', media);
+        media.muted = true;
+      }
+      return false;
+    }
+    st.blockTimes.push(now);
+    debug('block autoplay: paused a video that started on its own', media);
+    media.pause();
+    return true;
+  }
+
   let autoplayHere = false;
 
   /** How much of the video's visible box is inside the window (0–1). */
@@ -728,7 +800,7 @@
   function startPlaying(media, st) {
     st.autoplayed = true;
     // Before the viewer has clicked anything, Chrome won't play sound: start
-    // muted rather than have play() refused ("Unmute videos" adds the sound later).
+    // muted rather than have play() refused ("Force unmute" adds the sound later).
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive && !media.muted) media.muted = true;
     const button =
       playerControl(media, (label) => label.split(' | ').some((part) => PLAY_LABEL.test(part.trim())), 'play') ||
@@ -745,7 +817,7 @@
       if (!media.paused || !media.isConnected) return;
       media.play().catch((err) => {
         if (err && err.name === 'NotAllowedError' && !media.muted) {
-          // Chrome won't play sound yet: play muted ("Unmute videos" adds it after a click).
+          // Chrome won't play sound yet: play muted ("Force unmute" adds it after a click).
           debug('autoplay: Chrome blocked sound; playing muted');
           media.muted = true;
           media.play().catch(() => {});
@@ -1094,9 +1166,10 @@
 
     /** Show the skip buttons only where skipping works and there's room for them. */
     let skipWhy = '';
-    function setSkipVisible(width) {
+    function setSkipVisible(width, room = Infinity) {
       const why = !settings.skipButtons ? 'turned off in settings'
         : width < MIN_SKIP_W ? `player is ${Math.round(width)}px wide (under ${MIN_SKIP_W}px)`
+        : room < 0 ? 'no room beside the player’s controls'
         : !canSkip(current) ? 'this video can’t be skipped (not loaded, an ad, Netflix, or not seekable)'
         : '';
       pill.classList.toggle('noskip', !!why);
@@ -1262,37 +1335,34 @@
     };
 
     /**
-     * YouTube: sit in the control row under the progress bar, as tall as the
-     * play button, and come and go with YouTube's own controls.
+     * YouTube: sit in the control row under the progress bar, beside the time
+     * display, as tall as the play button, and come and go with YouTube's own controls.
      */
     function placeDocked(player) {
       const pr = player.getBoundingClientRect();
       const btn = visibleRect(player.querySelector('.ytp-play-button'));
       const h = Math.round(Math.min(56, Math.max(26, btn.height)));
       host.style.setProperty('--qs-h', `${h}px`);
+      const gap = Math.round(h * 0.25);
+      // Just right of the time display (and the chapter title, when there is
+      // one), so it slides along as the volume slider opens and closes.
+      let right = btn.right;
+      for (const el of player.querySelectorAll('.ytp-left-controls > *')) {
+        const r = visibleRect(el);
+        if (r && r.right > right && r.right < pr.left + pr.width * 0.6) right = r.right;
+      }
+      let rightEdge = pr.right;
+      for (const el of player.querySelectorAll('.ytp-right-controls > *')) {
+        const r = visibleRect(el);
+        if (r && r.left < rightEdge) rightEdge = r.left;
+      }
+      const space = rightEdge - right - 2 * gap;
       setSkipVisible(pr.width);
+      if (!pill.classList.contains('noskip') && pill.offsetWidth > space) setSkipVisible(pr.width, -1); // drop the skips before overlapping
       const pw = pill.offsetWidth;
       const ph = pill.offsetHeight;
-      const gap = Math.round(h * 0.25);
-      const where = pillPos[1];
-      let x;
-      if (where === 'l') {
-        let right = btn.right;
-        for (const el of player.querySelectorAll('.ytp-left-controls > *')) {
-          const r = visibleRect(el);
-          if (r && r.right > right && r.right < pr.left + pr.width * 0.6) right = r.right;
-        }
-        x = right + gap - pr.left;
-      } else if (where === 'r') {
-        let left = pr.right;
-        for (const el of player.querySelectorAll('.ytp-right-controls > *')) {
-          const r = visibleRect(el);
-          if (r && r.left < left) left = r.left;
-        }
-        x = left - gap - pw - pr.left;
-      } else {
-        x = (pr.width - pw) / 2;
-      }
+      // Never run into the right-hand buttons on a narrow player.
+      const x = Math.max(0, Math.min(right + gap, rightEdge - gap - pw) - pr.left);
       const y = btn.top + (btn.height - ph) / 2 - pr.top;
       setBox(x, y, true);
       // Hide with the controls, unless the pointer is on the pill itself.
@@ -1551,17 +1621,29 @@
     pillPos = S.pillPosition(settings, pageHost);
     const wasUnmuting = unmuteHere;
     unmuteHere = active && S.unmuteOn(settings, pageHost);
+    const wasMuting = muteHere;
+    muteHere = active && !unmuteHere && S.siteListed(settings, 'muteSites', pageHost);
     noReplayHere = active && S.noReplayOn(settings, pageHost);
     autoplayHere = active && S.autoplayOn(settings, pageHost);
+    const wasBlocking = blockAutoplayHere;
+    blockAutoplayHere = active && !autoplayHere && S.siteListed(settings, 'blockAutoplaySites', pageHost);
     theaterHere = active && S.siteListed(settings, 'theaterSites', pageHost);
     hideChatHere = active && S.siteListed(settings, 'hideChatSites', pageHost);
     // Tells shadow-hook.js (page world) to ignore the site's own re-mutes.
     try {
       document.documentElement.toggleAttribute('data-speedrunner-unmute', unmuteHere);
     } catch (_) { /* no document element yet */ }
+    const firstLoad = !ready;
     ready = true;
     for (const media of allMedia()) {
       const st = stateOf(media);
+      if (blockAutoplayHere && !wasBlocking && !media.paused) {
+        // Started before the settings arrived: block it. Switched on from the
+        // popup while watching: leave the viewer's video playing.
+        if (firstLoad) blockAutoplay(media, st);
+        else st.viewerPlayed = true;
+      }
+      if (muteHere && !wasMuting) forceMute(media, st); // switched on: mute what's playing now
       if (prevTarget !== target) {
         // A new site speed (from the popup or settings) applies to every
         // video on the page, including ones given a speed in the player.

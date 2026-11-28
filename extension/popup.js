@@ -124,6 +124,11 @@
     $('site-position').appendChild(o);
   }
 
+  function checkRadio(name, value) {
+    const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+    if (radio) radio.checked = true;
+  }
+
   function render() {
     const excluded = ruleValue() === S.OFF;
     const own = typeof ruleValue() === 'number';
@@ -150,13 +155,14 @@
       $('speed-out').textContent = S.formatSpeed(speed);
       $('site-off').checked = excluded;
       $('site-overlay-row').hidden = excluded;
-      $('site-unmute-row').hidden = excluded;
+      document.querySelector('.selects').hidden = excluded;
+      $('site-sound-row').hidden = excluded;
       $('site-position-row').hidden = excluded || S.overlayMode(settings, host) === 'off';
       $('site-position-default').textContent = `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
       $('site-position').value = positionKey() ? settings.sitePosition[positionKey()] : '';
-      $('site-unmute').checked = S.unmuteOn(settings, host);
+      checkRadio('sound', S.unmuteOn(settings, host) ? 'unmute' : S.siteListed(settings, 'muteSites', host) ? 'mute' : '');
       $('site-autoplay-row').hidden = excluded;
-      $('site-autoplay').checked = S.autoplayOn(settings, host);
+      checkRadio('autoplay', S.autoplayOn(settings, host) ? 'autoplay' : S.siteListed(settings, 'blockAutoplaySites', host) ? 'block' : '');
       $('site-theater-row').hidden = excluded;
       $('site-theater').checked = S.siteListed(settings, 'theaterSites', host);
       $('site-hidechat-row').hidden = excluded;
@@ -264,10 +270,28 @@
     save(true);
   });
 
-  // "Unmute videos here" and "Autoplay videos here": { host: true } lists.
+  // Sound and Autoplay: each choice is a { host: true } list; "Site default" is in neither.
+  for (const [name, lists] of [
+    ['sound', { unmute: 'unmuteSites', mute: 'muteSites' }],
+    ['autoplay', { autoplay: 'autoplaySites', block: 'blockAutoplaySites' }],
+  ]) {
+    for (const radio of document.querySelectorAll(`input[name="${name}"]`)) {
+      radio.addEventListener('change', () => {
+        for (const [value, field] of Object.entries(lists)) {
+          const map = { ...settings[field] };
+          const key = S.matchRule(map, host);
+          if (key) delete map[key];
+          if (radio.value === value) map[S.siteKey(host)] = true;
+          settings[field] = map;
+        }
+        render();
+        save(true);
+      });
+    }
+  }
+
+  // The other per-site switches: { host: true } lists.
   for (const [id, field] of [
-    ['site-unmute', 'unmuteSites'],
-    ['site-autoplay', 'autoplaySites'],
     ['site-theater', 'theaterSites'],
     ['site-hidechat', 'hideChatSites'],
   ]) {

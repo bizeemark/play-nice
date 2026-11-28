@@ -44,52 +44,63 @@
         <button type="button" class="btn primary" id="save-playing"></button>
       </div>
 
-      <label class="row" id="site-overlay-row">
-        <span>Overlay here</span>
-        <select id="site-overlay" aria-label="Speed overlay on this site">
-          <option value="" id="site-overlay-default"></option>
-          <option value="video">Over the video</option>
-          <option value="near">Near the pill</option>
-          <option value="off">Hidden</option>
-        </select>
-      </label>
+      <div class="selects">
+        <label class="field" id="site-overlay-row">
+          <span>Overlay here</span>
+          <select id="site-overlay" aria-label="Speed overlay on this site">
+            <option value="" id="site-overlay-default"></option>
+            <option value="video">Over the video</option>
+            <option value="near">Near the pill</option>
+            <option value="off">Hidden</option>
+          </select>
+        </label>
 
-      <label class="row" id="site-position-row" title="Where the pill sits on this site’s videos. On YouTube’s control bar, left, center or right is used.">
-        <span>Position here</span>
-        <select id="site-position" aria-label="Pill position on this site">
-          <option value="" id="site-position-default"></option>
-        </select>
-      </label>
+        <label class="field" id="site-position-row" title="Where the pill sits on this site’s videos. In YouTube’s control bar it always sits beside the time display.">
+          <span>Position here</span>
+          <select id="site-position" aria-label="Pill position on this site">
+            <option value="" id="site-position-default"></option>
+          </select>
+        </label>
+      </div>
 
-      <label class="row" id="site-autoplay-row" title="The video that’s mostly on screen starts playing, and pauses when you scroll past it.">
-        <span>Autoplay videos here</span>
-        <span class="switch"><input type="checkbox" id="site-autoplay"><span></span></span>
-      </label>
+      <p class="toggles-head">On this site</p>
+      <div class="tri" id="site-sound-row" role="radiogroup" aria-label="Sound on this site">
+        <span>Sound</span>
+        <span class="seg">
+          <label title="Videos here start with sound. Chrome may wait for your first click on the page."><input type="radio" name="sound" value="unmute"><span>Force unmute</span></label>
+          <label title="Leave the sound to the site."><input type="radio" name="sound" value=""><span>Site default</span></label>
+          <label title="Every video here starts muted. Unmute one with the player’s sound button and it keeps its sound."><input type="radio" name="sound" value="mute"><span>Force mute</span></label>
+        </span>
+      </div>
+      <div class="tri" id="site-autoplay-row" role="radiogroup" aria-label="Autoplay on this site">
+        <span>Autoplay</span>
+        <span class="seg">
+          <label title="The video that’s mostly on screen starts playing, and pauses when you scroll past it."><input type="radio" name="autoplay" value="autoplay"><span>Force autoplay</span></label>
+          <label title="Leave autoplay to the site."><input type="radio" name="autoplay" value=""><span>Site default</span></label>
+          <label title="Videos that start by themselves are paused until you press play."><input type="radio" name="autoplay" value="block"><span>Block autoplay</span></label>
+        </span>
+      </div>
+      <div class="toggles">
+        <label class="row" id="site-replay-row" title="When a video here finishes, it stays on its last frame instead of starting over. Pressing replay yourself still works.">
+          <span>Stop replays</span>
+          <span class="switch"><input type="checkbox" id="site-replay"><span></span></span>
+        </label>
 
-      <label class="row" id="site-theater-row" title="Switch videos here to the player’s theater (wide) view when the page opens.">
-        <span>Theater view here</span>
-        <span class="switch"><input type="checkbox" id="site-theater"><span></span></span>
-      </label>
+        <label class="row" id="site-theater-row" title="Switch videos here to the player’s theater (wide) view when the page opens.">
+          <span>Theater view</span>
+          <span class="switch"><input type="checkbox" id="site-theater"><span></span></span>
+        </label>
 
-      <label class="row" id="site-hidechat-row" title="Close the live chat beside videos here when the page opens.">
-        <span>Hide live chat here</span>
-        <span class="switch"><input type="checkbox" id="site-hidechat"><span></span></span>
-      </label>
+        <label class="row" id="site-hidechat-row" title="Close the live chat beside videos here when the page opens.">
+          <span>Hide live chat</span>
+          <span class="switch"><input type="checkbox" id="site-hidechat"><span></span></span>
+        </label>
 
-      <label class="row" id="site-unmute-row" title="Videos here start with sound instead of muted. Chrome may wait for your first click on the page.">
-        <span>Unmute videos here</span>
-        <span class="switch"><input type="checkbox" id="site-unmute"><span></span></span>
-      </label>
-
-      <label class="row" id="site-replay-row" title="When a video here finishes, it stays on its last frame instead of starting over. Pressing replay yourself still works.">
-        <span>Stop replays here</span>
-        <span class="switch"><input type="checkbox" id="site-replay"><span></span></span>
-      </label>
-
-      <label class="row">
-        <span>Exclude this site</span>
-        <span class="switch"><input type="checkbox" id="site-off"><span></span></span>
-      </label>
+        <label class="row" title="Speedrunner leaves this site alone: no speed changes, overlay or other options.">
+          <span>Exclude this site</span>
+          <span class="switch"><input type="checkbox" id="site-off"><span></span></span>
+        </label>
+      </div>
     </section>
 
     <p class="unavailable muted" id="unavailable" hidden>Speedrunner can’t run on this page.</p>

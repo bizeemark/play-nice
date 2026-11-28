@@ -245,3 +245,10 @@ test('theater and hide-chat site lists', () => {
   assert.equal(S.siteListed(s, 'hideChatSites', 'youtube.com'), false);
   assert.deepEqual(S.normalizeSettings(null).theaterSites, {});
 });
+
+test('block-autoplay site list', () => {
+  const s = S.normalizeSettings({ blockAutoplaySites: { 'www.news.example': true, bad: 'yes' } });
+  assert.equal(S.siteListed(s, 'blockAutoplaySites', 'news.example'), true);
+  assert.equal(S.siteListed(s, 'blockAutoplaySites', 'other.example'), false);
+  assert.deepEqual(S.normalizeSettings(null).blockAutoplaySites, {});
+});

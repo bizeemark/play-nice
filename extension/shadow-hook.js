@@ -23,7 +23,7 @@
   proto.attachShadow = wrapped;
 })();
 
-// 2. "Unmute videos" sites: some players (x.com's, for one) mute a video
+// 2. "Force unmute" sites: some players (x.com's, for one) mute a video
 //    again from their own code as soon as it has sound. While the content
 //    script marks the page with data-speedrunner-unmute, a page script that
 //    mutes a playing video with sound is ignored, unless in the last second

@@ -359,7 +359,7 @@
   // ------------------------------------------- unmute and autoplay sites
 
   /** A { host: true } list in settings[field], shown in #<prefix>-list with an add form. */
-  function siteList(field, prefix, example) {
+  function siteList(field, prefix, example, opposite) {
     function render() {
       const list = $(`${prefix}-list`);
       list.replaceChildren();
@@ -395,15 +395,23 @@
         return;
       }
       settings[field] = { ...settings[field], [host]: true };
+      if (opposite && settings[opposite][host]) {
+        // Opposite choices (unmute/mute, autoplay/block) can't both apply to one site.
+        const map = { ...settings[opposite] };
+        delete map[host];
+        settings[opposite] = map;
+      }
       $(`${prefix}-error`).textContent = '';
       $(`${prefix}-host`).value = '';
-      render();
+      renderAll();
       save(0);
     });
     return render;
   }
-  const renderUnmute = siteList('unmuteSites', 'unmute', 'x.com');
-  const renderAutoplay = siteList('autoplaySites', 'autoplay', 'facebook.com');
+  const renderUnmute = siteList('unmuteSites', 'unmute', 'x.com', 'muteSites');
+  const renderMute = siteList('muteSites', 'mute', 'example.com', 'unmuteSites');
+  const renderAutoplay = siteList('autoplaySites', 'autoplay', 'facebook.com', 'blockAutoplaySites');
+  const renderBlockAutoplay = siteList('blockAutoplaySites', 'blockautoplay', 'example.com', 'autoplaySites');
   const renderTheater = siteList('theaterSites', 'theater', 'youtube.com');
   const renderHideChat = siteList('hideChatSites', 'hidechat', 'rumble.com');
 
@@ -624,7 +632,9 @@
     renderOverlay();
     renderSiteOverlays();
     renderUnmute();
+    renderMute();
     renderAutoplay();
+    renderBlockAutoplay();
     renderTheater();
     renderHideChat();
     renderReplay();

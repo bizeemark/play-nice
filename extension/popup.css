@@ -1,7 +1,7 @@
 /* No scrollbar: the popup scales itself to fit instead (see fit() in popup.js). */
 html { overflow-y: hidden; }
 
-body { width: 300px; padding: 14px; }
+body { width: 440px; padding: 14px; }
 
 header, footer { display: flex; align-items: center; justify-content: space-between; }
 header { margin-bottom: 12px; }
@@ -79,4 +79,34 @@ label.row { cursor: pointer; }
 .live-note .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e5332a; margin-right: 6px; vertical-align: 1px; }
 
 .row select { max-width: 62%; min-width: 0; }
+
+/* Per-site menus side by side, then the switches in two columns. */
+.selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; cursor: pointer; font-size: 13px; }
+.field select { width: 100%; }
+.toggles-head { margin: 12px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+.toggles .row { margin-top: 8px; padding-top: 8px; }
 .row > span:first-child { white-space: nowrap; }
+
+/* 3-way choices (sound, autoplay): a full-width row each. */
+.tri {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+}
+.tri > span:first-child { white-space: nowrap; }
+.seg { display: inline-flex; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.seg label:hover span { color: var(--accent-strong); }
+.seg input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.seg input[value=""]:checked + span { background: var(--border); color: inherit; } /* "Site default": nothing forced */
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }

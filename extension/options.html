@@ -56,7 +56,7 @@
       </label>
       <label class="row">
         <span><strong>Put it in YouTube’s control bar</strong><br>
-          <span class="muted">On YouTube the pill sits under the progress bar, sized like the player’s own buttons, and hides with them. Left, center or right follows the position above.</span></span>
+          <span class="muted">On YouTube the pill sits under the progress bar, beside the time display and sized like the player’s own buttons. It moves along when the volume slider opens, and hides with the controls.</span></span>
         <span class="switch"><input type="checkbox" id="ytDock"><span></span></span>
       </label>
 
@@ -124,7 +124,8 @@
     </section>
 
     <section class="card">
-      <h2>Unmute videos</h2>
+      <h2>Sound</h2>
+      <h3>Force unmute</h3>
       <p class="muted">Some sites, like x.com, start every video muted. On these sites Speedrunner turns the sound on when a video starts playing. If you mute a video with the player’s own button, it stays muted. Chrome only allows sound after you’ve clicked or pressed a key on the page, so the first video may stay muted until you do.</p>
       <form id="add-unmute" class="add-rule" autocomplete="off">
         <input type="text" id="unmute-host" placeholder="x.com or a link" aria-label="Site to unmute videos on" required>
@@ -133,11 +134,21 @@
       <p class="error" id="unmute-error" role="alert"></p>
       <ul class="excluded" id="unmute-list"></ul>
       <p class="muted empty" id="unmute-empty">No sites yet.</p>
+      <h3>Force mute</h3>
+      <p class="muted">Other sites play videos with sound you didn’t ask for. On these sites every video is muted when it starts. Unmute one with the player’s own sound button and it keeps its sound.</p>
+      <form id="add-mute" class="add-rule" autocomplete="off">
+        <input type="text" id="mute-host" placeholder="example.com or a link" aria-label="Site to mute videos on" required>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="mute-error" role="alert"></p>
+      <ul class="excluded" id="mute-list"></ul>
+      <p class="muted empty" id="mute-empty">No sites yet.</p>
     </section>
 
     <section class="card">
-      <h2>Autoplay videos</h2>
-      <p class="muted">Some sites, like facebook.com, wait for you to press play. On these sites the video that’s mostly on screen starts playing, and pauses again when you scroll past it. A video you pause yourself stays paused. If Chrome won’t allow sound yet, it plays muted (add the site to Unmute videos too, and the sound comes on after your first click).</p>
+      <h2>Autoplay</h2>
+      <h3>Force autoplay</h3>
+      <p class="muted">Some sites, like facebook.com, wait for you to press play. On these sites the video that’s mostly on screen starts playing, and pauses again when you scroll past it. A video you pause yourself stays paused. If Chrome won’t allow sound yet, it plays muted (add the site to Force unmute too, and the sound comes on after your first click).</p>
       <form id="add-autoplay" class="add-rule" autocomplete="off">
         <input type="text" id="autoplay-host" placeholder="facebook.com or a link" aria-label="Site to autoplay videos on" required>
         <button class="btn primary" type="submit">Add</button>
@@ -145,6 +156,15 @@
       <p class="error" id="autoplay-error" role="alert"></p>
       <ul class="excluded" id="autoplay-list"></ul>
       <p class="muted empty" id="autoplay-empty">No sites yet.</p>
+      <h3>Block autoplay</h3>
+      <p class="muted">Other sites start videos by themselves, often with sound. On these sites a video that starts on its own is paused straight away, and plays once you press play. The next video a player moves on to waits for you too.</p>
+      <form id="add-blockautoplay" class="add-rule" autocomplete="off">
+        <input type="text" id="blockautoplay-host" placeholder="example.com or a link" aria-label="Site to block autoplay on" required>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="blockautoplay-error" role="alert"></p>
+      <ul class="excluded" id="blockautoplay-list"></ul>
+      <p class="muted empty" id="blockautoplay-empty">No sites yet.</p>
     </section>
 
     <section class="card">
