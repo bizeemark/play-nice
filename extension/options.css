@@ -140,3 +140,8 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
 
 .sub-list { padding: 0 0 10px; }
 .sub-list > .muted:first-child { margin: 0 0 8px; font-size: 13px; }
+
+/* Long lists scroll inside their card instead of stretching the page. */
+.list-scroll { max-height: 420px; overflow-y: auto; overscroll-behavior: contain; }
+.list-scroll .rules thead th { position: sticky; top: 0; z-index: 1; background: var(--bg); box-shadow: inset 0 -1px var(--border); }
+ul.excluded { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }

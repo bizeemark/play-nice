@@ -1105,8 +1105,34 @@
     return w > 0 && h > 0 ? (w * h) / (r.width * r.height) : 0;
   }
 
+  // While a video Speedrunner is starting takes its time (Rumble's can take a
+  // few seconds), say so over the player; gone once it's really playing.
+  const PREPARING_AFTER_MS = 1000;
+  const PREPARING_MAX_MS = 12000;
+  function notePreparing(media, st) {
+    if (!(media instanceof HTMLVideoElement) || overlayMode === 'off') return;
+    let lastT = media.currentTime;
+    let shown = false;
+    const begun = performance.now();
+    const tick = setInterval(() => {
+      const moving = !media.paused && media.readyState >= 3 && media.currentTime !== lastT;
+      lastT = media.currentTime;
+      const age = performance.now() - begun;
+      if (moving || st.userPaused || !media.isConnected || age > PREPARING_MAX_MS) {
+        clearInterval(tick);
+        if (shown) overlay.hideMessage(media);
+        return;
+      }
+      if (!shown && age >= PREPARING_AFTER_MS) {
+        shown = true;
+        overlay.message(media, 'Preparing video for playback. Please wait…');
+      }
+    }, 250);
+  }
+
   function startPlaying(media, st) {
     st.autoplayed = true;
+    notePreparing(media, st);
     // Before the viewer has clicked anything, Chrome won't play sound: start
     // muted rather than have play() refused ("Force unmute" adds the sound later).
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive && !media.muted) media.muted = true;
@@ -2190,6 +2216,72 @@
       progTimer = setTimeout(() => el.classList.remove('show'), PROGRESS_SHOW_MS);
     }
 
+    // ------------------------------------- a message over the player
+
+    let msgHost = null;
+    let msgBox = null;
+    let msgFor = null;
+    let msgRaf = 0;
+
+    function buildMessage() {
+      msgHost = document.createElement('speedrunner-message');
+      msgHost.style.cssText =
+        'all:initial!important;position:fixed!important;top:0!important;left:0!important;' +
+        'z-index:2147483647!important;display:block!important;pointer-events:none!important;';
+      const root = msgHost.attachShadow({ mode: 'closed' });
+      root.innerHTML = `
+        <style>
+          .box {
+            box-sizing: border-box; max-width: 360px; padding: 10px 16px; border-radius: 12px;
+            background: rgba(0, 0, 0, .65); color: #fff; text-align: center;
+            font: 500 14px/1.35 "YouTube Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+            display: flex; align-items: center; gap: 10px;
+            opacity: 0; transition: opacity 250ms ease;
+          }
+          .box.show { opacity: 1; }
+          .spin {
+            flex: none; width: 14px; height: 14px; border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff;
+            animation: spin 0.9s linear infinite;
+          }
+          @keyframes spin { to { transform: rotate(360deg); } }
+        </style>
+        <div class="box" role="status"><span class="spin"></span><span class="text"></span></div>`;
+      msgBox = root.querySelector('.box');
+    }
+
+    function placeMessage() {
+      msgRaf = 0;
+      if (!msgFor || !msgFor.isConnected) return hideMessage();
+      const yt = msgFor.closest('.html5-video-player');
+      const box = yt ? yt.getBoundingClientRect() : visibleBox(msgFor);
+      const r = msgBox.getBoundingClientRect();
+      const x = box.left + (box.width - r.width) / 2;
+      const y = box.top + (box.height - r.height) / 2;
+      msgHost.style.setProperty('transform', `translate(${Math.round(x)}px, ${Math.round(y)}px)`, 'important');
+      msgRaf = requestAnimationFrame(placeMessage); // follow the player (scrolling, theater view)
+    }
+
+    function showMessage(media, text) {
+      if (!(media instanceof HTMLVideoElement)) return;
+      if (!msgHost) buildMessage();
+      const fs = document.fullscreenElement;
+      const parent = fs && fs !== media && contains(fs, media) ? fs : document.documentElement;
+      if (msgHost.parentNode !== parent) parent.appendChild(msgHost);
+      msgBox.querySelector('.text').textContent = text;
+      msgFor = media;
+      if (!msgRaf) placeMessage();
+      requestAnimationFrame(() => msgBox && msgFor && msgBox.classList.add('show'));
+    }
+
+    function hideMessage(media) {
+      if (media && media !== msgFor) return;
+      msgFor = null;
+      cancelAnimationFrame(msgRaf);
+      msgRaf = 0;
+      if (msgBox) msgBox.classList.remove('show');
+    }
+
     function enabledHere() {
       return ready && active && overlayMode !== 'off';
     }
@@ -2234,6 +2326,13 @@
       },
       refresh(media) {
         if (media === current && label) setLabel(media);
+      },
+      /** A short status message over the middle of the video (until hidden). */
+      message(media, text) {
+        showMessage(media, text);
+      },
+      hideMessage(media) {
+        hideMessage(media);
       },
       /** After a skip: a progress line with the percentage, over the middle of the video, for a moment. */
       progress(media, t) {
