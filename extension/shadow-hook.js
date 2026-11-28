@@ -25,15 +25,24 @@
 
 // 2. "Force unmute" sites: some players (x.com's, for one) mute a video
 //    again from their own code as soon as it has sound. While the content
-//    script marks the page with data-playnice-unmute, a page script that
-//    mutes a playing video with sound is ignored, unless in the last second
-//    the viewer clicked on or beside that video (its mute button) or pressed a key.
-//    The content script's own changes don't pass through here.
+//    script marks the page with data-playnice-unmute (only on those sites),
+//    the page's "muted" setter is wrapped:
+//    - a page script that mutes a playing video with sound is ignored,
+//      unless in the last second the viewer clicked on or beside that video
+//      (its mute button) or pressed a key;
+//    - a page script that unmutes a playing video before the viewer has
+//      clicked or typed anything is held back: Chrome would pause the video
+//      instead (and log a warning). It plays on muted; Force unmute adds the
+//      sound after the first click.
+//    Everywhere else the setter is left exactly as it was, so a site's own
+//    warnings stay the site's. The content script's changes don't pass through here.
 (() => {
   'use strict';
+  if (window.__playniceMuteHook) return; // already running in this page
+  Object.defineProperty(window, '__playniceMuteHook', { value: true });
   const proto = HTMLMediaElement.prototype;
   const desc = Object.getOwnPropertyDescriptor(proto, 'muted');
-  if (!desc || !desc.set || !desc.configurable || desc.set.__playnice) return;
+  if (!desc || !desc.set || !desc.configurable) return;
   const USER_MUTE_MS = 1000;
   let lastInput = -Infinity;
   let lastPoint = null; // where the latest click was; null for a key press
@@ -52,24 +61,39 @@
   addEventListener('pointerdown', onInput, true);
   addEventListener('keydown', onInput, true);
 
-  const root = document.documentElement;
   const set = function (value) {
     try {
-      if (
-        value &&
-        this instanceof HTMLVideoElement &&
-        !this.paused &&
-        !desc.get.call(this) &&
-        !viewerActed(this) &&
-        (root || document.documentElement).hasAttribute('data-playnice-unmute')
-      ) {
-        return; // the site re-muting a video the viewer wants to hear
+      if (this instanceof HTMLVideoElement && !this.paused) {
+        const muted = desc.get.call(this);
+        // The site re-muting a video the viewer wants to hear.
+        if (value && !muted && !viewerActed(this)) return;
+        // The site unmuting before the page may play sound: Chrome would pause it.
+        if (!value && muted && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       }
     } catch (_) { /* fall through to the real setter */ }
     desc.set.call(this, value);
   };
-  Object.defineProperty(set, '__playnice', { value: true });
-  Object.defineProperty(proto, 'muted', { ...desc, set });
+
+  // Wrapped only while the page is marked; the original setter otherwise.
+  let wrapped = false;
+  const sync = () => {
+    const want = !!document.documentElement && document.documentElement.hasAttribute('data-playnice-unmute');
+    if (want === wrapped) return;
+    wrapped = want;
+    try {
+      Object.defineProperty(proto, 'muted', want ? { ...desc, set } : desc);
+    } catch (_) { /* leave it */ }
+  };
+  const watch = () => {
+    sync();
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-playnice-unmute'] });
+  };
+  if (document.documentElement) watch();
+  else new MutationObserver((_, obs) => {
+    if (!document.documentElement) return;
+    obs.disconnect();
+    watch();
+  }).observe(document, { childList: true });
 })();
 
 // 3. YouTube (the site and its embeds, as on apnews.com): the player itself

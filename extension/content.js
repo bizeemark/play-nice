@@ -2359,10 +2359,15 @@
   let hoverQueued = false;
   /** Not hidden with visibility or opacity (checked on the video and a few ancestors). */
   function isShown(el) {
+    // A playing video that is itself see-through is still the one you're
+    // watching: TikTok draws its picture on a layer of its own and makes the
+    // <video> transparent. Paused see-through ones (preloaded copies) aren't.
+    const drawnElsewhere = el instanceof HTMLVideoElement && !el.paused;
     let n = el;
     for (let i = 0; n && n.nodeType === 1 && i < 6; i++) {
       const cs = getComputedStyle(n);
-      if (cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+      if (cs.visibility === 'hidden') return false;
+      if (Number(cs.opacity) === 0 && !(i === 0 && drawnElsewhere)) return false;
       n = n.parentElement;
     }
     return true;
