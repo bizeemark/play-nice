@@ -1,11 +1,11 @@
-// Speedrunner settings storage, shared by the content script, popup and
+// Play Nice settings storage, shared by the content script, popup and
 // options page. Settings live in chrome.storage.sync (follows the viewer's
 // Chrome profile to every computer) or, with "Sync with Chrome" off, in
 // chrome.storage.local (this computer only). Which one is itself a
 // per-computer choice, kept in storage.local.
 (function (root) {
   'use strict';
-  const S = root.SpeedrunnerSpeed;
+  const S = root.PlayNiceSpeed;
   const FLAG = 'syncSettings';
   const KEYS = Object.keys(S.DEFAULTS);
 
@@ -71,5 +71,5 @@
     });
   }
 
-  root.SpeedrunnerStore = { load, save, update, reset, syncOn, setSync, onChange };
+  root.PlayNiceStore = { load, save, update, reset, syncOn, setSync, onChange };
 })(globalThis);

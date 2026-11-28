@@ -1,11 +1,11 @@
 'use strict';
 (async () => {
-  const S = globalThis.SpeedrunnerSpeed;
-  const Store = globalThis.SpeedrunnerStore;
+  const S = globalThis.PlayNiceSpeed;
+  const Store = globalThis.PlayNiceStore;
   const $ = (id) => document.getElementById(id);
 
   let settings = await Store.load();
-  let host = ''; // hostname of the active tab's site, '' if Speedrunner can't run there
+  let host = ''; // hostname of the active tab's site, '' if Play Nice can't run there
   let playingRate = null; // speed of the video playing in the tab right now
   let playingLive = false; // ...and whether it's a live stream held at 1x
   let editedAt = 0; // when the popup last changed this site's speed
@@ -207,7 +207,7 @@
     if (host) {
       $('site-name').textContent = ruleKey() || saveKey();
       let note;
-      if (excluded) note = 'Disabled on this site: Speedrunner leaves videos here alone. Choose Enabled above to turn it back on.';
+      if (excluded) note = 'Disabled on this site: Play Nice leaves videos here alone. Choose Enabled above to turn it back on.';
       else if (own) note = 'This site’s own speed. Overlay + and − change it too.';
       else if (Math.abs(settings.defaultSpeed - 1) < 0.001) note = 'No speed saved: videos keep the site’s own speed. Pick one to save it.';
       else note = `Using your default (${S.formatSpeed(settings.defaultSpeed)}). Pick a speed to save one for this site.`;

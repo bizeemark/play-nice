@@ -1,4 +1,4 @@
-// Speedrunner — shared, side-effect-free settings logic.
+// Play Nice — shared, side-effect-free settings logic.
 // Loaded by the content script, popup, options page, service worker and the
 // Node unit tests, so it must not touch `chrome.*` or the DOM.
 (function (root) {
@@ -261,7 +261,7 @@
     return !!key && settings.siteRules[key] === OFF;
   }
 
-  /** Speed to apply on `hostname`, or null when Speedrunner should not touch it. */
+  /** Speed to apply on `hostname`, or null when Play Nice should not touch it. */
   function resolveSpeed(settings, hostname) {
     if (!settings || !settings.enabled) return null;
     const key = matchRule(settings.siteRules, hostname);
@@ -274,7 +274,7 @@
 
   /**
    * Everything a page needs to know about its site:
-   *  active  – Speedrunner runs here (on, and the site isn't excluded)
+   *  active  – Play Nice runs here (on, and the site isn't excluded)
    *  speed   – the site's speed (its own, else the default)
    *  enforce – whether to impose that speed on the site's videos. A plain 1x
    *            default isn't imposed, so players that remember their own
@@ -379,7 +379,7 @@
   /** The JSON written by "Export settings". */
   function makeBackup(settings, version, now = new Date()) {
     return {
-      app: 'speedrunner-playback-control',
+      app: 'play-nice',
       version: String(version || ''),
       exportedAt: now.toISOString(),
       settings: normalizeSettings(settings),
@@ -529,6 +529,6 @@
     stalePositions,
   };
 
-  root.SpeedrunnerSpeed = api;
+  root.PlayNiceSpeed = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

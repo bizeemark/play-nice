@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Speedrunner Playback Control settings</title>
+  <title>Play Nice settings</title>
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <div class="page">
     <header>
-      <div class="brand"><img src="icons/icon48.png" alt="">Speedrunner Playback Control</div>
-      <p class="muted">Every HTML5 video starts at your speed for that site. Hover a video and use − and + to change it.</p>
+      <div class="brand"><img src="icons/icon48.png" alt="">Play Nice</div>
+      <p class="muted">Makes web video players behave: your speed on every site, plus control over autoplay, sound, looping, up-next videos, theater view and live chat. Everything here is the default; the toolbar popup sets things for the site you’re on.</p>
     </header>
 
     <section class="card">
       <div class="card-head">
         <h2>Default speed</h2>
-        <label class="switch" title="Turn Speedrunner on or off everywhere">
-          <input type="checkbox" id="enabled" aria-label="Speedrunner on"><span></span>
+        <label class="switch" title="Turn Play Nice on or off everywhere">
+          <input type="checkbox" id="enabled" aria-label="Play Nice on"><span></span>
         </label>
       </div>
       <div class="speed-row">
@@ -120,7 +120,7 @@
 
     <section class="card">
       <h2>Excluded sites</h2>
-      <p class="muted">Speedrunner doesn’t change speeds or show the overlay on these sites.</p>
+      <p class="muted">Play Nice doesn’t change speeds or show the overlay on these sites.</p>
       <form id="add-excluded" class="add-rule" autocomplete="off">
         <input type="text" id="excluded-host" placeholder="example.com or a link" aria-label="Site to exclude" required>
         <button class="btn primary" type="submit">Exclude</button>
@@ -133,7 +133,7 @@
     <section class="card">
       <h2>Sound</h2>
       <h3>Force unmute</h3>
-      <p class="muted">Some sites, like x.com, start every video muted. On these sites Speedrunner turns the sound on when a video starts playing. If you mute a video with the player’s own button, it stays muted. Chrome only allows sound after you’ve clicked or pressed a key on the page, so the first video may stay muted until you do.</p>
+      <p class="muted">Some sites, like x.com, start every video muted. On these sites Play Nice turns the sound on when a video starts playing. If you mute a video with the player’s own button, it stays muted. Chrome only allows sound after you’ve clicked or pressed a key on the page, so the first video may stay muted until you do.</p>
       <form id="add-unmute" class="add-rule" autocomplete="off">
         <input type="text" id="unmute-host" placeholder="x.com or a link" aria-label="Site to unmute videos on" required>
         <button class="btn primary" type="submit">Add</button>
@@ -185,7 +185,7 @@
 
     <section class="card">
       <h2>Viewing mode and live chat</h2>
-      <p class="muted">On these sites Speedrunner presses the player’s own buttons when a video page opens, once per page, so you can switch back. Set them from the popup’s “Viewing mode” too. It knows YouTube and Rumble, and players with a “Theater mode” or “Hide/Close/Collapse chat” button.</p>
+      <p class="muted">On these sites Play Nice presses the player’s own buttons when a video page opens, once per page, so you can switch back. Set them from the popup’s “Viewing mode” too. It knows YouTube and Rumble, and players with a “Theater mode” or “Hide/Close/Collapse chat” button.</p>
       <h3>Theater</h3>
       <form id="add-theater" class="add-rule" autocomplete="off">
         <input type="text" id="theater-host" placeholder="youtube.com or a link" aria-label="Site to open in theater view" required>
@@ -240,7 +240,7 @@
       <h2>Behavior</h2>
       <label class="row">
         <span><strong>Respect speeds I pick in the player</strong><br>
-          <span class="muted">If you change a video’s speed yourself, Speedrunner stops resetting it until the next video.</span></span>
+          <span class="muted">If you change a video’s speed yourself, Play Nice stops resetting it until the next video.</span></span>
         <span class="switch"><input type="checkbox" id="respectManual"><span></span></span>
       </label>
       <label class="row">

@@ -1,4 +1,4 @@
-// Speedrunner content script: gives every HTML5 <video> (and optionally <audio>)
+// Play Nice content script: gives every HTML5 <video> (and optionally <audio>)
 // on the page its site's playback speed, keeps it there when the site tries to
 // reset it, plays live streams at 1x, and draws a "⟲15 − 1.5x + ⟳30" pill over
 // the video under the pointer.
@@ -6,22 +6,22 @@
   'use strict';
   // Skip a second injection (install-time + manifest), but not one that
   // replaces a copy orphaned by an extension update.
-  if (window.__speedrunnerLoaded && chrome.runtime && chrome.runtime.id) return;
-  window.__speedrunnerLoaded = true;
+  if (window.__playNiceLoaded && chrome.runtime && chrome.runtime.id) return;
+  window.__playNiceLoaded = true;
 
-  const S = globalThis.SpeedrunnerSpeed;
-  // Troubleshooting: run localStorage.speedrunnerDebug = '1' in the page's console and reload.
+  const S = globalThis.PlayNiceSpeed;
+  // Troubleshooting: run localStorage.playNiceDebug = '1' in the page's console and reload.
   const DEBUG = (() => {
     try {
-      return localStorage.getItem('speedrunnerDebug') === '1';
+      return localStorage.getItem('playNiceDebug') === '1' || localStorage.getItem('speedrunnerDebug') === '1'; // the old name still works
     } catch (_) {
       return false;
     }
   })();
   const debug = (...args) => {
-    if (DEBUG) console.debug('[Speedrunner]', ...args);
+    if (DEBUG) console.debug('[Play Nice]', ...args);
   };
-  const Store = globalThis.SpeedrunnerStore;
+  const Store = globalThis.PlayNiceStore;
   const EPS = 0.001;
   const SITE_RESET_GRACE_MS = 1500; // rate changes right after a new source are the site's, not the viewer's
   const MAX_FIGHTS = 12; // give up re-applying after this many site resets per source
@@ -37,7 +37,7 @@
   const skipBlocked = /(^|\.)netflix\.com$/i.test(location.hostname);
 
   let settings = S.normalizeSettings(null);
-  let active = false; // Speedrunner runs on this site (on, and not excluded)
+  let active = false; // Play Nice runs on this site (on, and not excluded)
   let siteSpeed = 1; // this site's speed, shown and stepped from
   let target = null; // speed imposed on this page's media, or null to leave them alone
   let unmuteHere = false; // this site's videos should start with sound
@@ -151,7 +151,7 @@
     const yt = media.closest('.html5-video-player');
     if (yt) {
       // Set by shadow-hook.js from the player's own "is this live" answer.
-      if (yt.hasAttribute('data-speedrunner-live')) return 'YouTube player says live';
+      if (yt.hasAttribute('data-playnice-live')) return 'YouTube player says live';
       if (yt.querySelector('.ytp-time-display.ytp-live')) return 'YouTube live time display';
       // The live badge (its look and class differ between the site, embeds and redesigns).
       for (const badge of yt.querySelectorAll('.ytp-live-badge, [class*="live-badge" i]')) {
@@ -558,7 +558,7 @@
   // The event is composed, so composedPath()[0] is the host even across
   // enclosing shadow boundaries.
   document.addEventListener(
-    'speedrunner:shadow',
+    'playnice:shadow',
     (e) => {
       const hostEl = e.composedPath()[0];
       const sr = hostEl instanceof Element && shadowOf(hostEl);
@@ -679,7 +679,7 @@
   // for the site, a muted video gets its sound when it starts playing.
   // Chrome only lets a page play sound once the viewer has clicked or typed
   // on it (or the site is one they often watch with sound); otherwise it
-  // pauses the video, so Speedrunner puts it back to muted-and-playing and
+  // pauses the video, so Play Nice puts it back to muted-and-playing and
   // waits for that first click or key press.
   // Against a site that keeps re-muting: at most this many unmutes per video in any 10 s.
   const MAX_UNMUTES = 6;
@@ -882,7 +882,7 @@
 
   // With "Force autoplay" on, the video that's mostly on screen plays
   // (pressing the site's own Play control when there is one, so its player
-  // knows), and one Speedrunner started pauses again once scrolled away.
+  // knows), and one Play Nice started pauses again once scrolled away.
   // Videos the viewer paused stay paused; nothing plays in a background tab.
   const AUTOPLAY_SHOWN = 0.6; // play once this much of the video is on screen
   const AUTOPLAY_GONE = 0.2; // pause ours once less than this is left
@@ -1105,7 +1105,7 @@
     return w > 0 && h > 0 ? (w * h) / (r.width * r.height) : 0;
   }
 
-  // While a video Speedrunner is starting takes its time (Rumble's can take a
+  // While a video Play Nice is starting takes its time (Rumble's can take a
   // few seconds), say so over the player; gone once it's really playing.
   const PREPARING_AFTER_MS = 1000;
   const PREPARING_MAX_MS = 12000;
@@ -1259,7 +1259,7 @@
 
   // Per-site page tweaks, done once on each video page (the top frame only):
   // switch the player to theater (or standard) view and close the live chat, by pressing
-  // the site's own buttons. Once done for a page, Speedrunner leaves them
+  // the site's own buttons. Once done for a page, Play Nice leaves them
   // alone, so you can switch back. Sites like YouTube change pages without
   // reloading; a new address counts as a new page.
   const TWEAK_TRIES_MS = 20000; // keep looking this long while the page builds its controls
@@ -1477,7 +1477,7 @@
     const barCache = new WeakMap(); // video -> { t, box, bar }
 
     function build() {
-      host = document.createElement('speedrunner-overlay');
+      host = document.createElement('playnice-overlay');
       host.style.cssText =
         'all:initial!important;position:fixed!important;top:0!important;left:0!important;' +
         'z-index:2147483647!important;display:block!important;pointer-events:none!important;';
@@ -2164,7 +2164,7 @@
     let progTimer = 0;
 
     function buildProgress() {
-      progHost = document.createElement('speedrunner-progress');
+      progHost = document.createElement('playnice-progress');
       progHost.style.cssText =
         'all:initial!important;position:fixed!important;top:0!important;left:0!important;' +
         'z-index:2147483647!important;display:block!important;pointer-events:none!important;';
@@ -2224,7 +2224,7 @@
     let msgRaf = 0;
 
     function buildMessage() {
-      msgHost = document.createElement('speedrunner-message');
+      msgHost = document.createElement('playnice-message');
       msgHost.style.cssText =
         'all:initial!important;position:fixed!important;top:0!important;left:0!important;' +
         'z-index:2147483647!important;display:block!important;pointer-events:none!important;';
@@ -2508,7 +2508,7 @@
     hideChatHere = active && S.siteListed(settings, 'hideChatSites', pageHost);
     // Tells shadow-hook.js (page world) to ignore the site's own re-mutes.
     try {
-      document.documentElement.toggleAttribute('data-speedrunner-unmute', unmuteHere);
+      document.documentElement.toggleAttribute('data-playnice-unmute', unmuteHere);
     } catch (_) { /* no document element yet */ }
     const firstLoad = !ready;
     ready = true;

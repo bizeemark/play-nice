@@ -1,4 +1,4 @@
-// Speedrunner service worker: routes keyboard shortcuts to the active tab.
+// Play Nice service worker: routes keyboard shortcuts to the active tab.
 'use strict';
 importScripts('lib/speed.js', 'lib/store.js');
 
@@ -11,7 +11,7 @@ async function migrate(reason) {
     // 0.7.0: the overlay shows only near the pill by default. Earlier versions
     // saved the old default ("over the video") with everything else, so move
     // it over; it can be changed back in settings.
-    await globalThis.SpeedrunnerStore.update((s) => {
+    await globalThis.PlayNiceStore.update((s) => {
       if (s.overlayReveal !== 'video') return null;
       s.overlayReveal = 'near';
       return s;
@@ -68,7 +68,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
 // every hour, and all of them when the setting is turned off.
 async function prunePositions(all = false) {
   const stored = await chrome.storage.local.get(null);
-  const S = globalThis.SpeedrunnerSpeed;
+  const S = globalThis.PlayNiceSpeed;
   const drop = all
     ? Object.keys(stored).filter((k) => k.startsWith(S.POSITION_PREFIX))
     : S.stalePositions(stored, Date.now());

@@ -165,7 +165,7 @@ test('isLiveDuration spots endless and stand-in durations', () => {
 test('backups round-trip and reject other files', () => {
   const settings = S.normalizeSettings({ defaultSpeed: 1.5, skipAhead: 45, siteRules: { 'youtube.com': 2, 'netflix.com': 'off' } });
   const backup = S.makeBackup(settings, '0.4.0', new Date('2026-11-27T00:00:00Z'));
-  assert.equal(backup.app, 'speedrunner-playback-control');
+  assert.equal(backup.app, 'play-nice');
   assert.equal(backup.exportedAt, '2026-11-27T00:00:00.000Z');
   assert.deepEqual(S.parseBackup(JSON.stringify(backup)), settings);
   assert.deepEqual(S.parseBackup({ defaultSpeed: 2 }).defaultSpeed, 2); // bare settings

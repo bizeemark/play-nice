@@ -1,7 +1,7 @@
 'use strict';
 (async () => {
-  const S = globalThis.SpeedrunnerSpeed;
-  const Store = globalThis.SpeedrunnerStore;
+  const S = globalThis.PlayNiceSpeed;
+  const Store = globalThis.PlayNiceStore;
   const $ = (id) => document.getElementById(id);
 
   let settings = await Store.load();
@@ -560,7 +560,7 @@
   // --------------------------------------------------------------- reset
 
   $('reset').addEventListener('click', async () => {
-    if (!confirm('Reset Speedrunner to its default settings? Your site speeds and excluded sites will be removed.')) return;
+    if (!confirm('Reset Play Nice to its default settings? Your site speeds and excluded sites will be removed.')) return;
     clearTimeout(saveTimer);
     saveTimer = 0;
     await Store.reset();
@@ -618,7 +618,7 @@
     a.href = URL.createObjectURL(blob);
     const d = new Date();
     const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    a.download = `speedrunner-settings-${day}.json`;
+    a.download = `play-nice-settings-${day}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -631,9 +631,9 @@
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    if (file.size > 1024 * 1024) return backupStatus('That file is too big to be a Speedrunner backup.', true);
+    if (file.size > 1024 * 1024) return backupStatus('That file is too big to be a Play Nice backup.', true);
     const imported = S.parseBackup(await file.text());
-    if (!imported) return backupStatus('That file isn’t a Speedrunner settings backup.', true);
+    if (!imported) return backupStatus('That file isn’t a Play Nice settings backup.', true);
     const sites = Object.keys(imported.siteRules).length;
     if (!confirm(`Replace your current settings with the ones in “${file.name}” (${sites} site settings)?`)) return;
     clearTimeout(saveTimer);
