@@ -252,3 +252,45 @@ test('block-autoplay site list', () => {
   assert.equal(S.siteListed(s, 'blockAutoplaySites', 'other.example'), false);
   assert.deepEqual(S.normalizeSettings(null).blockAutoplaySites, {});
 });
+
+test('position keys', () => {
+  assert.equal(S.positionKey('https://www.youtube.com/watch?v=abc123&t=90s&list=PL1', 754.2), 'pos:youtube/abc123|754');
+  assert.equal(S.positionKey('https://youtu.be/abc123?si=x', 754), 'pos:youtube/abc123|754');
+  assert.equal(S.positionKey('https://www.news.example/video/42/?utm_source=x&id=7&fbclid=1', 300), 'pos:news.example/video/42?id=7|300');
+  assert.equal(S.positionKey('https://news.example/a?b=2&a=1', 300), S.positionKey('https://news.example/a?a=1&b=2', 300));
+  assert.equal(S.positionKey('https://news.example/a', 90), null); // short clip
+  assert.equal(S.positionKey('https://news.example/a', Infinity), null); // live
+  assert.equal(S.positionKey('https://news.example/a', NaN), null);
+  assert.equal(S.positionKey('file:///tmp/a.mp4', 300), null);
+});
+
+test('resume points', () => {
+  const now = Date.now();
+  assert.equal(S.resumePoint({ t: 400, at: now - 1000 }, now, 1000), 400);
+  assert.equal(S.resumePoint({ t: 400, at: now - S.POSITION_TTL_MS - 1 }, now, 1000), null); // older than a day
+  assert.equal(S.resumePoint({ t: 5, at: now }, now, 1000), null); // barely started
+  assert.equal(S.resumePoint({ t: 960, at: now }, now, 1000), null); // 96%: finished
+  assert.equal(S.resumePoint({ t: 280, at: now }, now, 300), null); // last 30 s
+  assert.equal(S.resumePoint(undefined, now, 1000), null);
+  assert.equal(S.nearEnd(950, 1000), true);
+  assert.equal(S.nearEnd(500, 1000), false);
+});
+
+test('link start times and time formatting', () => {
+  assert.equal(S.linkHasTime('https://www.youtube.com/watch?v=a&t=90'), true);
+  assert.equal(S.linkHasTime('https://vimeo.com/1#t=1m30s'), true);
+  assert.equal(S.linkHasTime('https://news.example/a?id=1'), false);
+  assert.equal(S.formatTime(754), '12:34');
+  assert.equal(S.formatTime(3754.9), '1:02:34');
+  assert.equal(S.formatTime(5), '0:05');
+});
+
+test('stale positions', () => {
+  const now = Date.now();
+  const all = { 'pos:a|300': { t: 50, at: now - S.POSITION_TTL_MS - 5 }, 'pos:b|300': { t: 50, at: now }, defaultSpeed: 1.5, 'pos:c|300': null };
+  assert.deepEqual(S.stalePositions(all, now).sort(), ['pos:a|300', 'pos:c|300']);
+  const many = {};
+  for (let i = 0; i < S.MAX_POSITIONS + 3; i++) many[`pos:v${i}|300`] = { t: 50, at: now - i };
+  assert.deepEqual(S.stalePositions(many, now).sort(), [`pos:v${S.MAX_POSITIONS}|300`, `pos:v${S.MAX_POSITIONS + 1}|300`, `pos:v${S.MAX_POSITIONS + 2}|300`].sort());
+  assert.equal(S.normalizeSettings({}).rememberPosition, false);
+});

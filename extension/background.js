@@ -62,3 +62,25 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
     })
   );
 });
+
+// "Remember where you left off": saved positions ("pos:…" in storage.local)
+// last 24 hours. Clear out expired ones (and any beyond the cap) at startup and
+// every hour, and all of them when the setting is turned off.
+async function prunePositions(all = false) {
+  const stored = await chrome.storage.local.get(null);
+  const S = globalThis.SpeedrunnerSpeed;
+  const drop = all
+    ? Object.keys(stored).filter((k) => k.startsWith(S.POSITION_PREFIX))
+    : S.stalePositions(stored, Date.now());
+  if (drop.length) await chrome.storage.local.remove(drop);
+}
+const prune = () => prunePositions().catch(() => {});
+chrome.runtime.onStartup.addListener(prune);
+chrome.runtime.onInstalled.addListener(prune);
+// Only when missing: recreating it on every service-worker start would keep pushing it back.
+chrome.alarms.get('prune-positions').then((a) => a || chrome.alarms.create('prune-positions', { periodInMinutes: 60 }));
+chrome.alarms.onAlarm.addListener((alarm) => alarm.name === 'prune-positions' && prune());
+chrome.storage.onChanged.addListener((changes) => {
+  const c = changes.rememberPosition;
+  if (c && c.oldValue === true && c.newValue !== true) prunePositions(true).catch(() => {});
+});

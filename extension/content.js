@@ -226,6 +226,10 @@
         st.toggleFrom = null;
         st.userMuted = false;
         st.userUnmuted = false;
+        st.posKey = undefined; // remembered-position key: undefined until known, null if not remembered
+        st.posSavedT = null;
+        st.posPastStart = false;
+        st.posCleared = false;
         st.muteTimes = [];
         st.unmuteTimes = [];
         st.endedAt = 0;
@@ -255,8 +259,10 @@
         break;
       case 'ended':
         st.endedAt = performance.now();
+        savePosition(media, st, true);
         break;
       case 'pause':
+        savePosition(media, st, true);
         // Paused by the viewer: autoplay leaves this video alone from now on.
         if (viewerJustActedOn(media)) st.userPaused = true;
         break;
@@ -269,11 +275,13 @@
           debug('no replay: turned off loop', media);
         }
         if (!media.seeking) st.lastTime = media.currentTime;
+        savePosition(media, st, false);
         break;
       case 'loadedmetadata':
       case 'durationchange':
         checkLive(media, true);
         apply(media);
+        tryResume(media, st);
         break;
       case 'volumechange':
         if (muteHere && !media.muted && !st.userUnmuted) {
@@ -754,6 +762,98 @@
   const AUTOPLAY_CHECK_MS = 500;
   // "Play", "Play video", YouTube's "Play (k)"; not "Playback speed" or "Playlist".
   const PLAY_LABEL = /^play( video)?( \(k\))?$/i;
+  // --------------------------------------------- remember where you left off
+
+  // With "Remember where you left off" on, each video of 2 minutes or more
+  // saves its position (every 10 s while it plays, and when it pauses or the
+  // page goes away) in storage.local, and picks up there when it's opened
+  // again within 24 hours. Finished videos (95%, or the last 30 s) are
+  // forgotten; background.js clears out expired ones.
+  const POSITION_SAVE_MS = 10000;
+  const RESUME_LATE_S = 5; // the video's already past this: the site resumed it itself
+  const incognito = !!(chrome.extension && chrome.extension.inIncognitoContext);
+  let resumeHere = false;
+
+  const storeLocal = (op, arg) => {
+    try {
+      return chrome.storage.local[op](arg).catch(() => {});
+    } catch (_) {
+      return Promise.resolve(); // extension reloaded: this page's script is orphaned
+    }
+  };
+
+  function positionKeyOf(media, st) {
+    if (!(media instanceof HTMLVideoElement) || st.live) return null;
+    return S.positionKey(location.href, media.duration);
+  }
+
+  async function tryResume(media, st) {
+    if (!resumeHere || st.posKey !== undefined) return;
+    const key = positionKeyOf(media, st);
+    if (!key) return; // not known yet, or too short: check again when the length changes
+    st.posKey = key;
+    if (S.linkHasTime(location.href)) return debug('resume: the link has a start time of its own');
+    const got = await storeLocal('get', key);
+    const at = S.resumePoint(got && got[key], Date.now(), media.duration);
+    if (at == null || st.posKey !== key) return;
+    if (media.currentTime > RESUME_LATE_S) return debug('resume: the site already picked a start time');
+    resumeTo(media, st, key, at);
+    // Some players set their own start time once they're ready: insist once.
+    setTimeout(() => {
+      if (st.posKey === key && media.currentTime < RESUME_LATE_S && !viewerJustActedOn(media, 3000)) {
+        debug('resume: the player went back to the start; resuming again');
+        media.currentTime = at;
+      }
+    }, 1500);
+  }
+
+  function resumeTo(media, st, key, at) {
+    debug(`resume: picking up at ${S.formatTime(at)}`, media);
+    st.posSavedT = at;
+    st.posPastStart = true;
+    media.currentTime = at;
+    overlay.notify(media, `Resumed at ${S.formatTime(at)}`, 'Start over', () => {
+      media.currentTime = 0;
+      st.posPastStart = false;
+      st.posSavedT = null;
+      storeLocal('remove', key);
+      debug('resume: starting over');
+    });
+  }
+
+  function savePosition(media, st, now) {
+    const key = st.posKey;
+    if (!resumeHere || !key || media.seeking) return;
+    const wall = Date.now();
+    if (!now && wall - (st.posSavedAt || 0) < POSITION_SAVE_MS) return;
+    st.posSavedAt = wall;
+    const t = media.currentTime;
+    const d = media.duration;
+    if (t >= S.MIN_RESUME_TIME) st.posPastStart = true;
+    // Finished, or taken back to the start: forget it.
+    if (S.nearEnd(t, d) || (t < S.MIN_RESUME_TIME && st.posPastStart)) {
+      if (!st.posCleared) {
+        st.posCleared = true;
+        st.posSavedT = null;
+        storeLocal('remove', key);
+        debug('resume: forgot this video (finished or back at the start)');
+      }
+      return;
+    }
+    if (t < S.MIN_RESUME_TIME || (st.posSavedT != null && Math.abs(t - st.posSavedT) < 1)) return;
+    st.posSavedT = t;
+    st.posCleared = false;
+    storeLocal('set', { [key]: { t: Math.round(t), at: wall } });
+  }
+
+  // Closing or reloading the page, or switching tabs: save every video's place now.
+  const saveAll = () => {
+    if (!resumeHere) return;
+    for (const m of liveMedia()) savePosition(m, stateOf(m), true);
+  };
+  window.addEventListener('pagehide', saveAll, true);
+  document.addEventListener('visibilitychange', () => document.hidden && saveAll(), true);
+
   // ------------------------------------------------------- block autoplay
 
   // "Block autoplay": a video that starts without the viewer pressing play
@@ -1044,12 +1144,18 @@
     const FADE_MS = 180;
     const HIDE_DELAY_MS = 250;
     const FLASH_MS = 1200;
+    const NOTE_MS = 6000; // how long a notice ("Resumed at 12:34") stays up
     const FLOAT_H = 32; // pill height when floating over a video
     let host = null;
     let pill = null;
     let label = null;
     let backBtn = null;
     let aheadBtn = null;
+    let note = null;
+    let noteText = null;
+    let noteBtn = null;
+    let noteAction = null;
+    let noteTimer = 0;
     let current = null; // video the pill is attached to
     let hovered = null; // video under the pointer
     let overPill = false;
@@ -1109,6 +1215,20 @@
           .skip svg { width: calc(var(--qs-h) * .7); height: calc(var(--qs-h) * .7); overflow: visible; }
           .skip text { font-weight: 700; font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; fill: currentColor; }
           .pill.noskip .skip { display: none; }
+          /* A short notice at the end of the pill, with one action. */
+          .note {
+            display: none; align-items: center; gap: calc(var(--qs-h) * .2);
+            margin-left: calc(var(--qs-h) * .1); padding-left: calc(var(--qs-h) * .25);
+            border-left: 1px solid rgba(255, 255, 255, .35);
+            font-size: calc(var(--qs-h) * .36); white-space: nowrap;
+          }
+          .pill.noting .note { display: inline-flex; }
+          .note button {
+            width: auto; height: auto; border-radius: calc(var(--qs-h) * .2);
+            padding: calc(var(--qs-h) * .08) calc(var(--qs-h) * .2);
+            font: 600 calc(var(--qs-h) * .34)/1 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+            text-decoration: underline; text-underline-offset: 2px;
+          }
         </style>
         <div class="pill" role="group" aria-label="Playback speed">
           <button type="button" class="skip back"></button>
@@ -1116,11 +1236,20 @@
           <span class="speed" aria-live="polite"></span>
           <button type="button" class="plus" aria-label="Faster" title="Faster">+</button>
           <button type="button" class="skip ahead"></button>
+          <span class="note" role="status"><span class="note-text"></span><button type="button" class="note-btn"></button></span>
         </div>`;
       pill = root.querySelector('.pill');
       label = root.querySelector('.speed');
       backBtn = root.querySelector('.back');
       aheadBtn = root.querySelector('.ahead');
+      note = root.querySelector('.note');
+      noteText = root.querySelector('.note-text');
+      noteBtn = root.querySelector('.note-btn');
+      noteBtn.addEventListener('click', () => {
+        const action = noteAction;
+        endNote();
+        if (action) action();
+      });
       root.querySelector('.minus').addEventListener('click', () => current && adjust('down', current));
       root.querySelector('.plus').addEventListener('click', () => current && adjust('up', current));
       backBtn.addEventListener('click', () => current && skip(-1, current));
@@ -1435,6 +1564,7 @@
       if (current !== video) {
         current = video;
         setLabel(video);
+        endNote(); // a notice belongs to the video it was about
       }
       if (!visible) {
         visible = true;
@@ -1464,6 +1594,12 @@
       else hideTimer = setTimeout(go, HIDE_DELAY_MS);
     }
 
+    function endNote() {
+      clearTimeout(noteTimer);
+      noteAction = null;
+      if (pill) pill.classList.remove('noting');
+    }
+
     function enabledHere() {
       return ready && active && overlayMode !== 'off';
     }
@@ -1490,6 +1626,20 @@
         if (!(media instanceof HTMLVideoElement)) return;
         flashUntil = performance.now() + FLASH_MS;
         show(media);
+        if (hovered !== media) hide();
+      },
+      /** Show `text` and an `actionText` button on the pill for a few seconds, over `media`. */
+      notify(media, text, actionText, action) {
+        if (!(media instanceof HTMLVideoElement) || !enabledHere()) return;
+        show(media);
+        if (current !== media) return;
+        noteText.textContent = text;
+        noteBtn.textContent = actionText;
+        noteAction = action;
+        pill.classList.add('noting');
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(endNote, NOTE_MS);
+        flashUntil = performance.now() + NOTE_MS;
         if (hovered !== media) hide();
       },
       refresh(media) {
@@ -1621,6 +1771,7 @@
     pillPos = S.pillPosition(settings, pageHost);
     const wasUnmuting = unmuteHere;
     unmuteHere = active && S.unmuteOn(settings, pageHost);
+    resumeHere = active && !incognito && settings.rememberPosition;
     const wasMuting = muteHere;
     muteHere = active && !unmuteHere && S.siteListed(settings, 'muteSites', pageHost);
     noReplayHere = active && S.noReplayOn(settings, pageHost);
@@ -1644,6 +1795,11 @@
         else st.viewerPlayed = true;
       }
       if (muteHere && !wasMuting) forceMute(media, st); // switched on: mute what's playing now
+      if (resumeHere && st.posKey === undefined && media.readyState >= 1) {
+        // Already loaded when the settings arrived (or switched on just now):
+        // remember it from here on, and resume it if it's barely begun.
+        tryResume(media, st);
+      }
       if (prevTarget !== target) {
         // A new site speed (from the popup or settings) applies to every
         // video on the page, including ones given a speed in the player.

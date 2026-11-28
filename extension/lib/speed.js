@@ -24,6 +24,7 @@
     skipBack: 15, // seconds
     skipAhead: 30, // seconds
     liveNormal: true, // play live streams at 1x, whatever the site's speed
+    rememberPosition: false, // pick videos up where they were left, for 24 hours
     siteRules: Object.freeze({}), // { "youtube.com": 2, "example.org": "off" }
     siteOverlay: Object.freeze({}), // per-site overlay mode, overriding the above: { "reddit.com": "near" }
     sitePosition: Object.freeze({}), // per-site pill position, overriding overlayPosition: { "x.com": "bl" }
@@ -178,6 +179,7 @@
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),
       skipAhead: skip(s.skipAhead, DEFAULTS.skipAhead),
       liveNormal: bool('liveNormal'),
+      rememberPosition: bool('rememberPosition'),
       siteRules: rules,
       siteOverlay,
       sitePosition,
@@ -365,6 +367,87 @@
       `<text x="12" y="12.9" text-anchor="middle" dominant-baseline="central" font-size="${size}">${n}</text></svg>`;
   }
 
+  // ------------------------------------------------ remembered positions
+
+  // "Remember where you left off": per video, kept in storage.local (this
+  // computer only) under "pos:<page>|<length in seconds>".
+  const POSITION_PREFIX = 'pos:';
+  const POSITION_TTL_MS = 24 * 60 * 60 * 1000;
+  const MAX_POSITIONS = 300;
+  const MIN_RESUME_DURATION = 120; // shorter clips (feed videos) aren't remembered
+  const MIN_RESUME_TIME = 10; // nor the first few seconds
+  // Query parameters that don't change which video a page shows.
+  const NOISE_PARAMS = /^(utm_.*|fbclid|gclid|dclid|msclkid|igshid|igsh|si|feature|ref|ref_src|ref_url|source|t|start|time_continue|pp|ab_channel|list|index|autoplay|mute|muted)$/i;
+
+  /** The storage key for a video `duration` seconds long on page `href`, or null. */
+  function positionKey(href, duration) {
+    if (!(duration >= MIN_RESUME_DURATION) || !Number.isFinite(duration) || isLiveDuration(duration)) return null;
+    let u;
+    try {
+      u = new URL(href);
+    } catch (_) {
+      return null;
+    }
+    if (!/^https?:$/.test(u.protocol)) return null;
+    const host = normalizeHost(u.hostname) || u.hostname;
+    let page;
+    const v = u.searchParams.get('v');
+    if (/(^|\.)youtube\.com$/.test(host) && v) page = `youtube/${v}`;
+    else if (host === 'youtu.be') page = `youtube/${u.pathname.slice(1)}`;
+    else {
+      const params = [...u.searchParams].filter(([k]) => !NOISE_PARAMS.test(k)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+      const q = new URLSearchParams(params).toString();
+      page = host + u.pathname.replace(/\/+$/, '') + (q ? `?${q}` : '');
+    }
+    return `${POSITION_PREFIX}${page}|${Math.round(duration)}`;
+  }
+
+  /** Whether position `t` is at the end of a video `duration` long (95% in, or the last 30 s). */
+  function nearEnd(t, duration) {
+    return t >= duration * 0.95 || duration - t <= 30;
+  }
+
+  /** Where to pick up a saved `entry` ({ t, at }), or null when it's too old, too early or at the end. */
+  function resumePoint(entry, now, duration) {
+    if (!entry || typeof entry.t !== 'number' || typeof entry.at !== 'number') return null;
+    if (now - entry.at > POSITION_TTL_MS || entry.at > now + 60000) return null;
+    if (entry.t < MIN_RESUME_TIME || nearEnd(entry.t, duration)) return null;
+    return entry.t;
+  }
+
+  /** Whether the page address asks for a start time of its own (?t=90, #t=1m30s, &start=). */
+  function linkHasTime(href) {
+    try {
+      const u = new URL(href);
+      return ['t', 'start', 'time_continue'].some((k) => u.searchParams.has(k)) || /(^#|&)t=/.test(u.hash);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /** 754 -> "12:34", 3754 -> "1:02:34". */
+  function formatTime(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const sec = String(total % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+  }
+
+  /** Keys of saved positions to drop: expired ones, then the oldest beyond MAX_POSITIONS. */
+  function stalePositions(all, now) {
+    const kept = [];
+    const drop = [];
+    for (const [key, entry] of Object.entries(all || {})) {
+      if (!key.startsWith(POSITION_PREFIX)) continue;
+      if (!entry || typeof entry.at !== 'number' || now - entry.at > POSITION_TTL_MS) drop.push(key);
+      else kept.push([key, entry.at]);
+    }
+    kept.sort((a, b) => b[1] - a[1]);
+    for (const [key] of kept.slice(MAX_POSITIONS)) drop.push(key);
+    return drop;
+  }
+
   const api = {
     MIN_SPEED,
     MAX_SPEED,
@@ -399,6 +482,16 @@
     parseBackup,
     makeBackup,
     skipIcon,
+    POSITION_PREFIX,
+    POSITION_TTL_MS,
+    MAX_POSITIONS,
+    MIN_RESUME_TIME,
+    positionKey,
+    nearEnd,
+    resumePoint,
+    linkHasTime,
+    formatTime,
+    stalePositions,
   };
 
   root.SpeedrunnerSpeed = api;

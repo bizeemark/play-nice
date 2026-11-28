@@ -484,7 +484,7 @@
 
   // ------------------------------------------------------------ behavior
 
-  const TOGGLES = ['enabled', 'respectManual', 'includeAudio', 'liveNormal', 'skipButtons'];
+  const TOGGLES = ['enabled', 'respectManual', 'includeAudio', 'liveNormal', 'rememberPosition', 'skipButtons'];
   const NUMBERS = ['minDuration', 'step', 'skipBack', 'skipAhead'];
   for (const id of TOGGLES) {
     $(id).addEventListener('change', (e) => {
