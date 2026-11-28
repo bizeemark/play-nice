@@ -165,7 +165,6 @@
     for (const r of document.querySelectorAll('input[name="power"]')) r.checked = r.value === power;
     document.querySelector('input[name="power"][value="site"]').disabled = !host;
     $('main').classList.toggle('disabled', !settings.enabled);
-    $('overlay').checked = settings.overlay;
 
     $('site').hidden = !host;
     $('unavailable').hidden = !!host;
@@ -211,8 +210,6 @@
     }
     $('default-out').textContent = S.formatSpeed(settings.defaultSpeed);
 
-    // Offer to keep whatever speed the video is playing at (set with the
-    // overlay, a shortcut or the site's own menu) as this site's speed.
     // Skip buttons, labelled with the current skip lengths.
     $('skips').hidden = !host || excluded;
     $('skip-back').innerHTML = S.skipIcon(-1, settings.skipBack) + `<span>Back ${settings.skipBack}s</span>`;
@@ -222,14 +219,6 @@
 
     const liveNote = !!host && !excluded && settings.enabled && playingLive;
     $('live-note').hidden = !liveNote;
-
-    const showSave = !!host && !excluded && settings.enabled && !playingLive && playingRate != null &&
-      (!own || Math.abs(playingRate - speed) > 0.001);
-    $('playing').hidden = !showSave;
-    if (showSave) {
-      $('playing-rate').textContent = S.formatSpeed(playingRate);
-      $('save-playing').textContent = `Save for ${saveKey()}`;
-    }
     // The first time, size it straight away (it's hidden until then); later, after Chrome catches up.
     if (document.documentElement.classList.contains('fitting')) fit();
     else scheduleFit();
@@ -262,19 +251,11 @@
       save(true);
     });
   }
-  $('overlay').addEventListener('change', (e) => {
-    settings.overlay = e.target.checked;
-    save(true);
-  });
 
   $('speed').addEventListener('input', (e) => setSiteSpeed(e.target.value, false));
   $('speed').addEventListener('change', (e) => setSiteSpeed(e.target.value, true));
   $('site-up').addEventListener('click', () => setSiteSpeed(S.stepSpeed(siteSpeed(), 1, settings.step), true));
   $('site-down').addEventListener('click', () => setSiteSpeed(S.stepSpeed(siteSpeed(), -1, settings.step), true));
-
-  $('save-playing').addEventListener('click', () => {
-    if (playingRate != null) setSiteSpeed(playingRate, true);
-  });
 
   $('site-reset').addEventListener('click', () => {
     const rules = { ...settings.siteRules };
@@ -368,7 +349,7 @@
   // display scaling) above 100% the popup's contents outgrow that and it
   // scrolls, so scale everything down until it fits.
   window.addEventListener('resize', scheduleFit);
-  // Keep "This video is playing at" current while the popup is open.
+  // Keep the live-stream note current while the popup is open.
   if (host) {
     setInterval(async () => {
       const st = await pageStatus();

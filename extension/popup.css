@@ -61,18 +61,6 @@ label.row { cursor: pointer; }
 
 .unavailable { margin: 0 0 4px; }
 
-.playing {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 10px 0 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--accent-soft);
-  font-size: 13px;
-}
-.playing .btn { padding: 4px 10px; font-size: 12px; white-space: nowrap; }
 
 .skips { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
 .skip-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 13px; }
