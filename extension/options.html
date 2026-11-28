@@ -148,6 +148,27 @@
     </section>
 
     <section class="card">
+      <h2>Theater view and live chat</h2>
+      <p class="muted">On these sites Speedrunner presses the player’s own buttons when a video page opens, once per page, so you can switch back. It knows YouTube and Rumble, and players with a “Theater mode” or “Hide/Close/Collapse chat” button.</p>
+      <h3>Theater view</h3>
+      <form id="add-theater" class="add-rule" autocomplete="off">
+        <input type="text" id="theater-host" placeholder="youtube.com or a link" aria-label="Site to open in theater view" required>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="theater-error" role="alert"></p>
+      <ul class="excluded" id="theater-list"></ul>
+      <p class="muted empty" id="theater-empty">No sites yet.</p>
+      <h3>Hide live chat</h3>
+      <form id="add-hidechat" class="add-rule" autocomplete="off">
+        <input type="text" id="hidechat-host" placeholder="rumble.com or a link" aria-label="Site to hide live chat on" required>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="hidechat-error" role="alert"></p>
+      <ul class="excluded" id="hidechat-list"></ul>
+      <p class="muted empty" id="hidechat-empty">No sites yet.</p>
+    </section>
+
+    <section class="card">
       <div class="card-head">
         <h2>Stop replays</h2>
         <label class="switch" title="Stop replays on every site">

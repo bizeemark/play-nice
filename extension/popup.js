@@ -157,6 +157,10 @@
       $('site-unmute').checked = S.unmuteOn(settings, host);
       $('site-autoplay-row').hidden = excluded;
       $('site-autoplay').checked = S.autoplayOn(settings, host);
+      $('site-theater-row').hidden = excluded;
+      $('site-theater').checked = S.siteListed(settings, 'theaterSites', host);
+      $('site-hidechat-row').hidden = excluded;
+      $('site-hidechat').checked = S.siteListed(settings, 'hideChatSites', host);
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
       $('site-overlay-default').textContent = `Default (${MODE_NAMES[S.defaultOverlayMode(settings)]})`;
@@ -261,7 +265,12 @@
   });
 
   // "Unmute videos here" and "Autoplay videos here": { host: true } lists.
-  for (const [id, field] of [['site-unmute', 'unmuteSites'], ['site-autoplay', 'autoplaySites']]) {
+  for (const [id, field] of [
+    ['site-unmute', 'unmuteSites'],
+    ['site-autoplay', 'autoplaySites'],
+    ['site-theater', 'theaterSites'],
+    ['site-hidechat', 'hideChatSites'],
+  ]) {
     $(id).addEventListener('change', (e) => {
       const map = { ...settings[field] };
       const key = S.matchRule(map, host);

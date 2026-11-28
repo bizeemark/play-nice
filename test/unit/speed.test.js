@@ -236,3 +236,12 @@ test('autoplay sites: per site, covering subdomains', () => {
   assert.equal(S.autoplayOn(s, 'x.com'), false);
   assert.deepEqual(s.unmuteSites, { 'x.com': true });
 });
+
+test('theater and hide-chat site lists', () => {
+  const s = S.normalizeSettings({ theaterSites: { 'www.youtube.com': true }, hideChatSites: ['rumble.com'] });
+  assert.deepEqual(s.theaterSites, { 'youtube.com': true });
+  assert.deepEqual(s.hideChatSites, { 'rumble.com': true });
+  assert.equal(S.siteListed(s, 'theaterSites', 'm.youtube.com'), true);
+  assert.equal(S.siteListed(s, 'hideChatSites', 'youtube.com'), false);
+  assert.deepEqual(S.normalizeSettings(null).theaterSites, {});
+});

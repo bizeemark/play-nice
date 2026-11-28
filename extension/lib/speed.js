@@ -29,6 +29,8 @@
     sitePosition: Object.freeze({}), // per-site pill position, overriding overlayPosition: { "x.com": "bl" }
     unmuteSites: Object.freeze({}), // sites whose videos start with sound: { "x.com": true }
     autoplaySites: Object.freeze({}), // sites whose videos play when they're on screen: { "facebook.com": true }
+    theaterSites: Object.freeze({}), // sites switched to theater view on each video page: { "youtube.com": true }
+    hideChatSites: Object.freeze({}), // sites whose live chat is closed on each video page: { "rumble.com": true }
     noReplayAll: false, // stop videos replaying when they finish, on every site
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
   });
@@ -138,6 +140,8 @@
     };
     const unmuteSites = siteSet(s.unmuteSites);
     const autoplaySites = siteSet(s.autoplaySites);
+    const theaterSites = siteSet(s.theaterSites);
+    const hideChatSites = siteSet(s.hideChatSites);
     const noReplaySites = {};
     if (s.noReplaySites && typeof s.noReplaySites === 'object') {
       for (const [host, on] of Object.entries(s.noReplaySites)) {
@@ -175,6 +179,8 @@
       sitePosition,
       unmuteSites,
       autoplaySites,
+      theaterSites,
+      hideChatSites,
       noReplayAll: bool('noReplayAll'),
       noReplaySites,
     };
@@ -263,6 +269,11 @@
   function pillPosition(settings, hostname) {
     const key = matchRule(settings && settings.sitePosition, hostname);
     return key ? settings.sitePosition[key] : (settings && settings.overlayPosition) || DEFAULTS.overlayPosition;
+  }
+
+  /** Whether `hostname` is in one of the { host: true } site lists (subdomains included). */
+  function siteListed(settings, field, hostname) {
+    return !!matchRule(settings && settings[field], hostname);
   }
 
   /** Whether videos on `hostname` should start playing when they're on screen. */
@@ -375,6 +386,7 @@
     unmuteOn,
     noReplayOn,
     autoplayOn,
+    siteListed,
     MAX_SKIP,
     skipTime,
     isLiveDuration,

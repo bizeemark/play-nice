@@ -730,9 +730,17 @@
     // Before the viewer has clicked anything, Chrome won't play sound: start
     // muted rather than have play() refused ("Unmute videos" adds the sound later).
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive && !media.muted) media.muted = true;
-    const button = playerControl(media, (label) => label.split(' | ').some((part) => PLAY_LABEL.test(part.trim())), 'play');
-    debug('autoplay:', button ? `clicking the player’s own control (${describe(button)})` : 'calling play()', media);
+    const button =
+      playerControl(media, (label) => label.split(' | ').some((part) => PLAY_LABEL.test(part.trim())), 'play') ||
+      centerPlayOverlay(media);
+    // A video the site hasn't loaded yet (Rumble loads it when its own Play is
+    // pressed) can't be started with play(): the site's controls would show it
+    // playing while nothing does. Only the site's own Play control will do.
+    const unloaded = !hasSource(media);
+    debug('autoplay:', button ? `clicking the player’s own control (${describe(button) || button.className})`
+      : unloaded ? 'not loaded yet and no Play control found; leaving it' : 'calling play()', media);
     if (button) button.click();
+    if (unloaded) return;
     setTimeout(() => {
       if (!media.paused || !media.isConnected) return;
       media.play().catch((err) => {
@@ -744,6 +752,33 @@
         }
       });
     }, button ? 300 : 0);
+  }
+
+  /** Whether the video has something to play yet (a src, a <source>, or a stream attached). */
+  function hasSource(media) {
+    return !!(media.currentSrc || media.src || media.srcObject || media.querySelector('source[src]')) &&
+      media.networkState !== HTMLMediaElement.NETWORK_NO_SOURCE;
+  }
+
+  /**
+   * A big play button over the middle of the video that has no label, known
+   * by its class name instead ("bigPlayUI" on Rumble, "vjs-big-play-button"
+   * on video.js players): not "player", "playlist", "playback" or "pause".
+   */
+  const PLAY_CLASS = /play(?!er|list|back|ing)/i;
+  function centerPlayOverlay(media) {
+    const r = overlay.boxOf(media);
+    if (r.width <= 0 || r.height <= 0) return null;
+    const hits = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    for (const hit of hits) {
+      if (hit === media || hit === overlay.host) break; // reached the video: nothing over it
+      for (let el = hit, i = 0; el && i < 4; el = el.parentElement, i++) {
+        if (!(el instanceof HTMLElement) || el === media) continue;
+        const cls = typeof el.className === 'string' ? el.className : '';
+        if (PLAY_CLASS.test(cls) && !/pause/i.test(cls) && isShown(el)) return el;
+      }
+    }
+    return null;
   }
 
   function checkAutoplay() {
@@ -790,6 +825,102 @@
     },
     { capture: true, passive: true }
   );
+
+  // ------------------------------------------------- theater view and chat
+
+  // Per-site page tweaks, done once on each video page (the top frame only):
+  // switch the player to theater view and close the live chat, by pressing
+  // the site's own buttons. Once done for a page, Speedrunner leaves them
+  // alone, so you can switch back. Sites like YouTube change pages without
+  // reloading; a new address counts as a new page.
+  const TWEAK_TRIES_MS = 20000; // keep looking this long while the page builds its controls
+  const THEATER_LABEL = /\btheat(?:er|re)\b|\bcinema mode\b/i;
+  const THEATER_ON_LABEL = /\b(exit|leave|close)\b.*\btheat|\bdefault view\b/i; // says theater is already on
+  const HIDE_CHAT_LABEL = /^\s*(hide|close|collapse)( live)? chat\b/i;
+  let theaterHere = false;
+  let hideChatHere = false;
+  const tweaks = { url: '', since: 0, theater: false, chat: false };
+
+  /** Buttons anywhere on the page, with what they say (labels and visible text). */
+  function pageControls(selector = 'button, [role="button"], [title]') {
+    return [...document.querySelectorAll(selector)]
+      .filter((el) => el.getBoundingClientRect().width > 0 || el.hasAttribute('title'))
+      .map((el) => ({ el, label: `${describe(el)} | ${(el.textContent || '').trim().slice(0, 40)}` }));
+  }
+
+  /** Returns true once theater view is on (or there's nothing to do). */
+  function applyTheater() {
+    // YouTube marks theater view on <ytd-watch-flexy theater>.
+    const flexy = document.querySelector('ytd-watch-flexy');
+    if (flexy) {
+      if (flexy.hasAttribute('theater') || flexy.hasAttribute('fullscreen')) return true;
+      const size = document.querySelector('.ytp-size-button');
+      if (!size) return false;
+      debug('theater: pressing YouTube’s theater button');
+      size.click();
+      return true;
+    }
+    const controls = pageControls().filter((c) => THEATER_LABEL.test(c.label));
+    if (!controls.length) return false;
+    if (controls.some((c) => THEATER_ON_LABEL.test(c.label))) return true; // already on
+    const c = controls[0];
+    // A plain "toggle" that doesn't say which way it's set (Rumble): skip it
+    // when the video is already about as wide as the window.
+    if (/\btoggle\b/i.test(c.label)) {
+      const v = [...document.querySelectorAll('video')].map((m) => m.getBoundingClientRect()).sort((a, b) => b.width - a.width)[0];
+      if (v && v.width >= window.innerWidth * 0.85) return true;
+    }
+    debug('theater: pressing', c.label.trim(), c.el);
+    c.el.click();
+    return true;
+  }
+
+  /** Returns true once the live chat is closed (false while there may be one still to come). */
+  function applyHideChat() {
+    // YouTube: chat open while <ytd-watch-flexy live-chat-present-and-expanded>.
+    const flexy = document.querySelector('ytd-watch-flexy');
+    if (flexy) {
+      if (!flexy.hasAttribute('live-chat-present-and-expanded')) return false;
+      const btn = document.querySelector('ytd-live-chat-frame #show-hide-button button, ytd-live-chat-frame #show-hide-button [role="button"]');
+      if (!btn) return false;
+      debug('chat: pressing YouTube’s Hide chat');
+      btn.click();
+      return true;
+    }
+    // Rumble: the ⇥ button beside "Live Chat"; collapsed chat gets class "collapsed".
+    const aside = document.querySelector('.media-page-chat-aside-chat');
+    const toggle = document.querySelector('.media-page-chat-container-toggle-btn');
+    if (aside && toggle) {
+      if (aside.classList.contains('collapsed')) return true;
+      debug('chat: collapsing Rumble’s live chat');
+      toggle.click();
+      // Pressed before Rumble's own script was ready: try again next time round.
+      return aside.classList.contains('collapsed');
+    }
+    // Others (Twitch and the like): "Collapse chat", "Hide chat", "Close chat".
+    const c = pageControls('button, [role="button"]').find((x) => x.label.split(' | ').some((part) => HIDE_CHAT_LABEL.test(part)));
+    if (!c) return false;
+    debug('chat: pressing', c.label.trim(), c.el);
+    c.el.click();
+    return true;
+  }
+
+  function checkTweaks() {
+    if (window !== window.top || !ready || (!theaterHere && !hideChatHere)) return;
+    if (tweaks.url !== location.href) {
+      tweaks.url = location.href; // a new page: do each once more
+      tweaks.since = performance.now();
+      tweaks.theater = tweaks.chat = false;
+    }
+    if (performance.now() - tweaks.since > TWEAK_TRIES_MS) return;
+    // Only on pages with a video, once the player is there.
+    if (!liveMedia().some((m) => m instanceof HTMLVideoElement)) return;
+    try {
+      if (theaterHere && !tweaks.theater) tweaks.theater = applyTheater();
+      if (hideChatHere && !tweaks.chat) tweaks.chat = applyHideChat();
+    } catch (_) { /* never break the page */ }
+  }
+  setInterval(checkTweaks, 1000);
 
   // ------------------------------------------------------------- skipping
 
@@ -1422,6 +1553,8 @@
     unmuteHere = active && S.unmuteOn(settings, pageHost);
     noReplayHere = active && S.noReplayOn(settings, pageHost);
     autoplayHere = active && S.autoplayOn(settings, pageHost);
+    theaterHere = active && S.siteListed(settings, 'theaterSites', pageHost);
+    hideChatHere = active && S.siteListed(settings, 'hideChatSites', pageHost);
     // Tells shadow-hook.js (page world) to ignore the site's own re-mutes.
     try {
       document.documentElement.toggleAttribute('data-speedrunner-unmute', unmuteHere);

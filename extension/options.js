@@ -404,6 +404,8 @@
   }
   const renderUnmute = siteList('unmuteSites', 'unmute', 'x.com');
   const renderAutoplay = siteList('autoplaySites', 'autoplay', 'facebook.com');
+  const renderTheater = siteList('theaterSites', 'theater', 'youtube.com');
+  const renderHideChat = siteList('hideChatSites', 'hidechat', 'rumble.com');
 
   // -------------------------------------------------------- stop replays
 
@@ -623,6 +625,8 @@
     renderSiteOverlays();
     renderUnmute();
     renderAutoplay();
+    renderTheater();
+    renderHideChat();
     renderReplay();
     renderRules();
     renderExcluded();
