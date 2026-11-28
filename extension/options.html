@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quickstep settings</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand"><img src="icons/icon48.png" alt="">Quickstep</div>
+      <p class="muted">Every HTML5 video starts at your speed. Change it in the player or with a shortcut and Quickstep leaves that video alone.</p>
+    </header>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Default speed</h2>
+        <label class="switch" title="Turn Quickstep on or off everywhere">
+          <input type="checkbox" id="enabled" aria-label="Quickstep on"><span></span>
+        </label>
+      </div>
+      <div class="speed-row">
+        <input type="range" id="speed-range" min="0.25" max="4" step="0.05" aria-label="Default speed">
+        <input type="number" id="speed-num" min="0.1" max="16" step="0.05" aria-label="Default speed (exact)">
+        <span class="unit">×</span>
+      </div>
+      <div class="chips" id="presets"></div>
+    </section>
+
+    <section class="card">
+      <h2>Site speeds</h2>
+      <p class="muted">A site speed also covers its subdomains: <code>youtube.com</code> includes <code>m.youtube.com</code>.</p>
+      <form id="add-rule" class="add-rule" autocomplete="off">
+        <input type="text" id="rule-host" placeholder="example.com or a link" aria-label="Site" required>
+        <select id="rule-mode" aria-label="Rule">
+          <option value="speed">plays at</option>
+          <option value="off">is left alone</option>
+        </select>
+        <input type="number" id="rule-speed" min="0.1" max="16" step="0.05" value="1" aria-label="Speed for this site">
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="rule-error" role="alert"></p>
+      <table class="rules" id="rules">
+        <thead><tr><th>Site</th><th>Speed</th><th><span class="sr">Remove</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted empty" id="rules-empty">No site speeds yet. You can also add one from the toolbar popup.</p>
+    </section>
+
+    <section class="card">
+      <h2>Behavior</h2>
+      <label class="row">
+        <span><strong>Respect speeds I pick in the player</strong><br>
+          <span class="muted">If you change a video’s speed yourself, Quickstep stops resetting it until the next video.</span></span>
+        <span class="switch"><input type="checkbox" id="respectManual"><span></span></span>
+      </label>
+      <label class="row">
+        <span><strong>Also speed up audio players</strong><br>
+          <span class="muted">Podcasts and other <code>&lt;audio&gt;</code> elements get the same speed.</span></span>
+        <span class="switch"><input type="checkbox" id="includeAudio"><span></span></span>
+      </label>
+      <label class="row">
+        <span><strong>Show the speed on screen</strong><br>
+          <span class="muted">A small label on the video when a shortcut changes its speed.</span></span>
+        <span class="switch"><input type="checkbox" id="showToast"><span></span></span>
+      </label>
+      <label class="row">
+        <span><strong>Skip short clips</strong><br>
+          <span class="muted">Leave videos shorter than this at normal speed, such as previews and looping clips. 0 speeds up everything.</span></span>
+        <span class="inline"><input type="number" id="minDuration" min="0" max="36000" step="1"> s</span>
+      </label>
+      <label class="row">
+        <span><strong>Shortcut step</strong><br>
+          <span class="muted">How much each speed-up or slow-down shortcut changes the speed.</span></span>
+        <span class="inline"><input type="number" id="step" min="0.05" max="4" step="0.05"> ×</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Keyboard shortcuts</h2>
+        <button type="button" class="btn" id="edit-shortcuts">Change shortcuts</button>
+      </div>
+      <ul class="shortcuts" id="shortcuts"></ul>
+    </section>
+
+    <footer>
+      <span class="muted" id="saved" aria-live="polite"></span>
+      <button type="button" class="btn" id="reset">Reset all settings</button>
+    </footer>
+  </div>
+
+  <script src="lib/speed.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

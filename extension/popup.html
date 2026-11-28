@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quickstep</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icons/icon32.png" alt="">Quickstep</div>
+    <label class="switch" title="Turn Quickstep on or off everywhere">
+      <input type="checkbox" id="enabled" aria-label="Quickstep on">
+      <span></span>
+    </label>
+  </header>
+
+  <main id="main">
+    <div class="scope" role="radiogroup" aria-label="Which speed to edit">
+      <button type="button" role="radio" id="scope-all" aria-checked="true">All sites</button>
+      <button type="button" role="radio" id="scope-site" aria-checked="false">This site</button>
+    </div>
+    <p class="scope-note muted" id="scope-note"></p>
+
+    <section id="speed-editor">
+      <div class="readout">
+        <output id="speed-out" for="speed">1.5×</output>
+      </div>
+      <input type="range" id="speed" min="0.25" max="4" step="0.05" aria-label="Default speed">
+      <div class="chips" id="presets"></div>
+    </section>
+
+    <label class="row" id="site-off-row">
+      <span>Leave videos on this site alone</span>
+      <span class="switch"><input type="checkbox" id="site-off"><span></span></span>
+    </label>
+
+    <section class="now" id="now" hidden>
+      <div>
+        <div class="now-title">This page</div>
+        <div class="muted" id="now-detail"></div>
+      </div>
+      <div class="now-buttons">
+        <button type="button" class="btn" data-adjust="down" title="Slower">−</button>
+        <button type="button" class="btn" data-adjust="normal" title="Normal speed">1×</button>
+        <button type="button" class="btn" data-adjust="up" title="Faster">+</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button type="button" class="btn link" id="open-options">All settings</button>
+    <button type="button" class="btn link" id="open-shortcuts">Shortcuts</button>
+  </footer>
+
+  <script src="lib/speed.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
