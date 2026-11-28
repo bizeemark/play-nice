@@ -43,10 +43,11 @@
       </div>
       <label class="row slider-row">
         <span><strong>When to show it</strong><br>
-          <span class="muted">“Near the pill” keeps it out of sight until your pointer comes within a short distance of where it sits. On YouTube it always shows with the player’s controls.</span></span>
+          <span class="muted">“Near the pill” keeps it out of sight until your pointer comes within a short distance of where it sits. “Always” keeps it up on the main video on screen, wherever the pointer is. In YouTube’s control bar it shows with the player’s controls (or all the time, with “Always”).</span></span>
         <select id="overlayReveal" aria-label="When to show the overlay">
           <option value="near">Pointer near the pill</option>
           <option value="video">Pointer anywhere over the video</option>
+          <option value="always">Always</option>
         </select>
       </label>
       <label class="row">
@@ -165,6 +166,15 @@
       <p class="error" id="blockautoplay-error" role="alert"></p>
       <ul class="excluded" id="blockautoplay-list"></ul>
       <p class="muted empty" id="blockautoplay-empty">No sites yet.</p>
+      <h3>Block playing up-next videos</h3>
+      <p class="muted">Some players, like apnews.com’s, go straight on to the next video in their list when one finishes. On these sites that next video is paused as it starts, and plays when you press play. Ads in between still play.</p>
+      <form id="add-nonext" class="add-rule" autocomplete="off">
+        <input type="text" id="nonext-host" placeholder="apnews.com or a link" aria-label="Site to block up-next videos on" required>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="nonext-error" role="alert"></p>
+      <ul class="excluded" id="nonext-list"></ul>
+      <p class="muted empty" id="nonext-empty">No sites yet.</p>
     </section>
 
     <section class="card">
@@ -190,17 +200,17 @@
 
     <section class="card">
       <div class="card-head">
-        <h2>Stop replays</h2>
-        <label class="switch" title="Stop replays on every site">
-          <input type="checkbox" id="noReplayAll" aria-label="Stop replays on every site"><span></span>
+        <h2>Block looping videos</h2>
+        <label class="switch" title="Block looping videos on every site">
+          <input type="checkbox" id="noReplayAll" aria-label="Block looping videos on every site"><span></span>
         </label>
       </div>
-      <p class="muted">When a video finishes, it stays on its last frame instead of starting over, whether the video is set to loop or the site restarts it. Pressing play or replay yourself still works. The switch covers every site; the sites below are set differently, from the toolbar popup’s “Stop replays here” or here.</p>
+      <p class="muted">When a video finishes, it stays on its last frame instead of starting over, whether the video is set to loop or the site restarts it. Pressing play or replay yourself still works. The switch covers every site; the sites below are set differently, from the toolbar popup’s “Block looping videos” or here.</p>
       <form id="add-replay" class="add-rule" autocomplete="off">
         <input type="text" id="replay-host" placeholder="instagram.com or a link" aria-label="Site" required>
         <select id="replay-mode" aria-label="Replays on this site">
-          <option value="stop">Stop replays</option>
-          <option value="allow">Allow replays</option>
+          <option value="stop">Block looping</option>
+          <option value="allow">Allow looping</option>
         </select>
         <button class="btn primary" type="submit">Add</button>
       </form>

@@ -294,3 +294,11 @@ test('stale positions', () => {
   assert.deepEqual(S.stalePositions(many, now).sort(), [`pos:v${S.MAX_POSITIONS}|300`, `pos:v${S.MAX_POSITIONS + 1}|300`, `pos:v${S.MAX_POSITIONS + 2}|300`].sort());
   assert.equal(S.normalizeSettings({}).rememberPosition, false);
 });
+
+test('always overlay mode and stop auto-next sites', () => {
+  const s = S.normalizeSettings({ overlayReveal: 'always', siteOverlay: { 'apnews.com': 'always' }, noNextSites: { 'www.apnews.com': true } });
+  assert.equal(s.overlayReveal, 'always');
+  assert.equal(S.overlayMode(s, 'apnews.com'), 'always');
+  assert.equal(S.siteListed(s, 'noNextSites', 'apnews.com'), true);
+  assert.deepEqual(S.normalizeSettings(null).noNextSites, {});
+});

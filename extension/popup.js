@@ -96,17 +96,43 @@
    * stays the unscaled height, so measuring never means un-scaling first,
    * which would make Chrome resize the popup and set off another fit.
    */
+  let lockedWidth = 0;
+  // Never leave it hidden, whatever happens on the way.
+  setTimeout(() => document.documentElement.classList.remove('fitting'), 500);
   function fit() {
     const body = document.body;
-    const natural = body.offsetHeight;
+    const html = document.documentElement;
+    // Keep the window one width: scaling the body down would otherwise make
+    // it narrower, Chrome would resize the popup, and that would set off
+    // another fit (the popup visibly shaking as it opens).
+    if (!lockedWidth) {
+      lockedWidth = body.offsetWidth;
+      html.style.width = `${lockedWidth}px`;
+    }
     const current = Number(body.style.zoom) || 1;
-    if (natural * current > window.innerHeight + 1) maxHeight = Math.max(maxHeight, window.innerHeight);
-    let zoom = 1;
-    // A little to spare for rounding.
-    if (maxHeight && natural > maxHeight) zoom = Math.max(MIN_ZOOM, Math.floor(((maxHeight * 0.985) / natural) * 1000) / 1000);
-    if (Math.abs(zoom - current) > 0.004) body.style.zoom = zoom === 1 ? '' : String(zoom);
+    if (body.offsetHeight * current > window.innerHeight + 1) maxHeight = Math.max(maxHeight, window.innerHeight);
+    // Settle the scale and the layout width together, before anything is
+    // drawn: a scaled-down body is laid out wider so it still fills the
+    // window, which makes it a little shorter, which allows a little less
+    // scaling. A few rounds converge.
+    let zoom = current;
+    let natural = 0;
+    for (let i = 0; i < 5; i++) {
+      body.style.width = zoom === 1 ? '' : `${lockedWidth / zoom}px`;
+      natural = body.offsetHeight;
+      // A little to spare for rounding.
+      const next = maxHeight && natural * zoom > maxHeight * 0.985 - 1 || (maxHeight && zoom < 1)
+        ? Math.min(1, Math.max(MIN_ZOOM, Math.floor(((maxHeight * 0.985) / natural) * 1000) / 1000))
+        : 1;
+      if (Math.abs(next - zoom) < 0.004) break;
+      zoom = next;
+    }
+    body.style.width = zoom === 1 ? '' : `${lockedWidth / zoom}px`;
+    natural = body.offsetHeight;
+    if (Math.abs(zoom - current) > 0.0001 || (zoom === 1) !== !body.style.zoom) body.style.zoom = zoom === 1 ? '' : String(zoom);
     // Only when even the smallest size doesn't fit is a scrollbar any use.
-    document.documentElement.style.overflowY = natural * zoom > window.innerHeight + 1 && zoom === MIN_ZOOM ? 'auto' : '';
+    html.style.overflowY = natural * zoom > window.innerHeight + 1 && zoom === MIN_ZOOM ? 'auto' : '';
+    if (html.classList.contains('fitting')) requestAnimationFrame(() => html.classList.remove('fitting'));
   }
   function scheduleFit() {
     // Give Chrome a moment to resize the popup to its new contents first.
@@ -114,10 +140,10 @@
     fitTimer = setTimeout(fit, 50);
   }
 
-  const MODE_NAMES = { video: 'over video', near: 'near pill', off: 'hidden' };
+  const MODE_NAMES = { video: 'over video', near: 'near pill', always: 'always', off: 'hidden' };
   const overlayKey = () => S.matchRule(settings.siteOverlay, host); // existing per-site overlay choice
   const positionKey = () => S.matchRule(settings.sitePosition, host);
-  for (const pos of S.POSITIONS) {
+  for (const pos of S.SITE_POSITIONS) {
     const o = document.createElement('option');
     o.value = pos;
     o.textContent = S.POSITION_NAMES[pos];
@@ -134,7 +160,10 @@
     const own = typeof ruleValue() === 'number';
     const speed = siteSpeed();
 
-    $('enabled').checked = settings.enabled;
+    // Off (everywhere) / Disable this site / Enabled.
+    const power = !settings.enabled ? 'off' : host && excluded ? 'site' : 'on';
+    for (const r of document.querySelectorAll('input[name="power"]')) r.checked = r.value === power;
+    document.querySelector('input[name="power"][value="site"]').disabled = !host;
     $('main').classList.toggle('disabled', !settings.enabled);
     $('overlay').checked = settings.overlay;
 
@@ -144,7 +173,7 @@
     if (host) {
       $('site-name').textContent = ruleKey() || saveKey();
       let note;
-      if (excluded) note = 'Excluded: Speedrunner leaves videos here alone.';
+      if (excluded) note = 'Disabled on this site: Speedrunner leaves videos here alone. Choose Enabled above to turn it back on.';
       else if (own) note = 'This site’s own speed. Overlay + and − change it too.';
       else if (Math.abs(settings.defaultSpeed - 1) < 0.001) note = 'No speed saved: videos keep the site’s own speed. Pick one to save it.';
       else note = `Using your default (${S.formatSpeed(settings.defaultSpeed)}). Pick a speed to save one for this site.`;
@@ -153,9 +182,9 @@
       $('speed-editor').classList.toggle('off', excluded);
       $('speed').value = String(Math.min(4, Math.max(0.25, speed)));
       $('speed-out').textContent = S.formatSpeed(speed);
-      $('site-off').checked = excluded;
       $('site-overlay-row').hidden = excluded;
       document.querySelector('.selects').hidden = excluded;
+      $('toggles-head').hidden = excluded;
       $('site-sound-row').hidden = excluded;
       $('site-position-row').hidden = excluded || S.overlayMode(settings, host) === 'off';
       $('site-position-default').textContent = `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
@@ -164,6 +193,8 @@
       $('site-autoplay-row').hidden = excluded;
       checkRadio('autoplay', S.autoplayOn(settings, host) ? 'autoplay' : S.siteListed(settings, 'blockAutoplaySites', host) ? 'block' : '');
       $('site-theater-row').hidden = excluded;
+      $('site-nonext-row').hidden = excluded;
+      $('site-nonext').checked = S.siteListed(settings, 'noNextSites', host);
       $('site-theater').checked = S.siteListed(settings, 'theaterSites', host);
       $('site-hidechat-row').hidden = excluded;
       $('site-hidechat').checked = S.siteListed(settings, 'hideChatSites', host);
@@ -199,7 +230,9 @@
       $('playing-rate').textContent = S.formatSpeed(playingRate);
       $('save-playing').textContent = `Save for ${saveKey()}`;
     }
-    scheduleFit();
+    // The first time, size it straight away (it's hidden until then); later, after Chrome catches up.
+    if (document.documentElement.classList.contains('fitting')) fit();
+    else scheduleFit();
   }
 
 
@@ -214,11 +247,21 @@
   $('skip-back').addEventListener('click', () => sendSkip(-1));
   $('skip-ahead').addEventListener('click', () => sendSkip(1));
 
-  $('enabled').addEventListener('change', (e) => {
-    settings.enabled = e.target.checked;
-    render();
-    save(true);
-  });
+  for (const radio of document.querySelectorAll('input[name="power"]')) {
+    radio.addEventListener('change', () => {
+      if (radio.value === 'off') {
+        settings.enabled = false; // this site's own exclusion stays as it was
+      } else {
+        settings.enabled = true;
+        const rules = { ...settings.siteRules };
+        if (radio.value === 'site' && host) rules[saveKey()] = S.OFF;
+        else if (radio.value === 'on' && ruleValue() === S.OFF) delete rules[ruleKey()];
+        settings.siteRules = rules;
+      }
+      render();
+      save(true);
+    });
+  }
   $('overlay').addEventListener('change', (e) => {
     settings.overlay = e.target.checked;
     save(true);
@@ -292,6 +335,7 @@
 
   // The other per-site switches: { host: true } lists.
   for (const [id, field] of [
+    ['site-nonext', 'noNextSites'],
     ['site-theater', 'theaterSites'],
     ['site-hidechat', 'hideChatSites'],
   ]) {
@@ -305,15 +349,6 @@
       save(true);
     });
   }
-
-  $('site-off').addEventListener('change', (e) => {
-    const rules = { ...settings.siteRules };
-    if (e.target.checked) rules[saveKey()] = S.OFF;
-    else delete rules[ruleKey()];
-    settings.siteRules = rules;
-    render();
-    save(true);
-  });
 
   $('default-up').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, 1, settings.step)));
   $('default-down').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, -1, settings.step)));

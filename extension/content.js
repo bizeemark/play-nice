@@ -244,13 +244,14 @@
         st.durGrowths = 0;
         // A new video the site started straight away (its play can arrive
         // before this loadstart): it needs the viewer's go-ahead too.
-        if (!media.paused) blockAutoplay(media, st);
+        if (!media.paused && !stopNext(media)) blockAutoplay(media, st);
         forceMute(media, st);
         apply(media);
         overlay.refresh(media);
         break;
       case 'play':
         if (siteReplaying(media, st)) break;
+        if (stopNext(media)) break;
         if (blockAutoplay(media, st)) break;
         forceMute(media, st);
         checkLive(media);
@@ -259,6 +260,7 @@
         break;
       case 'ended':
         st.endedAt = performance.now();
+        noteEnded(media);
         savePosition(media, st, true);
         break;
       case 'pause':
@@ -671,11 +673,10 @@
    * A control of the site's own player sitting on or beside the video (in
    * the post or player around it) whose label `matches`.
    */
-  function playerControl(media, matches, what) {
+  /** The post or player around the video (stopping before the page's main column). */
+  function playerScope(media) {
     const vr = overlay.boxOf(media);
     const up = (n) => n.parentElement || (n.getRootNode && n.getRootNode().host) || null;
-    // Look in the post or player around the video (stopping before the
-    // page's main column), for a control sitting on or beside the video.
     let scope = null;
     const area = Math.max(1, vr.width * vr.height);
     for (let n = up(media), i = 0; n && i < 12; n = up(n), i++) {
@@ -684,10 +685,18 @@
       if (r.width * r.height > area * 4 || r.width > vr.width * 2 + 200) break;
       scope = n;
     }
+    return scope;
+  }
+
+  /** A control of the player around `media`, on or beside the video, whose label (and, with `withText`, its text) `matches`. */
+  function playerControl(media, matches, what, withText = false) {
+    const vr = overlay.boxOf(media);
+    const scope = playerScope(media);
     if (!scope) return null;
     const controls = [...scope.querySelectorAll('button, [role="button"]')].filter((el) => onVideo(el.getBoundingClientRect(), vr, 48));
     for (const el of controls) {
-      if (matches(describe(el))) return el;
+      const text = withText ? (el.textContent || '').trim().slice(0, 40) : '';
+      if (matches([describe(el), text].filter(Boolean).join(' | '))) return el;
     }
     if (DEBUG) debug(`${what}: no ${what} control recognised; controls near the video:`, controls.map(describe));
     return null;
@@ -714,7 +723,7 @@
 
   // -------------------------------------------------------------- replays
 
-  // With "Stop replays" on, a video that reaches the end stays there. The
+  // With "Block looping videos" (stop replays) on, a video that reaches the end stays there. The
   // browser's loop is switched off, and if the site itself starts the video
   // over (back to the start just after the end, or play() right after it
   // ended) without the viewer clicking on it or pressing a key, it's paused
@@ -853,6 +862,87 @@
   };
   window.addEventListener('pagehide', saveAll, true);
   document.addEventListener('visibilitychange', () => document.hidden && saveAll(), true);
+
+  // ------------------------------------------------------ stop auto-next
+
+  // "Block playing up-next videos" (stop auto-next): for players that go
+  // straight on to the next video in their list (AP's, YouTube's autoplay).
+  // When a video (not an ad) ends, the player's "up next" panel is closed if
+  // it shows one, and any video that starts by itself after that, on that
+  // player or another, is paused until the viewer starts something
+  // themselves. Ads in between still play. Replays of the same video are
+  // "Block looping videos".
+  const NEXT_WINDOW_MS = 10 * 60 * 1000; // until the viewer starts something themselves (or 10 minutes)
+  const MIN_CONTENT_S = 31; // shorter videos that end are probably ads
+  const AD_CLASS = /(^|[-_\s])(ad|ads|ima|googima|imasdk|vast|vpaid|preroll|midroll|postroll|sell|advert\w*)([-_\s]|$)/i;
+  // An "up next" panel the player shows when a video ends (JW Player's "More
+  // Videos", "Up next" countdowns), and the button that dismisses it.
+  const UP_NEXT_TEXT = /^\s*(up next|next up|more videos|playing next|coming up( next)?|next video|autoplay(ing)? next|related videos)\b/i;
+  const CANCEL_NEXT = /(^|\| )(close|cancel|dismiss)\b|\bcancel (autoplay|up ?next)|\bstop autoplay/i;
+  let noNextHere = false;
+  let lastEnded = { at: -Infinity, src: '' };
+
+  function isAdVideo(media) {
+    const yt = media.closest && media.closest('.html5-video-player');
+    if (yt) return yt.classList.contains('ad-showing');
+    for (let n = media, i = 0; n && i < 8; n = n.parentElement || (n.getRootNode && n.getRootNode().host) || null, i++) {
+      const name = `${typeof n.className === 'string' ? n.className : ''} ${n.id || ''}`;
+      if (AD_CLASS.test(name)) return true;
+    }
+    return false;
+  }
+
+  function noteEnded(media) {
+    if (!noNextHere || !(media instanceof HTMLVideoElement)) return;
+    const now = performance.now();
+    if (isAdVideo(media) || !(media.duration > MIN_CONTENT_S)) {
+      // An ad between videos: keep a window that's already open going.
+      if (now - lastEnded.at < NEXT_WINDOW_MS) lastEnded.at = now;
+      return;
+    }
+    lastEnded = { at: now, src: media.currentSrc || media.src || '' };
+    // Close the player's "up next" countdown, if it shows one, so it doesn't
+    // even start the next video (or keep counting down).
+    let tries = 0;
+    const cancel = () => {
+      if (!noNextHere || lastEnded.at !== now || !media.isConnected) return;
+      if (upNextShown(media)) {
+        const btn = playerControl(media, (label) => CANCEL_NEXT.test(label), 'cancel up next', true);
+        if (btn) {
+          debug(`stop auto-next: closing the player’s up-next panel (${describe(btn) || btn.textContent.trim()})`);
+          btn.click();
+          return;
+        }
+      }
+      if (++tries < 4) setTimeout(cancel, 700);
+    };
+    setTimeout(cancel, 400);
+  }
+
+  /** Whether the player around `media` is showing an "up next" / "more videos" panel. */
+  function upNextShown(media) {
+    const scope = playerScope(media);
+    if (!scope) return false;
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    for (let tn = walker.nextNode(), i = 0; tn && i < 1500; tn = walker.nextNode(), i++) {
+      if (UP_NEXT_TEXT.test(tn.data) && tn.parentElement && tn.parentElement.getClientRects().length && isShown(tn.parentElement)) return true;
+    }
+    return false;
+  }
+
+  function stopNext(media) {
+    if (!noNextHere || !(media instanceof HTMLVideoElement) || performance.now() - lastEnded.at > NEXT_WINDOW_MS) return false;
+    if (isAdVideo(media)) return false; // the ad plays; the video after it is the one to stop
+    const src = media.currentSrc || media.src || '';
+    if (src && src === lastEnded.src && media.currentTime < 1) return false; // the same video again: a replay
+    if (viewerJustActedOn(media, VIEWER_PLAY_MS)) {
+      lastEnded.at = -Infinity; // the viewer moved on themselves
+      return false;
+    }
+    debug('stop auto-next: the player started the next video by itself; pausing', media);
+    media.pause();
+    return true;
+  }
 
   // ------------------------------------------------------- block autoplay
 
@@ -1406,7 +1496,9 @@
       const scopes = [];
       if (wrapper) scopes.push(wrapper);
       const vroot = video.getRootNode();
-      if (vroot !== document && !scopes.some((s) => contains(s, vroot))) scopes.push(vroot);
+      // The video's own shadow root, unless the wrapper is in that same tree:
+      // a search from a wrapper outside it doesn't reach inside (KY3's player).
+      if (vroot !== document && (!wrapper || wrapper.getRootNode() !== vroot)) scopes.push(vroot);
       if (wrapper) {
         const sr = shadowOf(wrapper);
         if (sr) scopes.push(sr);
@@ -1432,7 +1524,152 @@
           }
         }
       }
-      return { box: null, bar };
+      return { box: null, bar, scopes, wrapper };
+    }
+
+    // ------------------------------------------- docking in other players
+
+    // "In the player's controls": find the row of buttons along the bottom of
+    // a player (under or around its progress bar) and sit in it, right after
+    // the time display (or just before it, when the time is on the right),
+    // or else after the buttons on the left. No convincing row: float instead.
+    const CONTROL_SELECTOR = 'button, [role="button"], [role="slider"], input[type="range"], a[href], [tabindex]';
+    const TIME_TEXT = /^\s*-?\d{1,2}:\d{2}(:\d{2})?(\s*\/\s*-?\d{1,2}:\d{2}(:\d{2})?)?\s*$/;
+    const dockCache = new WeakMap(); // video -> { t, controls, times }
+    let lastSlot = null; // the last control-row spot found, for when the controls hide
+    let lastDockWhy = '';
+    const dockWhy = (why) => {
+      if (why !== lastDockWhy) debug(`dock: ${(lastDockWhy = why)}`);
+    };
+
+    /** Elements of the player's own controls, and its time display, near the bottom of `video`'s frame. */
+    function controlParts(video) {
+      const now = performance.now();
+      let c = dockCache.get(video);
+      if (c && now - c.t < 1000) return c;
+      const parts = barCache.get(video) || { ...findPlayerParts(video) };
+      const controls = [];
+      const times = [];
+      for (const scope of parts.scopes || []) {
+        let found;
+        try {
+          found = scope.querySelectorAll(CONTROL_SELECTOR);
+        } catch (_) {
+          continue;
+        }
+        for (const el of found) if (el !== video && !contains(el, video) && el !== host) controls.push(el);
+        // Time displays are plain text ("0:57", "/", "2:32"): find them by what they say.
+        const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+        for (let tn = walker.nextNode(), i = 0; tn && i < 400; tn = walker.nextNode(), i++) {
+          if (TIME_TEXT.test(tn.data) && tn.parentElement) times.push(tn.parentElement);
+        }
+      }
+      c = { t: now, controls, times, bar: parts.bar, scopes: parts.scopes };
+      dockCache.set(video, c);
+      return c;
+    }
+
+    /** Where to dock in `video`'s control row: { left, right, cy, h, hidden } in viewport px, or null. */
+    function controlSlot(video, box) {
+      const parts = controlParts(video);
+      let top = box.bottom - Math.min(90, box.height * 0.25);
+      if (parts.bar && parts.bar.isConnected) {
+        const br = parts.bar.getBoundingClientRect();
+        if (br.height > 0 && br.top > box.top + box.height * 0.5) top = Math.min(top, br.top - 4);
+      }
+      const inRow = (r) => r && r.width > 0 && r.height >= 10 && r.height <= 64 && r.width < box.width * 0.5 &&
+        r.left >= box.left - 2 && r.right <= box.right + 2 &&
+        r.top + r.height / 2 > top && r.top + r.height / 2 < box.bottom + 8;
+      const row = [];
+      for (const el of parts.controls) {
+        const r = el.isConnected && el.getBoundingClientRect();
+        if (inRow(r)) row.push({ el, r });
+      }
+      const timeRects = [];
+      for (const el of parts.times) {
+        const r = el.isConnected && el.getBoundingClientRect();
+        if (inRow(r)) timeRects.push({ el, r });
+      }
+      if (row.length + timeRects.length < 2) {
+        dockWhy(`no control row: ${row.length} controls and ${timeRects.length} time displays near the bottom (of ${parts.controls.length} and ${parts.times.length} in the player; searched ${(parts.scopes || []).map((sc) => sc.nodeName + (sc.className && typeof sc.className === 'string' ? '.' + sc.className.split(' ')[0] : '')).join(', ') || 'nothing'})`);
+        return null;
+      }
+      // The row's middle line and button size: medians, so one odd element doesn't skew them.
+      const all = [...row, ...timeRects];
+      const mid = (xs) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+      const cy = mid(row.length ? row.map((o) => o.r.top + o.r.height / 2) : all.map((o) => o.r.top + o.r.height / 2));
+      const h = Math.round(Math.min(40, Math.max(24, mid(row.length ? row.map((o) => o.r.height) : [28]))));
+      const near = all.filter((o) => Math.abs(o.r.top + o.r.height / 2 - cy) < h);
+      // Hidden along with the player's controls?
+      const sample = (timeRects[0] || row[0]).el;
+      const hidden = !isShown(sample);
+      const centerX = box.left + box.width / 2;
+      const times = timeRects.filter((o) => Math.abs(o.r.top + o.r.height / 2 - cy) < h);
+      let side;
+      let edge;
+      if (times.length) {
+        const leftTimes = times.filter((o) => o.r.left + o.r.width / 2 < centerX);
+        if (leftTimes.length) {
+          side = 'after';
+          edge = Math.max(...leftTimes.map((o) => o.r.right));
+        } else {
+          side = 'before';
+          edge = Math.min(...times.map((o) => o.r.left));
+        }
+      } else {
+        // No time shown: after the group of buttons on the left.
+        const sorted = near.filter((o) => o.r.left < centerX).sort((a, b) => a.r.left - b.r.left);
+        if (!sorted.length || sorted[0].r.left > box.left + box.width * 0.25) {
+          dockWhy('no time display and no buttons at the left');
+          return null;
+        }
+        edge = sorted[0].r.right;
+        for (const o of sorted.slice(1)) {
+          if (o.r.left - edge > 40) break;
+          edge = Math.max(edge, o.r.right);
+        }
+        side = 'after';
+      }
+      // The free space on that side, up to the next control (or the frame's edge).
+      let limit;
+      if (side === 'after') {
+        limit = box.right - 8;
+        for (const o of near) if (o.r.left >= edge - 1 && o.r.left < limit) limit = o.r.left;
+        return { left: edge, right: limit, side, cy, h, hidden };
+      }
+      limit = box.left + 8;
+      for (const o of near) if (o.r.right <= edge + 1 && o.r.right > limit) limit = o.r.right;
+      return { left: limit, right: edge, side, cy, h, hidden };
+    }
+
+    /** Sit in the player's control row; false when there isn't one (or no room), to float instead. */
+    function placeInControls() {
+      const { box } = frameOf(current);
+      if (box.width < MIN_OVERLAY_W || box.height < MIN_OVERLAY_H) return false;
+      let slot = controlSlot(current, box);
+      if (slot) lastSlot = { video: current, slot, box };
+      else if (lastSlot && lastSlot.video === current && Math.abs(lastSlot.box.top - box.top) < 2 && Math.abs(lastSlot.box.left - box.left) < 2) {
+        // The controls are gone (hidden with display: none, or slid away): keep the spot, faded out.
+        slot = { ...lastSlot.slot, hidden: true };
+      } else return false;
+      host.style.setProperty('--qs-h', `${slot.h}px`);
+      const gap = Math.round(slot.h * 0.3);
+      const room = slot.right - slot.left - 2 * gap;
+      setSkipVisible(box.width);
+      if (!pill.classList.contains('noskip') && pill.offsetWidth > room) setSkipVisible(box.width, -1);
+      const pw = pill.offsetWidth;
+      const ph = pill.offsetHeight;
+      if (pw > room) {
+        dockWhy(`no room in the control row (${Math.round(room)}px free, pill is ${pw}px)`);
+        return false;
+      }
+      dockWhy(`docked ${slot.side} ${slot.side === 'after' ? 'the time/buttons' : 'the time'}${slot.hidden ? ' (controls hidden)' : ''}`);
+      const x = slot.side === 'after' ? slot.left + gap : slot.right - gap - pw;
+      setBox(x, slot.cy - ph / 2, false);
+      // Come and go with the player's controls, unless the pointer is on the pill.
+      pill.classList.toggle('dim', slot.hidden && overlayMode !== 'always' && !overPill && performance.now() > flashUntil);
+      pill.classList.remove('far');
+      return true;
     }
 
     /** The YouTube player to dock into, when docking applies to this video. */
@@ -1486,16 +1723,31 @@
         if (r && r.left < rightEdge) rightEdge = r.left;
       }
       const space = rightEdge - right - 2 * gap;
+      // Fits in the row with its skip buttons, or without them; or else (a
+      // narrow player) it sits just above the progress bar at the left, with
+      // its skip buttons, rather than over the time or the buttons.
       setSkipVisible(pr.width);
-      if (!pill.classList.contains('noskip') && pill.offsetWidth > space) setSkipVisible(pr.width, -1); // drop the skips before overlapping
+      let lift = false;
+      if (pill.offsetWidth > space) {
+        const hadSkips = !pill.classList.contains('noskip');
+        pill.classList.add('noskip'); // measure without them
+        lift = pill.offsetWidth > space;
+        if (hadSkips) pill.classList.remove('noskip');
+        if (!lift) setSkipVisible(pr.width, -1);
+      }
       const pw = pill.offsetWidth;
       const ph = pill.offsetHeight;
-      // Never run into the right-hand buttons on a narrow player.
-      const x = Math.max(0, Math.min(right + gap, rightEdge - gap - pw) - pr.left);
-      const y = btn.top + (btn.height - ph) / 2 - pr.top;
+      let x = right + gap - pr.left;
+      let y = btn.top + (btn.height - ph) / 2 - pr.top;
+      if (lift) {
+        const bar = visibleRect(player.querySelector('.ytp-progress-bar-container'));
+        const barTop = bar ? bar.top : btn.top - gap;
+        x = Math.max(0, Math.min(btn.left - pr.left, pr.width - pw));
+        y = barTop - gap - ph - pr.top;
+      }
       setBox(x, y, true);
       // Hide with the controls, unless the pointer is on the pill itself.
-      const controlsHidden = player.classList.contains('ytp-autohide') && !overPill && performance.now() > flashUntil;
+      const controlsHidden = player.classList.contains('ytp-autohide') && overlayMode !== 'always' && !overPill && performance.now() > flashUntil;
       pill.classList.toggle('dim', controlsHidden);
       pill.classList.remove('far'); // YouTube: always comes and goes with the player's controls
     }
@@ -1553,6 +1805,7 @@
       const parent = parentFor(current);
       if (host.parentNode !== parent) parent.appendChild(host);
       if (parent.matches && parent.matches('.html5-video-player') && dockPlayer(current) === parent) placeDocked(parent);
+      else if (pillPos === 'dock' && placeInControls()) { /* in the player's own control row */ }
       else if (!placeFloating()) return hide(true);
       raf = requestAnimationFrame(place);
     }
@@ -1672,9 +1925,25 @@
     return true;
   }
 
+  /** "Always": the video to show the pill on with no pointer over one, mostly on screen, playing first, then biggest. */
+  function mainVideo() {
+    let best = null;
+    let bestRank = -1;
+    for (const m of liveMedia()) {
+      if (!(m instanceof HTMLVideoElement) || onScreen(m) < 0.5 || !isShown(m)) continue;
+      const r = overlay.boxOf(m);
+      const rank = (m.paused ? 0 : 1e9) + r.width * r.height;
+      if (rank > bestRank) {
+        best = m;
+        bestRank = rank;
+      }
+    }
+    return best;
+  }
+
   function checkHover() {
     hoverQueued = false;
-    if (!pointer) return overlay.hover(null);
+    if (!pointer) return overlay.hover(overlayMode === 'always' ? mainVideo() : null);
     const { x, y } = pointer;
     // Of the videos under the pointer: a playing one before a paused one
     // (sites like Instagram stack a hidden or preloaded copy over the one
@@ -1702,8 +1971,12 @@
         `video (1 of ${candidates} under the pointer), visible box ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)},`,
         `element box ${Math.round(vr.left)},${Math.round(vr.top)} ${Math.round(vr.width)}×${Math.round(vr.height)}`, hit);
     }
-    overlay.hover(hit);
+    overlay.hover(hit || (overlayMode === 'always' ? mainVideo() : null));
   }
+  // "Always": keep up with videos starting, stopping and scrolling by.
+  setInterval(() => {
+    if (ready && overlayMode === 'always' && !document.hidden && !hoverQueued) checkHover();
+  }, 500);
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -1722,13 +1995,13 @@
     (e) => {
       if (!e.relatedTarget) {
         pointer = null;
-        overlay.hover(null);
+        overlay.hover(overlayMode === 'always' ? mainVideo() : null);
       }
     },
     true
   );
   // Re-check after scrolling moves a video out from under a still pointer.
-  window.addEventListener('scroll', () => pointer && !hoverQueued && ((hoverQueued = true), requestAnimationFrame(checkHover)), {
+  window.addEventListener('scroll', () => (pointer || overlayMode === 'always') && !hoverQueued && ((hoverQueued = true), requestAnimationFrame(checkHover)), {
     capture: true,
     passive: true,
   });
@@ -1776,6 +2049,7 @@
     muteHere = active && !unmuteHere && S.siteListed(settings, 'muteSites', pageHost);
     noReplayHere = active && S.noReplayOn(settings, pageHost);
     autoplayHere = active && S.autoplayOn(settings, pageHost);
+    noNextHere = active && S.siteListed(settings, 'noNextSites', pageHost);
     const wasBlocking = blockAutoplayHere;
     blockAutoplayHere = active && !autoplayHere && S.siteListed(settings, 'blockAutoplaySites', pageHost);
     theaterHere = active && S.siteListed(settings, 'theaterSites', pageHost);

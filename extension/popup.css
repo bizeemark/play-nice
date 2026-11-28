@@ -1,7 +1,9 @@
 /* No scrollbar: the popup scales itself to fit instead (see fit() in popup.js). */
-html { overflow-y: hidden; }
+html { overflow-y: hidden; background: var(--bg); }
+/* Hidden until fit() has sized it, so it never shows a jump. */
+html.fitting body { visibility: hidden; }
 
-body { width: 440px; padding: 14px; }
+body { width: 480px; padding: 14px; margin: 0 auto; }
 
 header, footer { display: flex; align-items: center; justify-content: space-between; }
 header { margin-bottom: 12px; }
@@ -39,6 +41,9 @@ main.disabled { opacity: .45; pointer-events: none; }
 .round:hover { border-color: var(--accent); }
 
 #presets { justify-content: center; margin-top: 8px; }
+/* The slider spans the same width as the preset buttons under it. */
+.speed-track { width: fit-content; max-width: 100%; margin: 0 auto; }
+.speed-track input[type="range"] { display: block; width: 100%; }
 
 .row {
   display: flex;
@@ -96,17 +101,29 @@ label.row { cursor: pointer; }
 .toggles .row { margin-top: 8px; padding-top: 8px; }
 .row > span:first-child { white-space: nowrap; }
 
-/* 3-way choices (sound, autoplay): a full-width row each. */
+/* 3-way choices (sound, autoplay): a full-width row each, the two sets of
+   choices in one shared column so they're the same width, with equal parts. */
+.tris { display: grid; grid-template-columns: 1fr auto; }
 .tri {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: subgrid; align-items: center; column-gap: 10px;
   margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
 }
 .tri > span:first-child { white-space: nowrap; }
-.seg { display: inline-flex; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.seg span { display: block; padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.seg span { display: block; text-align: center; padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
 .seg label:hover span { color: var(--accent-strong); }
 .seg input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .seg input[value=""]:checked + span { background: var(--border); color: inherit; } /* "Site default": nothing forced */
 .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Longer switch names wrap onto a second line in their column. */
+.toggles .row > span:first-child { white-space: normal; }
+
+/* The on/off control in the header: Off and Disable this site in neutral grey, Enabled in the accent. */
+.seg.power { display: inline-grid; grid-template-columns: auto auto auto; }
+.seg.power input:checked + span { background: var(--border); color: inherit; }
+.seg.power input[value="on"]:checked + span { background: var(--accent); color: var(--on-accent); }
+.seg input:disabled + span { opacity: .4; cursor: default; }

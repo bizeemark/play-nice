@@ -137,7 +137,7 @@
   // ------------------------------------------------- per-site overlay
 
   // Each site can have its own overlay mode and/or pill position; "" = use the default.
-  const MODE_NAMES = { video: 'Over the video', near: 'Near the pill', off: 'Hidden' };
+  const MODE_NAMES = { video: 'Over the video', near: 'Near the pill', always: 'Always', off: 'Hidden' };
   function choiceSelect(names, value, defaultLabel, onChange) {
     const sel = document.createElement('select');
     for (const [v, label] of [['', defaultLabel], ...Object.entries(names)]) {
@@ -412,10 +412,11 @@
   const renderMute = siteList('muteSites', 'mute', 'example.com', 'unmuteSites');
   const renderAutoplay = siteList('autoplaySites', 'autoplay', 'facebook.com', 'blockAutoplaySites');
   const renderBlockAutoplay = siteList('blockAutoplaySites', 'blockautoplay', 'example.com', 'autoplaySites');
+  const renderNoNext = siteList('noNextSites', 'nonext', 'apnews.com');
   const renderTheater = siteList('theaterSites', 'theater', 'youtube.com');
   const renderHideChat = siteList('hideChatSites', 'hidechat', 'rumble.com');
 
-  // -------------------------------------------------------- stop replays
+  // -------------------------------------------- block looping videos (stop replays)
 
   $('noReplayAll').addEventListener('change', (e) => {
     settings.noReplayAll = e.target.checked;
@@ -435,7 +436,7 @@
       site.textContent = host;
       const mode = document.createElement('td');
       const sel = document.createElement('select');
-      for (const [v, label] of [['stop', 'Stop replays'], ['allow', 'Allow replays']]) {
+      for (const [v, label] of [['stop', 'Block looping'], ['allow', 'Allow looping']]) {
         const o = document.createElement('option');
         o.value = v;
         o.textContent = label;
@@ -635,6 +636,7 @@
     renderMute();
     renderAutoplay();
     renderBlockAutoplay();
+    renderNoNext();
     renderTheater();
     renderHideChat();
     renderReplay();

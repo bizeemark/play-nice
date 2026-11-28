@@ -17,7 +17,7 @@
     minDuration: 0, // seconds; 0 = speed up every video
     overlay: true, // the − 1.5x + pill shown while hovering a video
     overlayPosition: 'tr',
-    overlayReveal: 'near', // 'near': only when the pointer is near the pill itself; 'video': anywhere over the video
+    overlayReveal: 'near', // 'near': only when the pointer is near the pill itself; 'video': anywhere over the video; 'always'
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     ytDock: true, // on YouTube, sit in the control row under the progress bar
     skipButtons: true, // ⟲15 and ⟳30 at the ends of the pill
@@ -33,6 +33,7 @@
     autoplaySites: Object.freeze({}), // sites whose videos play when they're on screen: { "facebook.com": true }
     theaterSites: Object.freeze({}), // sites switched to theater view on each video page: { "youtube.com": true }
     blockAutoplaySites: Object.freeze({}), // sites whose videos wait for the viewer to press play: { "example.com": true }
+    noNextSites: Object.freeze({}), // sites whose players shouldn't start the next video by themselves: { "apnews.com": true }
     hideChatSites: Object.freeze({}), // sites whose live chat is closed on each video page: { "rumble.com": true }
     noReplayAll: false, // stop videos replaying when they finish, on every site
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
@@ -42,16 +43,21 @@
 
   // Overlay anchors: first letter is vertical (top/middle/bottom), second horizontal.
   const POSITIONS = Object.freeze(['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br']);
+  // Per site there's one more: in the player's own control bar ("dock"),
+  // beside its time display, falling back to floating at the bottom.
+  const SITE_POSITIONS = Object.freeze([...POSITIONS, 'dock']);
 
   const POSITION_NAMES = Object.freeze({
     tl: 'Top left', tc: 'Top center', tr: 'Top right',
     ml: 'Middle left', mr: 'Middle right',
     bl: 'Bottom left', bc: 'Bottom center', br: 'Bottom right',
+    dock: 'In the player’s controls',
   });
 
   // How the overlay appears: not at all, over the whole video, or only near the pill.
-  const OVERLAY_MODES = Object.freeze(['off', 'video', 'near']);
-  const REVEALS = Object.freeze(['video', 'near']);
+  // 'always': shown on the main video on screen without the pointer anywhere near.
+  const OVERLAY_MODES = Object.freeze(['off', 'video', 'near', 'always']);
+  const REVEALS = Object.freeze(['video', 'near', 'always']);
 
   const MAX_SKIP = 600; // seconds
 
@@ -124,7 +130,7 @@
     if (s.sitePosition && typeof s.sitePosition === 'object') {
       for (const [host, pos] of Object.entries(s.sitePosition)) {
         const h = normalizeHost(host);
-        if (h && POSITIONS.includes(pos)) sitePosition[h] = pos;
+        if (h && SITE_POSITIONS.includes(pos)) sitePosition[h] = pos;
       }
     }
     // { host: true } site lists (an array of hosts is accepted too).
@@ -147,6 +153,7 @@
     const theaterSites = siteSet(s.theaterSites);
     const hideChatSites = siteSet(s.hideChatSites);
     const blockAutoplaySites = siteSet(s.blockAutoplaySites);
+    const noNextSites = siteSet(s.noNextSites);
     const noReplaySites = {};
     if (s.noReplaySites && typeof s.noReplaySites === 'object') {
       for (const [host, on] of Object.entries(s.noReplaySites)) {
@@ -189,6 +196,7 @@
       theaterSites,
       hideChatSites,
       blockAutoplaySites,
+      noNextSites,
       noReplayAll: bool('noReplayAll'),
       noReplaySites,
     };
@@ -456,6 +464,7 @@
     PRESETS,
     POSITIONS,
     POSITION_NAMES,
+    SITE_POSITIONS,
     clampSpeed,
     formatSpeed,
     normalizeHost,
