@@ -137,7 +137,7 @@
   // ------------------------------------------------- per-site overlay
 
   // Each site can have its own overlay mode and/or pill position; "" = use the default.
-  const MODE_NAMES = { video: 'Over the video', near: 'Near the pill', always: 'Always shown', off: 'Always hidden' };
+  const MODE_NAMES = { video: 'Mouse over the video', near: 'Mouse near the pill', always: 'Always shown', off: 'Always hidden' };
   function choiceSelect(names, value, defaultLabel, onChange) {
     const sel = document.createElement('select');
     for (const [v, label] of [['', defaultLabel], ...Object.entries(names)]) {

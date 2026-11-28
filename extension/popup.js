@@ -140,7 +140,7 @@
     fitTimer = setTimeout(fit, 50);
   }
 
-  const MODE_NAMES = { video: 'over video', near: 'near pill', always: 'always shown', off: 'always hidden' };
+  const MODE_NAMES = { video: 'mouse over video', near: 'mouse near pill', always: 'always shown', off: 'always hidden' };
   const overlayKey = () => S.matchRule(settings.siteOverlay, host); // existing per-site overlay choice
   const positionKey = () => S.matchRule(settings.sitePosition, host);
   // "Site screen position": a little video frame to click where the pill

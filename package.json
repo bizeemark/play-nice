@@ -1,6 +1,6 @@
 {
   "name": "speedrunner-playback-control",
-  "version": "0.16.4",
+  "version": "0.16.6",
   "private": true,
   "description": "Manifest V3 Chrome extension that sets a default playback speed for HTML5 video.",
   "scripts": {
