@@ -270,6 +270,7 @@
         st.stalls = [];
         st.stallAt = 0;
         st.noEase = false;
+        st.playingSince = 0;
         // A new video the site started straight away (its play can arrive
         // before this loadstart): it needs the viewer's go-ahead too.
         if (!media.paused && !stopNext(media)) blockAutoplay(media, st);
@@ -414,12 +415,14 @@
   function noteWaiting(media, st) {
     if (!settings.easeOnBuffer || !(media instanceof HTMLVideoElement) || media.paused || media.seeking || st.live) return;
     const now = performance.now();
-    if (now - st.loadAt < 3000 || now - (st.seekAt || -Infinity) < 2000) return; // loading, or after a seek
+    // Not while it's getting going: after loading, starting or a seek.
+    if (!st.playingSince || now - st.playingSince < 3000 || now - (st.seekAt || -Infinity) < 2000) return;
     if (media.playbackRate <= 1 + EPS) return;
     st.stallAt = now;
   }
 
   function notePlaying(media, st) {
+    if (!st.playingSince) st.playingSince = performance.now(); // first start of this video
     if (!st.stallAt) return;
     const now = performance.now();
     const length = now - st.stallAt;
