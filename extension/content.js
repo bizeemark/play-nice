@@ -17,6 +17,7 @@
   const MIN_OVERLAY_W = 160; // no pill on thumbnails and tiny previews
   const MIN_OVERLAY_H = 90;
   const NEAR_PX = 56; // "near the pill" reveal: how close the pointer has to come
+  const NEAR_DELAY_MS = 250; // ...and for how long, so sweeping past it doesn't flash it up
   const MIN_SKIP_W = 320; // narrower players get speed only, so the pill doesn't cover the picture
   const LIVE_CHECK_MS = 4000;
   const LIVE_GROWTHS = 3; // duration grew this many checks running: a live stream
@@ -489,6 +490,7 @@
     let raf = 0;
     let hideTimer = 0;
     let flashUntil = 0;
+    let nearSince = 0; // when the pointer came within reach of the pill
     const barCache = new WeakMap(); // video -> { t, box, bar }
 
     function build() {
@@ -785,7 +787,11 @@
       const near = !!pointer &&
         pointer.x >= x - NEAR_PX && pointer.x <= x + pw + NEAR_PX &&
         pointer.y >= y - NEAR_PX && pointer.y <= y + ph + NEAR_PX;
-      const far = overlayMode === 'near' && !near && !overPill && performance.now() > flashUntil;
+      const now = performance.now();
+      if (!near) nearSince = 0;
+      else if (!nearSince) nearSince = now;
+      const revealed = near && now - nearSince >= NEAR_DELAY_MS;
+      const far = overlayMode === 'near' && !revealed && !overPill && now > flashUntil;
       pill.classList.toggle('far', far);
       return true;
     }
@@ -828,6 +834,7 @@
         }
         visible = false;
         overPill = false;
+        nearSince = 0;
         if (pill) pill.classList.remove('show');
         cancelAnimationFrame(raf);
         raf = 0;
