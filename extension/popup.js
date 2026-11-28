@@ -140,15 +140,40 @@
     fitTimer = setTimeout(fit, 50);
   }
 
-  const MODE_NAMES = { video: 'over video', near: 'near pill', always: 'always', off: 'hidden' };
+  const MODE_NAMES = { video: 'over video', near: 'near pill', always: 'always shown', off: 'always hidden' };
   const overlayKey = () => S.matchRule(settings.siteOverlay, host); // existing per-site overlay choice
   const positionKey = () => S.matchRule(settings.sitePosition, host);
-  for (const pos of S.SITE_POSITIONS) {
-    const o = document.createElement('option');
-    o.value = pos;
-    o.textContent = S.POSITION_NAMES[pos];
-    $('site-position').appendChild(o);
+  // "Site screen position": a little video frame to click where the pill
+  // goes. The middle is "Default" (the position in settings), and the
+  // progress bar along the bottom is "In the player's controls".
+  const picker = $('site-position');
+  for (const pos of ['tl', 'tc', 'tr', 'ml', '', 'mr', 'bl', 'bc', 'br', 'dock']) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    b.dataset.pos = pos;
+    b.className = pos === 'dock' ? 'mp-bar' : pos ? 'mp-cell' : 'mp-cell mp-default';
+    if (pos && pos !== 'dock') b.innerHTML = '<span class="mp-pill">−&#8202;1x&#8202;+</span>';
+    else if (!pos) b.textContent = 'Default';
+    b.addEventListener('click', () => {
+      const map = { ...settings.sitePosition };
+      delete map[positionKey()];
+      if (pos) map[S.siteKey(host)] = pos;
+      settings.sitePosition = map;
+      render();
+      save(true);
+    });
+    picker.appendChild(b);
   }
+  picker.addEventListener('keydown', (e) => {
+    // Arrow keys move between the choices, as in a radio group.
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const all = [...picker.children];
+    const at = all.indexOf(document.activeElement);
+    all[(at + step + all.length) % all.length].focus();
+  });
 
   function checkRadio(name, value) {
     const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
@@ -182,12 +207,26 @@
       $('speed').value = String(Math.min(4, Math.max(0.25, speed)));
       $('speed-out').textContent = S.formatSpeed(speed);
       $('site-overlay-row').hidden = excluded;
-      document.querySelector('.selects').hidden = excluded;
       $('toggles-head').hidden = excluded;
       $('site-sound-row').hidden = excluded;
       $('site-position-row').hidden = excluded || S.overlayMode(settings, host) === 'off';
-      $('site-position-default').textContent = `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
-      $('site-position').value = positionKey() ? settings.sitePosition[positionKey()] : '';
+      const chosen = positionKey() ? settings.sitePosition[positionKey()] : '';
+      const pillText = `−\u200a${S.formatSpeed(speed)}\u200a+`;
+      for (const b of picker.children) {
+        const on = b.dataset.pos === chosen;
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+        const name = b.dataset.pos ? S.POSITION_NAMES[b.dataset.pos] : `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
+        b.title = name;
+        b.setAttribute('aria-label', name);
+        // The spot the default puts it in, faintly marked while Default is chosen.
+        b.classList.toggle('mp-implied', !chosen && b.dataset.pos === settings.overlayPosition);
+        const pill = b.querySelector('.mp-pill');
+        if (pill) pill.textContent = pillText;
+      }
+      $('site-position-label').textContent = chosen
+        ? S.POSITION_NAMES[chosen]
+        : `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
       checkRadio('sound', S.unmuteOn(settings, host) ? 'unmute' : S.siteListed(settings, 'muteSites', host) ? 'mute' : '');
       $('site-autoplay-row').hidden = excluded;
       checkRadio('autoplay', S.autoplayOn(settings, host) ? 'autoplay' : S.siteListed(settings, 'blockAutoplaySites', host) ? 'block' : '');
@@ -200,7 +239,8 @@
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
       $('site-overlay-default').textContent = `Default (${MODE_NAMES[S.defaultOverlayMode(settings)]})`;
-      $('site-overlay').value = overlayKey() ? settings.siteOverlay[overlayKey()] : '';
+      const overlayChoice = overlayKey() ? settings.siteOverlay[overlayKey()] : '';
+      for (const r of document.querySelectorAll('input[name="site-overlay"]')) r.checked = r.value === overlayChoice;
       $('site-overlay-row').title = /(^|\.)youtube\.com$/.test(host) && settings.ytDock
         ? 'On YouTube the pill sits in the player’s controls and shows whenever they do.'
         : '';
@@ -211,9 +251,12 @@
     $('default-out').textContent = S.formatSpeed(settings.defaultSpeed);
 
     // Skip buttons, labelled with the current skip lengths.
-    $('skips').hidden = !host || excluded;
-    $('skip-back').innerHTML = S.skipIcon(-1, settings.skipBack) + `<span>Back ${settings.skipBack}s</span>`;
-    $('skip-ahead').innerHTML = `<span>Ahead ${settings.skipAhead}s</span>` + S.skipIcon(1, settings.skipAhead);
+    // Skip buttons at the ends of the speed row (the seconds are in the icons).
+    $('skip-back').hidden = $('skip-ahead').hidden = !host || excluded;
+    $('skip-back').innerHTML = S.skipIcon(-1, settings.skipBack);
+    $('skip-ahead').innerHTML = S.skipIcon(1, settings.skipAhead);
+    $('skip-back').setAttribute('aria-label', `Back ${settings.skipBack} seconds`);
+    $('skip-ahead').setAttribute('aria-label', `Ahead ${settings.skipAhead} seconds`);
     $('skip-back').title = `Skip back ${settings.skipBack} seconds in the video that’s playing`;
     $('skip-ahead').title = `Skip ahead ${settings.skipAhead} seconds in the video that’s playing`;
 
@@ -265,23 +308,16 @@
     save(true);
   });
 
-  $('site-overlay').addEventListener('change', (e) => {
-    const map = { ...settings.siteOverlay };
-    delete map[overlayKey()];
-    if (e.target.value) map[S.siteKey(host)] = e.target.value;
-    settings.siteOverlay = map;
-    render();
-    save(true);
-  });
-
-  $('site-position').addEventListener('change', (e) => {
-    const map = { ...settings.sitePosition };
-    delete map[positionKey()];
-    if (e.target.value) map[S.siteKey(host)] = e.target.value;
-    settings.sitePosition = map;
-    render();
-    save(true);
-  });
+  for (const radio of document.querySelectorAll('input[name="site-overlay"]')) {
+    radio.addEventListener('change', () => {
+      const map = { ...settings.siteOverlay };
+      delete map[overlayKey()];
+      if (radio.value) map[S.siteKey(host)] = radio.value;
+      settings.siteOverlay = map;
+      render();
+      save(true);
+    });
+  }
 
   $('site-replay').addEventListener('change', (e) => {
     const map = { ...settings.noReplaySites };

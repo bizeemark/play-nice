@@ -139,9 +139,13 @@
     } catch (_) { /* not supported */ }
     const yt = media.closest('.html5-video-player');
     if (yt) {
+      // Set by shadow-hook.js from the player's own "is this live" answer.
+      if (yt.hasAttribute('data-speedrunner-live')) return true;
       if (yt.querySelector('.ytp-time-display.ytp-live')) return true;
-      const badge = yt.querySelector('.ytp-live-badge');
-      if (badge && badge.offsetWidth > 0 && getComputedStyle(badge).display !== 'none') return true;
+      // The live badge (its look and class differ between the site, embeds and redesigns).
+      for (const badge of yt.querySelectorAll('.ytp-live-badge, [class*="live-badge" i]')) {
+        if (badge.getClientRects().length && getComputedStyle(badge).display !== 'none' && !badge.hasAttribute('disabled')) return true;
+      }
     }
     // Players like Rumble's give a live stream an ordinary, growing length.
     // Signs of that, quickest first:

@@ -26,9 +26,11 @@
 
       <div id="speed-editor">
         <div class="stepper">
+          <button type="button" class="round skip-round" id="skip-back"></button>
           <button type="button" class="round" id="site-down" aria-label="Slower">−</button>
           <output id="speed-out" for="speed">1.5x</output>
           <button type="button" class="round" id="site-up" aria-label="Faster">+</button>
+          <button type="button" class="round skip-round" id="skip-ahead"></button>
         </div>
         <div class="speed-track">
           <input type="range" id="speed" min="0.25" max="4" step="0.05" aria-label="Speed for this site">
@@ -36,34 +38,26 @@
         </div>
       </div>
 
-      <div class="skips" id="skips">
-        <button type="button" class="btn skip-btn" id="skip-back"></button>
-        <button type="button" class="btn skip-btn" id="skip-ahead"></button>
-      </div>
       <p class="live-note" id="live-note" hidden><span class="dot"></span>Live stream detected: playing at 1x speed to prevent buffering</p>
 
 
-      <div class="selects">
-        <label class="field" id="site-overlay-row">
-          <span>Overlay here</span>
-          <select id="site-overlay" aria-label="Speed overlay on this site">
-            <option value="" id="site-overlay-default"></option>
-            <option value="video">Over the video</option>
-            <option value="near">Near the pill</option>
-            <option value="always">Always</option>
-            <option value="off">Hidden</option>
-          </select>
-        </label>
-
-        <label class="field" id="site-position-row" title="Where the pill sits on this site’s videos. In YouTube’s control bar it always sits beside the time display.">
-          <span>Position here</span>
-          <select id="site-position" aria-label="Pill position on this site">
-            <option value="" id="site-position-default"></option>
-          </select>
-        </label>
+      <p class="toggles-head" id="toggles-head">On this site</p>
+      <div class="site-view">
+        <div class="view-col" id="site-overlay-row" role="radiogroup" aria-labelledby="site-overlay-title">
+          <span class="view-title" id="site-overlay-title">Site overlay:</span>
+          <label class="opt"><input type="radio" name="site-overlay" value=""><span id="site-overlay-default">Default</span></label>
+          <label class="opt"><input type="radio" name="site-overlay" value="video"><span>Over the video</span></label>
+          <label class="opt"><input type="radio" name="site-overlay" value="near"><span>Near the pill</span></label>
+          <label class="opt"><input type="radio" name="site-overlay" value="always"><span>Always shown</span></label>
+          <label class="opt"><input type="radio" name="site-overlay" value="off"><span>Always hidden</span></label>
+        </div>
+        <div class="view-col" id="site-position-row">
+          <span class="view-title" id="site-position-title">Site screen position:</span>
+          <div class="mini-picker" id="site-position" role="radiogroup" aria-labelledby="site-position-title"></div>
+          <span class="mini-picker-label muted" id="site-position-label"></span>
+        </div>
       </div>
 
-      <p class="toggles-head" id="toggles-head">On this site</p>
       <div class="tris">
       <div class="tri" id="site-sound-row" role="radiogroup" aria-label="Sound on this site">
         <span>Sound</span>

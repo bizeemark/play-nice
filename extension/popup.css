@@ -3,7 +3,7 @@ html { overflow-y: hidden; background: var(--bg); }
 /* Hidden until fit() has sized it, so it never shows a jump. */
 html.fitting body { visibility: hidden; }
 
-body { width: 480px; padding: 14px; margin: 0 auto; }
+body { width: 440px; padding: 14px; margin: 0 auto; }
 
 header, footer { display: flex; align-items: center; justify-content: space-between; }
 header { margin-bottom: 12px; }
@@ -91,13 +91,13 @@ label.row { cursor: pointer; }
 
 /* 3-way choices (sound, autoplay): a full-width row each, the two sets of
    choices in one shared column so they're the same width, with equal parts. */
-.tris { display: grid; grid-template-columns: 1fr auto; }
+.tris { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
 .tri {
   grid-column: 1 / -1;
   display: grid; grid-template-columns: subgrid; align-items: center; column-gap: 10px;
   margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
 }
-.tri > span:first-child { white-space: nowrap; }
+.tri > span:first-child { min-width: 0; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); }
 .seg label { position: relative; cursor: pointer; }
 .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -115,3 +115,68 @@ label.row { cursor: pointer; }
 .seg.power input:checked + span { background: var(--border); color: inherit; }
 .seg.power input[value="on"]:checked + span { background: var(--accent); color: var(--on-accent); }
 .seg input:disabled + span { opacity: .4; cursor: default; }
+
+/* "Site screen position": a little video frame (like the one in settings). */
+.mini-picker {
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr) 9px;
+  gap: 3px; padding: 5px; width: 100%; height: 132px; /* fixed: a height that followed the width kept the popup from settling */
+  border-radius: 8px; background: linear-gradient(135deg, #2b2f3a, #12141a);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+}
+.mini-picker button {
+  all: unset; box-sizing: border-box; cursor: pointer; border-radius: 5px;
+  display: grid; place-items: center; padding: 2px; min-width: 0;
+  border: 1px dashed rgba(255,255,255,.18);
+}
+.mini-picker button:hover { border-color: rgba(255,255,255,.5); }
+.mini-picker button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mini-picker [data-pos^="t"] { align-items: start; }
+.mini-picker [data-pos^="b"] { align-items: end; }
+.mini-picker [data-pos$="l"] { justify-items: start; }
+.mini-picker [data-pos$="r"] { justify-items: end; }
+.mp-pill {
+  font: 600 9px/1 var(--font); color: #fff; white-space: nowrap;
+  background: rgba(255,255,255,.12); border-radius: 999px; padding: 3px 5px; opacity: .35;
+}
+.mini-picker .mp-default { font: 600 10px/1 var(--font); color: rgba(255,255,255,.7); border-style: solid; border-color: transparent; }
+.mp-implied { border-color: rgba(232, 89, 12, .55); }
+.mp-implied .mp-pill { opacity: .6; }
+/* The progress bar along the bottom: "In the player's controls". */
+
+.mini-picker .mp-bar {
+  grid-column: 1 / -1; border: 0 !important; padding: 3px 4px !important; border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent) 38%, rgba(255,255,255,.28) 38%) center / calc(100% - 8px) 3px no-repeat;
+}
+.mini-picker .mp-bar:hover { background-size: calc(100% - 8px) 5px; }
+.mini-picker [aria-checked="true"] { border: 1px solid var(--accent); }
+.mini-picker [aria-checked="true"] .mp-pill { opacity: 1; background: rgba(0,0,0,.5); box-shadow: 0 0 0 1px var(--accent); }
+.mp-default[aria-checked="true"] { color: #fff; }
+.mini-picker .mp-bar[aria-checked="true"] { box-shadow: 0 0 0 1px var(--accent); background-size: calc(100% - 8px) 5px; }
+.mini-picker-label { font-size: 12px; }
+.mp-pill { font-size: 10px; padding: 4px 6px; }
+.mini-picker .mp-default { font-size: 11px; }
+
+/* Site overlay (all choices at once) beside the screen position picker. */
+.site-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 8px; }
+.view-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.view-title { font-size: 13px; margin-bottom: 2px; }
+.opt { position: relative; cursor: pointer; }
+.opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.opt span {
+  display: block; padding: 3px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; text-align: center;
+  border: 1px solid var(--border); background: var(--bg);
+}
+.opt:hover span { border-color: var(--accent); }
+.opt input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.opt input[value=""]:checked + span { background: var(--border); border-color: var(--border); color: inherit; }
+.opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* The switches: two equal columns, each switch at the right end of its row. */
+.toggles { font-size: 13px; }
+
+/* Skip buttons at the ends of the speed row, a little apart from − and +. */
+.skip-round { display: grid; place-items: center; padding: 0; }
+#skip-back { margin-right: 10px; }
+#skip-ahead { margin-left: 10px; }
+.skip-round svg { width: 24px; height: 24px; }
+.skip-round text { font-weight: 700; font-family: var(--font); fill: currentColor; }
+.skip-round:disabled { opacity: .45; cursor: default; }

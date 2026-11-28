@@ -71,3 +71,28 @@
   Object.defineProperty(set, '__speedrunner', { value: true });
   Object.defineProperty(proto, 'muted', { ...desc, set });
 })();
+
+// 3. YouTube (the site and its embeds, as on apnews.com): the player itself
+//    knows whether the video is live, whatever its controls look like. Mark
+//    the player with data-speedrunner-live for the content script, which
+//    can't call the player's own functions from its isolated world.
+(() => {
+  'use strict';
+  if (!/(^|\.)(youtube\.com|youtube-nocookie\.com)$/.test(location.hostname)) return;
+  const isLive = (player) => {
+    try {
+      const data = typeof player.getVideoData === 'function' ? player.getVideoData() : null;
+      if (data && data.isLive) return true;
+      const response = typeof player.getPlayerResponse === 'function' ? player.getPlayerResponse() : null;
+      return !!(response && response.videoDetails && response.videoDetails.isLive);
+    } catch (_) {
+      return false;
+    }
+  };
+  setInterval(() => {
+    for (const player of document.querySelectorAll('.html5-video-player')) {
+      const live = isLive(player);
+      if (live !== player.hasAttribute('data-speedrunner-live')) player.toggleAttribute('data-speedrunner-live', live);
+    }
+  }, 1000);
+})();
