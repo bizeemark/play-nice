@@ -214,3 +214,16 @@ test('pill position: per-site choice over the default', () => {
   assert.equal(S.pillPosition(s, 'reddit.com'), 'bc');
   assert.equal(S.pillPosition(S.normalizeSettings(null), 'example.com'), 'tr');
 });
+
+test('no replay: every site, with per-site exceptions', () => {
+  const d = S.normalizeSettings(null);
+  assert.equal(d.noReplayAll, false);
+  assert.equal(S.noReplayOn(d, 'x.com'), false);
+  const s = S.normalizeSettings({ noReplaySites: { 'www.Instagram.com': true, 'x.com': false, 'bad.com': 'yes' } });
+  assert.deepEqual(s.noReplaySites, { 'instagram.com': true, 'x.com': false });
+  assert.equal(S.noReplayOn(s, 'instagram.com'), true);
+  assert.equal(S.noReplayOn(s, 'reddit.com'), false);
+  const all = { ...s, noReplayAll: true };
+  assert.equal(S.noReplayOn(all, 'reddit.com'), true);
+  assert.equal(S.noReplayOn(all, 'x.com'), false); // the site's own choice wins
+});

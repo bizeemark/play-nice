@@ -136,6 +136,30 @@
     </section>
 
     <section class="card">
+      <div class="card-head">
+        <h2>Stop replays</h2>
+        <label class="switch" title="Stop replays on every site">
+          <input type="checkbox" id="noReplayAll" aria-label="Stop replays on every site"><span></span>
+        </label>
+      </div>
+      <p class="muted">When a video finishes, it stays on its last frame instead of starting over, whether the video is set to loop or the site restarts it. Pressing play or replay yourself still works. The switch covers every site; the sites below are set differently, from the toolbar popup’s “Stop replays here” or here.</p>
+      <form id="add-replay" class="add-rule" autocomplete="off">
+        <input type="text" id="replay-host" placeholder="instagram.com or a link" aria-label="Site" required>
+        <select id="replay-mode" aria-label="Replays on this site">
+          <option value="stop">Stop replays</option>
+          <option value="allow">Allow replays</option>
+        </select>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="replay-error" role="alert"></p>
+      <table class="rules" id="replay-sites">
+        <thead><tr><th>Site</th><th>Replays</th><th><span class="sr">Remove</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted empty" id="replay-empty">No sites set differently.</p>
+    </section>
+
+    <section class="card">
       <h2>Behavior</h2>
       <label class="row">
         <span><strong>Respect speeds I pick in the player</strong><br>

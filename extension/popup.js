@@ -155,6 +155,8 @@
       $('site-position-default').textContent = `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
       $('site-position').value = positionKey() ? settings.sitePosition[positionKey()] : '';
       $('site-unmute').checked = S.unmuteOn(settings, host);
+      $('site-replay-row').hidden = excluded;
+      $('site-replay').checked = S.noReplayOn(settings, host);
       $('site-overlay-default').textContent = `Default (${MODE_NAMES[S.defaultOverlayMode(settings)]})`;
       $('site-overlay').value = overlayKey() ? settings.siteOverlay[overlayKey()] : '';
       $('site-overlay-row').title = /(^|\.)youtube\.com$/.test(host) && settings.ytDock
@@ -241,6 +243,17 @@
     delete map[positionKey()];
     if (e.target.value) map[S.siteKey(host)] = e.target.value;
     settings.sitePosition = map;
+    render();
+    save(true);
+  });
+
+  $('site-replay').addEventListener('change', (e) => {
+    const map = { ...settings.noReplaySites };
+    const key = S.matchRule(map, host);
+    if (key) delete map[key];
+    // Only keep a site entry when it differs from the "every site" setting.
+    if (e.target.checked !== settings.noReplayAll) map[S.siteKey(host)] = e.target.checked;
+    settings.noReplaySites = map;
     render();
     save(true);
   });

@@ -400,6 +400,73 @@
     save(0);
   });
 
+  // -------------------------------------------------------- stop replays
+
+  $('noReplayAll').addEventListener('change', (e) => {
+    settings.noReplayAll = e.target.checked;
+    save(0);
+  });
+
+  function renderReplay() {
+    $('noReplayAll').checked = settings.noReplayAll;
+    const tbody = $('replay-sites').tBodies[0];
+    tbody.replaceChildren();
+    const hosts = Object.keys(settings.noReplaySites).sort();
+    $('replay-sites').hidden = hosts.length === 0;
+    $('replay-empty').hidden = hosts.length > 0;
+    for (const host of hosts) {
+      const tr = document.createElement('tr');
+      const site = document.createElement('td');
+      site.textContent = host;
+      const mode = document.createElement('td');
+      const sel = document.createElement('select');
+      for (const [v, label] of [['stop', 'Stop replays'], ['allow', 'Allow replays']]) {
+        const o = document.createElement('option');
+        o.value = v;
+        o.textContent = label;
+        sel.appendChild(o);
+      }
+      sel.value = settings.noReplaySites[host] ? 'stop' : 'allow';
+      sel.setAttribute('aria-label', `Replays on ${host}`);
+      sel.addEventListener('change', () => {
+        settings.noReplaySites = { ...settings.noReplaySites, [host]: sel.value === 'stop' };
+        save(0);
+      });
+      mode.appendChild(sel);
+      const actions = document.createElement('td');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = '×';
+      remove.title = `Remove ${host} (follow the switch above)`;
+      remove.setAttribute('aria-label', remove.title);
+      remove.addEventListener('click', () => {
+        const map = { ...settings.noReplaySites };
+        delete map[host];
+        settings.noReplaySites = map;
+        renderReplay();
+        save(0);
+      });
+      actions.appendChild(remove);
+      tr.append(site, mode, actions);
+      tbody.appendChild(tr);
+    }
+  }
+
+  $('add-replay').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const host = S.normalizeHost($('replay-host').value);
+    if (!host) {
+      $('replay-error').textContent = 'Enter a site like instagram.com.';
+      return;
+    }
+    settings.noReplaySites = { ...settings.noReplaySites, [host]: $('replay-mode').value === 'stop' };
+    $('replay-error').textContent = '';
+    $('replay-host').value = '';
+    renderReplay();
+    save(0);
+  });
+
   // ------------------------------------------------------------ behavior
 
   const TOGGLES = ['enabled', 'respectManual', 'includeAudio', 'liveNormal', 'skipButtons'];
@@ -550,6 +617,7 @@
     renderOverlay();
     renderSiteOverlays();
     renderUnmute();
+    renderReplay();
     renderRules();
     renderExcluded();
     renderBehavior();

@@ -40,6 +40,7 @@
   let siteSpeed = 1; // this site's speed, shown and stepped from
   let target = null; // speed imposed on this page's media, or null to leave them alone
   let unmuteHere = false; // this site's videos should start with sound
+  let noReplayHere = false; // this site's videos should stop at the end instead of replaying
   let overlayMode = 'near';
   let pillPos = 'tr'; // where the pill sits on this site (see S.pillPosition) // this site's overlay: 'off', 'video' (over the video) or 'near' (near the pill)
   let ready = false;
@@ -72,7 +73,7 @@
     if (!st) {
       st = { expected: null, userRate: null, fights: 0, loadAt: performance.now(), live: false, durLast: null, durAt: 0, durGrowths: 0 };
       tracked.set(media, st);
-      for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'ratechange', 'volumechange']) {
+      for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'ratechange', 'volumechange', 'ended', 'seeking', 'timeupdate']) {
         media.addEventListener(type, onMediaEvent, true);
       }
     }
@@ -184,6 +185,8 @@
         st.toggleFrom = null;
         st.userMuted = false;
         st.unmuteTimes = [];
+        st.endedAt = 0;
+        st.lastTime = null;
         st.live = false;
         st.durLast = null;
         st.durGrowths = 0;
@@ -191,9 +194,23 @@
         overlay.refresh(media);
         break;
       case 'play':
+        if (siteReplaying(media, st)) break;
         checkLive(media);
         apply(media);
         tryUnmute(media);
+        break;
+      case 'ended':
+        st.endedAt = performance.now();
+        break;
+      case 'seeking':
+        siteReplaying(media, st);
+        break;
+      case 'timeupdate':
+        if (noReplayHere && media.loop) {
+          media.loop = false; // the browser's own loop: switch it off
+          debug('no replay: turned off loop', media);
+        }
+        if (!media.seeking) st.lastTime = media.currentTime;
         break;
       case 'loadedmetadata':
       case 'durationchange':
@@ -584,6 +601,45 @@
       },
       true
     );
+  }
+
+  // -------------------------------------------------------------- replays
+
+  // With "Stop replays" on, a video that reaches the end stays there. The
+  // browser's loop is switched off, and if the site itself starts the video
+  // over (back to the start just after the end, or play() right after it
+  // ended) without the viewer clicking on it or pressing a key, it's paused
+  // on its last frame. Pressing play or replay yourself still works.
+  const REPLAY_WINDOW_MS = 1500;
+
+  function siteReplaying(media, st) {
+    if (!noReplayHere || !(media instanceof HTMLVideoElement) || st.ownSeek || viewerJustActedOn(media)) return false;
+    const d = media.duration;
+    if (!Number.isFinite(d) || d <= 0) return false; // live streams don't end
+    const justEnded = st.endedAt && performance.now() - st.endedAt < REPLAY_WINDOW_MS;
+    const wasAtEnd = st.lastTime != null && st.lastTime > d - 1;
+    if (!(justEnded || wasAtEnd) || media.currentTime > Math.min(1, d / 2)) return false;
+    debug('no replay: the site started the video over; stopping it at the end', media);
+    st.lastTime = d;
+    try {
+      media.loop = false;
+      media.pause();
+    } catch (_) { /* leave it */ }
+    // Then, once the site's own seek and play() have run, go to the last
+    // frame ("ended", so pressing play starts it over).
+    setTimeout(() => {
+      if (!media.paused || viewerJustActedOn(media)) return;
+      const ranges = media.seekable;
+      const end = ranges && ranges.length ? ranges.end(ranges.length - 1) : media.duration;
+      try {
+        st.ownSeek = true; // not the site starting it over
+        media.currentTime = end;
+        // Some files wrap a seek to the very end back to 0; stop just short of it instead.
+        if (media.currentTime < end - 0.5) media.currentTime = Math.max(0, end - 0.05);
+      } catch (_) { /* leave it at the start */ }
+      setTimeout(() => (st.ownSeek = false), 300);
+    }, 50);
+    return true;
   }
 
   // ------------------------------------------------------------- skipping
@@ -1215,6 +1271,7 @@
     pillPos = S.pillPosition(settings, pageHost);
     const wasUnmuting = unmuteHere;
     unmuteHere = active && S.unmuteOn(settings, pageHost);
+    noReplayHere = active && S.noReplayOn(settings, pageHost);
     // Tells shadow-hook.js (page world) to ignore the site's own re-mutes.
     try {
       document.documentElement.toggleAttribute('data-speedrunner-unmute', unmuteHere);

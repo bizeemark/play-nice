@@ -28,6 +28,8 @@
     siteOverlay: Object.freeze({}), // per-site overlay mode, overriding the above: { "reddit.com": "near" }
     sitePosition: Object.freeze({}), // per-site pill position, overriding overlayPosition: { "x.com": "bl" }
     unmuteSites: Object.freeze({}), // sites whose videos start with sound: { "x.com": true }
+    noReplayAll: false, // stop videos replaying when they finish, on every site
+    noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
   });
 
   const PRESETS = Object.freeze([1, 1.25, 1.5, 1.75, 2, 2.5, 3]);
@@ -129,6 +131,13 @@
       const h = normalizeHost(host);
       if (h) unmuteSites[h] = true;
     }
+    const noReplaySites = {};
+    if (s.noReplaySites && typeof s.noReplaySites === 'object') {
+      for (const [host, on] of Object.entries(s.noReplaySites)) {
+        const h = normalizeHost(host);
+        if (h && typeof on === 'boolean') noReplaySites[h] = on;
+      }
+    }
     const skip = (v, d) => {
       const n = Math.round(Number(v));
       return v !== null && v !== '' && Number.isFinite(n) && n >= 1 ? Math.min(n, MAX_SKIP) : d;
@@ -158,6 +167,8 @@
       siteOverlay,
       sitePosition,
       unmuteSites,
+      noReplayAll: bool('noReplayAll'),
+      noReplaySites,
     };
   }
 
@@ -244,6 +255,12 @@
   function pillPosition(settings, hostname) {
     const key = matchRule(settings && settings.sitePosition, hostname);
     return key ? settings.sitePosition[key] : (settings && settings.overlayPosition) || DEFAULTS.overlayPosition;
+  }
+
+  /** Whether videos on `hostname` should stop at the end instead of replaying. */
+  function noReplayOn(settings, hostname) {
+    const key = matchRule(settings && settings.noReplaySites, hostname);
+    return key ? settings.noReplaySites[key] : !!(settings && settings.noReplayAll);
   }
 
   /** Whether videos on `hostname` should be unmuted when they start playing. */
@@ -343,6 +360,7 @@
     overlayMode,
     pillPosition,
     unmuteOn,
+    noReplayOn,
     MAX_SKIP,
     skipTime,
     isLiveDuration,
