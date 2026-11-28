@@ -1122,7 +1122,7 @@
   // ------------------------------------------------- theater view and chat
 
   // Per-site page tweaks, done once on each video page (the top frame only):
-  // switch the player to theater view and close the live chat, by pressing
+  // switch the player to theater (or standard) view and close the live chat, by pressing
   // the site's own buttons. Once done for a page, Speedrunner leaves them
   // alone, so you can switch back. Sites like YouTube change pages without
   // reloading; a new address counts as a new page.
@@ -1131,6 +1131,7 @@
   const THEATER_ON_LABEL = /\b(exit|leave|close)\b.*\btheat|\bdefault view\b/i; // says theater is already on
   const HIDE_CHAT_LABEL = /^\s*(hide|close|collapse)( live)? chat\b/i;
   let theaterHere = false;
+  let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
   const tweaks = { url: '', since: 0, theater: false, chat: false };
 
@@ -1141,29 +1142,39 @@
       .map((el) => ({ el, label: `${describe(el)} | ${(el.textContent || '').trim().slice(0, 40)}` }));
   }
 
-  /** Returns true once theater view is on (or there's nothing to do). */
-  function applyTheater() {
+  /**
+   * Viewing mode: switch the player to theater view (`want` true) or back
+   * to its standard view (false). Returns true once it's that way (or
+   * there's nothing to do).
+   */
+  function applyViewMode(want) {
+    const what = want ? 'theater' : 'standard view';
     // YouTube marks theater view on <ytd-watch-flexy theater>.
     const flexy = document.querySelector('ytd-watch-flexy');
     if (flexy) {
-      if (flexy.hasAttribute('theater') || flexy.hasAttribute('fullscreen')) return true;
+      if (flexy.hasAttribute('fullscreen')) return true; // leave full screen alone
+      if (flexy.hasAttribute('theater') === want) return true;
       const size = document.querySelector('.ytp-size-button');
       if (!size) return false;
-      debug('theater: pressing YouTube’s theater button');
+      debug(`${what}: pressing YouTube’s theater button`);
       size.click();
       return true;
     }
     const controls = pageControls().filter((c) => THEATER_LABEL.test(c.label));
     if (!controls.length) return false;
-    if (controls.some((c) => THEATER_ON_LABEL.test(c.label))) return true; // already on
-    const c = controls[0];
-    // A plain "toggle" that doesn't say which way it's set (Rumble): skip it
-    // when the video is already about as wide as the window.
-    if (/\btoggle\b/i.test(c.label)) {
+    const onControl = controls.find((c) => THEATER_ON_LABEL.test(c.label)); // "Exit theater mode", "Default view"
+    let isOn = !!onControl;
+    const toggle = controls.find((c) => /\btoggle\b/i.test(c.label));
+    if (!onControl && toggle) {
+      // A plain "toggle" that doesn't say which way it's set (Rumble): theater
+      // view when the video is about as wide as the window.
       const v = [...document.querySelectorAll('video')].map((m) => m.getBoundingClientRect()).sort((a, b) => b.width - a.width)[0];
-      if (v && v.width >= window.innerWidth * 0.85) return true;
+      isOn = !!v && v.width >= window.innerWidth * 0.85;
     }
-    debug('theater: pressing', c.label.trim(), c.el);
+    if (isOn === want) return true;
+    const c = want ? toggle || controls[0] : onControl || toggle;
+    if (!c) return true; // nothing that would switch it back
+    debug(`${what}: pressing`, c.label.trim(), c.el);
     c.el.click();
     return true;
   }
@@ -1199,7 +1210,7 @@
   }
 
   function checkTweaks() {
-    if (window !== window.top || !ready || (!theaterHere && !hideChatHere)) return;
+    if (window !== window.top || !ready || (!theaterHere && !standardHere && !hideChatHere)) return;
     if (tweaks.url !== location.href) {
       tweaks.url = location.href; // a new page: do each once more
       tweaks.since = performance.now();
@@ -1209,7 +1220,7 @@
     // Only on pages with a video, once the player is there.
     if (!liveMedia().some((m) => m instanceof HTMLVideoElement)) return;
     try {
-      if (theaterHere && !tweaks.theater) tweaks.theater = applyTheater();
+      if ((theaterHere || standardHere) && !tweaks.theater) tweaks.theater = applyViewMode(theaterHere);
       if (hideChatHere && !tweaks.chat) tweaks.chat = applyHideChat();
     } catch (_) { /* never break the page */ }
   }
@@ -1569,7 +1580,24 @@
     const CONTROL_SELECTOR = 'button, [role="button"], [role="slider"], input[type="range"], a[href], [tabindex]';
     const TIME_TEXT = /^\s*-?\d{1,2}:\d{2}(:\d{2})?(\s*\/\s*-?\d{1,2}:\d{2}(:\d{2})?)?\s*$/;
     const dockCache = new WeakMap(); // video -> { t, controls, times }
+    // Inside these, a time is a hover preview or tooltip, not the time display.
+    const PREVIEW_SELECTOR = '[role="slider"], [class*="slider" i], [class*="progress" i], [class*="scrub" i], [class*="tooltip" i], [class*="preview" i], [class*="seek" i]';
+
+    /** The box drawn around a time display (it and its parents up to the ones holding buttons). */
+    function timeBubble(el, box) {
+      let e = el;
+      for (let i = 0; i < 3; i++) {
+        const p = e.parentElement;
+        if (!p) break;
+        const r = p.getBoundingClientRect();
+        if (r.height > 48 || r.width > box.width * 0.4) break;
+        if (p.querySelector('button, [role="button"], [role="slider"], input')) break;
+        e = p;
+      }
+      return e;
+    }
     let lastSlot = null; // the last control-row spot found, for when the controls hide
+    let dockRest = null; // { video, key, cy }: where the control row sits when it's showing
     let lastDockWhy = '';
     const dockWhy = (why) => {
       if (why !== lastDockWhy) debug(`dock: ${(lastDockWhy = why)}`);
@@ -1619,9 +1647,16 @@
         if (inRow(r)) row.push({ el, r });
       }
       const timeRects = [];
+      const seen = new Set();
       for (const el of parts.times) {
-        const r = el.isConnected && el.getBoundingClientRect();
-        if (inRow(r)) timeRects.push({ el, r });
+        // Not the hover preview on a progress bar (Odysee's "0:33" above the bar).
+        if (!el.isConnected || el.closest(PREVIEW_SELECTOR)) continue;
+        // The time's own bubble, where it has one (a rounded box around "0:49 / 2:09").
+        const bubble = timeBubble(el, box);
+        if (seen.has(bubble)) continue;
+        seen.add(bubble);
+        const r = bubble.getBoundingClientRect();
+        if (inRow(r)) timeRects.push({ el: bubble, r });
       }
       if (row.length + timeRects.length < 2) {
         dockWhy(`no control row: ${row.length} controls and ${timeRects.length} time displays near the bottom (of ${parts.controls.length} and ${parts.times.length} in the player; searched ${(parts.scopes || []).map((sc) => sc.nodeName + (sc.className && typeof sc.className === 'string' ? '.' + sc.className.split(' ')[0] : '')).join(', ') || 'nothing'})`);
@@ -1633,9 +1668,10 @@
       const cy = mid(row.length ? row.map((o) => o.r.top + o.r.height / 2) : all.map((o) => o.r.top + o.r.height / 2));
       const h = Math.round(Math.min(40, Math.max(24, mid(row.length ? row.map((o) => o.r.height) : [28]))));
       const near = all.filter((o) => Math.abs(o.r.top + o.r.height / 2 - cy) < h);
-      // Hidden along with the player's controls?
-      const sample = (timeRects[0] || row[0]).el;
-      const hidden = !isShown(sample);
+      // Hidden along with the player's controls? Only when none of them shows.
+      const shown = all.find((o) => isShown(o.el));
+      const sample = (shown || timeRects[0] || row[0]).el;
+      const hidden = !shown;
       const centerX = box.left + box.width / 2;
       const times = timeRects.filter((o) => Math.abs(o.r.top + o.r.height / 2 - cy) < h);
       let side;
@@ -1668,18 +1704,27 @@
       if (side === 'after') {
         limit = box.right - 8;
         for (const o of near) if (o.r.left >= edge - 1 && o.r.left < limit) limit = o.r.left;
-        return { left: edge, right: limit, side, cy, h, hidden };
+        return { left: edge, right: limit, side, cy, h, hidden, anchor: sample };
       }
       limit = box.left + 8;
       for (const o of near) if (o.r.right <= edge + 1 && o.r.right > limit) limit = o.r.right;
-      return { left: limit, right: edge, side, cy, h, hidden };
+      return { left: limit, right: edge, side, cy, h, hidden, anchor: sample };
     }
 
     /** Sit in the player's control row; false when there isn't one (or no room), to float instead. */
-    function placeInControls() {
+    function placeInControls(fallbackParent) {
       const { box } = frameOf(current);
       if (box.width < MIN_OVERLAY_W || box.height < MIN_OVERLAY_H) return false;
       let slot = controlSlot(current, box);
+      if (slot && !slot.hidden) {
+        // Where the controls sit when they're up. Players that slide their
+        // controls away (down, out of the video) are hiding them: fade out
+        // with them, right where they were, rather than riding along.
+        const key = `${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.width)},${Math.round(box.height)}`;
+        if (!dockRest || dockRest.video !== current || dockRest.key !== key) dockRest = { video: current, key, cy: slot.cy };
+        if (slot.cy < dockRest.cy) dockRest.cy = slot.cy;
+        if (slot.cy > dockRest.cy + 2) slot = { ...slot, cy: dockRest.cy, hidden: true };
+      }
       if (slot) lastSlot = { video: current, slot, box };
       else if (lastSlot && lastSlot.video === current && Math.abs(lastSlot.box.top - box.top) < 2 && Math.abs(lastSlot.box.left - box.left) < 2) {
         // The controls are gone (hidden with display: none, or slid away): keep the spot, faded out.
@@ -1697,6 +1742,12 @@
         return false;
       }
       dockWhy(`docked ${slot.side} ${slot.side === 'after' ? 'the time/buttons' : 'the time'}${slot.hidden ? ' (controls hidden)' : ''}`);
+      // Inside the player itself (the part holding the video and its
+      // controls), so pointing at the pill still counts as being over the
+      // player: otherwise the player hides its controls as the pointer
+      // reaches the pill, the pill goes with them, and the two bounce.
+      const container = slot.anchor && slot.anchor.isConnected ? commonAncestor(current, slot.anchor) : null;
+      moveHost(container && container !== document.documentElement ? container : host.parentNode || fallbackParent);
       const x = slot.side === 'after' ? slot.left + gap : slot.right - gap - pw;
       setBox(x, slot.cy - ph / 2, false);
       // Come and go with the player's controls, unless the pointer is on the pill.
@@ -1725,7 +1776,35 @@
 
     function setBox(x, y, absolute) {
       host.style.setProperty('position', absolute ? 'absolute' : 'fixed', 'important');
-      host.style.setProperty('transform', `translate(${Math.round(x)}px, ${Math.round(y)}px)`, 'important');
+      host.style.setProperty('transform', `translate(${Math.round(x - fixOff.x)}px, ${Math.round(y - fixOff.y)}px)`, 'important');
+      if (absolute) return;
+      // Inside a player, "fixed" can be relative to the player instead of the
+      // window (a transform or filter on it): measure, and make up the difference.
+      const r = host.getBoundingClientRect();
+      const dx = r.left - x;
+      const dy = r.top - y;
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+        fixOff.x += dx;
+        fixOff.y += dy;
+        host.style.setProperty('transform', `translate(${Math.round(x - fixOff.x)}px, ${Math.round(y - fixOff.y)}px)`, 'important');
+      }
+    }
+    let fixOff = { x: 0, y: 0 };
+
+    /** Put the pill's element in `parent` (if it isn't there already). */
+    function moveHost(parent) {
+      if (!parent || host.parentNode === parent) return;
+      parent.appendChild(host);
+      fixOff = { x: 0, y: 0 };
+    }
+
+    /** The nearest element holding both `a` and `b` (across shadow roots), or null. */
+    function commonAncestor(a, b) {
+      const up = (n) => n.parentNode || n.host || null;
+      const seen = new Set();
+      for (let n = a; n; n = up(n)) seen.add(n);
+      for (let n = b; n; n = up(n)) if (seen.has(n) && n.nodeType === 1) return n;
+      return null;
     }
 
     const visibleRect = (el) => {
@@ -1828,7 +1907,11 @@
       const revealed = near && now - nearSince >= NEAR_DELAY_MS;
       // Once shown, it stays a moment after the pointer moves away.
       if (overlayMode === 'near' && (revealed || overPill)) lingerUntil = now + LINGER_MS;
-      const far = overlayMode === 'near' && !revealed && !overPill && now > flashUntil && now > lingerUntil;
+      // Shown only because docking was wanted (and didn't work here): float by
+      // the usual rules, so not without the pointer over the video.
+      const pointerOff = !pointer || pointer.x < box.left || pointer.x > box.right || pointer.y < box.top || pointer.y > box.bottom;
+      const unasked = overlayMode !== 'always' && pointerOff && !overPill && now > flashUntil && now > lingerUntil;
+      const far = unasked || (overlayMode === 'near' && !revealed && !overPill && now > flashUntil && now > lingerUntil);
       pill.classList.toggle('far', far);
       return true;
     }
@@ -1838,10 +1921,15 @@
       if (!visible || !current) return;
       if (!current.isConnected || document.fullscreenElement === current) return hide(true);
       const parent = parentFor(current);
-      if (host.parentNode !== parent) parent.appendChild(host);
-      if (parent.matches && parent.matches('.html5-video-player') && dockPlayer(current) === parent) placeDocked(parent);
-      else if ((pillPos === 'dock' || dockHere) && placeInControls()) { /* in the player's own control row */ }
-      else if (!placeFloating()) return hide(true);
+      if (parent.matches && parent.matches('.html5-video-player') && dockPlayer(current) === parent) {
+        moveHost(parent);
+        placeDocked(parent);
+      } else if ((pillPos === 'dock' || dockHere) && placeInControls(parent)) {
+        /* in the player's own control row */
+      } else {
+        moveHost(parent);
+        if (!placeFloating()) return hide(true);
+      }
       raf = requestAnimationFrame(place);
     }
 
@@ -1962,6 +2050,16 @@
     return true;
   }
 
+  /**
+   * Whether the pill stays on the main video without the pointer over it:
+   * "Always shown", or docked in a player's controls (YouTube's, or others'
+   * where docking is on), where it comes and goes with those controls.
+   */
+  function showsWithoutPointer() {
+    return overlayMode === 'always' || pillPos === 'dock' || dockHere ||
+      (settings.ytDock && /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname));
+  }
+
   /** "Always": the video to show the pill on with no pointer over one, mostly on screen, playing first, then biggest. */
   function mainVideo() {
     let best = null;
@@ -1980,7 +2078,7 @@
 
   function checkHover() {
     hoverQueued = false;
-    if (!pointer) return overlay.hover(overlayMode === 'always' ? mainVideo() : null);
+    if (!pointer) return overlay.hover(showsWithoutPointer() ? mainVideo() : null);
     const { x, y } = pointer;
     // Of the videos under the pointer: a playing one before a paused one
     // (sites like Instagram stack a hidden or preloaded copy over the one
@@ -2008,11 +2106,11 @@
         `video (1 of ${candidates} under the pointer), visible box ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)},`,
         `element box ${Math.round(vr.left)},${Math.round(vr.top)} ${Math.round(vr.width)}×${Math.round(vr.height)}`, hit);
     }
-    overlay.hover(hit || (overlayMode === 'always' ? mainVideo() : null));
+    overlay.hover(hit || (showsWithoutPointer() ? mainVideo() : null));
   }
   // "Always": keep up with videos starting, stopping and scrolling by.
   setInterval(() => {
-    if (ready && overlayMode === 'always' && !document.hidden && !hoverQueued) checkHover();
+    if (ready && showsWithoutPointer() && !document.hidden && !hoverQueued) checkHover();
   }, 500);
   window.addEventListener(
     'pointermove',
@@ -2032,13 +2130,13 @@
     (e) => {
       if (!e.relatedTarget) {
         pointer = null;
-        overlay.hover(overlayMode === 'always' ? mainVideo() : null);
+        overlay.hover(showsWithoutPointer() ? mainVideo() : null);
       }
     },
     true
   );
   // Re-check after scrolling moves a video out from under a still pointer.
-  window.addEventListener('scroll', () => (pointer || overlayMode === 'always') && !hoverQueued && ((hoverQueued = true), requestAnimationFrame(checkHover)), {
+  window.addEventListener('scroll', () => (pointer || showsWithoutPointer()) && !hoverQueued && ((hoverQueued = true), requestAnimationFrame(checkHover)), {
     capture: true,
     passive: true,
   });
@@ -2091,6 +2189,7 @@
     const wasBlocking = blockAutoplayHere;
     blockAutoplayHere = active && !autoplayHere && S.siteListed(settings, 'blockAutoplaySites', pageHost);
     theaterHere = active && S.siteListed(settings, 'theaterSites', pageHost);
+    standardHere = active && !theaterHere && S.siteListed(settings, 'standardSites', pageHost);
     hideChatHere = active && S.siteListed(settings, 'hideChatSites', pageHost);
     // Tells shadow-hook.js (page world) to ignore the site's own re-mutes.
     try {

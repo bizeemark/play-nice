@@ -432,7 +432,8 @@
   const renderBlockAutoplay = siteList('blockAutoplaySites', 'blockautoplay', 'example.com', 'autoplaySites');
   const renderNoNext = siteList('noNextSites', 'nonext', 'apnews.com');
   const renderLiveOff = siteList('liveOffSites', 'liveoff', 'abcnews.com');
-  const renderTheater = siteList('theaterSites', 'theater', 'youtube.com');
+  const renderTheater = siteList('theaterSites', 'theater', 'youtube.com', 'standardSites');
+  const renderStandard = siteList('standardSites', 'standard', 'youtube.com', 'theaterSites');
   const renderHideChat = siteList('hideChatSites', 'hidechat', 'rumble.com');
 
   // -------------------------------------------- block looping videos (stop replays)
@@ -658,6 +659,7 @@
     renderNoNext();
     renderLiveOff();
     renderTheater();
+    renderStandard();
     renderHideChat();
     renderReplay();
     renderRules();

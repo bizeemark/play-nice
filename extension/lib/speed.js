@@ -36,6 +36,7 @@
     theaterSites: Object.freeze({}), // sites switched to theater view on each video page: { "youtube.com": true }
     blockAutoplaySites: Object.freeze({}), // sites whose videos wait for the viewer to press play: { "example.com": true }
     noNextSites: Object.freeze({}), // sites whose players shouldn't start the next video by themselves: { "apnews.com": true }
+    standardSites: Object.freeze({}), // sites switched out of theater view on each video page: { "youtube.com": true }
     liveOffSites: Object.freeze({}), // sites where nothing is treated as a live stream: { "abcnews.com": true }
     hideChatSites: Object.freeze({}), // sites whose live chat is closed on each video page: { "rumble.com": true }
     noReplayAll: false, // stop videos replaying when they finish, on every site
@@ -163,6 +164,7 @@
     const theaterSites = siteSet(s.theaterSites);
     const hideChatSites = siteSet(s.hideChatSites);
     const liveOffSites = siteSet(s.liveOffSites);
+    const standardSites = siteSet(s.standardSites);
     const blockAutoplaySites = siteSet(s.blockAutoplaySites);
     const noNextSites = siteSet(s.noNextSites);
     const noReplaySites = {};
@@ -209,6 +211,7 @@
       theaterSites,
       hideChatSites,
       liveOffSites,
+      standardSites,
       blockAutoplaySites,
       noNextSites,
       noReplayAll: bool('noReplayAll'),

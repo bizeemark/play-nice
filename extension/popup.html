@@ -80,6 +80,14 @@
           <label title="Videos that start by themselves are paused until you press play."><input type="radio" name="autoplay" value="block"><span>Block autoplay</span></label>
         </span>
       </div>
+      <div class="tri" id="site-view-row" role="radiogroup" aria-label="Viewing mode on this site">
+        <span>Viewing mode</span>
+        <span class="seg">
+          <label title="Switch the player out of theater view when a video page opens."><input type="radio" name="view" value="standard"><span>Standard</span></label>
+          <label title="Leave the player’s view to the site."><input type="radio" name="view" value=""><span>Site default</span></label>
+          <label title="Switch the player to theater (wide) view when a video page opens."><input type="radio" name="view" value="theater"><span>Theater</span></label>
+        </span>
+      </div>
       </div>
       <div class="toggles">
         <label class="row" id="site-replay-row" title="When a video here finishes, it stays on its last frame instead of starting over. Pressing replay yourself still works.">
@@ -90,11 +98,6 @@
         <label class="row" id="site-nonext-row" title="When a video here finishes, the player doesn’t go on to the next one by itself. Press play to start it.">
           <span>Block playing up-next videos</span>
           <span class="switch"><input type="checkbox" id="site-nonext"><span></span></span>
-        </label>
-
-        <label class="row" id="site-theater-row" title="Switch videos here to the player’s theater (wide) view when the page opens.">
-          <span>Theater view</span>
-          <span class="switch"><input type="checkbox" id="site-theater"><span></span></span>
         </label>
 
         <label class="row" id="site-hidechat-row" title="Close the live chat beside videos here when the page opens.">

@@ -243,10 +243,10 @@
       checkRadio('sound', S.unmuteOn(settings, host) ? 'unmute' : S.siteListed(settings, 'muteSites', host) ? 'mute' : '');
       $('site-autoplay-row').hidden = excluded;
       checkRadio('autoplay', S.autoplayOn(settings, host) ? 'autoplay' : S.siteListed(settings, 'blockAutoplaySites', host) ? 'block' : '');
-      $('site-theater-row').hidden = excluded;
+      $('site-view-row').hidden = excluded;
+      checkRadio('view', S.siteListed(settings, 'theaterSites', host) ? 'theater' : S.siteListed(settings, 'standardSites', host) ? 'standard' : '');
       $('site-nonext-row').hidden = excluded;
       $('site-nonext').checked = S.siteListed(settings, 'noNextSites', host);
-      $('site-theater').checked = S.siteListed(settings, 'theaterSites', host);
       $('site-hidechat-row').hidden = excluded;
       $('site-hidechat').checked = S.siteListed(settings, 'hideChatSites', host);
       $('site-replay-row').hidden = excluded;
@@ -350,10 +350,11 @@
     save(true);
   });
 
-  // Sound and Autoplay: each choice is a { host: true } list; "Site default" is in neither.
+  // Sound, Autoplay and Viewing mode: each choice is a { host: true } list; "Site default" is in neither.
   for (const [name, lists] of [
     ['sound', { unmute: 'unmuteSites', mute: 'muteSites' }],
     ['autoplay', { autoplay: 'autoplaySites', block: 'blockAutoplaySites' }],
+    ['view', { standard: 'standardSites', theater: 'theaterSites' }],
   ]) {
     for (const radio of document.querySelectorAll(`input[name="${name}"]`)) {
       radio.addEventListener('change', () => {
@@ -373,7 +374,6 @@
   // The other per-site switches: { host: true } lists.
   for (const [id, field] of [
     ['site-nonext', 'noNextSites'],
-    ['site-theater', 'theaterSites'],
     ['site-hidechat', 'hideChatSites'],
   ]) {
     $(id).addEventListener('change', (e) => {
