@@ -129,3 +129,53 @@ test('siteState leaves a plain 1x default unenforced', () => {
   assert.equal(S.siteState({ ...s, defaultSpeed: 1.5 }, 'example.com').enforce, true);
   assert.equal(S.siteState({ ...s, enabled: false }, 'youtube.com').enforce, false);
 });
+
+test('skip and live settings normalise with sensible defaults', () => {
+  const d = S.normalizeSettings(null);
+  assert.equal(d.skipButtons, true);
+  assert.equal(d.skipBack, 15);
+  assert.equal(d.skipAhead, 30);
+  assert.equal(d.liveNormal, true);
+  const s = S.normalizeSettings({ skipBack: '10', skipAhead: 9999, skipButtons: false, liveNormal: false });
+  assert.equal(s.skipBack, 10);
+  assert.equal(s.skipAhead, S.MAX_SKIP);
+  assert.equal(s.skipButtons, false);
+  assert.equal(s.liveNormal, false);
+  assert.equal(S.normalizeSettings({ skipBack: 0 }).skipBack, 15);
+  assert.equal(S.normalizeSettings({ skipBack: '' }).skipBack, 15);
+  assert.equal(S.normalizeSettings({ skipAhead: 'x' }).skipAhead, 30);
+});
+
+test('skipTime stays inside the seekable window', () => {
+  assert.equal(S.skipTime(100, 30, 0, 600), 130);
+  assert.equal(S.skipTime(5, -15, 0, 600), 0);
+  assert.equal(S.skipTime(590, 30, 0, 600), 600);
+  assert.equal(S.skipTime(1000, 30, 400, 1010), 1010); // live: stops at the live edge
+  assert.equal(S.skipTime(405, -15, 400, 1010), 400); // ...and at the start of the DVR buffer
+  assert.equal(S.skipTime(10, 30, 0, NaN), 40); // unknown end
+});
+
+test('isLiveDuration spots endless and stand-in durations', () => {
+  assert.equal(S.isLiveDuration(Infinity), true);
+  assert.equal(S.isLiveDuration(2 ** 30), true);
+  assert.equal(S.isLiveDuration(3 * 3600), false);
+  assert.equal(S.isLiveDuration(NaN), false);
+});
+
+test('backups round-trip and reject other files', () => {
+  const settings = S.normalizeSettings({ defaultSpeed: 1.5, skipAhead: 45, siteRules: { 'youtube.com': 2, 'netflix.com': 'off' } });
+  const backup = S.makeBackup(settings, '0.4.0', new Date('2026-11-27T00:00:00Z'));
+  assert.equal(backup.app, 'speedrunner-playback-control');
+  assert.equal(backup.exportedAt, '2026-11-27T00:00:00.000Z');
+  assert.deepEqual(S.parseBackup(JSON.stringify(backup)), settings);
+  assert.deepEqual(S.parseBackup({ defaultSpeed: 2 }).defaultSpeed, 2); // bare settings
+  assert.equal(S.parseBackup('not json'), null);
+  assert.equal(S.parseBackup('[1,2]'), null);
+  assert.equal(S.parseBackup('{"name":"something else"}'), null);
+});
+
+test('skipIcon puts the seconds inside the arrow', () => {
+  assert.match(S.skipIcon(-1, 15), />15<\/text>/);
+  assert.doesNotMatch(S.skipIcon(-1, 15), /matrix/);
+  assert.match(S.skipIcon(1, 30), /matrix\(-1 0 0 1 24 0\)/);
+});

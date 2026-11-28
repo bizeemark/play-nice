@@ -19,6 +19,10 @@
     overlayPosition: 'tr',
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     ytDock: true, // on YouTube, sit in the control row under the progress bar
+    skipButtons: true, // ⟲15 and ⟳30 at the ends of the pill
+    skipBack: 15, // seconds
+    skipAhead: 30, // seconds
+    liveNormal: true, // play live streams at 1x, whatever the site's speed
     siteRules: Object.freeze({}), // { "youtube.com": 2, "example.org": "off" }
   });
 
@@ -26,6 +30,12 @@
 
   // Overlay anchors: first letter is vertical (top/middle/bottom), second horizontal.
   const POSITIONS = Object.freeze(['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br']);
+
+  const MAX_SKIP = 600; // seconds
+
+  // Durations players use for "live, no end": Infinity, or a huge stand-in
+  // such as 2^30 s (Twitch, Amazon IVS). No real video runs past ~115 days.
+  const LIVE_DURATION = 1e7;
 
   function round(n, places = 2) {
     const f = 10 ** places;
@@ -81,6 +91,11 @@
         if (h && v !== undefined) rules[h] = v;
       }
     }
+    const skip = (v, d) => {
+      const n = Math.round(Number(v));
+      return v !== null && v !== '' && Number.isFinite(n) && n >= 1 ? Math.min(n, MAX_SKIP) : d;
+    };
+    const bool = (k) => (typeof s[k] === 'boolean' ? s[k] : DEFAULTS[k]);
     const minDuration = Number(s.minDuration);
     const step = Number(s.step);
     return {
@@ -96,6 +111,10 @@
         : DEFAULTS.overlayOpacity,
       ytDock: typeof s.ytDock === 'boolean' ? s.ytDock : DEFAULTS.ytDock,
       overlayPosition: POSITIONS.includes(s.overlayPosition) ? s.overlayPosition : DEFAULTS.overlayPosition,
+      skipButtons: bool('skipButtons'),
+      skipBack: skip(s.skipBack, DEFAULTS.skipBack),
+      skipAhead: skip(s.skipAhead, DEFAULTS.skipAhead),
+      liveNormal: bool('liveNormal'),
       siteRules: rules,
     };
   }
@@ -178,6 +197,63 @@
     return clampSpeed(Math.max(MIN_SPEED, next), c);
   }
 
+  /**
+   * Where a skip of `delta` seconds from `current` should land, kept inside
+   * the seekable window [start, end]. For a video that has ended the window
+   * is its whole length; for a live stream it is the buffer behind the live edge.
+   */
+  function skipTime(current, delta, start, end) {
+    const lo = Number.isFinite(start) ? Math.max(0, start) : 0;
+    const hi = Number.isFinite(end) ? Math.max(lo, end) : Infinity;
+    const t = (Number.isFinite(current) ? current : 0) + delta;
+    return Math.min(hi, Math.max(lo, t));
+  }
+
+  /** True for durations that mean "live stream" rather than a real length. */
+  function isLiveDuration(duration) {
+    return duration === Infinity || (Number.isFinite(duration) && duration >= LIVE_DURATION);
+  }
+
+  /** Turn an exported file's contents (or bare settings) into settings, or null if it isn't ours. */
+  function parseBackup(data) {
+    let obj = data;
+    if (typeof obj === 'string') {
+      try {
+        obj = JSON.parse(obj);
+      } catch (_) {
+        return null;
+      }
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    if (obj.settings && typeof obj.settings === 'object') obj = obj.settings;
+    if (!Object.keys(DEFAULTS).some((k) => Object.prototype.hasOwnProperty.call(obj, k))) return null;
+    return normalizeSettings(obj);
+  }
+
+  /** The JSON written by "Export settings". */
+  function makeBackup(settings, version, now = new Date()) {
+    return {
+      app: 'speedrunner-playback-control',
+      version: String(version || ''),
+      exportedAt: now.toISOString(),
+      settings: normalizeSettings(settings),
+    };
+  }
+
+  /**
+   * SVG markup for a skip button: a circular arrow with the seconds inside,
+   * anticlockwise for back (dir -1) and clockwise for ahead (dir 1).
+   */
+  function skipIcon(dir, seconds) {
+    const n = String(Math.round(Number(seconds)) || '');
+    const size = n.length >= 3 ? 6.2 : n.length === 2 ? 8 : 9.5;
+    const flip = dir > 0 ? ' transform="matrix(-1 0 0 1 24 0)"' : '';
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><g${flip}>` +
+      '<path d="M12 4.5A8 8 0 1 1 5.7 7.57" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
+      '<path d="M8.4 4.5 12.6 1.6v5.8z" fill="currentColor"/></g>' +
+      `<text x="12" y="12.9" text-anchor="middle" dominant-baseline="central" style="font-size:${size}px">${n}</text></svg>`;
+  }
+
   const api = {
     MIN_SPEED,
     MAX_SPEED,
@@ -197,6 +273,12 @@
     resolveSpeed,
     siteState,
     stepSpeed,
+    MAX_SKIP,
+    skipTime,
+    isLiveDuration,
+    parseBackup,
+    makeBackup,
+    skipIcon,
   };
 
   root.SpeedrunnerSpeed = api;

@@ -54,6 +54,24 @@
     </section>
 
     <section class="card">
+      <div class="card-head">
+        <h2>Skip buttons</h2>
+        <label class="switch" title="Show skip buttons on the overlay">
+          <input type="checkbox" id="skipButtons" aria-label="Show skip buttons on the overlay"><span></span>
+        </label>
+      </div>
+      <p class="muted">Circular arrows at each end of the overlay jump back or ahead in the video. They also appear in the toolbar popup, and you can give them shortcuts. They hide on small players, during YouTube ads and on Netflix, where skipping breaks the player.</p>
+      <label class="row">
+        <span><strong>Skip back</strong></span>
+        <span class="inline"><input type="number" id="skipBack" min="1" max="600" step="1"> s</span>
+      </label>
+      <label class="row">
+        <span><strong>Skip ahead</strong></span>
+        <span class="inline"><input type="number" id="skipAhead" min="1" max="600" step="1"> s</span>
+      </label>
+    </section>
+
+    <section class="card">
       <h2>Site speeds</h2>
       <p class="muted">The overlay’s + and − save the speed for the site you’re on. A site speed also covers its subdomains: <code>youtube.com</code> includes <code>m.youtube.com</code>.</p>
       <form id="add-rule" class="add-rule" autocomplete="off">
@@ -90,6 +108,11 @@
         <span class="switch"><input type="checkbox" id="respectManual"><span></span></span>
       </label>
       <label class="row">
+        <span><strong>Play live streams at 1x</strong><br>
+          <span class="muted">Live video can’t run ahead of the broadcast, so above 1x it keeps stopping to buffer. Live streams play at 1x and other videos keep the site’s speed.</span></span>
+        <span class="switch"><input type="checkbox" id="liveNormal"><span></span></span>
+      </label>
+      <label class="row">
         <span><strong>Also speed up audio players</strong><br>
           <span class="muted">Podcasts and other <code>&lt;audio&gt;</code> elements get the same speed.</span></span>
         <span class="switch"><input type="checkbox" id="includeAudio"><span></span></span>
@@ -114,6 +137,25 @@
       <ul class="shortcuts" id="shortcuts"></ul>
     </section>
 
+    <section class="card">
+      <h2>Sync and backup</h2>
+      <label class="row">
+        <span><strong>Sync settings with Chrome</strong><br>
+          <span class="muted">Your site speeds and settings follow you to every computer signed in to this Chrome profile. Turn off to keep them on this computer only.</span></span>
+        <span class="switch"><input type="checkbox" id="sync"><span></span></span>
+      </label>
+      <div class="row backup-row">
+        <span><strong>Back up settings</strong><br>
+          <span class="muted">Save everything to a file, or load a file you saved. Loading replaces your current settings.</span></span>
+        <span class="inline">
+          <button type="button" class="btn" id="export">Export</button>
+          <button type="button" class="btn" id="import">Import</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </span>
+      </div>
+      <p class="muted backup-status" id="backup-status" role="status"></p>
+    </section>
+
     <footer>
       <span class="muted" id="saved" aria-live="polite"></span>
       <button type="button" class="btn" id="reset">Reset all settings</button>
@@ -121,6 +163,7 @@
   </div>
 
   <script src="lib/speed.js"></script>
+  <script src="lib/store.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

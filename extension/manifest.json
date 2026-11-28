@@ -2,26 +2,41 @@
   "manifest_version": 3,
   "name": "Speedrunner Playback Control",
   "short_name": "Speedrunner",
-  "version": "0.3.0",
-  "description": "Set a playback speed for every HTML5 video, per site, with a − 1.5x + overlay and hotkeys.",
+  "version": "0.4.0",
+  "description": "Per-site playback speed for every HTML5 video, with a − 1.5x + overlay, skip buttons, hotkeys and Chrome sync.",
   "minimum_chrome_version": "116",
-  "permissions": ["storage", "scripting"],
-  "host_permissions": ["<all_urls>"],
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["shadow-hook.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "shadow-hook.js"
+      ],
       "world": "MAIN",
       "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true
     },
     {
-      "matches": ["<all_urls>"],
-      "js": ["lib/speed.js", "content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "lib/speed.js",
+        "lib/store.js",
+        "content.js"
+      ],
       "run_at": "document_start",
       "all_frames": true,
       "match_about_blank": true
@@ -41,19 +56,31 @@
   },
   "commands": {
     "speed-up": {
-      "suggested_key": { "default": "Alt+Shift+Period" },
+      "suggested_key": {
+        "default": "Alt+Shift+Period"
+      },
       "description": "Speed up videos on this site"
     },
     "speed-down": {
-      "suggested_key": { "default": "Alt+Shift+Comma" },
+      "suggested_key": {
+        "default": "Alt+Shift+Comma"
+      },
       "description": "Slow down videos on this site"
     },
     "speed-default": {
-      "suggested_key": { "default": "Alt+Shift+0" },
+      "suggested_key": {
+        "default": "Alt+Shift+0"
+      },
       "description": "Return the current video to this site's speed"
     },
     "speed-normal": {
       "description": "Play the current video at normal (1x) speed"
+    },
+    "skip-back": {
+      "description": "Skip back (15 s unless changed in settings)"
+    },
+    "skip-ahead": {
+      "description": "Skip ahead (30 s unless changed in settings)"
     }
   },
   "icons": {

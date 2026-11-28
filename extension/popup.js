@@ -1,11 +1,13 @@
 'use strict';
 (async () => {
   const S = globalThis.SpeedrunnerSpeed;
+  const Store = globalThis.SpeedrunnerStore;
   const $ = (id) => document.getElementById(id);
 
-  let settings = S.normalizeSettings(await chrome.storage.sync.get(null));
+  let settings = await Store.load();
   let host = ''; // hostname of the active tab's site, '' if Speedrunner can't run there
   let playingRate = null; // speed of the video playing in the tab right now
+  let playingLive = false; // ...and whether it's a live stream held at 1x
   let editedAt = 0; // when the popup last changed this site's speed
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -19,6 +21,7 @@
   const status = await pageStatus();
   if (status && status.host) host = S.normalizeHost(status.host);
   playingRate = status ? status.rate : null;
+  playingLive = !!(status && status.live);
 
   const ruleKey = () => S.matchRule(settings.siteRules, host); // existing rule, if any
   const saveKey = () => S.ruleKeyFor(settings.siteRules, host); // where a new speed goes
@@ -36,14 +39,14 @@
     saveTimer = 0;
     const write = () => {
       saveTimer = 0;
-      chrome.storage.sync.set(settings);
+      Store.save(settings);
     };
     // Slider drags fire constantly; storage.sync allows ~120 writes a minute.
     if (immediate) write();
     else saveTimer = setTimeout(write, 250);
   }
   window.addEventListener('pagehide', () => {
-    if (saveTimer) chrome.storage.sync.set(settings);
+    if (saveTimer) Store.save(settings);
   });
 
   function setSiteSpeed(value, immediate) {
@@ -51,7 +54,7 @@
     settings.siteRules = { ...settings.siteRules, [saveKey()]: v };
     // The page follows a moment later; assume it has, so the "playing at"
     // row doesn't flash up while you're still clicking.
-    if (playingRate != null) playingRate = v;
+    if (playingRate != null && !playingLive) playingRate = v;
     editedAt = Date.now();
     render();
     save(immediate);
@@ -109,7 +112,18 @@
 
     // Offer to keep whatever speed the video is playing at (set with the
     // overlay, a shortcut or the site's own menu) as this site's speed.
-    const showSave = !!host && !excluded && settings.enabled && playingRate != null &&
+    // Skip buttons, labelled with the current skip lengths.
+    $('skips').hidden = !host || excluded;
+    $('skip-back').innerHTML = S.skipIcon(-1, settings.skipBack) + `<span>Back ${settings.skipBack}s</span>`;
+    $('skip-ahead').innerHTML = `<span>Ahead ${settings.skipAhead}s</span>` + S.skipIcon(1, settings.skipAhead);
+    $('skip-back').title = `Skip back ${settings.skipBack} seconds in the video that’s playing`;
+    $('skip-ahead').title = `Skip ahead ${settings.skipAhead} seconds in the video that’s playing`;
+
+    const liveNote = !!host && !excluded && settings.enabled && playingLive;
+    $('live-note').hidden = !liveNote;
+    if (liveNote) $('live-speed').textContent = S.formatSpeed(speed);
+
+    const showSave = !!host && !excluded && settings.enabled && !playingLive && playingRate != null &&
       (!own || Math.abs(playingRate - speed) > 0.001);
     $('playing').hidden = !showSave;
     if (showSave) {
@@ -118,7 +132,17 @@
     }
   }
 
+
   // -------------------------------------------------------------- events
+
+  async function sendSkip(dir) {
+    try {
+      // Every frame hears it; each one skips its own playing video (embeds included).
+      await chrome.tabs.sendMessage(tab.id, { type: 'qs-skip', dir });
+    } catch (_) { /* nothing to skip here */ }
+  }
+  $('skip-back').addEventListener('click', () => sendSkip(-1));
+  $('skip-ahead').addEventListener('click', () => sendSkip(1));
 
   $('enabled').addEventListener('change', (e) => {
     settings.enabled = e.target.checked;
@@ -163,12 +187,10 @@
   $('open-shortcuts').addEventListener('click', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
 
   // Overlay clicks on the page update storage while the popup is open.
-  chrome.storage.onChanged.addListener((_c, area) => {
-    if (area !== 'sync' || saveTimer) return;
-    chrome.storage.sync.get(null).then((s) => {
-      settings = S.normalizeSettings(s);
-      render();
-    });
+  Store.onChange(async () => {
+    if (saveTimer) return;
+    settings = await Store.load();
+    render();
   });
 
   render();
@@ -177,9 +199,11 @@
     setInterval(async () => {
       const st = await pageStatus();
       const rate = st ? st.rate : null;
+      const live = !!(st && st.live);
       if (Date.now() - editedAt < 2500) return; // page still catching up with our change
-      if (rate !== playingRate) {
+      if (rate !== playingRate || live !== playingLive) {
         playingRate = rate;
+        playingLive = live;
         render();
       }
     }, 1000);

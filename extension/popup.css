@@ -65,3 +65,12 @@ label.row { cursor: pointer; }
   font-size: 13px;
 }
 .playing .btn { padding: 4px 10px; font-size: 12px; white-space: nowrap; }
+
+.skips { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.skip-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: 13px; }
+.skip-btn svg { width: 22px; height: 22px; flex: none; }
+.skip-btn text { font: 700 8px/1 var(--font); fill: currentColor; }
+.skip-btn:disabled { opacity: .45; cursor: default; border-color: var(--border); }
+
+.live-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.live-note .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e5332a; margin-right: 6px; vertical-align: 1px; }

@@ -33,6 +33,12 @@
         <div class="chips" id="presets"></div>
       </div>
 
+      <div class="skips" id="skips">
+        <button type="button" class="btn skip-btn" id="skip-back"></button>
+        <button type="button" class="btn skip-btn" id="skip-ahead"></button>
+      </div>
+      <p class="live-note" id="live-note" hidden><span class="dot"></span>Live stream: playing at 1x so it doesn’t keep buffering. Other videos here use <strong id="live-speed"></strong>.</p>
+
       <div class="playing" id="playing" hidden>
         <span>This video is playing at <strong id="playing-rate"></strong></span>
         <button type="button" class="btn primary" id="save-playing"></button>
@@ -67,6 +73,7 @@
   </footer>
 
   <script src="lib/speed.js"></script>
+  <script src="lib/store.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

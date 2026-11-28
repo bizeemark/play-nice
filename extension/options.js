@@ -1,9 +1,10 @@
 'use strict';
 (async () => {
   const S = globalThis.SpeedrunnerSpeed;
+  const Store = globalThis.SpeedrunnerStore;
   const $ = (id) => document.getElementById(id);
 
-  let settings = S.normalizeSettings(await chrome.storage.sync.get(null));
+  let settings = await Store.load();
   let saveTimer = 0;
   let savedTimer = 0;
 
@@ -11,7 +12,7 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       saveTimer = 0;
-      await chrome.storage.sync.set(settings);
+      await Store.save(settings);
       $('saved').textContent = 'Saved';
       clearTimeout(savedTimer);
       savedTimer = setTimeout(() => ($('saved').textContent = ''), 1500);
@@ -252,13 +253,15 @@
 
   // ------------------------------------------------------------ behavior
 
-  for (const id of ['enabled', 'respectManual', 'includeAudio']) {
+  const TOGGLES = ['enabled', 'respectManual', 'includeAudio', 'liveNormal', 'skipButtons'];
+  const NUMBERS = ['minDuration', 'step', 'skipBack', 'skipAhead'];
+  for (const id of TOGGLES) {
     $(id).addEventListener('change', (e) => {
       settings[id] = e.target.checked;
       save(0);
     });
   }
-  for (const id of ['minDuration', 'step']) {
+  for (const id of NUMBERS) {
     $(id).addEventListener('change', (e) => {
       settings = S.normalizeSettings({ ...settings, [id]: e.target.value });
       e.target.value = String(settings[id]);
@@ -267,9 +270,8 @@
   }
 
   function renderBehavior() {
-    for (const id of ['enabled', 'respectManual', 'includeAudio']) $(id).checked = settings[id];
-    $('minDuration').value = String(settings.minDuration);
-    $('step').value = String(settings.step);
+    for (const id of TOGGLES) $(id).checked = settings[id];
+    for (const id of NUMBERS) $(id).value = String(settings[id]);
   }
 
   // ----------------------------------------------------------- shortcuts
@@ -309,18 +311,89 @@
     if (!confirm('Reset Speedrunner to its default settings? Your site speeds and excluded sites will be removed.')) return;
     clearTimeout(saveTimer);
     saveTimer = 0;
-    await chrome.storage.sync.clear();
+    await Store.reset();
     settings = S.normalizeSettings(null);
     renderAll();
   });
 
   // Keep in sync with the popup and the on-video overlay while this page is open.
-  chrome.storage.onChanged.addListener(async (_c, area) => {
-    if (area !== 'sync' || saveTimer) return;
-    settings = S.normalizeSettings(await chrome.storage.sync.get(null));
+  Store.onChange(async () => {
+    if (saveTimer) return;
+    settings = await Store.load();
+    $('sync').checked = await Store.syncOn();
     const focused = document.activeElement;
     if (focused && focused.matches('input[type="number"], input[type="text"]')) return; // don't clobber typing
     renderAll();
+  });
+
+  // ------------------------------------------------------ sync and backup
+
+  function backupStatus(text, error = false) {
+    $('backup-status').textContent = text;
+    $('backup-status').classList.toggle('error', error);
+  }
+
+  $('sync').checked = await Store.syncOn();
+  $('sync').addEventListener('change', async (e) => {
+    const on = e.target.checked;
+    e.target.disabled = true;
+    try {
+      await flush();
+      await Store.setSync(on);
+      settings = await Store.load();
+      renderAll();
+      backupStatus(on ? 'Syncing with Chrome. Site speeds from your other computers were kept.' : 'Settings are now kept on this computer only.');
+    } catch (err) {
+      e.target.checked = !on;
+      backupStatus(`Couldn’t change sync: ${err.message || err}`, true);
+    }
+    e.target.disabled = false;
+  });
+
+  /** Write a pending change now, so it isn't lost or applied to the wrong place. */
+  async function flush() {
+    if (!saveTimer) return;
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    await Store.save(settings);
+  }
+
+  $('export').addEventListener('click', async () => {
+    await flush();
+    const backup = S.makeBackup(await Store.load(), chrome.runtime.getManifest().version);
+    const blob = new Blob([JSON.stringify(backup, null, 2) + '\n'], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const d = new Date();
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    a.download = `speedrunner-settings-${day}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    backupStatus(`Exported ${Object.keys(backup.settings.siteRules).length} site settings.`);
+  });
+
+  $('import').addEventListener('click', () => $('import-file').click());
+  $('import-file').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 1024 * 1024) return backupStatus('That file is too big to be a Speedrunner backup.', true);
+    const imported = S.parseBackup(await file.text());
+    if (!imported) return backupStatus('That file isn’t a Speedrunner settings backup.', true);
+    const sites = Object.keys(imported.siteRules).length;
+    if (!confirm(`Replace your current settings with the ones in “${file.name}” (${sites} site settings)?`)) return;
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    try {
+      await Store.save(imported);
+    } catch (err) {
+      return backupStatus(`Couldn’t import: ${err.message || err}`, true);
+    }
+    settings = await Store.load();
+    renderAll();
+    backupStatus(`Imported settings from ${file.name}.`);
   });
 
   function renderAll() {

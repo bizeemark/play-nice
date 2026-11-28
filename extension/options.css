@@ -131,3 +131,7 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
 .pos[data-pos^="b"] { align-items: end; padding-bottom: 8px; }
 .pos[data-pos$="l"] { justify-items: start; }
 .pos[data-pos$="r"] { justify-items: end; }
+
+.backup-row { cursor: default; }
+.backup-status { margin: 4px 0 0; min-height: 1.2em; font-size: 13px; }
+.backup-status.error { color: var(--danger); }

@@ -1,6 +1,7 @@
 // Speedrunner content script: gives every HTML5 <video> (and optionally <audio>)
 // on the page its site's playback speed, keeps it there when the site tries to
-// reset it, and draws a "− 1.5x +" pill over the video under the pointer.
+// reset it, plays live streams at 1x, and draws a "⟲15 − 1.5x + ⟳30" pill over
+// the video under the pointer.
 (() => {
   'use strict';
   // Skip a second injection (install-time + manifest), but not one that
@@ -9,11 +10,17 @@
   window.__speedrunnerLoaded = true;
 
   const S = globalThis.SpeedrunnerSpeed;
+  const Store = globalThis.SpeedrunnerStore;
   const EPS = 0.001;
   const SITE_RESET_GRACE_MS = 1500; // rate changes right after a new source are the site's, not the viewer's
   const MAX_FIGHTS = 12; // give up re-applying after this many site resets per source
   const MIN_OVERLAY_W = 160; // no pill on thumbnails and tiny previews
   const MIN_OVERLAY_H = 90;
+  const MIN_SKIP_W = 320; // narrower players get speed only, so the pill doesn't cover the picture
+  const LIVE_CHECK_MS = 4000;
+  const LIVE_GROWTHS = 3; // duration grew this many checks running: a live stream
+  // Netflix's player errors out when its video is seeked directly.
+  const skipBlocked = /(^|\.)netflix\.com$/i.test(location.hostname);
 
   let settings = S.normalizeSettings(null);
   let active = false; // Speedrunner runs on this site (on, and not excluded)
@@ -47,9 +54,9 @@
   function stateOf(media) {
     let st = tracked.get(media);
     if (!st) {
-      st = { expected: null, userRate: null, fights: 0, loadAt: performance.now() };
+      st = { expected: null, userRate: null, fights: 0, loadAt: performance.now(), live: false, durLast: null, durAt: 0, durGrowths: 0 };
       tracked.set(media, st);
-      for (const type of ['loadstart', 'loadedmetadata', 'play', 'ratechange']) {
+      for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'ratechange']) {
         media.addEventListener(type, onMediaEvent, true);
       }
     }
@@ -78,14 +85,74 @@
     overlay.refresh(media);
   }
 
+  /** The speed this media should play at: the site's, or 1x for a live stream. */
+  function targetFor(st) {
+    if (target == null) return null;
+    return st.live && settings.liveNormal ? 1 : target;
+  }
+
+  /** A live stream being held at 1x instead of the site's speed. */
+  function liveHeld(media) {
+    const st = tracked.get(media);
+    return !!st && st.live && settings.liveNormal && target != null;
+  }
+
   function apply(media) {
     if (!ready || !isWanted(media)) return;
     const st = stateOf(media);
-    if (target == null || st.userRate != null) return;
-    if (settings.minDuration > 0 && Number.isFinite(media.duration) && media.duration < settings.minDuration) return;
-    if (Math.abs(media.playbackRate - target) < EPS && Math.abs(media.defaultPlaybackRate - target) < EPS) return;
-    setRate(media, target);
+    const want = targetFor(st);
+    if (want == null || st.userRate != null) return;
+    if (!st.live && settings.minDuration > 0 && Number.isFinite(media.duration) && media.duration < settings.minDuration) return;
+    if (Math.abs(media.playbackRate - want) < EPS && Math.abs(media.defaultPlaybackRate - want) < EPS) return;
+    setRate(media, want);
   }
+
+  // ---------------------------------------------------------- live streams
+
+  /**
+   * Live streams have nowhere to speed ahead to; above 1x they catch up with
+   * the live edge and then stall and buffer. Signs of one: an endless
+   * duration, YouTube's LIVE badge, a stream clock, or a duration that keeps
+   * growing as new segments arrive.
+   */
+  function looksLive(media, st, sample) {
+    if (S.isLiveDuration(media.duration)) return true;
+    try {
+      if (media.getStartDate && Number.isFinite(media.getStartDate().getTime())) return true; // HLS program date
+    } catch (_) { /* not supported */ }
+    const yt = media.closest('.html5-video-player');
+    if (yt) {
+      if (yt.querySelector('.ytp-time-display.ytp-live')) return true;
+      const badge = yt.querySelector('.ytp-live-badge');
+      if (badge && badge.offsetWidth > 0 && getComputedStyle(badge).display !== 'none') return true;
+    }
+    if (sample) {
+      const now = performance.now();
+      const d = media.duration;
+      if (Number.isFinite(d) && d > 0 && now - st.loadAt > 8000 && now - st.durAt >= LIVE_CHECK_MS - 500) {
+        if (st.durLast != null && d >= st.durLast + 1) st.durGrowths++;
+        st.durLast = d;
+        st.durAt = now;
+        if (st.durGrowths >= LIVE_GROWTHS) return true;
+      }
+    }
+    return false;
+  }
+
+  function checkLive(media, sample = false) {
+    const st = stateOf(media);
+    if (st.live || !looksLive(media, st, sample)) return;
+    st.live = true;
+    st.userRate = null;
+    st.fights = 0;
+    apply(media);
+    overlay.refresh(media);
+  }
+
+  setInterval(() => {
+    if (!ready || !active || !settings.liveNormal) return;
+    for (const m of liveMedia()) if (m.readyState > 0) checkLive(m, true);
+  }, LIVE_CHECK_MS);
 
   // ---------------------------------------------------------------- events
 
@@ -98,10 +165,16 @@
         st.userRate = null;
         st.fights = 0;
         st.loadAt = performance.now();
+        st.live = false;
+        st.durLast = null;
+        st.durGrowths = 0;
         apply(media);
+        overlay.refresh(media);
         break;
       case 'loadedmetadata':
+      case 'durationchange':
       case 'play':
+        checkLive(media);
         apply(media);
         break;
       case 'ratechange':
@@ -118,8 +191,9 @@
       return;
     }
     st.expected = null;
-    if (!ready || target == null || st.userRate != null) return;
-    if (Math.abs(rate - target) < EPS) return;
+    const want = targetFor(st);
+    if (!ready || want == null || st.userRate != null) return;
+    if (Math.abs(rate - want) < EPS) return;
 
     const sinceLoad = performance.now() - st.loadAt;
     const userDriven =
@@ -133,7 +207,7 @@
       return;
     }
     // The site reset the speed on its own (YouTube does this between videos).
-    if (st.fights++ < MAX_FIGHTS) setRate(media, target);
+    if (st.fights++ < MAX_FIGHTS) setRate(media, want);
   }
 
   // ------------------------------------------------------------ discovery
@@ -275,12 +349,13 @@
     // Several quick clicks become one write (storage.sync allows ~120 a minute).
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
-      saveTimer = 0;
       try {
-        const stored = S.normalizeSettings(await chrome.storage.sync.get(null));
-        stored.siteRules = { ...stored.siteRules, [key]: rate };
-        await chrome.storage.sync.set(stored);
+        await Store.update((stored) => {
+          stored.siteRules = { ...stored.siteRules, [key]: rate };
+          return stored;
+        });
       } catch (_) { /* extension was reloaded; nothing to save into */ }
+      saveTimer = 0;
     }, 400);
   }
 
@@ -288,23 +363,26 @@
    * Change the speed. "up", "down" and exact numbers become this site's speed
    * (saved, and applied to every video on the page); "normal" (1x) is a
    * one-off for the current video; "default" puts it back on the site speed.
+   * On a live stream held at 1x every change is a one-off for that stream.
    */
   function adjust(action, only) {
     const list = only ? [only] : activeMedia();
     if (!list.length) return null;
     const base = list[0].playbackRate;
+    const live = liveHeld(list[0]);
     let rate;
     if (action === 'up') rate = S.stepSpeed(base, 1, settings.step);
     else if (action === 'down') rate = S.stepSpeed(base, -1, settings.step);
     else if (action === 'normal') rate = 1;
-    else if (action === 'default') rate = siteSpeed;
+    else if (action === 'default') rate = targetFor(stateOf(list[0])) ?? siteSpeed;
     else if (typeof action === 'number') rate = S.clampSpeed(action);
     else return null;
 
-    const persist = action !== 'normal' && action !== 'default' && active && pageHost;
+    const persist = !live && action !== 'normal' && action !== 'default' && active && pageHost;
     if (persist) {
       target = siteSpeed = rate;
       for (const m of liveMedia()) {
+        if (liveHeld(m)) continue; // live streams stay at 1x
         const st = stateOf(m);
         st.userRate = null;
         st.fights = 0;
@@ -321,6 +399,50 @@
     return rate;
   }
 
+  // ------------------------------------------------------------- skipping
+
+  const inAd = (media) => !!media.closest('.html5-video-player.ad-showing'); // YouTube ad playing
+
+  function canSkip(media) {
+    if (skipBlocked || !media || media.readyState < 1 || inAd(media)) return false;
+    return (media.seekable && media.seekable.length > 0) || Number.isFinite(media.duration);
+  }
+
+  /** The video a skip from the popup or a shortcut acts on: hovered, else playing, else one already started. */
+  function skipTarget() {
+    if (overlay.hovered && overlay.hovered.isConnected) return overlay.hovered;
+    const area = (m) => {
+      const r = m.getBoundingClientRect();
+      return Math.max(0, r.width) * Math.max(0, r.height);
+    };
+    const pick = (list) => list.sort((a, b) => area(b) - area(a))[0] || null;
+    const media = liveMedia();
+    return pick(media.filter((m) => !m.paused && !m.ended)) || pick(media.filter((m) => m.currentTime > 0));
+  }
+
+  /** Jump back (dir -1) or ahead (dir 1) by the skip setting, inside what the player can seek to. */
+  function skip(dir, only) {
+    if (!ready || !active) return null;
+    const media = only || skipTarget();
+    if (!canSkip(media)) return null;
+    let start = 0;
+    let end = media.duration;
+    const ranges = media.seekable;
+    if (ranges && ranges.length) {
+      start = ranges.start(0);
+      end = ranges.end(ranges.length - 1);
+    }
+    const seconds = dir < 0 ? settings.skipBack : settings.skipAhead;
+    const t = S.skipTime(media.currentTime, dir * seconds, start, end);
+    try {
+      media.currentTime = t;
+    } catch (_) {
+      return null;
+    }
+    overlay.flash(media);
+    return t;
+  }
+
   // --------------------------------------------------------------- overlay
 
   const overlay = (() => {
@@ -331,6 +453,8 @@
     let host = null;
     let pill = null;
     let label = null;
+    let backBtn = null;
+    let aheadBtn = null;
     let current = null; // video the pill is attached to
     let hovered = null; // video under the pointer
     let overPill = false;
@@ -376,17 +500,32 @@
           .speed {
             min-width: calc(var(--qs-h) * 1.3); text-align: center;
             font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+            white-space: nowrap;
           }
+          /* Red dot: a live stream held at 1x. */
+          .speed.live::before {
+            content: ""; display: inline-block; width: .38em; height: .38em; border-radius: 50%;
+            background: #ff4e45; margin-right: .3em; vertical-align: .12em;
+          }
+          .skip svg { width: calc(var(--qs-h) * .7); height: calc(var(--qs-h) * .7); overflow: visible; }
+          .skip text { font: 700 8px/1 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; fill: currentColor; }
+          .pill.noskip .skip { display: none; }
         </style>
         <div class="pill" role="group" aria-label="Playback speed">
+          <button type="button" class="skip back"></button>
           <button type="button" class="minus" aria-label="Slower" title="Slower">−</button>
           <span class="speed" aria-live="polite"></span>
           <button type="button" class="plus" aria-label="Faster" title="Faster">+</button>
+          <button type="button" class="skip ahead"></button>
         </div>`;
       pill = root.querySelector('.pill');
       label = root.querySelector('.speed');
+      backBtn = root.querySelector('.back');
+      aheadBtn = root.querySelector('.ahead');
       root.querySelector('.minus').addEventListener('click', () => current && adjust('down', current));
       root.querySelector('.plus').addEventListener('click', () => current && adjust('up', current));
+      backBtn.addEventListener('click', () => current && skip(-1, current));
+      aheadBtn.addEventListener('click', () => current && skip(1, current));
       pill.addEventListener(
         'wheel',
         (e) => {
@@ -406,8 +545,33 @@
       applyStyleSettings();
     }
 
+
+    let iconKey = '';
     function applyStyleSettings() {
-      if (host) host.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
+      if (!host) return;
+      host.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
+      const key = `${settings.skipBack}/${settings.skipAhead}`;
+      if (key === iconKey) return;
+      iconKey = key;
+      backBtn.innerHTML = S.skipIcon(-1, settings.skipBack);
+      aheadBtn.innerHTML = S.skipIcon(1, settings.skipAhead);
+      backBtn.title = `Back ${settings.skipBack} seconds`;
+      aheadBtn.title = `Ahead ${settings.skipAhead} seconds`;
+      backBtn.setAttribute('aria-label', backBtn.title);
+      aheadBtn.setAttribute('aria-label', aheadBtn.title);
+    }
+
+    /** Show the skip buttons only where skipping works and there's room for them. */
+    function setSkipVisible(width) {
+      const on = settings.skipButtons && width >= MIN_SKIP_W && canSkip(current);
+      pill.classList.toggle('noskip', !on);
+    }
+
+    function setLabel(media) {
+      label.textContent = S.formatSpeed(media.playbackRate);
+      const live = liveHeld(media);
+      label.classList.toggle('live', live);
+      label.title = live ? 'Live stream: playing at 1x so it doesn’t keep buffering' : '';
     }
 
     const contains = (ancestor, node) => {
@@ -526,6 +690,7 @@
       const btn = visibleRect(player.querySelector('.ytp-play-button'));
       const h = Math.round(Math.min(56, Math.max(26, btn.height)));
       host.style.setProperty('--qs-h', `${h}px`);
+      setSkipVisible(pr.width);
       const pw = pill.offsetWidth;
       const ph = pill.offsetHeight;
       const gap = Math.round(h * 0.25);
@@ -560,6 +725,7 @@
       if (box.width < MIN_OVERLAY_W || box.height < MIN_OVERLAY_H) return false;
       host.style.setProperty('--qs-h', `${FLOAT_H}px`);
       pill.classList.remove('dim');
+      setSkipVisible(box.width);
       const pw = pill.offsetWidth;
       const ph = pill.offsetHeight;
       const m = 12;
@@ -600,7 +766,7 @@
       clearTimeout(hideTimer);
       if (current !== video) {
         current = video;
-        label.textContent = S.formatSpeed(video.playbackRate);
+        setLabel(video);
       }
       if (!visible) {
         visible = true;
@@ -653,13 +819,13 @@
         if (hovered !== media) hide();
       },
       refresh(media) {
-        if (media === current && label) label.textContent = S.formatSpeed(media.playbackRate);
+        if (media === current && label) setLabel(media);
       },
       sync() {
         // Settings changed: restyle, and drop the pill if it's no longer wanted here.
         applyStyleSettings();
         if (!enabledHere()) hide(true);
-        else if (current && label) label.textContent = S.formatSpeed(current.playbackRate);
+        else if (current && label) setLabel(current);
       },
     };
   })();
@@ -725,10 +891,18 @@
       if (window !== window.top) return;
       const media = liveMedia();
       const playing = media.find((m) => !m.paused) || media[0];
-      sendResponse({ host: pageHost, count: media.length, rate: playing ? playing.playbackRate : null });
+      sendResponse({
+        host: pageHost,
+        count: media.length,
+        rate: playing ? playing.playbackRate : null,
+        live: !!playing && liveHeld(playing),
+      });
     } else if (msg.type === 'qs-adjust') {
       const rate = adjust(msg.action);
       if (rate != null) sendResponse({ rate });
+    } else if (msg.type === 'qs-skip') {
+      const t = skip(msg.dir < 0 ? -1 : 1);
+      if (t != null) sendResponse({ time: t });
     }
   });
 
@@ -750,7 +924,7 @@
         // video on the page, including ones given a speed in the player.
         st.fights = 0;
         st.userRate = null;
-        if (target == null && st.userRate == null && prevTarget != null && Math.abs(media.playbackRate - prevTarget) < EPS) {
+        if (target == null && prevTarget != null && Math.abs(media.playbackRate - prevTarget) < EPS) {
           setRate(media, 1);
         }
       }
@@ -759,11 +933,9 @@
     overlay.sync();
   }
 
-  const reload = () => chrome.storage.sync.get(null, update);
+  const reload = () => Store.load().then(update, () => {});
   reload();
-  chrome.storage.onChanged.addListener((_changes, area) => {
-    if (area === 'sync') reload();
-  });
+  Store.onChange(reload);
 
   observe(document);
   if (document.readyState === 'loading') {
