@@ -137,3 +137,6 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
 .backup-row { cursor: default; }
 .backup-status { margin: 4px 0 0; min-height: 1.2em; font-size: 13px; }
 .backup-status.error { color: var(--danger); }
+
+.sub-list { padding: 0 0 10px; }
+.sub-list > .muted:first-child { margin: 0 0 8px; font-size: 13px; }

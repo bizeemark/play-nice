@@ -42,6 +42,7 @@
   let unmuteHere = false; // this site's videos should start with sound
   let noReplayHere = false; // this site's videos should stop at the end instead of replaying
   let overlayMode = 'near';
+  let dockHere = false; // try the player's own control row first (see S.dockOn)
   let pillPos = 'tr'; // where the pill sits on this site (see S.pillPosition) // this site's overlay: 'off', 'video' (over the video) or 'near' (near the pill)
   let ready = false;
   const tracked = new WeakMap(); // media element -> per-element state
@@ -105,13 +106,13 @@
   /** The speed this media should play at: the site's, or 1x for a live stream. */
   function targetFor(st) {
     if (target == null) return null;
-    return st.live && settings.liveNormal ? 1 : target;
+    return st.live && liveHere() ? 1 : target;
   }
 
   /** A live stream being held at 1x instead of the site's speed. */
   function liveHeld(media) {
     const st = tracked.get(media);
-    return !!st && st.live && settings.liveNormal && target != null;
+    return !!st && st.live && liveHere() && target != null;
   }
 
   function apply(media) {
@@ -133,31 +134,39 @@
    * growing as new segments arrive.
    */
   function looksLive(media, st, sample) {
-    if (S.isLiveDuration(media.duration)) return true;
+    if (S.isLiveDuration(media.duration)) {
+      // Some players (abcnews.com's) give ordinary videos an endless duration
+      // too, until they've downloaded them, and those can always be sought
+      // back to 0:00. A live stream can't: its oldest part keeps dropping
+      // away (a seek window that starts after 0), or it can't be sought at all.
+      const ranges = media.seekable;
+      if (ranges && ranges.length && ranges.start(0) >= 1) return `endless duration, seekable only from ${Math.round(ranges.start(0))}s`;
+      if (ranges && !ranges.length && !media.paused && media.currentTime > 0) return 'endless duration, nothing to seek back to';
+    }
     try {
-      if (media.getStartDate && Number.isFinite(media.getStartDate().getTime())) return true; // HLS program date
+      if (media.getStartDate && Number.isFinite(media.getStartDate().getTime())) return 'stream start date (HLS program date)';
     } catch (_) { /* not supported */ }
     const yt = media.closest('.html5-video-player');
     if (yt) {
       // Set by shadow-hook.js from the player's own "is this live" answer.
-      if (yt.hasAttribute('data-speedrunner-live')) return true;
-      if (yt.querySelector('.ytp-time-display.ytp-live')) return true;
+      if (yt.hasAttribute('data-speedrunner-live')) return 'YouTube player says live';
+      if (yt.querySelector('.ytp-time-display.ytp-live')) return 'YouTube live time display';
       // The live badge (its look and class differ between the site, embeds and redesigns).
       for (const badge of yt.querySelectorAll('.ytp-live-badge, [class*="live-badge" i]')) {
-        if (badge.getClientRects().length && getComputedStyle(badge).display !== 'none' && !badge.hasAttribute('disabled')) return true;
+        if (badge.getClientRects().length && getComputedStyle(badge).display !== 'none' && !badge.hasAttribute('disabled')) return 'YouTube live badge';
       }
     }
     // Players like Rumble's give a live stream an ordinary, growing length.
     // Signs of that, quickest first:
     // a "LIVE" label on the player itself...
-    if (sample && hasLiveLabel(media, st)) return true;
+    if (sample && hasLiveLabel(media, st)) return 'LIVE label on the player';
     // ...playback near the end of a window that has slid on from 0...
     const d = media.duration;
     const ranges = media.seekable;
     if (Number.isFinite(d) && ranges && ranges.length && !media.paused) {
       const start = ranges.start(0);
       const end = ranges.end(ranges.length - 1);
-      if (start > 1 && media.currentTime > start && end - media.currentTime < 45) return true;
+      if (start > 1 && media.currentTime > start && end - media.currentTime < 45) return `sliding seek window (${Math.round(start)}–${Math.round(end)}s, at ${Math.round(media.currentTime)}s)`;
     }
     // ...or a length that keeps growing as new parts of the stream arrive.
     if (Number.isFinite(d) && d > 0) {
@@ -165,7 +174,7 @@
       const nearEnd = d - media.currentTime < 90; // live viewers watch near the newest part
       if (st.durLast != null && d >= st.durLast + 1 && nearEnd && now - st.loadAt > 2000) st.durGrowths++;
       if (st.durLast == null || d > st.durLast) st.durLast = d;
-      if (st.durGrowths >= LIVE_GROWTHS) return true;
+      if (st.durGrowths >= LIVE_GROWTHS) return `duration keeps growing (now ${Math.round(d)}s)`;
     }
     return false;
   }
@@ -201,10 +210,19 @@
     return false;
   }
 
+  /** Live streams play at 1x here: on in settings, and not turned off for this site. */
+  function liveHere() {
+    return settings.liveNormal && !S.siteListed(settings, 'liveOffSites', pageHost);
+  }
+
   function checkLive(media, sample = false) {
     const st = stateOf(media);
-    if (st.live || !looksLive(media, st, sample)) return;
+    if (st.live || !liveHere()) return;
+    const why = looksLive(media, st, sample);
+    if (!why) return;
+    debug(`live: treating this video as live (${why})`, media);
     st.live = true;
+    st.liveByDuration = why.startsWith('endless duration');
     st.userRate = null;
     st.fights = 0;
     apply(media);
@@ -212,7 +230,7 @@
   }
 
   setInterval(() => {
-    if (!ready || !active || !settings.liveNormal) return;
+    if (!ready || !active || !liveHere()) return;
     for (const m of liveMedia()) if (m.readyState > 0) checkLive(m, true);
   }, LIVE_CHECK_MS);
 
@@ -285,6 +303,15 @@
         break;
       case 'loadedmetadata':
       case 'durationchange':
+        if (st.live && st.liveByDuration && Number.isFinite(media.duration) && !S.isLiveDuration(media.duration)) {
+          // Taken for live only by its endless duration, and now it has a
+          // real one (players that start with no length, abcnews.com's).
+          debug(`live: not live after all (the duration is now ${Math.round(media.duration)}s)`, media);
+          st.live = false;
+          st.liveByDuration = false;
+          st.userRate = null;
+          st.fights = 0;
+        }
         checkLive(media, true);
         apply(media);
         tryResume(media, st);
@@ -1813,7 +1840,7 @@
       const parent = parentFor(current);
       if (host.parentNode !== parent) parent.appendChild(host);
       if (parent.matches && parent.matches('.html5-video-player') && dockPlayer(current) === parent) placeDocked(parent);
-      else if (pillPos === 'dock' && placeInControls()) { /* in the player's own control row */ }
+      else if ((pillPos === 'dock' || dockHere) && placeInControls()) { /* in the player's own control row */ }
       else if (!placeFloating()) return hide(true);
       raf = requestAnimationFrame(place);
     }
@@ -2052,6 +2079,7 @@
     target = site.enforce ? site.speed : null;
     overlayMode = S.overlayMode(settings, pageHost);
     pillPos = S.pillPosition(settings, pageHost);
+    dockHere = S.dockOn(settings, pageHost);
     const wasUnmuting = unmuteHere;
     unmuteHere = active && S.unmuteOn(settings, pageHost);
     resumeHere = active && !incognito && settings.rememberPosition;

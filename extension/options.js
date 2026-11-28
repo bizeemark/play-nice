@@ -123,6 +123,10 @@
     renderOverlay();
     save();
   });
+  $('dockOther').addEventListener('change', (e) => {
+    settings.dockOther = e.target.checked;
+    save(0);
+  });
   $('ytDock').addEventListener('change', (e) => {
     settings.ytDock = e.target.checked;
     save(0);
@@ -152,10 +156,12 @@
   }
   const modeSelect = (value, onChange) => choiceSelect(MODE_NAMES, value, 'Default', onChange);
   const positionSelect = (value, onChange) => choiceSelect(POSITION_NAMES, value, 'Default', onChange);
+  const dockSelect = (value, onChange) => choiceSelect({ on: 'On', off: 'Off' }, value, 'Default', onChange);
 
   for (const [id, make, label] of [
     ['site-overlay-mode', modeSelect, 'Overlay on this site'],
     ['site-overlay-pos', positionSelect, 'Pill position on this site'],
+    ['site-overlay-dock', dockSelect, 'Dock in the player’s controls on this site'],
   ]) {
     const sel = make('');
     sel.id = id;
@@ -173,7 +179,7 @@
   function renderSiteOverlays() {
     const tbody = $('site-overlays').tBodies[0];
     tbody.replaceChildren();
-    const hosts = [...new Set([...Object.keys(settings.siteOverlay), ...Object.keys(settings.sitePosition)])].sort();
+    const hosts = [...new Set([...Object.keys(settings.siteOverlay), ...Object.keys(settings.sitePosition), ...Object.keys(settings.siteDock)])].sort();
     $('site-overlays').hidden = hosts.length === 0;
     $('site-overlays-empty').hidden = hosts.length > 0;
     for (const host of hosts) {
@@ -194,6 +200,13 @@
       });
       posSel.setAttribute('aria-label', `Pill position on ${host}`);
       pos.appendChild(posSel);
+      const dock = document.createElement('td');
+      const dockSel = dockSelect(settings.siteDock[host], (v) => {
+        setSiteChoice('siteDock', host, v);
+        save(0);
+      });
+      dockSel.setAttribute('aria-label', `Dock in the player’s controls on ${host}`);
+      dock.appendChild(dockSel);
       const actions = document.createElement('td');
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -204,11 +217,12 @@
       remove.addEventListener('click', () => {
         setSiteChoice('siteOverlay', host, '');
         setSiteChoice('sitePosition', host, '');
+        setSiteChoice('siteDock', host, '');
         renderSiteOverlays();
         save(0);
       });
       actions.appendChild(remove);
-      tr.append(site, mode, pos, actions);
+      tr.append(site, mode, pos, dock, actions);
       tbody.appendChild(tr);
     }
   }
@@ -218,20 +232,23 @@
     const host = S.normalizeHost($('site-overlay-host').value);
     const mode = $('site-overlay-mode').value;
     const pos = $('site-overlay-pos').value;
+    const dockChoice = $('site-overlay-dock').value;
     if (!host) {
       $('site-overlay-error').textContent = 'Enter a site like example.com.';
       return;
     }
-    if (!mode && !pos) {
-      $('site-overlay-error').textContent = 'Pick an overlay setting or a position for this site.';
+    if (!mode && !pos && !dockChoice) {
+      $('site-overlay-error').textContent = 'Pick an overlay setting, a position or docking for this site.';
       return;
     }
     setSiteChoice('siteOverlay', host, mode);
     setSiteChoice('sitePosition', host, pos);
+    setSiteChoice('siteDock', host, dockChoice);
     $('site-overlay-error').textContent = '';
     $('site-overlay-host').value = '';
     $('site-overlay-mode').value = '';
     $('site-overlay-pos').value = '';
+    $('site-overlay-dock').value = '';
     renderSiteOverlays();
     save(0);
   });
@@ -242,6 +259,7 @@
     $('opacity-out').textContent = `${settings.overlayOpacity}%`;
     picker.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
     $('ytDock').checked = settings.ytDock;
+    $('dockOther').checked = settings.dockOther;
     $('overlayReveal').value = settings.overlayReveal;
     $('overlay-setup').classList.toggle('off', !settings.overlay);
     for (const b of picker.querySelectorAll('.pos')) {
@@ -413,6 +431,7 @@
   const renderAutoplay = siteList('autoplaySites', 'autoplay', 'facebook.com', 'blockAutoplaySites');
   const renderBlockAutoplay = siteList('blockAutoplaySites', 'blockautoplay', 'example.com', 'autoplaySites');
   const renderNoNext = siteList('noNextSites', 'nonext', 'apnews.com');
+  const renderLiveOff = siteList('liveOffSites', 'liveoff', 'abcnews.com');
   const renderTheater = siteList('theaterSites', 'theater', 'youtube.com');
   const renderHideChat = siteList('hideChatSites', 'hidechat', 'rumble.com');
 
@@ -637,6 +656,7 @@
     renderAutoplay();
     renderBlockAutoplay();
     renderNoNext();
+    renderLiveOff();
     renderTheater();
     renderHideChat();
     renderReplay();

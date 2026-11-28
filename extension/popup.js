@@ -165,6 +165,16 @@
     });
     picker.appendChild(b);
   }
+  $('site-dock').addEventListener('change', (e) => {
+    const map = { ...settings.siteDock };
+    const key = S.matchRule(map, host);
+    if (key) delete map[key];
+    // Only keep a site entry when it differs from the setting for all sites.
+    if (e.target.checked !== settings.dockOther) map[S.siteKey(host)] = e.target.checked ? 'on' : 'off';
+    settings.siteDock = map;
+    render();
+    save(true);
+  });
   picker.addEventListener('keydown', (e) => {
     // Arrow keys move between the choices, as in a radio group.
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -224,6 +234,9 @@
         const pill = b.querySelector('.mp-pill');
         if (pill) pill.textContent = pillText;
       }
+      // "Integrate into player controls": this site's own choice, else the setting for all sites.
+      $('site-dock').checked = chosen === 'dock' || S.dockOn(settings, host);
+      $('site-dock').disabled = chosen === 'dock'; // the progress-bar spot docks it already
       $('site-position-label').textContent = chosen
         ? S.POSITION_NAMES[chosen]
         : `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
@@ -276,6 +289,13 @@
       await chrome.tabs.sendMessage(tab.id, { type: 'qs-skip', dir });
     } catch (_) { /* nothing to skip here */ }
   }
+  // A video wrongly taken for a live stream: turn live detection off for this site.
+  $('not-live').addEventListener('click', () => {
+    settings.liveOffSites = { ...settings.liveOffSites, [S.siteKey(host)]: true };
+    playingLive = false;
+    render();
+    save(true);
+  });
   $('skip-back').addEventListener('click', () => sendSkip(-1));
   $('skip-ahead').addEventListener('click', () => sendSkip(1));
 

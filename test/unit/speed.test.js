@@ -302,3 +302,12 @@ test('always overlay mode and stop auto-next sites', () => {
   assert.equal(S.siteListed(s, 'noNextSites', 'apnews.com'), true);
   assert.deepEqual(S.normalizeSettings(null).noNextSites, {});
 });
+
+test('per-site docking in player controls', () => {
+  const s = S.normalizeSettings({ dockOther: true, siteDock: { 'www.cbsnews.com': 'off', 'ky3.com': 'on', bad: 'maybe' } });
+  assert.deepEqual(s.siteDock, { 'cbsnews.com': 'off', 'ky3.com': 'on' });
+  assert.equal(S.dockOn(s, 'cbsnews.com'), false);
+  assert.equal(S.dockOn(s, 'news.ky3.com'), true);
+  assert.equal(S.dockOn(s, 'other.com'), true); // follows dockOther
+  assert.equal(S.dockOn(S.normalizeSettings({ siteDock: { 'ky3.com': 'on' } }), 'other.com'), false);
+});

@@ -3,7 +3,7 @@ html { overflow-y: hidden; background: var(--bg); }
 /* Hidden until fit() has sized it, so it never shows a jump. */
 html.fitting body { visibility: hidden; }
 
-body { width: 440px; padding: 14px; margin: 0 auto; }
+body { width: 396px; padding: 14px; margin: 0 auto; }
 
 header, footer { display: flex; align-items: center; justify-content: space-between; }
 header { margin-bottom: 12px; }
@@ -171,7 +171,7 @@ label.row { cursor: pointer; }
 .opt input[value=""]:checked + span { background: var(--border); border-color: var(--border); color: inherit; }
 .opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* The switches: two equal columns, each switch at the right end of its row. */
-.toggles { font-size: 13px; }
+.toggles { font-size: 12px; }
 
 /* Skip buttons at the ends of the speed row, a little apart from − and +. */
 .skip-round { display: grid; place-items: center; padding: 0; }
@@ -180,3 +180,15 @@ label.row { cursor: pointer; }
 .skip-round svg { width: 24px; height: 24px; }
 .skip-round text { font-weight: 700; font-family: var(--font); fill: currentColor; }
 .skip-round:disabled { opacity: .45; cursor: default; }
+
+.live-note .btn.link { font-size: 12px; padding: 0 0 0 4px; }
+
+/* Under the picker: what is chosen, and the small "Integrate into player controls" switch. */
+.picker-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+.picker-foot .mini-picker-label { font-size: 11px; }
+/* Its own line: the words from the picker's left edge, the switch at the right. */
+.dock-switch { display: flex; flex: 1 0 100%; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; cursor: pointer; white-space: nowrap; }
+.switch.small { width: 26px; height: 15px; }
+.switch.small span::after { width: 11px; height: 11px; }
+.switch.small input:checked + span::after { transform: translateX(11px); }
+.dock-switch:has(input:disabled) { opacity: .6; cursor: default; }

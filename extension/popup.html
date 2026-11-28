@@ -38,7 +38,7 @@
         </div>
       </div>
 
-      <p class="live-note" id="live-note" hidden><span class="dot"></span>Live stream detected: playing at 1x speed to prevent buffering</p>
+      <p class="live-note" id="live-note" hidden><span class="dot"></span>Live stream detected: playing at 1x speed to prevent buffering <button type="button" class="btn link" id="not-live" title="This video isn’t live: stop treating videos on this site as live streams (undo in settings)">Not live?</button></p>
 
 
       <p class="toggles-head" id="toggles-head">On this site</p>
@@ -52,9 +52,14 @@
           <label class="opt"><input type="radio" name="site-overlay" value="off"><span>Always hidden</span></label>
         </div>
         <div class="view-col" id="site-position-row">
-          <span class="view-title" id="site-position-title">Site control overlay position:</span>
-          <div class="mini-picker" id="site-position" role="radiogroup" aria-labelledby="site-position-title"></div>
-          <span class="mini-picker-label muted" id="site-position-label"></span>
+          <span class="view-title"><span id="site-position-title">Position:</span> <span class="muted" id="site-position-label"></span></span>
+          <div class="mini-picker" id="site-position" role="radiogroup" aria-label="Overlay position on this site"></div>
+          <div class="picker-foot">
+            <label class="dock-switch" id="site-dock-row" title="Try to put the pill in this site’s video player controls, beside its time display. Where that doesn’t work, it uses the position above.">
+              <span>Integrate into player controls</span>
+              <span class="switch small"><input type="checkbox" id="site-dock"><span></span></span>
+            </label>
+          </div>
         </div>
       </div>
 

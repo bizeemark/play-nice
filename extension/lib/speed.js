@@ -20,6 +20,8 @@
     overlayReveal: 'near', // 'near': only when the pointer is near the pill itself; 'video': anywhere over the video; 'always'
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     ytDock: true, // on YouTube, sit in the control row under the progress bar
+    dockOther: false, // elsewhere, try the player's own control row first (falling back to the site's position)
+    siteDock: Object.freeze({}), // per-site exception to dockOther: { "cbsnews.com": "off" } ('on' or 'off')
     skipButtons: true, // ⟲15 and ⟳30 at the ends of the pill
     skipBack: 15, // seconds
     skipAhead: 30, // seconds
@@ -34,6 +36,7 @@
     theaterSites: Object.freeze({}), // sites switched to theater view on each video page: { "youtube.com": true }
     blockAutoplaySites: Object.freeze({}), // sites whose videos wait for the viewer to press play: { "example.com": true }
     noNextSites: Object.freeze({}), // sites whose players shouldn't start the next video by themselves: { "apnews.com": true }
+    liveOffSites: Object.freeze({}), // sites where nothing is treated as a live stream: { "abcnews.com": true }
     hideChatSites: Object.freeze({}), // sites whose live chat is closed on each video page: { "rumble.com": true }
     noReplayAll: false, // stop videos replaying when they finish, on every site
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
@@ -126,6 +129,13 @@
         if (h && OVERLAY_MODES.includes(mode)) siteOverlay[h] = mode;
       }
     }
+    const siteDock = {};
+    if (s.siteDock && typeof s.siteDock === 'object') {
+      for (const [host, v] of Object.entries(s.siteDock)) {
+        const h = normalizeHost(host);
+        if (h && (v === 'on' || v === 'off')) siteDock[h] = v;
+      }
+    }
     const sitePosition = {};
     if (s.sitePosition && typeof s.sitePosition === 'object') {
       for (const [host, pos] of Object.entries(s.sitePosition)) {
@@ -152,6 +162,7 @@
     const autoplaySites = siteSet(s.autoplaySites);
     const theaterSites = siteSet(s.theaterSites);
     const hideChatSites = siteSet(s.hideChatSites);
+    const liveOffSites = siteSet(s.liveOffSites);
     const blockAutoplaySites = siteSet(s.blockAutoplaySites);
     const noNextSites = siteSet(s.noNextSites);
     const noReplaySites = {};
@@ -180,6 +191,8 @@
         ? Math.round(Math.min(100, Math.max(0, Number(s.overlayOpacity))))
         : DEFAULTS.overlayOpacity,
       ytDock: typeof s.ytDock === 'boolean' ? s.ytDock : DEFAULTS.ytDock,
+      dockOther: bool('dockOther'),
+      siteDock,
       overlayPosition: POSITIONS.includes(s.overlayPosition) ? s.overlayPosition : DEFAULTS.overlayPosition,
       overlayReveal: REVEALS.includes(s.overlayReveal) ? s.overlayReveal : DEFAULTS.overlayReveal,
       skipButtons: bool('skipButtons'),
@@ -195,6 +208,7 @@
       autoplaySites,
       theaterSites,
       hideChatSites,
+      liveOffSites,
       blockAutoplaySites,
       noNextSites,
       noReplayAll: bool('noReplayAll'),
@@ -285,6 +299,12 @@
   function pillPosition(settings, hostname) {
     const key = matchRule(settings && settings.sitePosition, hostname);
     return key ? settings.sitePosition[key] : (settings && settings.overlayPosition) || DEFAULTS.overlayPosition;
+  }
+
+  /** Whether to try the player's own controls first on `hostname`: its own choice, else "Put it in other players' controls". */
+  function dockOn(settings, hostname) {
+    const key = matchRule(settings && settings.siteDock, hostname);
+    return key ? settings.siteDock[key] === 'on' : !!(settings && settings.dockOther);
   }
 
   /** Whether `hostname` is in one of the { host: true } site lists (subdomains included). */
@@ -485,6 +505,7 @@
     noReplayOn,
     autoplayOn,
     siteListed,
+    dockOn,
     MAX_SKIP,
     skipTime,
     isLiveDuration,

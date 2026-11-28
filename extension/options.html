@@ -60,18 +60,24 @@
           <span class="muted">On YouTube the pill sits under the progress bar, beside the time display and sized like the player’s own buttons. It moves along when the volume slider opens, and hides with the controls.</span></span>
         <span class="switch"><input type="checkbox" id="ytDock"><span></span></span>
       </label>
+      <label class="row">
+        <span><strong>Put it in other players’ controls</strong><br>
+          <span class="muted">On other sites, try to sit the pill in the video player’s own control bar, beside its time display (or after its buttons) and sized like them, coming and going with the controls. Players differ a lot: if a player’s controls can’t be found, or there’s no room in them, the pill falls back to that site’s usual position (its own position from the popup, or the default above). This is the default for every site; turn it on or off for a single site with “Integrate into player controls” in the popup or the per-site list below.</span></span>
+        <span class="switch"><input type="checkbox" id="dockOther"><span></span></span>
+      </label>
 
       <h3>Per-site overlay</h3>
-      <p class="muted">Show, hide or change when the overlay appears on particular sites, and where the pill sits on them, for sites whose own controls get in the way. Anything left on Default follows the settings above. You can also set these from the toolbar popup.</p>
+      <p class="muted">Show, hide or change when the overlay appears on particular sites, where the pill sits on them, and whether it docks in the site’s player controls (for sites where that doesn’t work, turn it Off). Anything left on Default follows the settings above. You can also set these from the toolbar popup.</p>
       <form id="add-site-overlay" class="add-rule" autocomplete="off">
         <input type="text" id="site-overlay-host" placeholder="example.com or a link" aria-label="Site" required>
         <select id="site-overlay-mode" aria-label="Overlay on this site"></select>
         <select id="site-overlay-pos" aria-label="Pill position on this site"></select>
+        <select id="site-overlay-dock" aria-label="Dock in the player’s controls on this site"></select>
         <button class="btn primary" type="submit">Add</button>
       </form>
       <p class="error" id="site-overlay-error" role="alert"></p>
       <table class="rules" id="site-overlays">
-        <thead><tr><th>Site</th><th>Overlay</th><th>Position</th><th><span class="sr">Remove</span></th></tr></thead>
+        <thead><tr><th>Site</th><th>Overlay</th><th>Position</th><th title="Put the pill in the site’s video player controls (Default follows “Put it in other players’ controls”)">Player controls</th><th><span class="sr">Remove</span></th></tr></thead>
         <tbody></tbody>
       </table>
       <p class="muted empty" id="site-overlays-empty">No per-site overlay settings.</p>
@@ -234,6 +240,16 @@
           <span class="muted">Live video can’t run ahead of the broadcast, so above 1x it keeps stopping to buffer. Live streams play at 1x and other videos keep the site’s speed.</span></span>
         <span class="switch"><input type="checkbox" id="liveNormal"><span></span></span>
       </label>
+      <div class="sub-list">
+        <p class="muted">Sites where nothing is treated as a live stream (for players that make ordinary videos look live). Added from the popup’s “Not live?” too.</p>
+        <form id="add-liveoff" class="add-rule" autocomplete="off">
+          <input type="text" id="liveoff-host" placeholder="abcnews.com or a link" aria-label="Site to turn live detection off on" required>
+          <button class="btn primary" type="submit">Add</button>
+        </form>
+        <p class="error" id="liveoff-error" role="alert"></p>
+        <ul class="excluded" id="liveoff-list"></ul>
+        <p class="muted empty" id="liveoff-empty">No sites.</p>
+      </div>
       <label class="row">
         <span><strong>Remember where you left off</strong><br>
           <span class="muted">Close or reload a page mid-video and it picks up from the same spot if you come back within 24 hours. Only for videos of 2 minutes or more, not live streams or Incognito. Positions stay on this computer and are forgotten once a video is finished (95% or the last 30 seconds), after 24 hours, or when you turn this off.</span></span>
