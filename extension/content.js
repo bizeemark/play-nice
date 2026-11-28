@@ -1259,6 +1259,8 @@
     let flashUntil = 0;
     let lastPlaced = { video: null, y: 0 }; // for the debug log
     let nearSince = 0; // when the pointer came within reach of the pill
+    let lingerUntil = 0; // "near the pill": a revealed pill stays up until then after the pointer leaves
+    const LINGER_MS = 1500;
     const barCache = new WeakMap(); // video -> { t, box, bar }
 
     function build() {
@@ -1797,7 +1799,9 @@
       if (!near) nearSince = 0;
       else if (!nearSince) nearSince = now;
       const revealed = near && now - nearSince >= NEAR_DELAY_MS;
-      const far = overlayMode === 'near' && !revealed && !overPill && now > flashUntil;
+      // Once shown, it stays a moment after the pointer moves away.
+      if (overlayMode === 'near' && (revealed || overPill)) lingerUntil = now + LINGER_MS;
+      const far = overlayMode === 'near' && !revealed && !overPill && now > flashUntil && now > lingerUntil;
       pill.classList.toggle('far', far);
       return true;
     }
@@ -1822,6 +1826,7 @@
         current = video;
         setLabel(video);
         endNote(); // a notice belongs to the video it was about
+        lingerUntil = 0;
       }
       if (!visible) {
         visible = true;
@@ -1836,8 +1841,9 @@
       clearTimeout(hideTimer);
       const go = () => {
         if (hovered && hovered === current && !now) return;
-        if (performance.now() < flashUntil && !now) {
-          hideTimer = setTimeout(go, flashUntil - performance.now());
+        const until = Math.max(flashUntil, lingerUntil); // a flash, or a revealed pill lingering
+        if (performance.now() < until && !now) {
+          hideTimer = setTimeout(go, until - performance.now());
           return;
         }
         visible = false;
