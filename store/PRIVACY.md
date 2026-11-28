@@ -1,0 +1,42 @@
+# Play Nice privacy policy
+
+Last updated: November 28, 2026
+
+Play Nice is a browser extension that controls how HTML5 video plays on web pages: playback speed, skipping, autoplay, sound, looping, up-next videos, viewing mode and live chat.
+
+## The short version
+
+Play Nice collects no personal data and sends nothing anywhere. It has no accounts, analytics, ads or tracking, and loads no code from the internet. Everything it does happens in your browser.
+
+## What Play Nice stores, and where
+
+Play Nice keeps only your own settings, using Chrome's extension storage:
+
+- Your default playback speed and the speeds you set for particular sites.
+- Your choices for particular sites (for example the overlay position, autoplay, sound, looping, up-next videos, viewing mode and live chat) and your general preferences.
+
+With "Sync with Chrome" turned on (the default), Chrome keeps these settings in your Chrome sync, so they follow you to other computers signed in to the same Chrome profile. That is handled by Google as part of Chrome sync; Play Nice itself never sees or receives it. With sync turned off, settings stay on this computer only.
+
+If you turn on the optional "Remember where you left off" feature, Play Nice also stores, on this computer only, the addresses of video pages you were partway through and the time you reached. Each entry is deleted after 24 hours, when the video is finished, or as soon as you turn the feature off. These are never synced.
+
+## What Play Nice reads on web pages
+
+To do its job, Play Nice works with the video elements on the pages you visit (for example to set their speed) and with the video player's own buttons (for example "Theater mode" or "Hide chat"). It does not read or store the content of pages for any other purpose, and nothing it sees leaves your browser.
+
+## Sharing
+
+Play Nice does not sell, share or transfer any data to anyone. There are no third-party services in it.
+
+## Your control
+
+- Turn Play Nice off everywhere, or for a single site, from the top of its toolbar popup.
+- Remove or change any setting in its settings page, or reset everything to the defaults.
+- Removing the extension removes its stored settings from this computer (settings in Chrome sync are removed by Chrome as part of its own sync handling).
+
+## Changes
+
+If this policy changes, the new version will be published at the same address with a new "Last updated" date.
+
+## Contact
+
+Questions about this policy: [your contact email or support page]

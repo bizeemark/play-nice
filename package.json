@@ -1,11 +1,11 @@
 {
   "name": "play-nice",
-  "version": "0.21.6",
+  "version": "0.22.2",
   "private": true,
   "description": "Play Nice: a Manifest V3 Chrome extension that makes web video players behave — per-site speed, skips, autoplay, sound, looping, up-next, theater view and live chat.",
   "scripts": {
     "test": "node --test test/unit/*.test.js",
     "icons": "python3 tools/make_icons.py",
-    "package": "cd extension && zip -r -X ../play-nice.zip . -x '.*'"
+    "package": "rm -f play-nice.zip && cd extension && python3 -m zipfile -c ../play-nice.zip *"
   }
 }

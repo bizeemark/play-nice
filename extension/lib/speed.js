@@ -26,6 +26,7 @@
     skipBack: 15, // seconds
     skipAhead: 30, // seconds
     liveNormal: true, // play live streams at 1x, whatever the site's speed
+    gifNormal: true, // play GIFs (short, silent, looping videos) at 1x
     rememberPosition: false, // pick videos up where they were left, for 24 hours
     easeOnBuffer: false, // drop a step when a video above 1x keeps buffering
     siteRules: Object.freeze({}), // { "youtube.com": 2, "example.org": "off" }
@@ -202,6 +203,7 @@
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),
       skipAhead: skip(s.skipAhead, DEFAULTS.skipAhead),
       liveNormal: bool('liveNormal'),
+      gifNormal: bool('gifNormal'),
       rememberPosition: bool('rememberPosition'),
       easeOnBuffer: bool('easeOnBuffer'),
       siteRules: rules,

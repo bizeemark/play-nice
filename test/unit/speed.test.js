@@ -311,3 +311,8 @@ test('per-site docking in player controls', () => {
   assert.equal(S.dockOn(s, 'other.com'), true); // follows dockOther
   assert.equal(S.dockOn(S.normalizeSettings({ siteDock: { 'ky3.com': 'on' } }), 'other.com'), false);
 });
+
+test('GIFs at normal speed is on by default', () => {
+  assert.equal(S.normalizeSettings({}).gifNormal, true);
+  assert.equal(S.normalizeSettings({ gifNormal: false }).gifNormal, false);
+});

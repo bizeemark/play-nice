@@ -108,6 +108,7 @@
   function targetFor(st) {
     if (target == null) return null;
     if (st.live && liveHere()) return 1;
+    if (st.gif && settings.gifNormal) return 1; // GIFs at normal speed
     return st.cap != null ? Math.min(target, st.cap) : target; // eased off for buffering
   }
 
@@ -189,6 +190,13 @@
     const now = performance.now();
     if (now - (st.labelAt || -Infinity) < 3000) return false;
     st.labelAt = now;
+    const el = labelOnPlayer(media, LIVE_TEXT);
+    if (el) debug('live: found a LIVE label on the player', el);
+    return !!el;
+  }
+
+  /** A visible element on or beside the video whose whole text matches `re` (the player's own labels), or null. */
+  function labelOnPlayer(media, re) {
     const vr = overlay.boxOf(media);
     if (vr.width < MIN_OVERLAY_W || vr.height < MIN_OVERLAY_H) return false;
     const up = (n) => n.parentElement || (n.getRootNode && n.getRootNode().host) || null;
@@ -199,17 +207,48 @@
       if (r.width > vr.width + 120 || r.height > vr.height + 160) break;
       scope = n;
     }
-    if (!scope) return false;
+    if (!scope) return null;
     const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(), seen = 0; node && seen < 2000; node = walker.nextNode(), seen++) {
-      if (!LIVE_TEXT.test(node.data)) continue;
+      if (!re.test(node.data)) continue;
       const el = node.parentElement;
-      if (el && onVideo(el.getBoundingClientRect(), vr, 48) && isShown(el)) {
-        debug('live: found a LIVE label on the player', el);
-        return true;
-      }
+      if (el && onVideo(el.getBoundingClientRect(), vr, 48) && isShown(el)) return el;
     }
-    return false;
+    return null;
+  }
+
+  // ---------------------------------------------------------------- GIFs
+
+  // "Play GIFs at normal speed": sites serve GIFs as short, silent, looping
+  // videos (X, Reddit, Imgur). One is a GIF when it has no sound track at all
+  // (not just muted: reels often start muted) and loops or lasts 30 s or less,
+  // or when the player labels it "GIF". Those play at 1x.
+  const GIF_TEXT = /^\s*gif\s*$/i;
+  const GIF_MAX_S = 30;
+
+  function checkGif(media, st) {
+    if (st.gif || !(media instanceof HTMLVideoElement) || media.paused || st.live) return;
+    const now = performance.now();
+    if (now - (st.gifAt || -Infinity) < 1500) return;
+    st.gifAt = now;
+    let why = '';
+    const d = media.duration;
+    // Chrome counts the audio it decodes; a video without a sound track never has any.
+    const silent = typeof media.webkitAudioDecodedByteCount === 'number' &&
+      media.webkitAudioDecodedByteCount === 0 && media.webkitVideoDecodedByteCount > 0 && media.currentTime > 1;
+    const loops = media.loop || st.wasLooping;
+    if (silent && (loops || (Number.isFinite(d) && d <= GIF_MAX_S))) why = loops ? 'no sound track, looping' : `no sound track, ${Math.round(d)}s long`;
+    else if (labelOnPlayer(media, GIF_TEXT)) why = 'a GIF label on the player';
+    if (!why) return;
+    st.gif = true;
+    debug(`gif: treating this video as a GIF (${why})`, media);
+    if (st.wasLooping) media.loop = true; // "Block looping videos" leaves GIFs looping
+    if (settings.gifNormal) {
+      st.userRate = null;
+      st.fights = 0;
+      apply(media);
+    }
+    overlay.refresh(media);
   }
 
   /** Live streams play at 1x here: on in settings, and not turned off for this site. */
@@ -234,6 +273,10 @@
   setInterval(() => {
     if (!ready || !active || !liveHere()) return;
     for (const m of liveMedia()) if (m.readyState > 0) checkLive(m, true);
+  }, LIVE_CHECK_MS);
+  setInterval(() => {
+    if (!ready || !active || !settings.gifNormal) return;
+    for (const m of liveMedia()) if (m.readyState >= 2) checkGif(m, stateOf(m));
   }, LIVE_CHECK_MS);
 
   // ---------------------------------------------------------------- events
@@ -266,6 +309,8 @@
         st.live = false;
         st.durLast = null;
         st.durGrowths = 0;
+        st.gif = false;
+        st.wasLooping = false;
         st.cap = null;
         st.stalls = [];
         st.stallAt = 0;
@@ -302,7 +347,8 @@
         siteReplaying(media, st);
         break;
       case 'timeupdate':
-        if (noReplayHere && media.loop) {
+        if (noReplayHere && media.loop && !st.gif) {
+          st.wasLooping = true; // the site meant it to loop (a sign of a GIF; see checkGif)
           media.loop = false; // the browser's own loop: switch it off
           debug('no replay: turned off loop', media);
         }
@@ -853,6 +899,7 @@
 
   function siteReplaying(media, st) {
     if (!noReplayHere || !(media instanceof HTMLVideoElement) || st.ownSeek || viewerJustActedOn(media)) return false;
+    if (st.gif) return false; // GIFs are meant to loop
     const d = media.duration;
     if (!Number.isFinite(d) || d <= 0) return false; // live streams don't end
     const justEnded = st.endedAt && performance.now() - st.endedAt < REPLAY_WINDOW_MS;
@@ -1628,7 +1675,10 @@
       const live = liveHeld(media);
       label.classList.toggle('live', live);
       const hint = 'Double-click to switch between 1x and your speed';
-      label.title = live ? `Live stream detected: playing at 1x speed to prevent buffering\n${hint}` : hint;
+      const st = tracked.get(media);
+      const gif = !live && !!st && st.gif && settings.gifNormal && target != null;
+      label.title = live ? `Live stream detected: playing at 1x speed to prevent buffering\n${hint}`
+        : gif ? `GIF: playing at normal speed (1x)\n${hint}` : hint;
     }
 
     const contains = (ancestor, node) => {

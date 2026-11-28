@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generate Play Nice's PNG icons with no third-party libraries.
 
-Draws a rounded orange square holding a happy speedometer: a white arc
-(the gauge), a pointed needle leaning to "fast", a round hub for a nose,
-two eyes and a smile. Run from the repo root:
+Draws a round badge: an orange disc inside a white ring inside an orange
+rim (so it keeps its size on white backgrounds), holding a happy
+speedometer: a white arc (the gauge), a pointed needle leaning to "fast",
+a round hub for a nose, two eyes and a smile. Run from the repo root:
 
     python3 tools/make_icons.py
 """
@@ -17,7 +18,12 @@ BG = (232, 89, 12)  # #e8590c
 FG = (255, 255, 255)
 SS = 4  # supersamples per axis
 
-# Everything below is in a 128-unit design space.
+# The badge, in a 128-unit design space: an orange rim, a white ring, an orange disc.
+BADGE_C, BADGE_R, RING_R, DISC_R = 64, 64, 59, 52.5
+# The face is drawn in its own 128-unit space, then shrunk into the disc.
+FACE_SCALE, FACE_OFF = 0.735, 17
+
+# The face, in its own 128-unit design space.
 CX, CY = 64, 72  # the gauge's centre (also the hub, the "nose")
 ARC_R, ARC_HALF = 44, 6  # arc radius and half its stroke width
 NEEDLE = [(67.9, 75.2), (60.1, 68.8), (93.0, 34.0)]  # tapers to a point
@@ -75,22 +81,30 @@ def in_face(x, y):
     return any((x - sx) ** 2 + (y - sy) ** 2 <= SMILE_HALF ** 2 for sx, sy in SMILE_PTS)
 
 
-def render(size):
+def render(size, canvas=None):
+    """A PNG of the icon drawn `size` px wide, centred in a transparent `canvas` (default: no margin)."""
+    canvas = canvas or size
+    off = (canvas - size) / 2
     s = size / 128.0
-    radius = 28 * s
     rows = []
-    for j in range(size):
+    for j in range(canvas):
         row = bytearray([0])  # PNG filter type 0
-        for i in range(size):
+        for i in range(canvas):
             bg_hits = fg_hits = 0
             for sj in range(SS):
                 for si in range(SS):
-                    px = i + (si + 0.5) / SS
-                    py = j + (sj + 0.5) / SS
-                    if in_rounded(px, py, size, radius):
-                        bg_hits += 1
-                        if in_face(px / s, py / s):
-                            fg_hits += 1
+                    # Design-space point for this sample.
+                    x = (i - off + (si + 0.5) / SS) / s
+                    y = (j - off + (sj + 0.5) / SS) / s
+                    d2 = (x - BADGE_C) ** 2 + (y - BADGE_C) ** 2
+                    if d2 > BADGE_R ** 2:
+                        continue  # outside the badge: transparent
+                    bg_hits += 1
+                    # White: the ring, or the face on the disc. (Orange: the rim and the disc.)
+                    if d2 > RING_R ** 2:
+                        continue
+                    if d2 > DISC_R ** 2 or in_face((x - FACE_OFF) / FACE_SCALE, (y - FACE_OFF) / FACE_SCALE):
+                        fg_hits += 1
             n = SS * SS
             alpha = bg_hits / n
             f = fg_hits / bg_hits if bg_hits else 0
@@ -102,7 +116,7 @@ def render(size):
         c = struct.pack(">I", len(data)) + kind + data
         return c + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
 
-    ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    ihdr = struct.pack(">IIBBBBB", canvas, canvas, 8, 6, 0, 0, 0)
     return (
         b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", ihdr)
@@ -118,3 +132,10 @@ if __name__ == "__main__":
         with open(path, "wb") as fh:
             fh.write(render(size))
         print("wrote", os.path.relpath(path))
+    # The Chrome Web Store icon: 96 px of artwork in a transparent 128 px square.
+    store = os.path.join(os.path.dirname(__file__), "..", "store", "images")
+    os.makedirs(store, exist_ok=True)
+    path = os.path.join(store, "icon-128.png")
+    with open(path, "wb") as fh:
+        fh.write(render(96, 128))
+    print("wrote", os.path.relpath(path))
