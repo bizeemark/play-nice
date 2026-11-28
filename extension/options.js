@@ -356,49 +356,54 @@
     save(0);
   });
 
-  // ------------------------------------------------------- unmute sites
+  // ------------------------------------------- unmute and autoplay sites
 
-  function renderUnmute() {
-    const list = $('unmute-list');
-    list.replaceChildren();
-    const hosts = Object.keys(settings.unmuteSites).sort();
-    list.hidden = hosts.length === 0;
-    $('unmute-empty').hidden = hosts.length > 0;
-    for (const host of hosts) {
-      const li = document.createElement('li');
-      const name = document.createElement('span');
-      name.textContent = host;
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'remove';
-      remove.textContent = '×';
-      remove.title = `Remove ${host}`;
-      remove.setAttribute('aria-label', remove.title);
-      remove.addEventListener('click', () => {
-        const map = { ...settings.unmuteSites };
-        delete map[host];
-        settings.unmuteSites = map;
-        renderUnmute();
-        save(0);
-      });
-      li.append(name, remove);
-      list.appendChild(li);
+  /** A { host: true } list in settings[field], shown in #<prefix>-list with an add form. */
+  function siteList(field, prefix, example) {
+    function render() {
+      const list = $(`${prefix}-list`);
+      list.replaceChildren();
+      const hosts = Object.keys(settings[field]).sort();
+      list.hidden = hosts.length === 0;
+      $(`${prefix}-empty`).hidden = hosts.length > 0;
+      for (const host of hosts) {
+        const li = document.createElement('li');
+        const name = document.createElement('span');
+        name.textContent = host;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'remove';
+        remove.textContent = '×';
+        remove.title = `Remove ${host}`;
+        remove.setAttribute('aria-label', remove.title);
+        remove.addEventListener('click', () => {
+          const map = { ...settings[field] };
+          delete map[host];
+          settings[field] = map;
+          render();
+          save(0);
+        });
+        li.append(name, remove);
+        list.appendChild(li);
+      }
     }
+    $(`add-${prefix}`).addEventListener('submit', (e) => {
+      e.preventDefault();
+      const host = S.normalizeHost($(`${prefix}-host`).value);
+      if (!host) {
+        $(`${prefix}-error`).textContent = `Enter a site like ${example}.`;
+        return;
+      }
+      settings[field] = { ...settings[field], [host]: true };
+      $(`${prefix}-error`).textContent = '';
+      $(`${prefix}-host`).value = '';
+      render();
+      save(0);
+    });
+    return render;
   }
-
-  $('add-unmute').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const host = S.normalizeHost($('unmute-host').value);
-    if (!host) {
-      $('unmute-error').textContent = 'Enter a site like x.com.';
-      return;
-    }
-    settings.unmuteSites = { ...settings.unmuteSites, [host]: true };
-    $('unmute-error').textContent = '';
-    $('unmute-host').value = '';
-    renderUnmute();
-    save(0);
-  });
+  const renderUnmute = siteList('unmuteSites', 'unmute', 'x.com');
+  const renderAutoplay = siteList('autoplaySites', 'autoplay', 'facebook.com');
 
   // -------------------------------------------------------- stop replays
 
@@ -617,6 +622,7 @@
     renderOverlay();
     renderSiteOverlays();
     renderUnmute();
+    renderAutoplay();
     renderReplay();
     renderRules();
     renderExcluded();

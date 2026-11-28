@@ -28,6 +28,7 @@
     siteOverlay: Object.freeze({}), // per-site overlay mode, overriding the above: { "reddit.com": "near" }
     sitePosition: Object.freeze({}), // per-site pill position, overriding overlayPosition: { "x.com": "bl" }
     unmuteSites: Object.freeze({}), // sites whose videos start with sound: { "x.com": true }
+    autoplaySites: Object.freeze({}), // sites whose videos play when they're on screen: { "facebook.com": true }
     noReplayAll: false, // stop videos replaying when they finish, on every site
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
   });
@@ -121,16 +122,22 @@
         if (h && POSITIONS.includes(pos)) sitePosition[h] = pos;
       }
     }
-    const unmuteSites = {};
-    const unmuteList = Array.isArray(s.unmuteSites)
-      ? s.unmuteSites
-      : s.unmuteSites && typeof s.unmuteSites === 'object'
-        ? Object.keys(s.unmuteSites).filter((h) => s.unmuteSites[h] === true)
-        : [];
-    for (const host of unmuteList) {
-      const h = normalizeHost(host);
-      if (h) unmuteSites[h] = true;
-    }
+    // { host: true } site lists (an array of hosts is accepted too).
+    const siteSet = (value) => {
+      const out = {};
+      const list = Array.isArray(value)
+        ? value
+        : value && typeof value === 'object'
+          ? Object.keys(value).filter((h) => value[h] === true)
+          : [];
+      for (const host of list) {
+        const h = normalizeHost(host);
+        if (h) out[h] = true;
+      }
+      return out;
+    };
+    const unmuteSites = siteSet(s.unmuteSites);
+    const autoplaySites = siteSet(s.autoplaySites);
     const noReplaySites = {};
     if (s.noReplaySites && typeof s.noReplaySites === 'object') {
       for (const [host, on] of Object.entries(s.noReplaySites)) {
@@ -167,6 +174,7 @@
       siteOverlay,
       sitePosition,
       unmuteSites,
+      autoplaySites,
       noReplayAll: bool('noReplayAll'),
       noReplaySites,
     };
@@ -255,6 +263,11 @@
   function pillPosition(settings, hostname) {
     const key = matchRule(settings && settings.sitePosition, hostname);
     return key ? settings.sitePosition[key] : (settings && settings.overlayPosition) || DEFAULTS.overlayPosition;
+  }
+
+  /** Whether videos on `hostname` should start playing when they're on screen. */
+  function autoplayOn(settings, hostname) {
+    return !!matchRule(settings && settings.autoplaySites, hostname);
   }
 
   /** Whether videos on `hostname` should stop at the end instead of replaying. */
@@ -361,6 +374,7 @@
     pillPosition,
     unmuteOn,
     noReplayOn,
+    autoplayOn,
     MAX_SKIP,
     skipTime,
     isLiveDuration,

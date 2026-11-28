@@ -155,6 +155,8 @@
       $('site-position-default').textContent = `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
       $('site-position').value = positionKey() ? settings.sitePosition[positionKey()] : '';
       $('site-unmute').checked = S.unmuteOn(settings, host);
+      $('site-autoplay-row').hidden = excluded;
+      $('site-autoplay').checked = S.autoplayOn(settings, host);
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
       $('site-overlay-default').textContent = `Default (${MODE_NAMES[S.defaultOverlayMode(settings)]})`;
@@ -258,15 +260,18 @@
     save(true);
   });
 
-  $('site-unmute').addEventListener('change', (e) => {
-    const map = { ...settings.unmuteSites };
-    const key = S.matchRule(map, host);
-    if (key) delete map[key];
-    if (e.target.checked) map[S.siteKey(host)] = true;
-    settings.unmuteSites = map;
-    render();
-    save(true);
-  });
+  // "Unmute videos here" and "Autoplay videos here": { host: true } lists.
+  for (const [id, field] of [['site-unmute', 'unmuteSites'], ['site-autoplay', 'autoplaySites']]) {
+    $(id).addEventListener('change', (e) => {
+      const map = { ...settings[field] };
+      const key = S.matchRule(map, host);
+      if (key) delete map[key];
+      if (e.target.checked) map[S.siteKey(host)] = true;
+      settings[field] = map;
+      render();
+      save(true);
+    });
+  }
 
   $('site-off').addEventListener('change', (e) => {
     const rules = { ...settings.siteRules };

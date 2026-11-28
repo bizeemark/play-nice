@@ -136,6 +136,18 @@
     </section>
 
     <section class="card">
+      <h2>Autoplay videos</h2>
+      <p class="muted">Some sites, like facebook.com, wait for you to press play. On these sites the video that’s mostly on screen starts playing, and pauses again when you scroll past it. A video you pause yourself stays paused. If Chrome won’t allow sound yet, it plays muted (add the site to Unmute videos too, and the sound comes on after your first click).</p>
+      <form id="add-autoplay" class="add-rule" autocomplete="off">
+        <input type="text" id="autoplay-host" placeholder="facebook.com or a link" aria-label="Site to autoplay videos on" required>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="autoplay-error" role="alert"></p>
+      <ul class="excluded" id="autoplay-list"></ul>
+      <p class="muted empty" id="autoplay-empty">No sites yet.</p>
+    </section>
+
+    <section class="card">
       <div class="card-head">
         <h2>Stop replays</h2>
         <label class="switch" title="Stop replays on every site">

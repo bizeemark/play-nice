@@ -227,3 +227,12 @@ test('no replay: every site, with per-site exceptions', () => {
   assert.equal(S.noReplayOn(all, 'reddit.com'), true);
   assert.equal(S.noReplayOn(all, 'x.com'), false); // the site's own choice wins
 });
+
+test('autoplay sites: per site, covering subdomains', () => {
+  assert.deepEqual(S.normalizeSettings(null).autoplaySites, {});
+  const s = S.normalizeSettings({ autoplaySites: { 'www.facebook.com': true, 'x.com': false }, unmuteSites: ['x.com'] });
+  assert.deepEqual(s.autoplaySites, { 'facebook.com': true });
+  assert.equal(S.autoplayOn(s, 'm.facebook.com'), true);
+  assert.equal(S.autoplayOn(s, 'x.com'), false);
+  assert.deepEqual(s.unmuteSites, { 'x.com': true });
+});

@@ -73,7 +73,7 @@
     if (!st) {
       st = { expected: null, userRate: null, fights: 0, loadAt: performance.now(), live: false, durLast: null, durAt: 0, durGrowths: 0 };
       tracked.set(media, st);
-      for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'ratechange', 'volumechange', 'ended', 'seeking', 'timeupdate']) {
+      for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'pause', 'ratechange', 'volumechange', 'ended', 'seeking', 'timeupdate']) {
         media.addEventListener(type, onMediaEvent, true);
       }
     }
@@ -187,6 +187,9 @@
         st.unmuteTimes = [];
         st.endedAt = 0;
         st.lastTime = null;
+        st.userPaused = false;
+        st.autoplayed = false;
+        st.autoplayPaused = false;
         st.live = false;
         st.durLast = null;
         st.durGrowths = 0;
@@ -201,6 +204,10 @@
         break;
       case 'ended':
         st.endedAt = performance.now();
+        break;
+      case 'pause':
+        // Paused by the viewer: autoplay leaves this video alone from now on.
+        if (viewerJustActedOn(media)) st.userPaused = true;
         break;
       case 'seeking':
         siteReplaying(media, st);
@@ -563,6 +570,14 @@
    * size) whose label says the sound is off.
    */
   function playerUnmuteButton(media) {
+    return playerControl(media, (label) => UNMUTE_LABEL.test(label), 'unmute');
+  }
+
+  /**
+   * A control of the site's own player sitting on or beside the video (in
+   * the post or player around it) whose label `matches`.
+   */
+  function playerControl(media, matches, what) {
     const vr = overlay.boxOf(media);
     const up = (n) => n.parentElement || (n.getRootNode && n.getRootNode().host) || null;
     // Look in the post or player around the video (stopping before the
@@ -578,9 +593,9 @@
     if (!scope) return null;
     const controls = [...scope.querySelectorAll('button, [role="button"]')].filter((el) => onVideo(el.getBoundingClientRect(), vr, 48));
     for (const el of controls) {
-      if (UNMUTE_LABEL.test(describe(el))) return el;
+      if (matches(describe(el))) return el;
     }
-    if (DEBUG) debug('unmute: no unmute control recognised; controls near the video:', controls.map(describe));
+    if (DEBUG) debug(`${what}: no ${what} control recognised; controls near the video:`, controls.map(describe));
     return null;
   }
 
@@ -641,6 +656,91 @@
     }, 50);
     return true;
   }
+
+  // -------------------------------------------------------------- autoplay
+
+  // With "Autoplay videos here" on, the video that's mostly on screen plays
+  // (pressing the site's own Play control when there is one, so its player
+  // knows), and one Speedrunner started pauses again once scrolled away.
+  // Videos the viewer paused stay paused; nothing plays in a background tab.
+  const AUTOPLAY_SHOWN = 0.6; // play once this much of the video is on screen
+  const AUTOPLAY_GONE = 0.2; // pause ours once less than this is left
+  const AUTOPLAY_CHECK_MS = 500;
+  // "Play", "Play video", YouTube's "Play (k)"; not "Playback speed" or "Playlist".
+  const PLAY_LABEL = /^play( video)?( \(k\))?$/i;
+  let autoplayHere = false;
+
+  /** How much of the video's visible box is inside the window (0–1). */
+  function onScreen(media) {
+    const r = overlay.boxOf(media);
+    if (r.width < MIN_OVERLAY_W || r.height < MIN_OVERLAY_H) return 0;
+    const w = Math.min(r.right, window.innerWidth) - Math.max(r.left, 0);
+    const h = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    return w > 0 && h > 0 ? (w * h) / (r.width * r.height) : 0;
+  }
+
+  function startPlaying(media, st) {
+    st.autoplayed = true;
+    const button = playerControl(media, (label) => label.split(' | ').some((part) => PLAY_LABEL.test(part.trim())), 'play');
+    debug('autoplay:', button ? `clicking the player’s own control (${describe(button)})` : 'calling play()', media);
+    if (button) button.click();
+    setTimeout(() => {
+      if (!media.paused || !media.isConnected) return;
+      media.play().catch((err) => {
+        if (err && err.name === 'NotAllowedError' && !media.muted) {
+          // Chrome won't play sound yet: play muted ("Unmute videos" adds it after a click).
+          debug('autoplay: Chrome blocked sound; playing muted');
+          media.muted = true;
+          media.play().catch(() => {});
+        }
+      });
+    }, button ? 300 : 0);
+  }
+
+  function checkAutoplay() {
+    if (!ready || !autoplayHere || document.hidden) return;
+    let best = null;
+    let bestShown = AUTOPLAY_SHOWN;
+    for (const m of liveMedia()) {
+      if (!(m instanceof HTMLVideoElement)) continue;
+      const st = stateOf(m);
+      const shown = onScreen(m);
+      if (st.autoplayed && shown < AUTOPLAY_GONE) {
+        st.autoplayPaused = true; // play it again when it comes back
+        if (!m.paused) {
+          debug('autoplay: scrolled away; pausing', m);
+          m.pause();
+        }
+        continue;
+      }
+      if (shown >= bestShown && !st.userPaused) {
+        best = m;
+        bestShown = shown;
+      }
+    }
+    if (!best || !best.paused || best.ended) return;
+    const st = stateOf(best);
+    if (st.autoplayed && !st.autoplayPaused) return; // started once and something else paused it: leave it
+    st.autoplayPaused = false;
+    // Something else is already playing on screen (the site's own autoplay): leave it be.
+    if (liveMedia().some((m) => m !== best && m instanceof HTMLVideoElement && !m.paused && onScreen(m) >= AUTOPLAY_SHOWN)) return;
+    startPlaying(best, st);
+  }
+
+  setInterval(checkAutoplay, AUTOPLAY_CHECK_MS);
+  let autoplayQueued = false;
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!autoplayHere || autoplayQueued) return;
+      autoplayQueued = true;
+      setTimeout(() => {
+        autoplayQueued = false;
+        checkAutoplay();
+      }, 150);
+    },
+    { capture: true, passive: true }
+  );
 
   // ------------------------------------------------------------- skipping
 
@@ -1272,6 +1372,7 @@
     const wasUnmuting = unmuteHere;
     unmuteHere = active && S.unmuteOn(settings, pageHost);
     noReplayHere = active && S.noReplayOn(settings, pageHost);
+    autoplayHere = active && S.autoplayOn(settings, pageHost);
     // Tells shadow-hook.js (page world) to ignore the site's own re-mutes.
     try {
       document.documentElement.toggleAttribute('data-speedrunner-unmute', unmuteHere);
