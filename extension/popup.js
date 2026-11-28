@@ -79,6 +79,24 @@
     presets.appendChild(b);
   }
 
+  const MIN_ZOOM = 0.55;
+  let fitTimer = 0;
+  function fit() {
+    const root = document.documentElement;
+    root.style.zoom = ''; // measure at natural size; nothing paints in between
+    const need = root.scrollHeight;
+    const have = window.innerHeight;
+    if (need > have + 1) root.style.zoom = String(Math.max(MIN_ZOOM, Math.floor((have / need) * 1000) / 1000));
+  }
+  function scheduleFit() {
+    // Give Chrome a moment to resize the popup to its new contents first.
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fit, 50);
+  }
+
+  const MODE_NAMES = { video: 'over the video', near: 'near the pill', off: 'hidden' };
+  const overlayKey = () => S.matchRule(settings.siteOverlay, host); // existing per-site overlay choice
+
   function render() {
     const excluded = ruleValue() === S.OFF;
     const own = typeof ruleValue() === 'number';
@@ -104,6 +122,12 @@
       $('speed').value = String(Math.min(4, Math.max(0.25, speed)));
       $('speed-out').textContent = S.formatSpeed(speed);
       $('site-off').checked = excluded;
+      $('site-overlay-row').hidden = excluded;
+      $('site-overlay-default').textContent = `Default (${MODE_NAMES[S.defaultOverlayMode(settings)]})`;
+      $('site-overlay').value = overlayKey() ? settings.siteOverlay[overlayKey()] : '';
+      $('site-overlay-row').title = /(^|\.)youtube\.com$/.test(host) && settings.ytDock
+        ? 'On YouTube the pill sits in the player’s controls and shows whenever they do.'
+        : '';
       for (const b of presets.children) {
         b.setAttribute('aria-pressed', String(own && Math.abs(Number(b.dataset.speed) - speed) < 0.001));
       }
@@ -121,7 +145,6 @@
 
     const liveNote = !!host && !excluded && settings.enabled && playingLive;
     $('live-note').hidden = !liveNote;
-    if (liveNote) $('live-speed').textContent = S.formatSpeed(speed);
 
     const showSave = !!host && !excluded && settings.enabled && !playingLive && playingRate != null &&
       (!own || Math.abs(playingRate - speed) > 0.001);
@@ -130,6 +153,7 @@
       $('playing-rate').textContent = S.formatSpeed(playingRate);
       $('save-playing').textContent = `Save for ${saveKey()}`;
     }
+    scheduleFit();
   }
 
 
@@ -171,6 +195,15 @@
     save(true);
   });
 
+  $('site-overlay').addEventListener('change', (e) => {
+    const map = { ...settings.siteOverlay };
+    delete map[overlayKey()];
+    if (e.target.value) map[S.siteKey(host)] = e.target.value;
+    settings.siteOverlay = map;
+    render();
+    save(true);
+  });
+
   $('site-off').addEventListener('change', (e) => {
     const rules = { ...settings.siteRules };
     if (e.target.checked) rules[saveKey()] = S.OFF;
@@ -194,6 +227,10 @@
   });
 
   render();
+  // Chrome caps a popup at 600 screen pixels tall. With browser zoom (or
+  // display scaling) above 100% the popup's contents outgrow that and it
+  // scrolls, so scale everything down until it fits.
+  window.addEventListener('resize', scheduleFit);
   // Keep "This video is playing at" current while the popup is open.
   if (host) {
     setInterval(async () => {

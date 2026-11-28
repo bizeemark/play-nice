@@ -42,6 +42,14 @@
         <p class="muted pos-label" id="pos-label"></p>
       </div>
       <label class="row slider-row">
+        <span><strong>When to show it</strong><br>
+          <span class="muted">“Near the pill” keeps it out of sight until your pointer comes within a short distance of where it sits. On YouTube it always shows with the player’s controls.</span></span>
+        <select id="overlayReveal" aria-label="When to show the overlay">
+          <option value="video">Pointer over the video</option>
+          <option value="near">Pointer near the pill</option>
+        </select>
+      </label>
+      <label class="row">
         <span><strong>Background opacity</strong><br>
           <span class="muted">How see-through the pill is. 30% matches YouTube’s own controls.</span></span>
         <span class="inline"><input type="range" id="overlayOpacity" min="0" max="100" step="5" aria-label="Overlay background opacity"> <output id="opacity-out"></output></span>
@@ -51,6 +59,20 @@
           <span class="muted">On YouTube the pill sits under the progress bar, sized like the player’s own buttons, and hides with them. Left, center or right follows the position above.</span></span>
         <span class="switch"><input type="checkbox" id="ytDock"><span></span></span>
       </label>
+
+      <h3>Per-site overlay</h3>
+      <p class="muted">Show, hide or change when the overlay appears on particular sites. Other sites use the settings above. You can also set this from the toolbar popup.</p>
+      <form id="add-site-overlay" class="add-rule" autocomplete="off">
+        <input type="text" id="site-overlay-host" placeholder="example.com or a link" aria-label="Site" required>
+        <select id="site-overlay-mode" aria-label="Overlay on this site"></select>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="site-overlay-error" role="alert"></p>
+      <table class="rules" id="site-overlays">
+        <thead><tr><th>Site</th><th>Overlay</th><th><span class="sr">Remove</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted empty" id="site-overlays-empty">No per-site overlay settings.</p>
     </section>
 
     <section class="card">

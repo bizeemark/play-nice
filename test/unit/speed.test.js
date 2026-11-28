@@ -179,3 +179,20 @@ test('skipIcon puts the seconds inside the arrow', () => {
   assert.doesNotMatch(S.skipIcon(-1, 15), /matrix/);
   assert.match(S.skipIcon(1, 30), /matrix\(-1 0 0 1 24 0\)/);
 });
+
+test('overlay mode: per-site choice over the default', () => {
+  const d = S.normalizeSettings(null);
+  assert.equal(d.overlayReveal, 'video');
+  assert.deepEqual(d.siteOverlay, {});
+  const s = S.normalizeSettings({
+    overlayReveal: 'near',
+    siteOverlay: { 'www.Reddit.com': 'off', 'x.com': 'video', 'bad.com': 'sometimes' },
+  });
+  assert.deepEqual(s.siteOverlay, { 'reddit.com': 'off', 'x.com': 'video' });
+  assert.equal(S.overlayMode(s, 'old.reddit.com'), 'off');
+  assert.equal(S.overlayMode(s, 'x.com'), 'video');
+  assert.equal(S.overlayMode(s, 'youtube.com'), 'near');
+  assert.equal(S.overlayMode({ ...s, overlay: false }, 'youtube.com'), 'off');
+  assert.equal(S.overlayMode({ ...s, overlay: false }, 'x.com'), 'video'); // a site's own choice wins
+  assert.equal(S.normalizeSettings({ overlayReveal: 'nope' }).overlayReveal, 'video');
+});

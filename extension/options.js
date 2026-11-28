@@ -132,12 +132,93 @@
     save(0);
   });
 
+  $('overlayReveal').addEventListener('change', (e) => {
+    settings.overlayReveal = e.target.value;
+    renderSiteOverlays();
+    save(0);
+  });
+
+  // ------------------------------------------------- per-site overlay
+
+  const MODE_NAMES = { video: 'Over the video', near: 'Near the pill', off: 'Hidden' };
+  function modeSelect(value, onChange) {
+    const sel = document.createElement('select');
+    for (const mode of Object.keys(MODE_NAMES)) {
+      const o = document.createElement('option');
+      o.value = mode;
+      o.textContent = MODE_NAMES[mode];
+      sel.appendChild(o);
+    }
+    sel.value = value;
+    if (onChange) sel.addEventListener('change', () => onChange(sel.value));
+    return sel;
+  }
+  $('site-overlay-mode').replaceWith(Object.assign(modeSelect('off'), { id: 'site-overlay-mode' }));
+  $('site-overlay-mode').setAttribute('aria-label', 'Overlay on this site');
+
+  function setSiteOverlay(host, mode) {
+    const map = { ...settings.siteOverlay };
+    if (mode) map[host] = mode;
+    else delete map[host];
+    settings.siteOverlay = map;
+  }
+
+  function renderSiteOverlays() {
+    const tbody = $('site-overlays').tBodies[0];
+    tbody.replaceChildren();
+    const hosts = Object.keys(settings.siteOverlay).sort();
+    $('site-overlays').hidden = hosts.length === 0;
+    $('site-overlays-empty').hidden = hosts.length > 0;
+    for (const host of hosts) {
+      const tr = document.createElement('tr');
+      const site = document.createElement('td');
+      site.textContent = host;
+      const mode = document.createElement('td');
+      const sel = modeSelect(settings.siteOverlay[host], (v) => {
+        setSiteOverlay(host, v);
+        save(0);
+      });
+      sel.setAttribute('aria-label', `Overlay on ${host}`);
+      mode.appendChild(sel);
+      const actions = document.createElement('td');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = '×';
+      remove.title = `Remove ${host} (use the default)`;
+      remove.setAttribute('aria-label', remove.title);
+      remove.addEventListener('click', () => {
+        setSiteOverlay(host, null);
+        renderSiteOverlays();
+        save(0);
+      });
+      actions.appendChild(remove);
+      tr.append(site, mode, actions);
+      tbody.appendChild(tr);
+    }
+  }
+
+  $('add-site-overlay').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const host = S.normalizeHost($('site-overlay-host').value);
+    if (!host) {
+      $('site-overlay-error').textContent = 'Enter a site like example.com.';
+      return;
+    }
+    setSiteOverlay(host, $('site-overlay-mode').value);
+    $('site-overlay-error').textContent = '';
+    $('site-overlay-host').value = '';
+    renderSiteOverlays();
+    save(0);
+  });
+
   function renderOverlay() {
     $('overlay').checked = settings.overlay;
     $('overlayOpacity').value = String(settings.overlayOpacity);
     $('opacity-out').textContent = `${settings.overlayOpacity}%`;
     picker.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
     $('ytDock').checked = settings.ytDock;
+    $('overlayReveal').value = settings.overlayReveal;
     $('overlay-setup').classList.toggle('off', !settings.overlay);
     for (const b of picker.querySelectorAll('.pos')) {
       const on = b.dataset.pos === settings.overlayPosition;
@@ -399,6 +480,7 @@
   function renderAll() {
     renderDefault();
     renderOverlay();
+    renderSiteOverlays();
     renderRules();
     renderExcluded();
     renderBehavior();

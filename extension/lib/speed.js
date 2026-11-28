@@ -17,6 +17,7 @@
     minDuration: 0, // seconds; 0 = speed up every video
     overlay: true, // the − 1.5x + pill shown while hovering a video
     overlayPosition: 'tr',
+    overlayReveal: 'video', // 'video': show while over the video; 'near': only near the pill itself
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     ytDock: true, // on YouTube, sit in the control row under the progress bar
     skipButtons: true, // ⟲15 and ⟳30 at the ends of the pill
@@ -24,12 +25,17 @@
     skipAhead: 30, // seconds
     liveNormal: true, // play live streams at 1x, whatever the site's speed
     siteRules: Object.freeze({}), // { "youtube.com": 2, "example.org": "off" }
+    siteOverlay: Object.freeze({}), // per-site overlay mode, overriding the above: { "reddit.com": "near" }
   });
 
   const PRESETS = Object.freeze([1, 1.25, 1.5, 1.75, 2, 2.5, 3]);
 
   // Overlay anchors: first letter is vertical (top/middle/bottom), second horizontal.
   const POSITIONS = Object.freeze(['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br']);
+
+  // How the overlay appears: not at all, over the whole video, or only near the pill.
+  const OVERLAY_MODES = Object.freeze(['off', 'video', 'near']);
+  const REVEALS = Object.freeze(['video', 'near']);
 
   const MAX_SKIP = 600; // seconds
 
@@ -91,6 +97,13 @@
         if (h && v !== undefined) rules[h] = v;
       }
     }
+    const siteOverlay = {};
+    if (s.siteOverlay && typeof s.siteOverlay === 'object') {
+      for (const [host, mode] of Object.entries(s.siteOverlay)) {
+        const h = normalizeHost(host);
+        if (h && OVERLAY_MODES.includes(mode)) siteOverlay[h] = mode;
+      }
+    }
     const skip = (v, d) => {
       const n = Math.round(Number(v));
       return v !== null && v !== '' && Number.isFinite(n) && n >= 1 ? Math.min(n, MAX_SKIP) : d;
@@ -111,11 +124,13 @@
         : DEFAULTS.overlayOpacity,
       ytDock: typeof s.ytDock === 'boolean' ? s.ytDock : DEFAULTS.ytDock,
       overlayPosition: POSITIONS.includes(s.overlayPosition) ? s.overlayPosition : DEFAULTS.overlayPosition,
+      overlayReveal: REVEALS.includes(s.overlayReveal) ? s.overlayReveal : DEFAULTS.overlayReveal,
       skipButtons: bool('skipButtons'),
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),
       skipAhead: skip(s.skipAhead, DEFAULTS.skipAhead),
       liveNormal: bool('liveNormal'),
       siteRules: rules,
+      siteOverlay,
     };
   }
 
@@ -187,6 +202,17 @@
     return { active, speed, own, enforce: active && (own || Math.abs(speed - 1) > 1e-6) };
   }
 
+  /** The overlay setting all sites use unless they have their own. */
+  function defaultOverlayMode(settings) {
+    return settings && settings.overlay ? settings.overlayReveal || 'video' : 'off';
+  }
+
+  /** How the overlay appears on `hostname`: its own choice, else the default. */
+  function overlayMode(settings, hostname) {
+    const key = matchRule(settings && settings.siteOverlay, hostname);
+    return key ? settings.siteOverlay[key] : defaultOverlayMode(settings);
+  }
+
   /** Step a rate up/down by `step`, snapping to the step grid first. */
   function stepSpeed(current, direction, step = DEFAULTS.step) {
     const c = clampSpeed(current, 1);
@@ -251,7 +277,7 @@
     return `<svg viewBox="0 0 24 24" aria-hidden="true"><g${flip}>` +
       '<path d="M12 4.5A8 8 0 1 1 5.7 7.57" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
       '<path d="M8.4 4.5 12.6 1.6v5.8z" fill="currentColor"/></g>' +
-      `<text x="12" y="12.9" text-anchor="middle" dominant-baseline="central" style="font-size:${size}px">${n}</text></svg>`;
+      `<text x="12" y="12.9" text-anchor="middle" dominant-baseline="central" font-size="${size}">${n}</text></svg>`;
   }
 
   const api = {
@@ -273,6 +299,9 @@
     resolveSpeed,
     siteState,
     stepSpeed,
+    OVERLAY_MODES,
+    defaultOverlayMode,
+    overlayMode,
     MAX_SKIP,
     skipTime,
     isLiveDuration,

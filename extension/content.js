@@ -16,6 +16,7 @@
   const MAX_FIGHTS = 12; // give up re-applying after this many site resets per source
   const MIN_OVERLAY_W = 160; // no pill on thumbnails and tiny previews
   const MIN_OVERLAY_H = 90;
+  const NEAR_PX = 56; // "near the pill" reveal: how close the pointer has to come
   const MIN_SKIP_W = 320; // narrower players get speed only, so the pill doesn't cover the picture
   const LIVE_CHECK_MS = 4000;
   const LIVE_GROWTHS = 3; // duration grew this many checks running: a live stream
@@ -26,6 +27,7 @@
   let active = false; // Speedrunner runs on this site (on, and not excluded)
   let siteSpeed = 1; // this site's speed, shown and stepped from
   let target = null; // speed imposed on this page's media, or null to leave them alone
+  let overlayMode = 'video'; // this site's overlay: 'off', 'video' (over the video) or 'near' (near the pill)
   let ready = false;
   const tracked = new WeakMap(); // media element -> per-element state
   const known = new Set(); // media elements seen, pruned when they leave the DOM
@@ -165,6 +167,7 @@
         st.userRate = null;
         st.fights = 0;
         st.loadAt = performance.now();
+        st.toggleFrom = null;
         st.live = false;
         st.durLast = null;
         st.durGrowths = 0;
@@ -399,6 +402,30 @@
     return rate;
   }
 
+  /**
+   * Double-click on the pill's speed: drop this video to 1x, and back again.
+   * "Back" is the speed it had before (else the site's speed). A one-off for
+   * this video; the site's saved speed doesn't change.
+   */
+  function toggleNormal(media) {
+    const st = stateOf(media);
+    const rate = media.playbackRate;
+    let next;
+    if (Math.abs(rate - 1) > EPS) {
+      st.toggleFrom = rate;
+      next = 1;
+    } else {
+      next = st.toggleFrom || targetFor(st) || siteSpeed;
+      st.toggleFrom = null;
+      if (Math.abs(next - 1) < EPS) next = siteSpeed;
+    }
+    setRate(media, next);
+    const want = targetFor(st);
+    st.userRate = want != null && Math.abs(next - want) < EPS ? null : next;
+    overlay.flash(media);
+    return next;
+  }
+
   // ------------------------------------------------------------- skipping
 
   const inAd = (media) => !!media.closest('.html5-video-player.ad-showing'); // YouTube ad playing
@@ -486,7 +513,7 @@
             opacity: 0; transition: opacity ${FADE_MS}ms ease; pointer-events: none;
           }
           .pill.show { opacity: 1; pointer-events: auto; }
-          .pill.show.dim { opacity: 0; pointer-events: none; }
+          .pill.show.dim, .pill.show.far { opacity: 0; pointer-events: none; }
           button {
             all: unset; box-sizing: border-box; cursor: pointer;
             width: calc(var(--qs-h) * .78); height: calc(var(--qs-h) * .78); border-radius: 50%;
@@ -500,15 +527,17 @@
           .speed {
             min-width: calc(var(--qs-h) * 1.3); text-align: center;
             font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
-            white-space: nowrap;
+            white-space: nowrap; cursor: pointer;
+            border-radius: calc(var(--qs-h) * .2); padding: calc(var(--qs-h) * .06) 0;
           }
+          .speed:hover { background: rgba(255, 255, 255, .12); }
           /* Red dot: a live stream held at 1x. */
           .speed.live::before {
             content: ""; display: inline-block; width: .38em; height: .38em; border-radius: 50%;
             background: #ff4e45; margin-right: .3em; vertical-align: .12em;
           }
           .skip svg { width: calc(var(--qs-h) * .7); height: calc(var(--qs-h) * .7); overflow: visible; }
-          .skip text { font: 700 8px/1 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; fill: currentColor; }
+          .skip text { font-weight: 700; font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; fill: currentColor; }
           .pill.noskip .skip { display: none; }
         </style>
         <div class="pill" role="group" aria-label="Playback speed">
@@ -525,6 +554,10 @@
       root.querySelector('.minus').addEventListener('click', () => current && adjust('down', current));
       root.querySelector('.plus').addEventListener('click', () => current && adjust('up', current));
       backBtn.addEventListener('click', () => current && skip(-1, current));
+      label.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        if (current) toggleNormal(current);
+      });
       aheadBtn.addEventListener('click', () => current && skip(1, current));
       pill.addEventListener(
         'wheel',
@@ -571,7 +604,8 @@
       label.textContent = S.formatSpeed(media.playbackRate);
       const live = liveHeld(media);
       label.classList.toggle('live', live);
-      label.title = live ? 'Live stream: playing at 1x so it doesn’t keep buffering' : '';
+      const hint = 'Double-click to switch between 1x and your speed';
+      label.title = live ? `Live stream detected: playing at 1x speed to prevent buffering\n${hint}` : hint;
     }
 
     const contains = (ancestor, node) => {
@@ -718,6 +752,7 @@
       // Hide with the controls, unless the pointer is on the pill itself.
       const controlsHidden = player.classList.contains('ytp-autohide') && !overPill && performance.now() > flashUntil;
       pill.classList.toggle('dim', controlsHidden);
+      pill.classList.remove('far'); // YouTube: always comes and goes with the player's controls
     }
 
     function placeFloating() {
@@ -746,6 +781,12 @@
       x = Math.min(Math.max(x, 4), window.innerWidth - pw - 4);
       y = Math.min(Math.max(y, 4), window.innerHeight - ph - 4);
       setBox(x, y, false);
+      // "Near the pill": stay invisible until the pointer comes close to it.
+      const near = !!pointer &&
+        pointer.x >= x - NEAR_PX && pointer.x <= x + pw + NEAR_PX &&
+        pointer.y >= y - NEAR_PX && pointer.y <= y + ph + NEAR_PX;
+      const far = overlayMode === 'near' && !near && !overPill && performance.now() > flashUntil;
+      pill.classList.toggle('far', far);
       return true;
     }
 
@@ -796,7 +837,7 @@
     }
 
     function enabledHere() {
-      return ready && settings.overlay && active;
+      return ready && active && overlayMode !== 'off';
     }
 
     return {
@@ -825,7 +866,10 @@
         // Settings changed: restyle, and drop the pill if it's no longer wanted here.
         applyStyleSettings();
         if (!enabledHere()) hide(true);
-        else if (current && label) setLabel(current);
+        else {
+          if (current && label) setLabel(current);
+          if (hovered && hovered.isConnected && !visible) show(hovered); // turned back on under the pointer
+        }
       },
     };
   })();
@@ -916,6 +960,7 @@
     active = site.active;
     siteSpeed = site.speed;
     target = site.enforce ? site.speed : null;
+    overlayMode = S.overlayMode(settings, pageHost);
     ready = true;
     for (const media of allMedia()) {
       const st = stateOf(media);

@@ -37,12 +37,22 @@
         <button type="button" class="btn skip-btn" id="skip-back"></button>
         <button type="button" class="btn skip-btn" id="skip-ahead"></button>
       </div>
-      <p class="live-note" id="live-note" hidden><span class="dot"></span>Live stream: playing at 1x so it doesn’t keep buffering. Other videos here use <strong id="live-speed"></strong>.</p>
+      <p class="live-note" id="live-note" hidden><span class="dot"></span>Live stream detected: playing at 1x speed to prevent buffering</p>
 
       <div class="playing" id="playing" hidden>
         <span>This video is playing at <strong id="playing-rate"></strong></span>
         <button type="button" class="btn primary" id="save-playing"></button>
       </div>
+
+      <label class="row" id="site-overlay-row">
+        <span>Overlay here</span>
+        <select id="site-overlay" aria-label="Speed overlay on this site">
+          <option value="" id="site-overlay-default"></option>
+          <option value="video">Over the video</option>
+          <option value="near">Near the pill</option>
+          <option value="off">Hidden</option>
+        </select>
+      </label>
 
       <label class="row">
         <span>Exclude this site</span>
@@ -62,7 +72,7 @@
     </div>
 
     <label class="row">
-      <span>Show speed overlay on videos</span>
+      <span>Overlay on other sites</span>
       <span class="switch"><input type="checkbox" id="overlay"><span></span></span>
     </label>
   </main>
