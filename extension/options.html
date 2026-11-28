@@ -45,8 +45,8 @@
         <span><strong>When to show it</strong><br>
           <span class="muted">“Near the pill” keeps it out of sight until your pointer comes within a short distance of where it sits. On YouTube it always shows with the player’s controls.</span></span>
         <select id="overlayReveal" aria-label="When to show the overlay">
-          <option value="video">Pointer over the video</option>
           <option value="near">Pointer near the pill</option>
+          <option value="video">Pointer anywhere over the video</option>
         </select>
       </label>
       <label class="row">
@@ -61,15 +61,16 @@
       </label>
 
       <h3>Per-site overlay</h3>
-      <p class="muted">Show, hide or change when the overlay appears on particular sites. Other sites use the settings above. You can also set this from the toolbar popup.</p>
+      <p class="muted">Show, hide or change when the overlay appears on particular sites, and where the pill sits on them, for sites whose own controls get in the way. Anything left on Default follows the settings above. You can also set these from the toolbar popup.</p>
       <form id="add-site-overlay" class="add-rule" autocomplete="off">
         <input type="text" id="site-overlay-host" placeholder="example.com or a link" aria-label="Site" required>
         <select id="site-overlay-mode" aria-label="Overlay on this site"></select>
+        <select id="site-overlay-pos" aria-label="Pill position on this site"></select>
         <button class="btn primary" type="submit">Add</button>
       </form>
       <p class="error" id="site-overlay-error" role="alert"></p>
       <table class="rules" id="site-overlays">
-        <thead><tr><th>Site</th><th>Overlay</th><th><span class="sr">Remove</span></th></tr></thead>
+        <thead><tr><th>Site</th><th>Overlay</th><th>Position</th><th><span class="sr">Remove</span></th></tr></thead>
         <tbody></tbody>
       </table>
       <p class="muted empty" id="site-overlays-empty">No per-site overlay settings.</p>
@@ -120,6 +121,18 @@
       <p class="error" id="excluded-error" role="alert"></p>
       <ul class="excluded" id="excluded"></ul>
       <p class="muted empty" id="excluded-empty">No excluded sites.</p>
+    </section>
+
+    <section class="card">
+      <h2>Unmute videos</h2>
+      <p class="muted">Some sites, like x.com, start every video muted. On these sites Speedrunner turns the sound on when a video starts playing. If you mute a video with the player’s own button, it stays muted. Chrome only allows sound after you’ve clicked or pressed a key on the page, so the first video may stay muted until you do.</p>
+      <form id="add-unmute" class="add-rule" autocomplete="off">
+        <input type="text" id="unmute-host" placeholder="x.com or a link" aria-label="Site to unmute videos on" required>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="unmute-error" role="alert"></p>
+      <ul class="excluded" id="unmute-list"></ul>
+      <p class="muted empty" id="unmute-empty">No sites yet.</p>
     </section>
 
     <section class="card">

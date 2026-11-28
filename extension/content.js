@@ -10,6 +10,17 @@
   window.__speedrunnerLoaded = true;
 
   const S = globalThis.SpeedrunnerSpeed;
+  // Troubleshooting: run localStorage.speedrunnerDebug = '1' in the page's console and reload.
+  const DEBUG = (() => {
+    try {
+      return localStorage.getItem('speedrunnerDebug') === '1';
+    } catch (_) {
+      return false;
+    }
+  })();
+  const debug = (...args) => {
+    if (DEBUG) console.debug('[Speedrunner]', ...args);
+  };
   const Store = globalThis.SpeedrunnerStore;
   const EPS = 0.001;
   const SITE_RESET_GRACE_MS = 1500; // rate changes right after a new source are the site's, not the viewer's
@@ -17,8 +28,8 @@
   const MIN_OVERLAY_W = 160; // no pill on thumbnails and tiny previews
   const MIN_OVERLAY_H = 90;
   const NEAR_PX = 56; // "near the pill" reveal: how close the pointer has to come
-  const NEAR_DELAY_MS = 250; // ...and for how long, so sweeping past it doesn't flash it up
-  const MIN_SKIP_W = 320; // narrower players get speed only, so the pill doesn't cover the picture
+  const NEAR_DELAY_MS = 300; // ...and for how long, so sweeping past it doesn't flash it up
+  const MIN_SKIP_W = 240; // narrower players get speed only, so the pill doesn't cover the picture
   const LIVE_CHECK_MS = 4000;
   const LIVE_GROWTHS = 3; // duration grew this many checks running: a live stream
   // Netflix's player errors out when its video is seeked directly.
@@ -28,7 +39,9 @@
   let active = false; // Speedrunner runs on this site (on, and not excluded)
   let siteSpeed = 1; // this site's speed, shown and stepped from
   let target = null; // speed imposed on this page's media, or null to leave them alone
-  let overlayMode = 'video'; // this site's overlay: 'off', 'video' (over the video) or 'near' (near the pill)
+  let unmuteHere = false; // this site's videos should start with sound
+  let overlayMode = 'near';
+  let pillPos = 'tr'; // where the pill sits on this site (see S.pillPosition) // this site's overlay: 'off', 'video' (over the video) or 'near' (near the pill)
   let ready = false;
   const tracked = new WeakMap(); // media element -> per-element state
   const known = new Set(); // media elements seen, pruned when they leave the DOM
@@ -59,7 +72,7 @@
     if (!st) {
       st = { expected: null, userRate: null, fights: 0, loadAt: performance.now(), live: false, durLast: null, durAt: 0, durGrowths: 0 };
       tracked.set(media, st);
-      for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'ratechange']) {
+      for (const type of ['loadstart', 'loadedmetadata', 'durationchange', 'play', 'ratechange', 'volumechange']) {
         media.addEventListener(type, onMediaEvent, true);
       }
     }
@@ -169,17 +182,35 @@
         st.fights = 0;
         st.loadAt = performance.now();
         st.toggleFrom = null;
+        st.userMuted = false;
+        st.unmuteTimes = [];
         st.live = false;
         st.durLast = null;
         st.durGrowths = 0;
         apply(media);
         overlay.refresh(media);
         break;
-      case 'loadedmetadata':
-      case 'durationchange':
       case 'play':
         checkLive(media);
         apply(media);
+        tryUnmute(media);
+        break;
+      case 'loadedmetadata':
+      case 'durationchange':
+        checkLive(media);
+        apply(media);
+        break;
+      case 'volumechange':
+        if (!unmuteHere || !media.muted) break;
+        // Muted right after a click or key press: the viewer used the player's
+        // mute button, so leave this video muted.
+        if (viewerJustActedOn(media)) {
+          st.userMuted = true;
+          debug('unmute: viewer muted the video; leaving it muted');
+        } else {
+          debug('unmute: the site muted the video again');
+          tryUnmute(media);
+        }
         break;
       case 'ratechange':
         onRateChange(media, st);
@@ -427,6 +458,134 @@
     return next;
   }
 
+  // ---------------------------------------------------------------- sound
+
+  // Sites like x.com start every feed video muted. With "Unmute videos" on
+  // for the site, a muted video gets its sound when it starts playing.
+  // Chrome only lets a page play sound once the viewer has clicked or typed
+  // on it (or the site is one they often watch with sound); otherwise it
+  // pauses the video, so Speedrunner puts it back to muted-and-playing and
+  // waits for that first click or key press.
+  // Against a site that keeps re-muting: at most this many unmutes per video in any 10 s.
+  const MAX_UNMUTES = 6;
+  const UNMUTE_WINDOW_MS = 10000;
+  const USER_MUTE_MS = 1000;
+  let soundBlocked = false;
+  let lastInputAt = -Infinity;
+  let lastInput = null; // { key } or { x, y } of the viewer's latest click or key press
+
+  /** The viewer clicked on or beside this video (its mute button), or pressed a key, just now. */
+  function viewerJustActedOn(media) {
+    if (!lastInput || performance.now() - lastInputAt > USER_MUTE_MS) return false;
+    if (lastInput.key) return true;
+    const p = { left: lastInput.x, right: lastInput.x, top: lastInput.y, bottom: lastInput.y, width: 1, height: 1 };
+    return onVideo(p, overlay.boxOf(media), 48);
+  }
+
+  function tryUnmute(media) {
+    if (!ready || !active || !unmuteHere || !(media instanceof HTMLVideoElement)) return;
+    if (!media.muted || media.paused || media.ended) return;
+    const st = stateOf(media);
+    if (st.userMuted) return debug('unmute: viewer muted this video');
+    const now = performance.now();
+    st.unmuteTimes = (st.unmuteTimes || []).filter((t) => now - t < UNMUTE_WINDOW_MS);
+    if (st.unmuteTimes.length >= MAX_UNMUTES) return debug('unmute: site keeps re-muting; giving up for now');
+    const activated = navigator.userActivation && navigator.userActivation.hasBeenActive;
+    if (soundBlocked && !activated) return debug('unmute: waiting for a click (Chrome autoplay rules)');
+    st.unmuteTimes.push(now);
+
+    // Prefer the player's own sound button, so the site knows it has sound:
+    // its icon stops saying "muted", and x.com and Instagram keep the next
+    // videos unmuted too.
+    // ...but only once in a while, in case its label hasn't caught up yet.
+    const button = now - (st.buttonAt || -Infinity) > BUTTON_CLICK_GAP_MS ? playerUnmuteButton(media) : null;
+    if (button) st.buttonAt = now;
+    debug('unmute:', button ? `clicking the player’s own control (${describe(button)})` : 'setting muted = false', media);
+    try {
+      if (button) button.click();
+      if (media.muted) media.muted = false;
+    } catch (_) {
+      return;
+    }
+    const check = () => {
+      if (!media.paused || media.muted) return;
+      // Chrome paused it rather than play sound: keep it playing, muted.
+      debug('unmute: Chrome blocked sound until the first click');
+      soundBlocked = true;
+      media.muted = true;
+      media.play().catch(() => {});
+    };
+    check();
+    setTimeout(check, 60);
+  }
+
+  // Labels of a player's sound control while the video is muted: "Unmute"
+  // (x.com, YouTube's "Unmute (m)"), "Audio is muted" (Instagram's icon), etc.
+  // Not "Mute", which is what it says while the sound is on.
+  const UNMUTE_LABEL = /\bunmute\b|\bis muted\b|\bmuted\b|\bsound (is )?off\b|\bturn on (the )?sound\b|\baudio off\b/i;
+  const BUTTON_CLICK_GAP_MS = 2000; // don't toggle a site's button twice while its label catches up
+
+  /** Whether rect `r` lies on, or within `pad` px of, box `vr`. */
+  function onVideo(r, vr, pad) {
+    return r.width > 0 && r.height > 0 &&
+      r.right >= vr.left - pad && r.left <= vr.right + pad && r.bottom >= vr.top - pad && r.top <= vr.bottom + pad;
+  }
+
+  /** Everything a control says about itself: its labels and those of its icon. */
+  function describe(el) {
+    const parts = [el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('data-testid')];
+    for (const child of el.querySelectorAll('[aria-label], title')) {
+      parts.push(child.tagName.toLowerCase() === 'title' ? child.textContent : child.getAttribute('aria-label'));
+    }
+    return parts.filter(Boolean).join(' | ');
+  }
+
+  /**
+   * The site player's own unmute control for this video, if it has one we
+   * can recognise: a button in the player (an ancestor about the video's
+   * size) whose label says the sound is off.
+   */
+  function playerUnmuteButton(media) {
+    const vr = overlay.boxOf(media);
+    const up = (n) => n.parentElement || (n.getRootNode && n.getRootNode().host) || null;
+    // Look in the post or player around the video (stopping before the
+    // page's main column), for a control sitting on or beside the video.
+    let scope = null;
+    const area = Math.max(1, vr.width * vr.height);
+    for (let n = up(media), i = 0; n && i < 12; n = up(n), i++) {
+      if (n === document.body || n === document.documentElement) break;
+      const r = n.getBoundingClientRect();
+      if (r.width * r.height > area * 4 || r.width > vr.width * 2 + 200) break;
+      scope = n;
+    }
+    if (!scope) return null;
+    const controls = [...scope.querySelectorAll('button, [role="button"]')].filter((el) => onVideo(el.getBoundingClientRect(), vr, 48));
+    for (const el of controls) {
+      if (UNMUTE_LABEL.test(describe(el))) return el;
+    }
+    if (DEBUG) debug('unmute: no unmute control recognised; controls near the video:', controls.map(describe));
+    return null;
+  }
+
+  function unmutePlaying() {
+    for (const m of liveMedia()) tryUnmute(m);
+  }
+
+  // The first click or key press lets the page play sound.
+  for (const type of ['pointerdown', 'keydown']) {
+    window.addEventListener(
+      type,
+      (e) => {
+        lastInputAt = performance.now();
+        lastInput = e.type === 'keydown' ? { key: e.key } : { x: e.clientX, y: e.clientY };
+        if (!soundBlocked) return;
+        soundBlocked = false;
+        setTimeout(unmutePlaying, 0); // after the page has handled the click
+      },
+      true
+    );
+  }
+
   // ------------------------------------------------------------- skipping
 
   const inAd = (media) => !!media.closest('.html5-video-player.ad-showing'); // YouTube ad playing
@@ -490,6 +649,7 @@
     let raf = 0;
     let hideTimer = 0;
     let flashUntil = 0;
+    let lastPlaced = { video: null, y: 0 }; // for the debug log
     let nearSince = 0; // when the pointer came within reach of the pill
     const barCache = new WeakMap(); // video -> { t, box, bar }
 
@@ -597,9 +757,17 @@
     }
 
     /** Show the skip buttons only where skipping works and there's room for them. */
+    let skipWhy = '';
     function setSkipVisible(width) {
-      const on = settings.skipButtons && width >= MIN_SKIP_W && canSkip(current);
-      pill.classList.toggle('noskip', !on);
+      const why = !settings.skipButtons ? 'turned off in settings'
+        : width < MIN_SKIP_W ? `player is ${Math.round(width)}px wide (under ${MIN_SKIP_W}px)`
+        : !canSkip(current) ? 'this video can’t be skipped (not loaded, an ad, Netflix, or not seekable)'
+        : '';
+      pill.classList.toggle('noskip', !!why);
+      if (why !== skipWhy) {
+        skipWhy = why;
+        debug(why ? `skip buttons hidden: ${why}` : 'skip buttons shown');
+      }
     }
 
     function setLabel(media) {
@@ -623,7 +791,7 @@
         c = { t: now, ...findPlayerParts(video) };
         barCache.set(video, c);
       }
-      const box = c.box && c.box.isConnected ? c.box.getBoundingClientRect() : video.getBoundingClientRect();
+      const box = c.box && c.box.isConnected ? c.box.getBoundingClientRect() : visibleBox(video);
       let barTop = null;
       if (c.bar && c.bar.isConnected) {
         const br = c.bar.getBoundingClientRect();
@@ -632,6 +800,46 @@
         barTop = box.bottom - 48; // Chrome's built-in controls
       }
       return { box, barTop };
+    }
+
+    const clipCache = new WeakMap(); // video -> { t, clips }
+
+    /**
+     * The part of the video you can see. Players that crop the video
+     * (Instagram, for one) make the <video> bigger than its frame.
+     */
+    function visibleBox(video) {
+      const now = performance.now();
+      let c = clipCache.get(video);
+      if (!c || now - c.t > 1000) {
+        c = { t: now, clips: clippingAncestors(video) };
+        clipCache.set(video, c);
+      }
+      let box = video.getBoundingClientRect();
+      for (const clip of c.clips) {
+        if (!clip.isConnected) continue;
+        const r = clip.getBoundingClientRect();
+        const left = Math.max(box.left, r.left);
+        const top = Math.max(box.top, r.top);
+        const right = Math.min(box.right, r.right);
+        const bottom = Math.min(box.bottom, r.bottom);
+        if (right <= left || bottom <= top) continue; // ignore odd zero-size clippers
+        box = { left, top, right, bottom, width: right - left, height: bottom - top };
+      }
+      return box;
+    }
+
+    /** Ancestors (up to a few levels) that crop what's inside them. */
+    function clippingAncestors(video) {
+      if (video.closest('.html5-video-player')) return []; // YouTube: the player box is the frame
+      const out = [];
+      let n = video.parentElement || video.getRootNode().host;
+      for (let i = 0; n && n !== document.body && n !== document.documentElement && i < 25; i++) {
+        const cs = getComputedStyle(n);
+        if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') out.push(n);
+        n = n.parentElement || (n.getRootNode && n.getRootNode().host) || null;
+      }
+      return out;
     }
 
     const PROGRESS_SELECTOR = [
@@ -730,7 +938,7 @@
       const pw = pill.offsetWidth;
       const ph = pill.offsetHeight;
       const gap = Math.round(h * 0.25);
-      const where = settings.overlayPosition[1];
+      const where = pillPos[1];
       let x;
       if (where === 'l') {
         let right = btn.right;
@@ -766,7 +974,7 @@
       const pw = pill.offsetWidth;
       const ph = pill.offsetHeight;
       const m = 12;
-      const [v, h] = settings.overlayPosition;
+      const [v, h] = pillPos;
       let x;
       if (h === 'l') x = box.left + m;
       else if (h === 'r') x = box.right - pw - m;
@@ -783,6 +991,13 @@
       x = Math.min(Math.max(x, 4), window.innerWidth - pw - 4);
       y = Math.min(Math.max(y, 4), window.innerHeight - ph - 4);
       setBox(x, y, false);
+      if (DEBUG) {
+        if (lastPlaced.video === current && Math.abs(lastPlaced.y - y) > 20) {
+          debug(`pill moved from y=${Math.round(lastPlaced.y)} to y=${Math.round(y)}; frame now`,
+            `${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}×${Math.round(box.height)}, progress bar top`, barTop);
+        }
+        lastPlaced = { video: current, y };
+      }
       // "Near the pill": stay invisible until the pointer comes close to it.
       const near = !!pointer &&
         pointer.x >= x - NEAR_PX && pointer.x <= x + pw + NEAR_PX &&
@@ -854,6 +1069,11 @@
       get hovered() {
         return hovered;
       },
+      /** The visible box of a video's player, in viewport coordinates. */
+      boxOf(video) {
+        const yt = video.closest('.html5-video-player');
+        return yt ? yt.getBoundingClientRect() : visibleBox(video);
+      },
       hover(video) {
         if (video === hovered) return;
         hovered = video;
@@ -885,22 +1105,46 @@
   // out from the pointer position rather than mouseenter on the <video>.
   let pointer = null;
   let hoverQueued = false;
+  /** Not hidden with visibility or opacity (checked on the video and a few ancestors). */
+  function isShown(el) {
+    let n = el;
+    for (let i = 0; n && n.nodeType === 1 && i < 6; i++) {
+      const cs = getComputedStyle(n);
+      if (cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+      n = n.parentElement;
+    }
+    return true;
+  }
+
   function checkHover() {
     hoverQueued = false;
     if (!pointer) return overlay.hover(null);
     const { x, y } = pointer;
+    // Of the videos under the pointer: a playing one before a paused one
+    // (sites like Instagram stack a hidden or preloaded copy over the one
+    // you see), then the smallest, e.g. picture-in-picture over a larger one.
     let hit = null;
-    let hitArea = Infinity;
+    let hitRank = Infinity;
+    let candidates = 0;
     for (const m of liveMedia()) {
       if (!(m instanceof HTMLVideoElement)) continue;
-      const r = m.closest('.html5-video-player')?.getBoundingClientRect() || m.getBoundingClientRect();
+      const r = overlay.boxOf(m);
       if (r.width < MIN_OVERLAY_W || r.height < MIN_OVERLAY_H) continue;
       if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
-      const area = r.width * r.height;
-      if (area < hitArea) {
-        hit = m; // the smallest match wins, e.g. a picture-in-picture video over a larger one
-        hitArea = area;
+      if (!isShown(m)) continue;
+      candidates++;
+      const rank = (m.paused ? 1e9 : 0) + r.width * r.height;
+      if (rank < hitRank) {
+        hit = m;
+        hitRank = rank;
       }
+    }
+    if (hit !== overlay.hovered && hit) {
+      const r = overlay.boxOf(hit);
+      const vr = hit.getBoundingClientRect();
+      debug('hover:', hit.paused ? 'paused' : 'playing',
+        `video (1 of ${candidates} under the pointer), visible box ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}×${Math.round(r.height)},`,
+        `element box ${Math.round(vr.left)},${Math.round(vr.top)} ${Math.round(vr.width)}×${Math.round(vr.height)}`, hit);
     }
     overlay.hover(hit);
   }
@@ -968,6 +1212,13 @@
     siteSpeed = site.speed;
     target = site.enforce ? site.speed : null;
     overlayMode = S.overlayMode(settings, pageHost);
+    pillPos = S.pillPosition(settings, pageHost);
+    const wasUnmuting = unmuteHere;
+    unmuteHere = active && S.unmuteOn(settings, pageHost);
+    // Tells shadow-hook.js (page world) to ignore the site's own re-mutes.
+    try {
+      document.documentElement.toggleAttribute('data-speedrunner-unmute', unmuteHere);
+    } catch (_) { /* no document element yet */ }
     ready = true;
     for (const media of allMedia()) {
       const st = stateOf(media);
@@ -983,6 +1234,7 @@
       apply(media);
     }
     overlay.sync();
+    if (unmuteHere && !wasUnmuting) unmutePlaying();
   }
 
   const reload = () => Store.load().then(update, () => {});

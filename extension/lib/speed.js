@@ -17,7 +17,7 @@
     minDuration: 0, // seconds; 0 = speed up every video
     overlay: true, // the − 1.5x + pill shown while hovering a video
     overlayPosition: 'tr',
-    overlayReveal: 'video', // 'video': show while over the video; 'near': only near the pill itself
+    overlayReveal: 'near', // 'near': only when the pointer is near the pill itself; 'video': anywhere over the video
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     ytDock: true, // on YouTube, sit in the control row under the progress bar
     skipButtons: true, // ⟲15 and ⟳30 at the ends of the pill
@@ -26,12 +26,20 @@
     liveNormal: true, // play live streams at 1x, whatever the site's speed
     siteRules: Object.freeze({}), // { "youtube.com": 2, "example.org": "off" }
     siteOverlay: Object.freeze({}), // per-site overlay mode, overriding the above: { "reddit.com": "near" }
+    sitePosition: Object.freeze({}), // per-site pill position, overriding overlayPosition: { "x.com": "bl" }
+    unmuteSites: Object.freeze({}), // sites whose videos start with sound: { "x.com": true }
   });
 
   const PRESETS = Object.freeze([1, 1.25, 1.5, 1.75, 2, 2.5, 3]);
 
   // Overlay anchors: first letter is vertical (top/middle/bottom), second horizontal.
   const POSITIONS = Object.freeze(['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br']);
+
+  const POSITION_NAMES = Object.freeze({
+    tl: 'Top left', tc: 'Top center', tr: 'Top right',
+    ml: 'Middle left', mr: 'Middle right',
+    bl: 'Bottom left', bc: 'Bottom center', br: 'Bottom right',
+  });
 
   // How the overlay appears: not at all, over the whole video, or only near the pill.
   const OVERLAY_MODES = Object.freeze(['off', 'video', 'near']);
@@ -104,6 +112,23 @@
         if (h && OVERLAY_MODES.includes(mode)) siteOverlay[h] = mode;
       }
     }
+    const sitePosition = {};
+    if (s.sitePosition && typeof s.sitePosition === 'object') {
+      for (const [host, pos] of Object.entries(s.sitePosition)) {
+        const h = normalizeHost(host);
+        if (h && POSITIONS.includes(pos)) sitePosition[h] = pos;
+      }
+    }
+    const unmuteSites = {};
+    const unmuteList = Array.isArray(s.unmuteSites)
+      ? s.unmuteSites
+      : s.unmuteSites && typeof s.unmuteSites === 'object'
+        ? Object.keys(s.unmuteSites).filter((h) => s.unmuteSites[h] === true)
+        : [];
+    for (const host of unmuteList) {
+      const h = normalizeHost(host);
+      if (h) unmuteSites[h] = true;
+    }
     const skip = (v, d) => {
       const n = Math.round(Number(v));
       return v !== null && v !== '' && Number.isFinite(n) && n >= 1 ? Math.min(n, MAX_SKIP) : d;
@@ -131,6 +156,8 @@
       liveNormal: bool('liveNormal'),
       siteRules: rules,
       siteOverlay,
+      sitePosition,
+      unmuteSites,
     };
   }
 
@@ -213,6 +240,17 @@
     return key ? settings.siteOverlay[key] : defaultOverlayMode(settings);
   }
 
+  /** Where the pill sits on `hostname`: its own position, else the default. */
+  function pillPosition(settings, hostname) {
+    const key = matchRule(settings && settings.sitePosition, hostname);
+    return key ? settings.sitePosition[key] : (settings && settings.overlayPosition) || DEFAULTS.overlayPosition;
+  }
+
+  /** Whether videos on `hostname` should be unmuted when they start playing. */
+  function unmuteOn(settings, hostname) {
+    return !!matchRule(settings && settings.unmuteSites, hostname);
+  }
+
   /** Step a rate up/down by `step`, snapping to the step grid first. */
   function stepSpeed(current, direction, step = DEFAULTS.step) {
     const c = clampSpeed(current, 1);
@@ -287,6 +325,7 @@
     DEFAULTS,
     PRESETS,
     POSITIONS,
+    POSITION_NAMES,
     clampSpeed,
     formatSpeed,
     normalizeHost,
@@ -302,6 +341,8 @@
     OVERLAY_MODES,
     defaultOverlayMode,
     overlayMode,
+    pillPosition,
+    unmuteOn,
     MAX_SKIP,
     skipTime,
     isLiveDuration,

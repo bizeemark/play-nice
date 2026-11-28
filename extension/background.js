@@ -1,5 +1,24 @@
 // Speedrunner service worker: routes keyboard shortcuts to the active tab.
 'use strict';
+importScripts('lib/speed.js', 'lib/store.js');
+
+// One-time settings changes for installs made before a new default.
+const MIGRATIONS = 1;
+async function migrate(reason) {
+  const { migrations = 0 } = await chrome.storage.local.get('migrations');
+  if (migrations >= MIGRATIONS) return;
+  if (reason === 'update' && migrations < 1) {
+    // 0.7.0: the overlay shows only near the pill by default. Earlier versions
+    // saved the old default ("over the video") with everything else, so move
+    // it over; it can be changed back in settings.
+    await globalThis.SpeedrunnerStore.update((s) => {
+      if (s.overlayReveal !== 'video') return null;
+      s.overlayReveal = 'near';
+      return s;
+    });
+  }
+  await chrome.storage.local.set({ migrations: MIGRATIONS });
+}
 
 const ACTIONS = {
   'speed-up': 'up',
@@ -27,6 +46,9 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 // already open so nobody has to reload them.
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   if (reason !== 'install' && reason !== 'update') return;
+  try {
+    await migrate(reason);
+  } catch (_) { /* settings stay as they were */ }
   const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] });
   await Promise.all(
     tabs.map(async (tab) => {

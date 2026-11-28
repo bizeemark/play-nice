@@ -182,7 +182,7 @@ test('skipIcon puts the seconds inside the arrow', () => {
 
 test('overlay mode: per-site choice over the default', () => {
   const d = S.normalizeSettings(null);
-  assert.equal(d.overlayReveal, 'video');
+  assert.equal(d.overlayReveal, 'near');
   assert.deepEqual(d.siteOverlay, {});
   const s = S.normalizeSettings({
     overlayReveal: 'near',
@@ -194,5 +194,23 @@ test('overlay mode: per-site choice over the default', () => {
   assert.equal(S.overlayMode(s, 'youtube.com'), 'near');
   assert.equal(S.overlayMode({ ...s, overlay: false }, 'youtube.com'), 'off');
   assert.equal(S.overlayMode({ ...s, overlay: false }, 'x.com'), 'video'); // a site's own choice wins
-  assert.equal(S.normalizeSettings({ overlayReveal: 'nope' }).overlayReveal, 'video');
+  assert.equal(S.normalizeSettings({ overlayReveal: 'nope' }).overlayReveal, 'near');
+});
+
+test('unmute sites: per site, covering subdomains', () => {
+  assert.deepEqual(S.normalizeSettings(null).unmuteSites, {});
+  const s = S.normalizeSettings({ unmuteSites: { 'www.X.com': true, 'reddit.com': false, '': true } });
+  assert.deepEqual(s.unmuteSites, { 'x.com': true });
+  assert.equal(S.unmuteOn(s, 'x.com'), true);
+  assert.equal(S.unmuteOn(s, 'mobile.x.com'), true);
+  assert.equal(S.unmuteOn(s, 'reddit.com'), false);
+  assert.deepEqual(S.normalizeSettings({ unmuteSites: ['twitter.com'] }).unmuteSites, { 'twitter.com': true });
+});
+
+test('pill position: per-site choice over the default', () => {
+  const s = S.normalizeSettings({ overlayPosition: 'bc', sitePosition: { 'www.x.com': 'bl', 'reddit.com': 'nowhere' } });
+  assert.deepEqual(s.sitePosition, { 'x.com': 'bl' });
+  assert.equal(S.pillPosition(s, 'mobile.x.com'), 'bl');
+  assert.equal(S.pillPosition(s, 'reddit.com'), 'bc');
+  assert.equal(S.pillPosition(S.normalizeSettings(null), 'example.com'), 'tr');
 });

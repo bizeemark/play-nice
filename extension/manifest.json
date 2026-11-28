@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Speedrunner Playback Control",
   "short_name": "Speedrunner",
-  "version": "0.5.1",
+  "version": "0.7.2",
   "description": "Per-site playback speed for every HTML5 video, with a − 1.5x + overlay, skip buttons, hotkeys and Chrome sync.",
   "minimum_chrome_version": "116",
   "permissions": [

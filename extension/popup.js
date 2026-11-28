@@ -80,13 +80,33 @@
   }
 
   const MIN_ZOOM = 0.55;
+  const POPUP_MAX_DIP = 600; // Chrome's popup height limit, in screen (device-independent) pixels
   let fitTimer = 0;
+  // Chrome's limit in this page's CSS pixels: 600 shrunk by the browser's zoom.
+  // Learned from the zoom setting, or failing that from the popup running out of room.
+  let maxHeight = 0;
+  try {
+    const { defaultZoomFactor } = await chrome.tabs.getZoomSettings(tab.id);
+    if (defaultZoomFactor > 0) maxHeight = Math.floor(POPUP_MAX_DIP / defaultZoomFactor);
+  } catch (_) { /* fall back to watching for overflow */ }
+
+  /**
+   * Scale the popup down when its contents are taller than Chrome allows
+   * (browser zoom above 100%). The <body> is what's scaled: its offsetHeight
+   * stays the unscaled height, so measuring never means un-scaling first,
+   * which would make Chrome resize the popup and set off another fit.
+   */
   function fit() {
-    const root = document.documentElement;
-    root.style.zoom = ''; // measure at natural size; nothing paints in between
-    const need = root.scrollHeight;
-    const have = window.innerHeight;
-    if (need > have + 1) root.style.zoom = String(Math.max(MIN_ZOOM, Math.floor((have / need) * 1000) / 1000));
+    const body = document.body;
+    const natural = body.offsetHeight;
+    const current = Number(body.style.zoom) || 1;
+    if (natural * current > window.innerHeight + 1) maxHeight = Math.max(maxHeight, window.innerHeight);
+    let zoom = 1;
+    // A little to spare for rounding.
+    if (maxHeight && natural > maxHeight) zoom = Math.max(MIN_ZOOM, Math.floor(((maxHeight * 0.985) / natural) * 1000) / 1000);
+    if (Math.abs(zoom - current) > 0.004) body.style.zoom = zoom === 1 ? '' : String(zoom);
+    // Only when even the smallest size doesn't fit is a scrollbar any use.
+    document.documentElement.style.overflowY = natural * zoom > window.innerHeight + 1 && zoom === MIN_ZOOM ? 'auto' : '';
   }
   function scheduleFit() {
     // Give Chrome a moment to resize the popup to its new contents first.
@@ -94,8 +114,15 @@
     fitTimer = setTimeout(fit, 50);
   }
 
-  const MODE_NAMES = { video: 'over the video', near: 'near the pill', off: 'hidden' };
+  const MODE_NAMES = { video: 'over video', near: 'near pill', off: 'hidden' };
   const overlayKey = () => S.matchRule(settings.siteOverlay, host); // existing per-site overlay choice
+  const positionKey = () => S.matchRule(settings.sitePosition, host);
+  for (const pos of S.POSITIONS) {
+    const o = document.createElement('option');
+    o.value = pos;
+    o.textContent = S.POSITION_NAMES[pos];
+    $('site-position').appendChild(o);
+  }
 
   function render() {
     const excluded = ruleValue() === S.OFF;
@@ -123,6 +150,11 @@
       $('speed-out').textContent = S.formatSpeed(speed);
       $('site-off').checked = excluded;
       $('site-overlay-row').hidden = excluded;
+      $('site-unmute-row').hidden = excluded;
+      $('site-position-row').hidden = excluded || S.overlayMode(settings, host) === 'off';
+      $('site-position-default').textContent = `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
+      $('site-position').value = positionKey() ? settings.sitePosition[positionKey()] : '';
+      $('site-unmute').checked = S.unmuteOn(settings, host);
       $('site-overlay-default').textContent = `Default (${MODE_NAMES[S.defaultOverlayMode(settings)]})`;
       $('site-overlay').value = overlayKey() ? settings.siteOverlay[overlayKey()] : '';
       $('site-overlay-row').title = /(^|\.)youtube\.com$/.test(host) && settings.ytDock
@@ -200,6 +232,25 @@
     delete map[overlayKey()];
     if (e.target.value) map[S.siteKey(host)] = e.target.value;
     settings.siteOverlay = map;
+    render();
+    save(true);
+  });
+
+  $('site-position').addEventListener('change', (e) => {
+    const map = { ...settings.sitePosition };
+    delete map[positionKey()];
+    if (e.target.value) map[S.siteKey(host)] = e.target.value;
+    settings.sitePosition = map;
+    render();
+    save(true);
+  });
+
+  $('site-unmute').addEventListener('change', (e) => {
+    const map = { ...settings.unmuteSites };
+    const key = S.matchRule(map, host);
+    if (key) delete map[key];
+    if (e.target.checked) map[S.siteKey(host)] = true;
+    settings.unmuteSites = map;
     render();
     save(true);
   });
