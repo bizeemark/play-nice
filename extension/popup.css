@@ -192,3 +192,7 @@ label.row { cursor: pointer; }
 .switch.small span::after { width: 14px; height: 14px; }
 .switch.small input:checked + span::after { transform: translateX(14px); }
 .dock-switch:has(input:disabled) { opacity: .6; cursor: default; }
+
+/* Skip buttons light up which way they go: back red, ahead green. */
+#skip-back:hover:not(:disabled) { color: #e03131; border-color: #e03131; }
+#skip-ahead:hover:not(:disabled) { color: #2f9e44; border-color: #2f9e44; }

@@ -28,7 +28,7 @@
   const SEEK_RESET_MS = 400; // a speed change this close to a seek is the player's doing
   const MIN_OVERLAY_W = 160; // no pill on thumbnails and tiny previews
   const MIN_OVERLAY_H = 90;
-  const NEAR_PX = 56; // "near the pill" reveal: how close the pointer has to come
+  const NEAR_PX = 70; // "near the pill" reveal: how close the pointer has to come
   const NEAR_DELAY_MS = 300; // ...and for how long, so sweeping past it doesn't flash it up
   const MIN_SKIP_W = 240; // narrower players get speed only, so the pill doesn't cover the picture
   const LIVE_CHECK_MS = 1500;
@@ -1510,6 +1510,9 @@
             color: #fff;
           }
           button:hover { background: rgba(255, 255, 255, .18); }
+          /* Skip buttons light up which way they go: back red, ahead green. */
+          .skip.back:hover { color: #ff6b6b; }
+          .skip.ahead:hover { color: #51cf66; }
           button:active { background: rgba(255, 255, 255, .3); }
           button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
           .speed {
@@ -2089,7 +2092,7 @@
       // Shown only because docking was wanted (and didn't work here): float by
       // the usual rules, so not without the pointer over the video.
       const pointerOff = !pointer || pointer.x < box.left || pointer.x > box.right || pointer.y < box.top || pointer.y > box.bottom;
-      const unasked = overlayMode !== 'always' && pointerOff && !overPill && now > flashUntil && now > lingerUntil;
+      const unasked = overlayMode !== 'always' && pointerOff && !revealed && !overPill && now > flashUntil && now > lingerUntil;
       const far = unasked || (overlayMode === 'near' && !revealed && !overPill && now > flashUntil && now > lingerUntil);
       pill.classList.toggle('far', far);
       return true;
@@ -2413,10 +2416,16 @@
       if (!(m instanceof HTMLVideoElement)) continue;
       const r = overlay.boxOf(m);
       if (r.width < MIN_OVERLAY_W || r.height < MIN_OVERLAY_H) continue;
-      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      // "Mouse near the pill": the pointer counts near a video too, not just
+      // over it, since the pill sits by the video's edge and you may come at
+      // it from outside. (Whether it's near enough to show is decided by where
+      // the pill is; videos actually under the pointer still come first.)
+      const pad = overlayMode === 'near' ? NEAR_PX : 0;
+      if (x < r.left - pad || x > r.right + pad || y < r.top - pad || y > r.bottom + pad) continue;
       if (!isShown(m)) continue;
       candidates++;
-      const rank = (m.paused ? 1e9 : 0) + r.width * r.height;
+      const over = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      const rank = (over ? 0 : 2e9) + (m.paused ? 1e9 : 0) + r.width * r.height;
       if (rank < hitRank) {
         hit = m;
         hitRank = rank;
