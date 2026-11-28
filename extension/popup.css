@@ -187,8 +187,8 @@ label.row { cursor: pointer; }
 .picker-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
 .picker-foot .mini-picker-label { font-size: 11px; }
 /* Its own line: the words from the picker's left edge, the switch at the right. */
-.dock-switch { display: flex; flex: 1 0 100%; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; cursor: pointer; white-space: nowrap; }
-.switch.small { width: 26px; height: 15px; }
-.switch.small span::after { width: 11px; height: 11px; }
-.switch.small input:checked + span::after { transform: translateX(11px); }
+.dock-switch { display: flex; flex: 1 0 100%; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; white-space: nowrap; margin-top: 2px; }
+.switch.small { width: 32px; height: 18px; }
+.switch.small span::after { width: 14px; height: 14px; }
+.switch.small input:checked + span::after { transform: translateX(14px); }
 .dock-switch:has(input:disabled) { opacity: .6; cursor: default; }
