@@ -1,4 +1,4 @@
-// Quickstep — shared, side-effect-free settings logic.
+// Speedrunner — shared, side-effect-free settings logic.
 // Loaded by the content script, popup, options page, service worker and the
 // Node unit tests, so it must not touch `chrome.*` or the DOM.
 (function (root) {
@@ -10,16 +10,22 @@
 
   const DEFAULTS = Object.freeze({
     enabled: true,
-    defaultSpeed: 1.5,
+    defaultSpeed: 1,
     step: 0.25,
     includeAudio: false,
     respectManual: true,
     minDuration: 0, // seconds; 0 = speed up every video
-    showToast: true,
+    overlay: true, // the − 1.5x + pill shown while hovering a video
+    overlayPosition: 'tr',
+    overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
+    ytDock: true, // on YouTube, sit in the control row under the progress bar
     siteRules: Object.freeze({}), // { "youtube.com": 2, "example.org": "off" }
   });
 
   const PRESETS = Object.freeze([1, 1.25, 1.5, 1.75, 2, 2.5, 3]);
+
+  // Overlay anchors: first letter is vertical (top/middle/bottom), second horizontal.
+  const POSITIONS = Object.freeze(['tl', 'tc', 'tr', 'ml', 'mr', 'bl', 'bc', 'br']);
 
   function round(n, places = 2) {
     const f = 10 ** places;
@@ -34,7 +40,7 @@
 
   function formatSpeed(value) {
     if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
-    return `${round(value).toString()}×`;
+    return `${round(value).toString()}x`;
   }
 
   /** Lower-cased hostname with any leading "www." removed; "" if unusable. */
@@ -84,7 +90,12 @@
       includeAudio: typeof s.includeAudio === 'boolean' ? s.includeAudio : DEFAULTS.includeAudio,
       respectManual: typeof s.respectManual === 'boolean' ? s.respectManual : DEFAULTS.respectManual,
       minDuration: Number.isFinite(minDuration) && minDuration > 0 ? Math.min(minDuration, 36000) : 0,
-      showToast: typeof s.showToast === 'boolean' ? s.showToast : DEFAULTS.showToast,
+      overlay: typeof s.overlay === 'boolean' ? s.overlay : DEFAULTS.overlay,
+      overlayOpacity: Number.isFinite(Number(s.overlayOpacity)) && s.overlayOpacity !== null && s.overlayOpacity !== ''
+        ? Math.round(Math.min(100, Math.max(0, Number(s.overlayOpacity))))
+        : DEFAULTS.overlayOpacity,
+      ytDock: typeof s.ytDock === 'boolean' ? s.ytDock : DEFAULTS.ytDock,
+      overlayPosition: POSITIONS.includes(s.overlayPosition) ? s.overlayPosition : DEFAULTS.overlayPosition,
       siteRules: rules,
     };
   }
@@ -104,7 +115,32 @@
     return null;
   }
 
-  /** Speed to apply on `hostname`, or null when Quickstep should not touch it. */
+  /**
+   * The key a new site speed is saved under: roughly the registrable domain,
+   * so "m.youtube.com" and "www.youtube.com" share "youtube.com" and
+   * "news.bbc.co.uk" becomes "bbc.co.uk".
+   */
+  function siteKey(hostname) {
+    const host = normalizeHost(hostname);
+    if (!host) return '';
+    if (/^\d+(\.\d+){3}$/.test(host) || !host.includes('.')) return host; // IPv4, localhost
+    const parts = host.split('.');
+    const n = parts.length;
+    const twoPartSuffix = n >= 3 && parts[n - 1].length === 2 && parts[n - 2].length <= 3; // co.uk, com.au
+    return parts.slice(twoPartSuffix ? -3 : -2).join('.');
+  }
+
+  /** Rule key that controls `hostname` now, or the key a new rule would use. */
+  function ruleKeyFor(siteRules, hostname) {
+    return matchRule(siteRules, hostname) || siteKey(hostname);
+  }
+
+  function isExcluded(settings, hostname) {
+    const key = matchRule(settings && settings.siteRules, hostname);
+    return !!key && settings.siteRules[key] === OFF;
+  }
+
+  /** Speed to apply on `hostname`, or null when Speedrunner should not touch it. */
   function resolveSpeed(settings, hostname) {
     if (!settings || !settings.enabled) return null;
     const key = matchRule(settings.siteRules, hostname);
@@ -113,6 +149,23 @@
       return rule === OFF ? null : rule;
     }
     return settings.defaultSpeed;
+  }
+
+  /**
+   * Everything a page needs to know about its site:
+   *  active  – Speedrunner runs here (on, and the site isn't excluded)
+   *  speed   – the site's speed (its own, else the default)
+   *  enforce – whether to impose that speed on the site's videos. A plain 1x
+   *            default isn't imposed, so players that remember their own
+   *            speed (YouTube does) keep it until you set one for the site.
+   */
+  function siteState(settings, hostname) {
+    const key = matchRule(settings && settings.siteRules, hostname);
+    const rule = key ? settings.siteRules[key] : undefined;
+    const active = !!(settings && settings.enabled) && rule !== OFF;
+    const own = typeof rule === 'number';
+    const speed = own ? rule : settings ? settings.defaultSpeed : DEFAULTS.defaultSpeed;
+    return { active, speed, own, enforce: active && (own || Math.abs(speed - 1) > 1e-6) };
   }
 
   /** Step a rate up/down by `step`, snapping to the step grid first. */
@@ -131,16 +184,21 @@
     OFF,
     DEFAULTS,
     PRESETS,
+    POSITIONS,
     clampSpeed,
     formatSpeed,
     normalizeHost,
     normalizeRule,
     normalizeSettings,
     matchRule,
+    siteKey,
+    ruleKeyFor,
+    isExcluded,
     resolveSpeed,
+    siteState,
     stepSpeed,
   };
 
-  root.QuickstepSpeed = api;
+  root.SpeedrunnerSpeed = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

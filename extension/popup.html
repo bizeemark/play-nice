@@ -2,50 +2,63 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Quickstep</title>
+  <title>Speedrunner Playback Control</title>
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <header>
-    <div class="brand"><img src="icons/icon32.png" alt="">Quickstep</div>
-    <label class="switch" title="Turn Quickstep on or off everywhere">
-      <input type="checkbox" id="enabled" aria-label="Quickstep on">
+    <div class="brand"><img src="icons/icon32.png" alt="">Speedrunner</div>
+    <label class="switch" title="Turn Speedrunner on or off everywhere">
+      <input type="checkbox" id="enabled" aria-label="Speedrunner on">
       <span></span>
     </label>
   </header>
 
   <main id="main">
-    <div class="scope" role="radiogroup" aria-label="Which speed to edit">
-      <button type="button" role="radio" id="scope-all" aria-checked="true">All sites</button>
-      <button type="button" role="radio" id="scope-site" aria-checked="false">This site</button>
+    <section class="site" id="site">
+      <div class="site-head">
+        <span class="site-name" id="site-name"></span>
+        <button type="button" class="btn link" id="site-reset" hidden title="Remove this site’s speed and go back to your default">Reset Speed</button>
+      </div>
+      <p class="site-note muted" id="site-note"></p>
+
+      <div id="speed-editor">
+        <div class="stepper">
+          <button type="button" class="round" id="site-down" aria-label="Slower">−</button>
+          <output id="speed-out" for="speed">1.5x</output>
+          <button type="button" class="round" id="site-up" aria-label="Faster">+</button>
+        </div>
+        <input type="range" id="speed" min="0.25" max="4" step="0.05" aria-label="Speed for this site">
+        <div class="chips" id="presets"></div>
+      </div>
+
+      <div class="playing" id="playing" hidden>
+        <span>This video is playing at <strong id="playing-rate"></strong></span>
+        <button type="button" class="btn primary" id="save-playing"></button>
+      </div>
+
+      <label class="row">
+        <span>Exclude this site</span>
+        <span class="switch"><input type="checkbox" id="site-off"><span></span></span>
+      </label>
+    </section>
+
+    <p class="unavailable muted" id="unavailable" hidden>Speedrunner can’t run on this page.</p>
+
+    <div class="row default-row">
+      <span>Default for other sites</span>
+      <span class="mini-stepper">
+        <button type="button" class="btn" id="default-down" aria-label="Lower default speed">−</button>
+        <output id="default-out">1.5x</output>
+        <button type="button" class="btn" id="default-up" aria-label="Raise default speed">+</button>
+      </span>
     </div>
-    <p class="scope-note muted" id="scope-note"></p>
 
-    <section id="speed-editor">
-      <div class="readout">
-        <output id="speed-out" for="speed">1.5×</output>
-      </div>
-      <input type="range" id="speed" min="0.25" max="4" step="0.05" aria-label="Default speed">
-      <div class="chips" id="presets"></div>
-    </section>
-
-    <label class="row" id="site-off-row">
-      <span>Leave videos on this site alone</span>
-      <span class="switch"><input type="checkbox" id="site-off"><span></span></span>
+    <label class="row">
+      <span>Show speed overlay on videos</span>
+      <span class="switch"><input type="checkbox" id="overlay"><span></span></span>
     </label>
-
-    <section class="now" id="now" hidden>
-      <div>
-        <div class="now-title">This page</div>
-        <div class="muted" id="now-detail"></div>
-      </div>
-      <div class="now-buttons">
-        <button type="button" class="btn" data-adjust="down" title="Slower">−</button>
-        <button type="button" class="btn" data-adjust="normal" title="Normal speed">1×</button>
-        <button type="button" class="btn" data-adjust="up" title="Faster">+</button>
-      </div>
-    </section>
   </main>
 
   <footer>

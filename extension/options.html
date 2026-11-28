@@ -3,42 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quickstep settings</title>
+  <title>Speedrunner Playback Control settings</title>
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <div class="page">
     <header>
-      <div class="brand"><img src="icons/icon48.png" alt="">Quickstep</div>
-      <p class="muted">Every HTML5 video starts at your speed. Change it in the player or with a shortcut and Quickstep leaves that video alone.</p>
+      <div class="brand"><img src="icons/icon48.png" alt="">Speedrunner Playback Control</div>
+      <p class="muted">Every HTML5 video starts at your speed for that site. Hover a video and use − and + to change it.</p>
     </header>
 
     <section class="card">
       <div class="card-head">
         <h2>Default speed</h2>
-        <label class="switch" title="Turn Quickstep on or off everywhere">
-          <input type="checkbox" id="enabled" aria-label="Quickstep on"><span></span>
+        <label class="switch" title="Turn Speedrunner on or off everywhere">
+          <input type="checkbox" id="enabled" aria-label="Speedrunner on"><span></span>
         </label>
       </div>
       <div class="speed-row">
         <input type="range" id="speed-range" min="0.25" max="4" step="0.05" aria-label="Default speed">
         <input type="number" id="speed-num" min="0.1" max="16" step="0.05" aria-label="Default speed (exact)">
-        <span class="unit">×</span>
+        <span class="unit">x</span>
       </div>
       <div class="chips" id="presets"></div>
     </section>
 
     <section class="card">
+      <div class="card-head">
+        <h2>Speed overlay</h2>
+        <label class="switch" title="Show the overlay on videos">
+          <input type="checkbox" id="overlay" aria-label="Show speed overlay"><span></span>
+        </label>
+      </div>
+      <p class="muted">A <strong>− 1.5x +</strong> control appears on a video while your pointer is over it. On players with a progress bar, bottom positions sit just above the bar. You can also scroll over it to change the speed.</p>
+      <div class="overlay-setup" id="overlay-setup">
+        <div class="pos-picker" id="pos-picker" role="radiogroup" aria-label="Overlay position"></div>
+        <p class="muted pos-label" id="pos-label"></p>
+      </div>
+      <label class="row slider-row">
+        <span><strong>Background opacity</strong><br>
+          <span class="muted">How see-through the pill is. 30% matches YouTube’s own controls.</span></span>
+        <span class="inline"><input type="range" id="overlayOpacity" min="0" max="100" step="5" aria-label="Overlay background opacity"> <output id="opacity-out"></output></span>
+      </label>
+      <label class="row">
+        <span><strong>Put it in YouTube’s control bar</strong><br>
+          <span class="muted">On YouTube the pill sits under the progress bar, sized like the player’s own buttons, and hides with them. Left, center or right follows the position above.</span></span>
+        <span class="switch"><input type="checkbox" id="ytDock"><span></span></span>
+      </label>
+    </section>
+
+    <section class="card">
       <h2>Site speeds</h2>
-      <p class="muted">A site speed also covers its subdomains: <code>youtube.com</code> includes <code>m.youtube.com</code>.</p>
+      <p class="muted">The overlay’s + and − save the speed for the site you’re on. A site speed also covers its subdomains: <code>youtube.com</code> includes <code>m.youtube.com</code>.</p>
       <form id="add-rule" class="add-rule" autocomplete="off">
         <input type="text" id="rule-host" placeholder="example.com or a link" aria-label="Site" required>
-        <select id="rule-mode" aria-label="Rule">
-          <option value="speed">plays at</option>
-          <option value="off">is left alone</option>
-        </select>
-        <input type="number" id="rule-speed" min="0.1" max="16" step="0.05" value="1" aria-label="Speed for this site">
+        <input type="number" id="rule-speed" min="0.1" max="16" step="0.05" value="2" aria-label="Speed for this site">
+        <span class="unit-sm">x</span>
         <button class="btn primary" type="submit">Add</button>
       </form>
       <p class="error" id="rule-error" role="alert"></p>
@@ -46,14 +67,26 @@
         <thead><tr><th>Site</th><th>Speed</th><th><span class="sr">Remove</span></th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="muted empty" id="rules-empty">No site speeds yet. You can also add one from the toolbar popup.</p>
+      <p class="muted empty" id="rules-empty">No site speeds yet. Use the overlay on a video, or add one here.</p>
+    </section>
+
+    <section class="card">
+      <h2>Excluded sites</h2>
+      <p class="muted">Speedrunner doesn’t change speeds or show the overlay on these sites.</p>
+      <form id="add-excluded" class="add-rule" autocomplete="off">
+        <input type="text" id="excluded-host" placeholder="example.com or a link" aria-label="Site to exclude" required>
+        <button class="btn primary" type="submit">Exclude</button>
+      </form>
+      <p class="error" id="excluded-error" role="alert"></p>
+      <ul class="excluded" id="excluded"></ul>
+      <p class="muted empty" id="excluded-empty">No excluded sites.</p>
     </section>
 
     <section class="card">
       <h2>Behavior</h2>
       <label class="row">
         <span><strong>Respect speeds I pick in the player</strong><br>
-          <span class="muted">If you change a video’s speed yourself, Quickstep stops resetting it until the next video.</span></span>
+          <span class="muted">If you change a video’s speed yourself, Speedrunner stops resetting it until the next video.</span></span>
         <span class="switch"><input type="checkbox" id="respectManual"><span></span></span>
       </label>
       <label class="row">
@@ -62,19 +95,14 @@
         <span class="switch"><input type="checkbox" id="includeAudio"><span></span></span>
       </label>
       <label class="row">
-        <span><strong>Show the speed on screen</strong><br>
-          <span class="muted">A small label on the video when a shortcut changes its speed.</span></span>
-        <span class="switch"><input type="checkbox" id="showToast"><span></span></span>
-      </label>
-      <label class="row">
         <span><strong>Skip short clips</strong><br>
           <span class="muted">Leave videos shorter than this at normal speed, such as previews and looping clips. 0 speeds up everything.</span></span>
         <span class="inline"><input type="number" id="minDuration" min="0" max="36000" step="1"> s</span>
       </label>
       <label class="row">
         <span><strong>Shortcut step</strong><br>
-          <span class="muted">How much each speed-up or slow-down shortcut changes the speed.</span></span>
-        <span class="inline"><input type="number" id="step" min="0.05" max="4" step="0.05"> ×</span>
+          <span class="muted">How much each + / − click or shortcut changes the speed.</span></span>
+        <span class="inline"><input type="number" id="step" min="0.05" max="4" step="0.05"> x</span>
       </label>
     </section>
 

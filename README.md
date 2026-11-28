@@ -1,23 +1,25 @@
-# Quickstep — Default Video Speed
+# Speedrunner Playback Control
 
 A Manifest V3 Chrome extension that starts every HTML5 video at the playback speed you choose, so you stop reaching for the speed menu on every page.
 
 ## Features
 
-- **One default speed for every site** (1.5× out of the box), set from the toolbar popup or the settings page.
-- **Site speeds.** Give a site its own speed, or tell Quickstep to leave a site alone. A rule for `youtube.com` also covers `m.youtube.com` and `music.youtube.com`, unless one of those has its own rule.
-- **Holds its ground.** Some players (YouTube, for one) reset the speed to 1× between videos. Quickstep puts your speed back, up to a limit for each video.
-- **Respects your choice.** If you change a video's speed in the player yourself, Quickstep leaves that video alone until the next one loads. You can turn this off in settings.
-- **Keyboard shortcuts:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> speeds up, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>,</kbd> slows down, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>0</kbd> returns to your default. You can add a "normal speed (1×)" shortcut too. A small label on the video shows the new speed.
+- **Speed overlay.** Hover over any HTML5 video (YouTube, X, Facebook, Reddit and others) to get a pill-shaped **− 1.5x +** control. It hides when the pointer leaves the video. You can put it in any of 8 spots: the four corners or the middle of any edge. In the bottom spots it sits just above the player's progress bar. Scrolling over the pill also changes the speed. Its background is 30% black with a blur, like YouTube's own controls, and you can change the opacity in settings.
+- **Built into YouTube's controls.** On YouTube the pill sits in the control row under the progress bar, as tall as the player's buttons, and hides when YouTube's controls do. The position setting picks left (after the time), center, or right (before the settings buttons). You can turn this off in settings.
+- **Per-site speeds.** The overlay's − and +, the shortcuts and the popup all save the speed for the site you're on, so YouTube can be 2x while Reddit is 1.25x. A speed for `youtube.com` also covers `m.youtube.com` and `music.youtube.com`. Videos embedded in a page follow that page's site. Sites you haven't set use your default speed. New installs default to 1x, and a 1x default isn't forced on a site, so players that remember their own speed (YouTube does) keep it. The popup can save whatever speed the current video is playing at as that site's speed.
+- **Excluded sites.** Speedrunner doesn't change speeds or show the overlay on these sites. Turn it on from the popup ("Exclude this site") or manage the list in settings.
+- **Holds its ground.** Some players (YouTube, for one) reset the speed to 1x between videos. Speedrunner puts your speed back, up to a limit for each video.
+- **Respects your choice.** If you change a video's speed in the site's own player menu, Speedrunner leaves that video alone until the next one loads. You can turn this off in settings.
+- **Keyboard shortcuts:** <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>.</kbd> speeds up and <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>,</kbd> slows down. Both save the new speed for the site. <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>0</kbd> puts the current video back on the site's speed. You can also add a shortcut that plays the current video at 1x, just for that video.
 - Finds videos in iframes, in open and closed shadow DOM, and in players added after the page loads.
-- Optional: also speed up `<audio>` players, and skip clips shorter than a set length (such as previews and looping clips).
+- Optional: also speed up `<audio>` players, and skip clips shorter than a set length.
 - Settings sync across your Chrome profiles through `chrome.storage.sync`. The extension makes no network requests.
 
 ## Install (unpacked)
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and pick the `extension/` folder.
-3. Pin Quickstep to the toolbar and click it to set your speed.
+3. Pin Speedrunner to the toolbar and click it to set your speed.
 
 ## Layout
 
@@ -25,7 +27,7 @@ A Manifest V3 Chrome extension that starts every HTML5 video at the playback spe
 extension/
   manifest.json
   lib/speed.js      settings logic shared by every part, with no chrome.* or DOM calls (unit-tested)
-  content.js        finds media, applies speeds, handles shortcut messages, shows the on-video label
+  content.js        finds media, applies site speeds, draws the hover overlay, handles shortcut messages
   shadow-hook.js    runs in the page's own context and announces new shadow roots to content.js
   background.js     sends keyboard shortcuts to the active tab and injects into tabs already open at install
   popup.*           toolbar popup
@@ -41,13 +43,17 @@ test/unit/            node:test unit tests for lib/speed.js
 ```bash
 npm test          # unit tests (Node 18+)
 npm run icons     # regenerate extension/icons/*.png
-npm run package   # build quickstep.zip for the Chrome Web Store
+npm run package   # build speedrunner-playback-control.zip for the Chrome Web Store
 ```
 
 ### How the speed is applied
 
 For each `<video>` element, `content.js` sets both `playbackRate` and `defaultPlaybackRate`. The browser copies `defaultPlaybackRate` back into `playbackRate` whenever the element loads a new source, so the speed carries over to the next video. It listens for `loadstart`, `loadedmetadata`, `play` and `ratechange`:
 
-- A `ratechange` that matches the speed Quickstep just set is its own change, and is ignored.
+- A `ratechange` that matches the speed Speedrunner just set is its own change, and is ignored.
 - A `ratechange` while the page has [user activation](https://developer.mozilla.org/docs/Web/API/UserActivation), more than 1.5 s after the source loaded, counts as the viewer's choice and is kept.
-- Any other `ratechange` is the site resetting the speed, so Quickstep re-applies it, up to 12 times per source.
+- Any other `ratechange` is the site resetting the speed, so Speedrunner re-applies it, up to 12 times per source.
+
+### How the overlay finds the progress bar
+
+On YouTube players (`.html5-video-player`, embeds included), the bottom positions sit above `.ytp-progress-bar-container`. On other players, Speedrunner goes up from the `<video>` to the player wrapper, an ancestor about the same size as the video. Inside it, it looks for a wide bar in the lower half of the video, such as a slider, `progress`, or an element whose class or label mentions progress, scrubber, seek or timeline. The narrow volume slider doesn't count. Videos that use Chrome's built-in controls get a fixed 48px gap. If no bar is found, the pill sits 12px from the bottom edge.

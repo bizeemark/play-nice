@@ -1,25 +1,36 @@
-// Quickstep content script: gives every HTML5 <video> (and optionally <audio>)
-// on the page its default playback speed, keeps it there when the site tries
-// to reset it, and steps out of the way once the viewer picks a speed.
+// Speedrunner content script: gives every HTML5 <video> (and optionally <audio>)
+// on the page its site's playback speed, keeps it there when the site tries to
+// reset it, and draws a "− 1.5x +" pill over the video under the pointer.
 (() => {
   'use strict';
   // Skip a second injection (install-time + manifest), but not one that
   // replaces a copy orphaned by an extension update.
-  if (window.__quickstepLoaded && chrome.runtime && chrome.runtime.id) return;
-  window.__quickstepLoaded = true;
+  if (window.__speedrunnerLoaded && chrome.runtime && chrome.runtime.id) return;
+  window.__speedrunnerLoaded = true;
 
-  const S = globalThis.QuickstepSpeed;
+  const S = globalThis.SpeedrunnerSpeed;
   const EPS = 0.001;
   const SITE_RESET_GRACE_MS = 1500; // rate changes right after a new source are the site's, not the viewer's
   const MAX_FIGHTS = 12; // give up re-applying after this many site resets per source
+  const MIN_OVERLAY_W = 160; // no pill on thumbnails and tiny previews
+  const MIN_OVERLAY_H = 90;
 
   let settings = S.normalizeSettings(null);
-  let target = null; // speed for this page, or null to leave media alone
+  let active = false; // Speedrunner runs on this site (on, and not excluded)
+  let siteSpeed = 1; // this site's speed, shown and stepped from
+  let target = null; // speed imposed on this page's media, or null to leave them alone
   let ready = false;
   const tracked = new WeakMap(); // media element -> per-element state
+  const known = new Set(); // media elements seen, pruned when they leave the DOM
   const observedRoots = new WeakSet();
 
-  const host = (() => {
+  // The tab's site, even inside an embedded player's iframe, so an embedded
+  // YouTube video on reddit.com follows reddit.com's speed.
+  const pageHost = (() => {
+    try {
+      const a = location.ancestorOrigins;
+      if (a && a.length) return new URL(a[a.length - 1]).hostname;
+    } catch (_) { /* fall through */ }
     try {
       return location.hostname || new URL(document.referrer).hostname;
     } catch (_) {
@@ -42,7 +53,17 @@
         media.addEventListener(type, onMediaEvent, true);
       }
     }
+    known.add(media);
     return st;
+  }
+
+  function liveMedia() {
+    const out = [];
+    for (const m of known) {
+      if (!m.isConnected) known.delete(m);
+      else if (isWanted(m)) out.push(m);
+    }
+    return out;
   }
 
   function setRate(media, rate) {
@@ -54,6 +75,7 @@
     } catch (_) {
       st.expected = null; // out-of-range or detached; nothing we can do
     }
+    overlay.refresh(media);
   }
 
   function apply(media) {
@@ -84,6 +106,7 @@
         break;
       case 'ratechange':
         onRateChange(media, st);
+        overlay.refresh(media);
         break;
     }
   }
@@ -132,6 +155,7 @@
       if (!node || !node.querySelectorAll) return;
       for (const el of node.querySelectorAll(selector())) found.push(el);
       for (const el of node.querySelectorAll('*')) {
+        if (el === overlay.host) continue;
         const sr = shadowOf(el);
         if (sr) {
           observe(sr);
@@ -161,7 +185,7 @@
       const nodes = pending;
       pending = [];
       for (const node of nodes) {
-        if (!node.isConnected) continue;
+        if (!node.isConnected || node === overlay.host) continue;
         if (isWanted(node)) {
           stateOf(node);
           apply(node);
@@ -210,7 +234,7 @@
   // The event is composed, so composedPath()[0] is the host even across
   // enclosing shadow boundaries.
   document.addEventListener(
-    'quickstep:shadow',
+    'speedrunner:shadow',
     (e) => {
       const hostEl = e.composedPath()[0];
       const sr = hostEl instanceof Element && shadowOf(hostEl);
@@ -222,11 +246,12 @@
     true
   );
 
-  // --------------------------------------------------------- hotkeys / UI
+  // ---------------------------------------------------------- speed changes
 
-  /** The element a hotkey should act on: playing media first, else the biggest visible one. */
+  /** The media a shortcut acts on: the hovered video, else playing media, else the biggest one. */
   function activeMedia() {
-    const media = allMedia().filter((m) => m.isConnected);
+    if (overlay.hovered && overlay.hovered.isConnected) return [overlay.hovered];
+    const media = liveMedia();
     const playing = media.filter((m) => !m.paused && !m.ended);
     if (playing.length) return playing;
     let best = null;
@@ -242,67 +267,465 @@
     return best ? [best] : [];
   }
 
-  function adjust(action) {
-    const media = activeMedia();
-    if (!media.length) return null;
-    let rate = null;
-    for (const m of media) {
-      const st = stateOf(m);
-      const current = m.playbackRate;
-      if (action === 'up') rate = S.stepSpeed(current, 1, settings.step);
-      else if (action === 'down') rate = S.stepSpeed(current, -1, settings.step);
-      else if (action === 'normal') rate = 1;
-      else if (action === 'default') rate = target != null ? target : settings.defaultSpeed;
-      else if (typeof action === 'number') rate = S.clampSpeed(action);
-      else return null;
-      setRate(m, rate);
-      st.userRate = action === 'default' ? null : rate;
+  let saveTimer = 0;
+  function saveSiteSpeed(rate) {
+    const key = S.ruleKeyFor(settings.siteRules, pageHost);
+    if (!key) return;
+    settings.siteRules = { ...settings.siteRules, [key]: rate };
+    // Several quick clicks become one write (storage.sync allows ~120 a minute).
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      saveTimer = 0;
+      try {
+        const stored = S.normalizeSettings(await chrome.storage.sync.get(null));
+        stored.siteRules = { ...stored.siteRules, [key]: rate };
+        await chrome.storage.sync.set(stored);
+      } catch (_) { /* extension was reloaded; nothing to save into */ }
+    }, 400);
+  }
+
+  /**
+   * Change the speed. "up", "down" and exact numbers become this site's speed
+   * (saved, and applied to every video on the page); "normal" (1x) is a
+   * one-off for the current video; "default" puts it back on the site speed.
+   */
+  function adjust(action, only) {
+    const list = only ? [only] : activeMedia();
+    if (!list.length) return null;
+    const base = list[0].playbackRate;
+    let rate;
+    if (action === 'up') rate = S.stepSpeed(base, 1, settings.step);
+    else if (action === 'down') rate = S.stepSpeed(base, -1, settings.step);
+    else if (action === 'normal') rate = 1;
+    else if (action === 'default') rate = siteSpeed;
+    else if (typeof action === 'number') rate = S.clampSpeed(action);
+    else return null;
+
+    const persist = action !== 'normal' && action !== 'default' && active && pageHost;
+    if (persist) {
+      target = siteSpeed = rate;
+      for (const m of liveMedia()) {
+        const st = stateOf(m);
+        st.userRate = null;
+        st.fights = 0;
+        setRate(m, rate);
+      }
+      saveSiteSpeed(rate);
+    } else {
+      for (const m of list) {
+        setRate(m, rate);
+        stateOf(m).userRate = action === 'default' ? null : rate;
+      }
     }
-    if (rate != null && settings.showToast) toast(media[0], S.formatSpeed(rate));
+    overlay.flash(list[0]);
     return rate;
   }
 
-  let toastHost = null;
-  let toastTimer = 0;
-  function toast(media, text) {
-    if (!toastHost) {
-      toastHost = document.createElement('quickstep-toast');
-      const shadow = toastHost.attachShadow({ mode: 'closed' });
-      shadow.innerHTML = `
+  // --------------------------------------------------------------- overlay
+
+  const overlay = (() => {
+    const FADE_MS = 180;
+    const HIDE_DELAY_MS = 250;
+    const FLASH_MS = 1200;
+    const FLOAT_H = 32; // pill height when floating over a video
+    let host = null;
+    let pill = null;
+    let label = null;
+    let current = null; // video the pill is attached to
+    let hovered = null; // video under the pointer
+    let overPill = false;
+    let visible = false;
+    let raf = 0;
+    let hideTimer = 0;
+    let flashUntil = 0;
+    const barCache = new WeakMap(); // video -> { t, box, bar }
+
+    function build() {
+      host = document.createElement('speedrunner-overlay');
+      host.style.cssText =
+        'all:initial!important;position:fixed!important;top:0!important;left:0!important;' +
+        'z-index:2147483647!important;display:block!important;pointer-events:none!important;';
+      const root = host.attachShadow({ mode: 'closed' });
+      // Sized from --qs-h so the same pill can match YouTube's control height.
+      root.innerHTML = `
         <style>
-          :host { all: initial; position: fixed; z-index: 2147483647; pointer-events: none; }
-          div {
-            font: 600 15px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-            color: #fff; background: rgba(17, 17, 24, .82);
-            padding: 8px 11px; border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.3);
-            transition: opacity .25s ease; opacity: 0;
+          :host { --qs-h: ${FLOAT_H}px; --qs-bg: .3; }
+          .pill {
+            box-sizing: border-box;
+            display: inline-flex; align-items: center; gap: calc(var(--qs-h) * .04);
+            height: var(--qs-h); padding: 0 calc(var(--qs-h) * .1); border-radius: 999px;
+            background: rgba(0, 0, 0, var(--qs-bg));
+            /* No blur: like YouTube's controls, it only darkens the video behind it. */
+            color: #fff; text-shadow: 0 0 2px rgba(0, 0, 0, .6);
+            font: 500 calc(var(--qs-h) * .4)/1 "YouTube Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+            user-select: none; -webkit-user-select: none;
+            opacity: 0; transition: opacity ${FADE_MS}ms ease; pointer-events: none;
           }
-          div.show { opacity: 1; }
-        </style><div></div>`;
-      toastHost._label = shadow.querySelector('div');
+          .pill.show { opacity: 1; pointer-events: auto; }
+          .pill.show.dim { opacity: 0; pointer-events: none; }
+          button {
+            all: unset; box-sizing: border-box; cursor: pointer;
+            width: calc(var(--qs-h) * .78); height: calc(var(--qs-h) * .78); border-radius: 50%;
+            display: grid; place-items: center;
+            font: 400 calc(var(--qs-h) * .56)/1 "YouTube Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: #fff;
+          }
+          button:hover { background: rgba(255, 255, 255, .18); }
+          button:active { background: rgba(255, 255, 255, .3); }
+          button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+          .speed {
+            min-width: calc(var(--qs-h) * 1.3); text-align: center;
+            font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+          }
+        </style>
+        <div class="pill" role="group" aria-label="Playback speed">
+          <button type="button" class="minus" aria-label="Slower" title="Slower">−</button>
+          <span class="speed" aria-live="polite"></span>
+          <button type="button" class="plus" aria-label="Faster" title="Faster">+</button>
+        </div>`;
+      pill = root.querySelector('.pill');
+      label = root.querySelector('.speed');
+      root.querySelector('.minus').addEventListener('click', () => current && adjust('down', current));
+      root.querySelector('.plus').addEventListener('click', () => current && adjust('up', current));
+      pill.addEventListener(
+        'wheel',
+        (e) => {
+          if (!current) return;
+          e.preventDefault();
+          adjust(e.deltaY < 0 ? 'up' : 'down', current);
+        },
+        { passive: false }
+      );
+      pill.addEventListener('pointerenter', () => (overPill = true));
+      pill.addEventListener('pointerleave', () => (overPill = false));
+      // Keep clicks on the pill from reaching the player (play/pause, fullscreen).
+      for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu']) {
+        host.addEventListener(type, (e) => e.stopPropagation());
+      }
+      host.addEventListener('mousedown', (e) => e.preventDefault()); // don't steal focus from the player
+      applyStyleSettings();
     }
-    const parent = document.fullscreenElement || document.documentElement;
-    if (toastHost.parentNode !== parent) parent.appendChild(toastHost);
-    const r = media.getBoundingClientRect();
-    const visible = r.width > 40 && r.height > 30;
-    toastHost.style.top = `${Math.max(8, (visible ? r.top : 0) + 12)}px`;
-    toastHost.style.left = `${Math.max(8, (visible ? r.left : 0) + 12)}px`;
-    toastHost._label.textContent = text;
-    // Force a frame so the fade-in transition runs.
-    requestAnimationFrame(() => toastHost._label.classList.add('show'));
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastHost._label.classList.remove('show'), 1100);
+
+    function applyStyleSettings() {
+      if (host) host.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
+    }
+
+    const contains = (ancestor, node) => {
+      for (let n = node; n; n = n.parentNode || n.host) if (n === ancestor) return true;
+      return false;
+    };
+
+    /** The box the pill is placed in, and the top edge of the player's progress bar (if any). */
+    function frameOf(video) {
+      const now = performance.now();
+      let c = barCache.get(video);
+      if (!c || now - c.t > 1000) {
+        c = { t: now, ...findPlayerParts(video) };
+        barCache.set(video, c);
+      }
+      const box = c.box && c.box.isConnected ? c.box.getBoundingClientRect() : video.getBoundingClientRect();
+      let barTop = null;
+      if (c.bar && c.bar.isConnected) {
+        const br = c.bar.getBoundingClientRect();
+        if (br.width > 0 && br.height > 0) barTop = br.top;
+      } else if (video.controls) {
+        barTop = box.bottom - 48; // Chrome's built-in controls
+      }
+      return { box, barTop };
+    }
+
+    const PROGRESS_SELECTOR = [
+      '[role="slider"]', 'input[type="range"]', 'progress',
+      '[class*="progress" i]', '[class*="scrubber" i]', '[class*="seek" i]', '[class*="timeline" i]',
+      '[aria-label*="seek" i]', '[aria-label*="progress" i]', '[data-testid*="progress" i]',
+    ].join(',');
+
+    function findPlayerParts(video) {
+      // YouTube (including embeds): the player box and its control bar.
+      const yt = video.closest('.html5-video-player');
+      if (yt) {
+        const bar = yt.querySelector('.ytp-progress-bar-container') || yt.querySelector('.ytp-chrome-bottom');
+        return { box: yt, bar };
+      }
+      // Anything else: climb to the player wrapper (an ancestor about the
+      // video's size) and look inside for a wide bar in its lower half.
+      const vr = video.getBoundingClientRect();
+      const up = (n) => n.parentElement || (n.getRootNode && n.getRootNode().host) || null;
+      let wrapper = null;
+      for (let n = up(video), i = 0; n && i < 8; n = up(n), i++) {
+        const r = n.getBoundingClientRect();
+        if (r.width > vr.width + 80 || r.height > vr.height + 140) break;
+        wrapper = n;
+      }
+      const scopes = [];
+      if (wrapper) scopes.push(wrapper);
+      const vroot = video.getRootNode();
+      if (vroot !== document && !scopes.some((s) => contains(s, vroot))) scopes.push(vroot);
+      if (wrapper) {
+        const sr = shadowOf(wrapper);
+        if (sr) scopes.push(sr);
+      }
+      let bar = null;
+      let barTop = Infinity;
+      for (const scope of scopes) {
+        let candidates;
+        try {
+          candidates = scope.querySelectorAll(PROGRESS_SELECTOR);
+        } catch (_) {
+          continue;
+        }
+        for (const el of candidates) {
+          if (el === video || contains(el, video)) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < vr.width * 0.4 || r.height <= 0 || r.height > 48) continue; // skip volume sliders
+          if (r.right < vr.left || r.left > vr.right) continue;
+          if (r.top < vr.top + vr.height * 0.5 || r.top > vr.bottom + 4) continue;
+          if (r.top < barTop) {
+            bar = el;
+            barTop = r.top;
+          }
+        }
+      }
+      return { box: null, bar };
+    }
+
+    /** The YouTube player to dock into, when docking applies to this video. */
+    function dockPlayer(video) {
+      if (!settings.ytDock) return null;
+      const player = video.closest('.html5-video-player');
+      if (!player || !player.querySelector('.ytp-chrome-controls')) return null;
+      const btn = player.querySelector('.ytp-play-button');
+      if (!btn || btn.getBoundingClientRect().height <= 0) return null; // controls not laid out (e.g. Shorts)
+      return player;
+    }
+
+    function parentFor(video) {
+      const player = dockPlayer(video);
+      if (player) return player; // inside the player, so hovering the pill keeps YouTube's controls up
+      const fs = document.fullscreenElement;
+      if (fs && fs !== video && contains(fs, video)) return fs;
+      return document.documentElement;
+    }
+
+    function setBox(x, y, absolute) {
+      host.style.setProperty('position', absolute ? 'absolute' : 'fixed', 'important');
+      host.style.setProperty('transform', `translate(${Math.round(x)}px, ${Math.round(y)}px)`, 'important');
+    }
+
+    const visibleRect = (el) => {
+      const r = el && el.getBoundingClientRect();
+      return r && r.width > 0 && r.height > 0 ? r : null;
+    };
+
+    /**
+     * YouTube: sit in the control row under the progress bar, as tall as the
+     * play button, and come and go with YouTube's own controls.
+     */
+    function placeDocked(player) {
+      const pr = player.getBoundingClientRect();
+      const btn = visibleRect(player.querySelector('.ytp-play-button'));
+      const h = Math.round(Math.min(56, Math.max(26, btn.height)));
+      host.style.setProperty('--qs-h', `${h}px`);
+      const pw = pill.offsetWidth;
+      const ph = pill.offsetHeight;
+      const gap = Math.round(h * 0.25);
+      const where = settings.overlayPosition[1];
+      let x;
+      if (where === 'l') {
+        let right = btn.right;
+        for (const el of player.querySelectorAll('.ytp-left-controls > *')) {
+          const r = visibleRect(el);
+          if (r && r.right > right && r.right < pr.left + pr.width * 0.6) right = r.right;
+        }
+        x = right + gap - pr.left;
+      } else if (where === 'r') {
+        let left = pr.right;
+        for (const el of player.querySelectorAll('.ytp-right-controls > *')) {
+          const r = visibleRect(el);
+          if (r && r.left < left) left = r.left;
+        }
+        x = left - gap - pw - pr.left;
+      } else {
+        x = (pr.width - pw) / 2;
+      }
+      const y = btn.top + (btn.height - ph) / 2 - pr.top;
+      setBox(x, y, true);
+      // Hide with the controls, unless the pointer is on the pill itself.
+      const controlsHidden = player.classList.contains('ytp-autohide') && !overPill && performance.now() > flashUntil;
+      pill.classList.toggle('dim', controlsHidden);
+    }
+
+    function placeFloating() {
+      const { box, barTop } = frameOf(current);
+      if (box.width < MIN_OVERLAY_W || box.height < MIN_OVERLAY_H) return false;
+      host.style.setProperty('--qs-h', `${FLOAT_H}px`);
+      pill.classList.remove('dim');
+      const pw = pill.offsetWidth;
+      const ph = pill.offsetHeight;
+      const m = 12;
+      const [v, h] = settings.overlayPosition;
+      let x;
+      if (h === 'l') x = box.left + m;
+      else if (h === 'r') x = box.right - pw - m;
+      else x = box.left + (box.width - pw) / 2;
+      let y;
+      if (v === 't') y = box.top + m;
+      else if (v === 'm') y = box.top + (box.height - ph) / 2;
+      else {
+        // Bottom: sit just above the progress bar when the player has one.
+        const floor = barTop != null && barTop > box.top + box.height * 0.4 ? Math.min(barTop, box.bottom) - 8 : box.bottom - m;
+        y = floor - ph;
+      }
+      // Keep it on screen when the video is partly scrolled out of view.
+      x = Math.min(Math.max(x, 4), window.innerWidth - pw - 4);
+      y = Math.min(Math.max(y, 4), window.innerHeight - ph - 4);
+      setBox(x, y, false);
+      return true;
+    }
+
+    function place() {
+      raf = 0;
+      if (!visible || !current) return;
+      if (!current.isConnected || document.fullscreenElement === current) return hide(true);
+      const parent = parentFor(current);
+      if (host.parentNode !== parent) parent.appendChild(host);
+      if (parent.matches && parent.matches('.html5-video-player') && dockPlayer(current) === parent) placeDocked(parent);
+      else if (!placeFloating()) return hide(true);
+      raf = requestAnimationFrame(place);
+    }
+
+    function show(video) {
+      if (!enabledHere() || !(video instanceof HTMLVideoElement)) return;
+      if (!host) build();
+      clearTimeout(hideTimer);
+      if (current !== video) {
+        current = video;
+        label.textContent = S.formatSpeed(video.playbackRate);
+      }
+      if (!visible) {
+        visible = true;
+        if (!host.isConnected) parentFor(video).appendChild(host);
+        place(); // position before fading in, so it never flies across the screen
+        requestAnimationFrame(() => visible && pill.classList.add('show'));
+      }
+      if (!raf) raf = requestAnimationFrame(place);
+    }
+
+    function hide(now = false) {
+      clearTimeout(hideTimer);
+      const go = () => {
+        if (hovered && hovered === current && !now) return;
+        if (performance.now() < flashUntil && !now) {
+          hideTimer = setTimeout(go, flashUntil - performance.now());
+          return;
+        }
+        visible = false;
+        overPill = false;
+        if (pill) pill.classList.remove('show');
+        cancelAnimationFrame(raf);
+        raf = 0;
+      };
+      if (now) go();
+      else hideTimer = setTimeout(go, HIDE_DELAY_MS);
+    }
+
+    function enabledHere() {
+      return ready && settings.overlay && active;
+    }
+
+    return {
+      get host() {
+        return host;
+      },
+      get hovered() {
+        return hovered;
+      },
+      hover(video) {
+        if (video === hovered) return;
+        hovered = video;
+        if (video) show(video);
+        else hide();
+      },
+      flash(media) {
+        if (!(media instanceof HTMLVideoElement)) return;
+        flashUntil = performance.now() + FLASH_MS;
+        show(media);
+        if (hovered !== media) hide();
+      },
+      refresh(media) {
+        if (media === current && label) label.textContent = S.formatSpeed(media.playbackRate);
+      },
+      sync() {
+        // Settings changed: restyle, and drop the pill if it's no longer wanted here.
+        applyStyleSettings();
+        if (!enabledHere()) hide(true);
+        else if (current && label) label.textContent = S.formatSpeed(current.playbackRate);
+      },
+    };
+  })();
+
+  // Videos are usually covered by the player's own layers, so hover is worked
+  // out from the pointer position rather than mouseenter on the <video>.
+  let pointer = null;
+  let hoverQueued = false;
+  function checkHover() {
+    hoverQueued = false;
+    if (!pointer) return overlay.hover(null);
+    const { x, y } = pointer;
+    let hit = null;
+    let hitArea = Infinity;
+    for (const m of liveMedia()) {
+      if (!(m instanceof HTMLVideoElement)) continue;
+      const r = m.closest('.html5-video-player')?.getBoundingClientRect() || m.getBoundingClientRect();
+      if (r.width < MIN_OVERLAY_W || r.height < MIN_OVERLAY_H) continue;
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+      const area = r.width * r.height;
+      if (area < hitArea) {
+        hit = m; // the smallest match wins, e.g. a picture-in-picture video over a larger one
+        hitArea = area;
+      }
+    }
+    overlay.hover(hit);
   }
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'touch') return;
+      pointer = { x: e.clientX, y: e.clientY };
+      if (!hoverQueued) {
+        hoverQueued = true;
+        requestAnimationFrame(checkHover);
+      }
+    },
+    { capture: true, passive: true }
+  );
+  // Left the window (or this frame).
+  window.addEventListener(
+    'mouseout',
+    (e) => {
+      if (!e.relatedTarget) {
+        pointer = null;
+        overlay.hover(null);
+      }
+    },
+    true
+  );
+  // Re-check after scrolling moves a video out from under a still pointer.
+  window.addEventListener('scroll', () => pointer && !hoverQueued && ((hoverQueued = true), requestAnimationFrame(checkHover)), {
+    capture: true,
+    passive: true,
+  });
+
+  // -------------------------------------------------------------- messages
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'qs-status') {
       // Only the top frame answers, so the popup gets one reply per tab.
       if (window !== window.top) return;
-      const media = allMedia();
+      const media = liveMedia();
       const playing = media.find((m) => !m.paused) || media[0];
-      sendResponse({ host, count: media.length, rate: playing ? playing.playbackRate : null });
+      sendResponse({ host: pageHost, count: media.length, rate: playing ? playing.playbackRate : null });
     } else if (msg.type === 'qs-adjust') {
       const rate = adjust(msg.action);
       if (rate != null) sendResponse({ rate });
@@ -312,26 +735,34 @@
   // ------------------------------------------------------------- settings
 
   function update(stored) {
+    if (saveTimer) return; // our own site-speed write is pending; it wins
     const prevTarget = target;
     settings = S.normalizeSettings(stored);
-    target = S.resolveSpeed(settings, host);
+    const site = S.siteState(settings, pageHost);
+    active = site.active;
+    siteSpeed = site.speed;
+    target = site.enforce ? site.speed : null;
     ready = true;
     for (const media of allMedia()) {
       const st = stateOf(media);
       if (prevTarget !== target) {
-        // A new default wins over the old one, but not over a viewer's pick.
+        // A new site speed (from the popup or settings) applies to every
+        // video on the page, including ones given a speed in the player.
         st.fights = 0;
+        st.userRate = null;
         if (target == null && st.userRate == null && prevTarget != null && Math.abs(media.playbackRate - prevTarget) < EPS) {
           setRate(media, 1);
         }
       }
       apply(media);
     }
+    overlay.sync();
   }
 
-  chrome.storage.sync.get(null, update);
+  const reload = () => chrome.storage.sync.get(null, update);
+  reload();
   chrome.storage.onChanged.addListener((_changes, area) => {
-    if (area === 'sync') chrome.storage.sync.get(null, update);
+    if (area === 'sync') reload();
   });
 
   observe(document);

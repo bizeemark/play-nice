@@ -16,9 +16,9 @@ test('clampSpeed keeps speeds in Chrome’s range and rounds to hundredths', () 
 });
 
 test('formatSpeed', () => {
-  assert.equal(S.formatSpeed(1.5), '1.5×');
-  assert.equal(S.formatSpeed(2), '2×');
-  assert.equal(S.formatSpeed(1.25), '1.25×');
+  assert.equal(S.formatSpeed(1.5), '1.5x');
+  assert.equal(S.formatSpeed(2), '2x');
+  assert.equal(S.formatSpeed(1.25), '1.25x');
   assert.equal(S.formatSpeed(null), '—');
 });
 
@@ -79,4 +79,53 @@ test('stepSpeed moves along the step grid', () => {
   assert.equal(S.stepSpeed(16, 1, 0.25), 16);
   assert.equal(S.stepSpeed(0.25, -1, 0.25), 0.1);
   assert.equal(S.stepSpeed(0.1, -1, 0.25), 0.1);
+});
+
+test('siteKey groups subdomains under the registrable domain', () => {
+  assert.equal(S.siteKey('www.youtube.com'), 'youtube.com');
+  assert.equal(S.siteKey('m.youtube.com'), 'youtube.com');
+  assert.equal(S.siteKey('old.reddit.com'), 'reddit.com');
+  assert.equal(S.siteKey('v.redd.it'), 'redd.it');
+  assert.equal(S.siteKey('news.bbc.co.uk'), 'bbc.co.uk');
+  assert.equal(S.siteKey('abc.net.au'), 'abc.net.au');
+  assert.equal(S.siteKey('x.com'), 'x.com');
+  assert.equal(S.siteKey('127.0.0.1'), '127.0.0.1');
+  assert.equal(S.siteKey('localhost'), 'localhost');
+  assert.equal(S.siteKey(''), '');
+});
+
+test('ruleKeyFor reuses an existing rule before inventing a key', () => {
+  const rules = { 'music.youtube.com': 1.25 };
+  assert.equal(S.ruleKeyFor(rules, 'music.youtube.com'), 'music.youtube.com');
+  assert.equal(S.ruleKeyFor(rules, 'www.youtube.com'), 'youtube.com');
+});
+
+test('isExcluded and overlay settings', () => {
+  const s = S.normalizeSettings({ siteRules: { 'netflix.com': 'off' }, overlayPosition: 'zz', overlay: false });
+  assert.equal(S.isExcluded(s, 'www.netflix.com'), true);
+  assert.equal(S.isExcluded(s, 'youtube.com'), false);
+  assert.equal(s.overlayPosition, 'tr');
+  assert.equal(s.overlay, false);
+  assert.equal(S.normalizeSettings({ overlayPosition: 'bc' }).overlayPosition, 'bc');
+});
+
+test('new installs default to 1x and a translucent overlay', () => {
+  const s = S.normalizeSettings(null);
+  assert.equal(s.defaultSpeed, 1);
+  assert.equal(s.overlayOpacity, 30);
+  assert.equal(s.ytDock, true);
+  assert.equal(S.normalizeSettings({ overlayOpacity: 140 }).overlayOpacity, 100);
+  assert.equal(S.normalizeSettings({ overlayOpacity: '55' }).overlayOpacity, 55);
+  assert.equal(S.normalizeSettings({ overlayOpacity: 'x' }).overlayOpacity, 30);
+  assert.equal(S.normalizeSettings({ overlayOpacity: 0 }).overlayOpacity, 0);
+});
+
+test('siteState leaves a plain 1x default unenforced', () => {
+  const s = S.normalizeSettings({ siteRules: { 'youtube.com': 2, 'reddit.com': 1, 'netflix.com': 'off' } });
+  assert.deepEqual(S.siteState(s, 'example.com'), { active: true, speed: 1, own: false, enforce: false });
+  assert.deepEqual(S.siteState(s, 'www.youtube.com'), { active: true, speed: 2, own: true, enforce: true });
+  assert.deepEqual(S.siteState(s, 'reddit.com'), { active: true, speed: 1, own: true, enforce: true });
+  assert.equal(S.siteState(s, 'netflix.com').active, false);
+  assert.equal(S.siteState({ ...s, defaultSpeed: 1.5 }, 'example.com').enforce, true);
+  assert.equal(S.siteState({ ...s, enabled: false }, 'youtube.com').enforce, false);
 });

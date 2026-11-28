@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Quickstep — Default Video Speed",
-  "short_name": "Quickstep",
-  "version": "0.1.0",
-  "description": "Set a default playback speed for every HTML5 video, with per-site speeds and hotkeys.",
+  "name": "Speedrunner Playback Control",
+  "short_name": "Speedrunner",
+  "version": "0.3.0",
+  "description": "Set a playback speed for every HTML5 video, per site, with a − 1.5x + overlay and hotkeys.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "scripting"],
   "host_permissions": ["<all_urls>"],
@@ -28,7 +28,7 @@
     }
   ],
   "action": {
-    "default_title": "Quickstep — video speed",
+    "default_title": "Speedrunner Playback Control",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -42,18 +42,18 @@
   "commands": {
     "speed-up": {
       "suggested_key": { "default": "Alt+Shift+Period" },
-      "description": "Speed up the current video"
+      "description": "Speed up videos on this site"
     },
     "speed-down": {
       "suggested_key": { "default": "Alt+Shift+Comma" },
-      "description": "Slow down the current video"
+      "description": "Slow down videos on this site"
     },
     "speed-default": {
       "suggested_key": { "default": "Alt+Shift+0" },
-      "description": "Return the current video to your default speed"
+      "description": "Return the current video to this site's speed"
     },
     "speed-normal": {
-      "description": "Play the current video at normal (1×) speed"
+      "description": "Play the current video at normal (1x) speed"
     }
   },
   "icons": {

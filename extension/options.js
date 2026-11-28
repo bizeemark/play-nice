@@ -1,6 +1,6 @@
 'use strict';
 (async () => {
-  const S = globalThis.QuickstepSpeed;
+  const S = globalThis.SpeedrunnerSpeed;
   const $ = (id) => document.getElementById(id);
 
   let settings = S.normalizeSettings(await chrome.storage.sync.get(null));
@@ -16,6 +16,15 @@
       clearTimeout(savedTimer);
       savedTimer = setTimeout(() => ($('saved').textContent = ''), 1500);
     }, delay);
+  }
+
+  function setRule(host, value) {
+    settings.siteRules = { ...settings.siteRules, [host]: value };
+  }
+  function removeRule(host) {
+    const rules = { ...settings.siteRules };
+    delete rules[host];
+    settings.siteRules = rules;
   }
 
   // ------------------------------------------------------- default speed
@@ -52,12 +61,99 @@
   });
   $('speed-num').addEventListener('change', () => renderDefault());
 
-  // ---------------------------------------------------------- site rules
+  // -------------------------------------------------------------- overlay
+
+  const POSITION_NAMES = {
+    tl: 'Top left', tc: 'Top center', tr: 'Top right',
+    ml: 'Middle left', mr: 'Middle right',
+    bl: 'Bottom left', bc: 'Bottom center', br: 'Bottom right',
+  };
+  const picker = $('pos-picker');
+  // A 3×3 grid drawn as a little video frame; the middle cell is the "screen".
+  for (const code of ['tl', 'tc', 'tr', 'ml', null, 'mr', 'bl', 'bc', 'br']) {
+    if (!code) {
+      const mid = document.createElement('div');
+      mid.className = 'pos-center';
+      mid.setAttribute('aria-hidden', 'true');
+      picker.appendChild(mid);
+      continue;
+    }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pos';
+    b.dataset.pos = code;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-label', POSITION_NAMES[code]);
+    b.title = POSITION_NAMES[code];
+    b.innerHTML = '<span class="mini-pill">− 1.5x +</span>';
+    b.addEventListener('click', () => {
+      settings.overlayPosition = code;
+      renderOverlay();
+      save(0);
+    });
+    picker.appendChild(b);
+  }
+  // Arrow keys move between positions, as a radio group should.
+  picker.addEventListener('keydown', (e) => {
+    const order = S.POSITIONS;
+    const grid = { tl: [0, 0], tc: [0, 1], tr: [0, 2], ml: [1, 0], mr: [1, 2], bl: [2, 0], bc: [2, 1], br: [2, 2] };
+    const delta = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    let [r, c] = grid[settings.overlayPosition];
+    for (let i = 0; i < 3; i++) {
+      r = Math.min(2, Math.max(0, r + delta[0]));
+      c = Math.min(2, Math.max(0, c + delta[1]));
+      const next = order.find((p) => grid[p][0] === r && grid[p][1] === c);
+      if (next) {
+        settings.overlayPosition = next;
+        renderOverlay();
+        picker.querySelector(`[data-pos="${next}"]`).focus();
+        save(0);
+        return;
+      }
+    }
+  });
+
+  $('overlay').addEventListener('change', (e) => {
+    settings.overlay = e.target.checked;
+    renderOverlay();
+    save(0);
+  });
+
+  $('overlayOpacity').addEventListener('input', (e) => {
+    settings.overlayOpacity = Number(e.target.value);
+    renderOverlay();
+    save();
+  });
+  $('ytDock').addEventListener('change', (e) => {
+    settings.ytDock = e.target.checked;
+    save(0);
+  });
+
+  function renderOverlay() {
+    $('overlay').checked = settings.overlay;
+    $('overlayOpacity').value = String(settings.overlayOpacity);
+    $('opacity-out').textContent = `${settings.overlayOpacity}%`;
+    picker.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
+    $('ytDock').checked = settings.ytDock;
+    $('overlay-setup').classList.toggle('off', !settings.overlay);
+    for (const b of picker.querySelectorAll('.pos')) {
+      const on = b.dataset.pos === settings.overlayPosition;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    $('pos-label').textContent = POSITION_NAMES[settings.overlayPosition];
+  }
+
+  // ---------------------------------------------------------- site speeds
 
   function renderRules() {
     const tbody = $('rules').tBodies[0];
     tbody.replaceChildren();
-    const hosts = Object.keys(settings.siteRules).sort();
+    const hosts = Object.keys(settings.siteRules)
+      .filter((h) => settings.siteRules[h] !== S.OFF)
+      .sort();
     $('rules').hidden = hosts.length === 0;
     $('rules-empty').hidden = hosts.length > 0;
     for (const host of hosts) {
@@ -68,51 +164,42 @@
       site.textContent = host;
 
       const speed = document.createElement('td');
-      if (value === S.OFF) {
-        const tag = document.createElement('span');
-        tag.className = 'off-tag';
-        tag.textContent = 'left alone';
-        speed.appendChild(tag);
-      } else {
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.min = '0.1';
-        input.max = '16';
-        input.step = '0.05';
-        input.value = String(value);
-        input.setAttribute('aria-label', `Speed for ${host}`);
-        input.addEventListener('change', () => {
-          settings.siteRules = { ...settings.siteRules, [host]: S.clampSpeed(input.value, value) };
-          input.value = String(settings.siteRules[host]);
-          save(0);
-        });
-        speed.append(input, ' ×');
-      }
-
-      const actions = document.createElement('td');
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'remove';
-      remove.textContent = '×';
-      remove.title = `Remove ${host}`;
-      remove.setAttribute('aria-label', `Remove ${host}`);
-      remove.addEventListener('click', () => {
-        const rules = { ...settings.siteRules };
-        delete rules[host];
-        settings.siteRules = rules;
-        renderRules();
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0.1';
+      input.max = '16';
+      input.step = '0.05';
+      input.value = String(value);
+      input.setAttribute('aria-label', `Speed for ${host}`);
+      input.addEventListener('change', () => {
+        setRule(host, S.clampSpeed(input.value, value));
+        input.value = String(settings.siteRules[host]);
         save(0);
       });
-      actions.appendChild(remove);
+      speed.append(input, ' x');
+
+      const actions = document.createElement('td');
+      actions.appendChild(removeButton(host, renderRules));
 
       tr.append(site, speed, actions);
       tbody.appendChild(tr);
     }
   }
 
-  $('rule-mode').addEventListener('change', (e) => {
-    $('rule-speed').hidden = e.target.value === 'off';
-  });
+  function removeButton(host, rerender) {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove';
+    remove.textContent = '×';
+    remove.title = `Remove ${host}`;
+    remove.setAttribute('aria-label', `Remove ${host}`);
+    remove.addEventListener('click', () => {
+      removeRule(host);
+      rerender();
+      save(0);
+    });
+    return remove;
+  }
 
   $('add-rule').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -121,18 +208,51 @@
       $('rule-error').textContent = 'Enter a site like example.com.';
       return;
     }
-    const off = $('rule-mode').value === 'off';
-    const value = off ? S.OFF : S.clampSpeed($('rule-speed').value, settings.defaultSpeed);
-    settings.siteRules = { ...settings.siteRules, [host]: value };
+    setRule(host, S.clampSpeed($('rule-speed').value, settings.defaultSpeed));
     $('rule-error').textContent = '';
     $('rule-host').value = '';
+    renderRules();
+    renderExcluded();
+    save(0);
+  });
+
+  // ------------------------------------------------------- excluded sites
+
+  function renderExcluded() {
+    const list = $('excluded');
+    list.replaceChildren();
+    const hosts = Object.keys(settings.siteRules)
+      .filter((h) => settings.siteRules[h] === S.OFF)
+      .sort();
+    list.hidden = hosts.length === 0;
+    $('excluded-empty').hidden = hosts.length > 0;
+    for (const host of hosts) {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = host;
+      li.append(name, removeButton(host, renderExcluded));
+      list.appendChild(li);
+    }
+  }
+
+  $('add-excluded').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const host = S.normalizeHost($('excluded-host').value);
+    if (!host) {
+      $('excluded-error').textContent = 'Enter a site like example.com.';
+      return;
+    }
+    setRule(host, S.OFF);
+    $('excluded-error').textContent = '';
+    $('excluded-host').value = '';
+    renderExcluded();
     renderRules();
     save(0);
   });
 
   // ------------------------------------------------------------ behavior
 
-  for (const id of ['enabled', 'respectManual', 'includeAudio', 'showToast']) {
+  for (const id of ['enabled', 'respectManual', 'includeAudio']) {
     $(id).addEventListener('change', (e) => {
       settings[id] = e.target.checked;
       save(0);
@@ -147,7 +267,7 @@
   }
 
   function renderBehavior() {
-    for (const id of ['enabled', 'respectManual', 'includeAudio', 'showToast']) $(id).checked = settings[id];
+    for (const id of ['enabled', 'respectManual', 'includeAudio']) $(id).checked = settings[id];
     $('minDuration').value = String(settings.minDuration);
     $('step').value = String(settings.step);
   }
@@ -186,7 +306,7 @@
   // --------------------------------------------------------------- reset
 
   $('reset').addEventListener('click', async () => {
-    if (!confirm('Reset Quickstep to its default settings? Your site speeds will be removed.')) return;
+    if (!confirm('Reset Speedrunner to its default settings? Your site speeds and excluded sites will be removed.')) return;
     clearTimeout(saveTimer);
     saveTimer = 0;
     await chrome.storage.sync.clear();
@@ -194,7 +314,7 @@
     renderAll();
   });
 
-  // Keep in sync with edits made in the popup while this page is open.
+  // Keep in sync with the popup and the on-video overlay while this page is open.
   chrome.storage.onChanged.addListener(async (_c, area) => {
     if (area !== 'sync' || saveTimer) return;
     settings = S.normalizeSettings(await chrome.storage.sync.get(null));
@@ -205,7 +325,9 @@
 
   function renderAll() {
     renderDefault();
+    renderOverlay();
     renderRules();
+    renderExcluded();
     renderBehavior();
   }
 

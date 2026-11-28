@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Quickstep's PNG icons with no third-party libraries.
+"""Generate Speedrunner's PNG icons with no third-party libraries.
 
 Draws a rounded orange square holding two white "fast-forward" play
 triangles. Run from the repo root:

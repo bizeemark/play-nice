@@ -1,11 +1,11 @@
 {
-  "name": "quickstep",
-  "version": "0.1.0",
+  "name": "speedrunner-playback-control",
+  "version": "0.3.0",
   "private": true,
   "description": "Manifest V3 Chrome extension that sets a default playback speed for HTML5 video.",
   "scripts": {
     "test": "node --test test/unit/*.test.js",
     "icons": "python3 tools/make_icons.py",
-    "package": "cd extension && zip -r -X ../quickstep.zip . -x '.*'"
+    "package": "cd extension && zip -r -X ../speedrunner-playback-control.zip . -x '.*'"
   }
 }

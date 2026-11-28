@@ -1,4 +1,4 @@
-// Quickstep service worker: routes keyboard shortcuts to the active tab.
+// Speedrunner service worker: routes keyboard shortcuts to the active tab.
 'use strict';
 
 const ACTIONS = {
