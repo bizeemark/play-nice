@@ -36,7 +36,3 @@ Play Nice does not sell, share or transfer any data to anyone. There are no thir
 ## Changes
 
 If this policy changes, the new version will be published at the same address with a new "Last updated" date.
-
-## Contact
-
-Questions about this policy: [your contact email or support page]
