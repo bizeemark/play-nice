@@ -1678,12 +1678,17 @@
 
     /** Show the skip buttons only where skipping works and there's room for them. */
     let skipWhy = '';
-    function setSkipVisible(width, room = Infinity) {
-      const why = !settings.skipButtons ? 'turned off in settings'
+    const NO_ROOM = 'no room beside the player’s controls';
+    function skipHiddenWhy(width) {
+      return !settings.skipButtons ? 'turned off in settings'
         : width < MIN_SKIP_W ? `player is ${Math.round(width)}px wide (under ${MIN_SKIP_W}px)`
-        : room < 0 ? 'no room beside the player’s controls'
         : !canSkip(current) ? 'this video can’t be skipped (not loaded, an ad, Netflix, or not seekable)'
         : '';
+    }
+    function setSkipVisible(width) {
+      setSkipWhy(skipHiddenWhy(width));
+    }
+    function setSkipWhy(why) {
       pill.classList.toggle('noskip', !!why);
       if (why !== skipWhy) {
         skipWhy = why;
@@ -1986,8 +1991,10 @@
       host.style.setProperty('--qs-h', `${slot.h}px`);
       const gap = Math.round(slot.h * 0.3);
       const room = slot.right - slot.left - 2 * gap;
-      setSkipVisible(box.width);
-      if (!pill.classList.contains('noskip') && pill.offsetWidth > room) setSkipVisible(box.width, -1);
+      let why = skipHiddenWhy(box.width);
+      pill.classList.toggle('noskip', !!why);
+      if (!why && pill.offsetWidth > room) why = NO_ROOM;
+      setSkipWhy(why);
       const pw = pill.offsetWidth;
       const ph = pill.offsetHeight;
       if (pw > room) {
@@ -2091,15 +2098,20 @@
       // Fits in the row with its skip buttons, or without them; or else (a
       // narrow player) it sits just above the progress bar at the left, with
       // its skip buttons, rather than over the time or the buttons.
-      setSkipVisible(pr.width);
+      // Settle the answer before applying it, so the buttons (and the debug
+      // log) don't flip between shown and "no room" on every frame.
+      let why = skipHiddenWhy(pr.width);
+      pill.classList.toggle('noskip', !!why);
       let lift = false;
       if (pill.offsetWidth > space) {
-        const hadSkips = !pill.classList.contains('noskip');
-        pill.classList.add('noskip'); // measure without them
-        lift = pill.offsetWidth > space;
-        if (hadSkips) pill.classList.remove('noskip');
-        if (!lift) setSkipVisible(pr.width, -1);
+        if (why) lift = true;
+        else {
+          pill.classList.add('noskip'); // measure without them
+          lift = pill.offsetWidth > space;
+          if (!lift) why = NO_ROOM; // fits without them: drop them
+        }
       }
+      setSkipWhy(why);
       const pw = pill.offsetWidth;
       const ph = pill.offsetHeight;
       let x = right + gap - pr.left;
