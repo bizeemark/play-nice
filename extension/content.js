@@ -1328,7 +1328,7 @@
   let theaterHere = false;
   let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
-  const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0 };
+  const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0, chatPressedAt: 0, chatPresses: 0 };
   const VIEW_RETRY_MS = 1500; // after pressing a view button, check it took this long after
   const VIEW_MAX_PRESSES = 4;
 
@@ -1400,12 +1400,22 @@
     // YouTube: chat open while <ytd-watch-flexy live-chat-present-and-expanded>.
     const flexy = document.querySelector('ytd-watch-flexy');
     if (flexy) {
-      if (!flexy.hasAttribute('live-chat-present-and-expanded')) return false;
+      const open = flexy.hasAttribute('live-chat-present-and-expanded');
+      if (tweaks.chatPressedAt) {
+        // Pressed last time round: done once the chat has closed. A press
+        // made while the page is still starting up can go unheard; try again.
+        if (!open) return true;
+        if (performance.now() - tweaks.chatPressedAt < VIEW_RETRY_MS) return false;
+        if (tweaks.chatPresses >= VIEW_MAX_PRESSES) return true;
+      }
+      if (!open) return false;
       const btn = document.querySelector('ytd-live-chat-frame #show-hide-button button, ytd-live-chat-frame #show-hide-button [role="button"]');
       if (!btn) return false;
-      debug('chat: pressing YouTube’s Hide chat');
+      debug(`chat: pressing YouTube’s Hide chat${tweaks.chatPresses ? ' again (the last press didn’t take)' : ''}`);
       btn.click();
-      return true;
+      tweaks.chatPressedAt = performance.now();
+      tweaks.chatPresses++;
+      return false; // checked next time round
     }
     // Rumble: the ⇥ button beside "Live Chat"; collapsed chat gets class "collapsed".
     const aside = document.querySelector('.media-page-chat-aside-chat');
@@ -1436,6 +1446,8 @@
       tweaks.theater = tweaks.chat = false;
       tweaks.pressedAt = 0;
       tweaks.presses = 0;
+      tweaks.chatPressedAt = 0;
+      tweaks.chatPresses = 0;
     }
     if (performance.now() - tweaks.since > TWEAK_TRIES_MS) return;
     // Only on pages with a video, once the player is there.
