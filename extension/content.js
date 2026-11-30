@@ -161,8 +161,9 @@
     }
     // Players like Rumble's give a live stream an ordinary, growing length.
     // Signs of that, quickest first:
-    // a "LIVE" label on the player itself...
-    if (sample && hasLiveLabel(media, st)) return 'LIVE label on the player';
+    // a "LIVE" label on the player itself (not on YouTube, whose player
+    // answers for itself above, and whose overlays show other videos' badges)...
+    if (sample && !yt && hasLiveLabel(media, st)) return 'LIVE label on the player';
     // ...playback near the end of a window that has slid on from 0...
     const d = media.duration;
     const ranges = media.seekable;
@@ -195,6 +196,11 @@
     return !!el;
   }
 
+  // Captions and subtitles drawn over the video: what's said, not the player's
+  // labels (a caption line can be just "live" while the words appear).
+  const CAPTIONS = '.ytp-caption-window-container, .caption-window, .shaka-text-container, ' +
+    '[class*="caption" i], [class*="subtitle" i], [class*="text-track" i]';
+
   /** A visible element on or beside the video whose whole text matches `re` (the player's own labels), or null. */
   function labelOnPlayer(media, re) {
     const vr = overlay.boxOf(media);
@@ -212,6 +218,9 @@
     for (let node = walker.nextNode(), seen = 0; node && seen < 2000; node = walker.nextNode(), seen++) {
       if (!re.test(node.data)) continue;
       const el = node.parentElement;
+      // A player's own box can carry a "captions on" class too; only a caption layer beside the video counts.
+      const cap = el && el.closest(CAPTIONS);
+      if (cap && !cap.contains(media)) continue;
       if (el && onVideo(el.getBoundingClientRect(), vr, 48) && isShown(el)) return el;
     }
     return null;
