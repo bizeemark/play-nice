@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Generate Play Nice's PNG icons with no third-party libraries.
 
-Draws a round badge: an orange disc inside a white ring inside an orange
-rim (so it keeps its size on white backgrounds), holding a happy
-speedometer: a white arc (the gauge), a pointed needle leaning to "fast",
-a round hub for a nose, two eyes and a smile. Run from the repo root:
+Draws a round orange badge ringed with white gauge ticks (48 of them,
+every fourth one longer), holding a happy speedometer: a white arc (the
+gauge), a pointed needle leaning to "fast" that reaches past the arc
+toward the ticks, a round hub for a nose, two eyes and a smile. Run from the repo root:
 
     python3 tools/make_icons.py
 """
@@ -18,15 +18,21 @@ BG = (232, 89, 12)  # #e8590c
 FG = (255, 255, 255)
 SS = 4  # supersamples per axis
 
-# The badge, in a 128-unit design space: an orange rim, a white ring, an orange disc.
-BADGE_C, BADGE_R, RING_R, DISC_R = 64, 64, 59, 52.5
-# The face is drawn in its own 128-unit space, then shrunk into the disc.
-FACE_SCALE, FACE_OFF = 0.735, 17
+# The badge, in a 128-unit design space: an orange disc with white ticks round its edge.
+BADGE_C, BADGE_R = 64, 64
+TICKS = 48  # evenly spaced round the badge
+TICK_IN, TICK_OUT, TICK_HALF = 56.5, 61, 1.2  # radial extent and half width
+MAJOR_EVERY, MAJOR_IN = 4, 52.5  # every fourth tick is longer
+# The face is drawn in its own 128-unit space, then shrunk into the badge's centre.
+FACE_SCALE = 0.82
+FACE_OFF = BADGE_C * (1 - FACE_SCALE)
 
 # The face, in its own 128-unit design space.
 CX, CY = 64, 72  # the gauge's centre (also the hub, the "nose")
 ARC_R, ARC_HALF = 44, 6  # arc radius and half its stroke width
-NEEDLE = [(67.9, 75.2), (60.1, 68.8), (93.0, 34.0)]  # tapers to a point
+# The needle tapers from the hub to a point 72 units out, up and right, past the arc.
+_NX, _NY = 29 / math.hypot(29, 38), -38 / math.hypot(29, 38)
+NEEDLE = [(67.9, 75.2), (60.1, 68.8), (CX + 72 * _NX, CY + 72 * _NY)]
 HUB_R = 8
 EYES = [(42, 67), (86, 67)]
 EYE_R = 7
@@ -60,6 +66,17 @@ def in_rounded(px, py, size, r):
     cx = min(max(px, r), size - r)
     cy = min(max(py, r), size - r)
     return (px - cx) ** 2 + (py - cy) ** 2 <= r * r
+
+
+def in_tick(x, y):
+    """Whether badge-space point (x, y) is on a gauge tick."""
+    dx, dy = x - BADGE_C, y - BADGE_C
+    step = 2 * math.pi / TICKS
+    k = round(math.atan2(dy, dx) / step)
+    along = dx * math.cos(k * step) + dy * math.sin(k * step)
+    across = abs(dy * math.cos(k * step) - dx * math.sin(k * step))
+    inner = MAJOR_IN if k % MAJOR_EVERY == 0 else TICK_IN
+    return inner <= along <= TICK_OUT and across <= TICK_HALF
 
 
 def in_face(x, y):
@@ -100,10 +117,8 @@ def render(size, canvas=None):
                     if d2 > BADGE_R ** 2:
                         continue  # outside the badge: transparent
                     bg_hits += 1
-                    # White: the ring, or the face on the disc. (Orange: the rim and the disc.)
-                    if d2 > RING_R ** 2:
-                        continue
-                    if d2 > DISC_R ** 2 or in_face((x - FACE_OFF) / FACE_SCALE, (y - FACE_OFF) / FACE_SCALE):
+                    # White: the ticks and the face. (Orange: everything else.)
+                    if in_tick(x, y) or in_face((x - FACE_OFF) / FACE_SCALE, (y - FACE_OFF) / FACE_SCALE):
                         fg_hits += 1
             n = SS * SS
             alpha = bg_hits / n
