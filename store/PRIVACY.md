@@ -1,6 +1,6 @@
 # Play Nice privacy policy
 
-Last updated: November 28, 2026
+Last updated: November 29, 2026
 
 Play Nice is a browser extension that controls how HTML5 video plays on web pages: playback speed, skipping, autoplay, sound, looping, up-next videos, viewing mode and live chat.
 
@@ -17,7 +17,7 @@ Play Nice keeps only your own settings, using Chrome's extension storage:
 
 With "Sync with Chrome" turned on (the default), Chrome keeps these settings in your Chrome sync, so they follow you to other computers signed in to the same Chrome profile. That is handled by Google as part of Chrome sync; Play Nice itself never sees or receives it. With sync turned off, settings stay on this computer only.
 
-If you turn on the optional "Remember where you left off" feature, Play Nice also stores, on this computer only, the addresses of video pages you were partway through and the time you reached. Each entry is deleted after 24 hours, when the video is finished, or as soon as you turn the feature off. These are never synced.
+If you turn on the optional "Remember where you left off" feature, Play Nice also stores, on this computer only, a one-way fingerprint (hash) of the address of each video page you were partway through, and the time you reached. The addresses themselves are not stored. Each entry is deleted after 24 hours, when the video is finished, or as soon as you turn the feature off. These are never synced.
 
 ## What Play Nice reads on web pages
 

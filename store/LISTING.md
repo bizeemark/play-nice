@@ -68,7 +68,7 @@ YOURS TO CONTROL
 PRIVATE BY DESIGN
 Play Nice works entirely in your browser. It collects nothing, sends nothing anywhere, has no accounts, ads or tracking, and loads no code from the internet. Your settings are stored by Chrome, on your computer and, if you choose, in your Chrome sync.
 
-Works with any site that uses standard HTML5 video, including YouTube, X, Facebook, Instagram, Reddit, TikTok, Rumble, BitChute, Odysee, news sites and more.
+Works on any site that plays standard HTML5 video: video sites, social feeds, news sites, course platforms and blogs.
 ```
 
 ### Category

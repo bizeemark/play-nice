@@ -405,7 +405,7 @@
   // ------------------------------------------------ remembered positions
 
   // "Remember where you left off": per video, kept in storage.local (this
-  // computer only) under "pos:<page>|<length in seconds>".
+  // computer only) under "pos:<fingerprint of the page>|<length in seconds>".
   const POSITION_PREFIX = 'pos:';
   const POSITION_TTL_MS = 24 * 60 * 60 * 1000;
   const MAX_POSITIONS = 300;
@@ -434,8 +434,31 @@
       const q = new URLSearchParams(params).toString();
       page = host + u.pathname.replace(/\/+$/, '') + (q ? `?${q}` : '');
     }
-    return `${POSITION_PREFIX}${page}|${Math.round(duration)}`;
+    return `${POSITION_PREFIX}${pageHash(page)}|${Math.round(duration)}`;
   }
+
+  /**
+   * A 64-bit fingerprint of `page` (16 hex digits), so storage holds no
+   * readable addresses: two 32-bit FNV-1a-style lanes with different seeds,
+   * then mixed. Synchronous (crypto.subtle is async and missing on http pages);
+   * at 300 entries a collision is vanishingly unlikely.
+   */
+  function pageHash(page) {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    for (let i = 0; i < page.length; i++) {
+      const c = page.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193);
+      h2 = Math.imul(h2 ^ c, 0x5bd1e995);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 0x85ebca6b) ^ Math.imul(h2 ^ (h2 >>> 13), 0xc2b2ae35);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 0x85ebca6b) ^ Math.imul(h1 ^ (h1 >>> 13), 0xc2b2ae35);
+    const hex = (n) => (n >>> 0).toString(16).padStart(8, '0');
+    return hex(h1) + hex(h2);
+  }
+
+  // A key in the current (hashed) form; older versions stored the readable address.
+  const POSITION_KEY_FORM = /^pos:[0-9a-f]{16}\|\d+$/;
 
   /** Whether position `t` is at the end of a video `duration` long (95% in, or the last 30 s). */
   function nearEnd(t, duration) {
@@ -475,7 +498,7 @@
     const drop = [];
     for (const [key, entry] of Object.entries(all || {})) {
       if (!key.startsWith(POSITION_PREFIX)) continue;
-      if (!entry || typeof entry.at !== 'number' || now - entry.at > POSITION_TTL_MS) drop.push(key);
+      if (!POSITION_KEY_FORM.test(key) || !entry || typeof entry.at !== 'number' || now - entry.at > POSITION_TTL_MS) drop.push(key);
       else kept.push([key, entry.at]);
     }
     kept.sort((a, b) => b[1] - a[1]);

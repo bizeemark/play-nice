@@ -254,9 +254,15 @@ test('block-autoplay site list', () => {
 });
 
 test('position keys', () => {
-  assert.equal(S.positionKey('https://www.youtube.com/watch?v=abc123&t=90s&list=PL1', 754.2), 'pos:youtube/abc123|754');
-  assert.equal(S.positionKey('https://youtu.be/abc123?si=x', 754), 'pos:youtube/abc123|754');
-  assert.equal(S.positionKey('https://www.news.example/video/42/?utm_source=x&id=7&fbclid=1', 300), 'pos:news.example/video/42?id=7|300');
+  const yt = S.positionKey('https://www.youtube.com/watch?v=abc123&t=90s&list=PL1', 754.2);
+  assert.match(yt, /^pos:[0-9a-f]{16}\|754$/); // hashed: no readable address
+  assert.ok(!yt.includes('abc123') && !yt.includes('youtube'));
+  assert.equal(S.positionKey('https://youtu.be/abc123?si=x', 754), yt);
+  assert.notEqual(S.positionKey('https://youtu.be/abc124', 754), yt);
+  const news = S.positionKey('https://www.news.example/video/42/?utm_source=x&id=7&fbclid=1', 300);
+  assert.equal(S.positionKey('https://news.example/video/42?id=7', 300), news);
+  assert.notEqual(S.positionKey('https://news.example/video/42?id=8', 300), news);
+  assert.ok(!news.includes('news'));
   assert.equal(S.positionKey('https://news.example/a?b=2&a=1', 300), S.positionKey('https://news.example/a?a=1&b=2', 300));
   assert.equal(S.positionKey('https://news.example/a', 90), null); // short clip
   assert.equal(S.positionKey('https://news.example/a', Infinity), null); // live
@@ -287,11 +293,18 @@ test('link start times and time formatting', () => {
 
 test('stale positions', () => {
   const now = Date.now();
-  const all = { 'pos:a|300': { t: 50, at: now - S.POSITION_TTL_MS - 5 }, 'pos:b|300': { t: 50, at: now }, defaultSpeed: 1.5, 'pos:c|300': null };
-  assert.deepEqual(S.stalePositions(all, now).sort(), ['pos:a|300', 'pos:c|300']);
+  const k = (i) => `pos:${String(i).padStart(16, '0')}|300`;
+  const all = {
+    [k(1)]: { t: 50, at: now - S.POSITION_TTL_MS - 5 },
+    [k(2)]: { t: 50, at: now },
+    defaultSpeed: 1.5,
+    [k(3)]: null,
+    'pos:youtube/abc123|754': { t: 50, at: now }, // readable key from an older version
+  };
+  assert.deepEqual(S.stalePositions(all, now).sort(), [k(1), k(3), 'pos:youtube/abc123|754'].sort());
   const many = {};
-  for (let i = 0; i < S.MAX_POSITIONS + 3; i++) many[`pos:v${i}|300`] = { t: 50, at: now - i };
-  assert.deepEqual(S.stalePositions(many, now).sort(), [`pos:v${S.MAX_POSITIONS}|300`, `pos:v${S.MAX_POSITIONS + 1}|300`, `pos:v${S.MAX_POSITIONS + 2}|300`].sort());
+  for (let i = 0; i < S.MAX_POSITIONS + 3; i++) many[k(i)] = { t: 50, at: now - i };
+  assert.deepEqual(S.stalePositions(many, now).sort(), [k(S.MAX_POSITIONS), k(S.MAX_POSITIONS + 1), k(S.MAX_POSITIONS + 2)].sort());
   assert.equal(S.normalizeSettings({}).rememberPosition, false);
 });
 
