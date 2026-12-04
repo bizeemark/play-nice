@@ -764,6 +764,11 @@
   const UNMUTE_WINDOW_MS = 10000;
   const USER_MUTE_MS = 1000;
   let soundBlocked = false;
+  // Chrome also allows sound before any click on sites the viewer often
+  // watches with sound (its "media engagement" score), but says so nowhere a
+  // page can ask. So try once per page; if Chrome pauses the video instead,
+  // it's put back to muted-and-playing and waits for the first click.
+  let soundTried = false;
   let lastInputAt = -Infinity;
   let lastInput = null; // { key } or { x, y } of the viewer's latest click or key press
 
@@ -788,7 +793,9 @@
     const activated = !navigator.userActivation || navigator.userActivation.hasBeenActive;
     if (!activated) {
       soundBlocked = true; // the first click or key press tries again
-      return debug('unmute: waiting for a click (Chrome autoplay rules)');
+      if (soundTried) return debug('unmute: waiting for a click (Chrome autoplay rules)');
+      soundTried = true;
+      return trySoundEarly(media, st);
     }
     st.unmuteTimes.push(now);
 
@@ -815,6 +822,39 @@
     };
     check();
     setTimeout(check, 60);
+  }
+
+  /**
+   * Before any click: sound on, straight on the video (not with the site's
+   * button, whose own handler shadow-hook.js would hold back). If Chrome
+   * allows it, the video keeps playing, and the site's button is pressed
+   * after all so its icon says the sound is on; if not, Chrome pauses it:
+   * back to muted and playing, and the first click tries again.
+   */
+  function trySoundEarly(media, st) {
+    debug('unmute: no click yet; trying sound in case Chrome allows it here', media);
+    try {
+      media.muted = false;
+    } catch (_) {
+      return;
+    }
+    setTimeout(() => {
+      if (media.paused && !media.muted) {
+        debug('unmute: Chrome wants a click first; muted again until then');
+        media.muted = true;
+        media.play().catch(() => {});
+        return;
+      }
+      if (media.muted) return; // the site muted it again (and shadow-hook.js let it, or wasn't there)
+      soundBlocked = false;
+      const button = playerUnmuteButton(media);
+      if (!button) return;
+      st.buttonAt = performance.now();
+      debug(`unmute: Chrome allowed sound; pressing the player’s own control so its icon agrees (${describe(button)})`, media);
+      try {
+        button.click();
+      } catch (_) { /* leave it */ }
+    }, 120);
   }
 
   // "Force mute": every video on the site starts muted, and stays muted
@@ -902,17 +942,81 @@
     for (const m of liveMedia()) tryUnmute(m);
   }
 
+  // shadow-hook.js kept the sound on when the site tried to mute this video
+  // again; the site's own icon still says "muted". Press its unmute button
+  // (when it says so), so the site's player knows it has sound too.
+  document.addEventListener(
+    'playnice:remute',
+    (e) => {
+      const media = e.composedPath()[0];
+      if (!ready || !active || !unmuteHere || !(media instanceof HTMLVideoElement) || media.muted) return;
+      const st = stateOf(media);
+      const now = performance.now();
+      if (now - (st.buttonAt || -Infinity) <= BUTTON_CLICK_GAP_MS) return;
+      st.unmuteTimes = (st.unmuteTimes || []).filter((t) => now - t < UNMUTE_WINDOW_MS);
+      if (st.unmuteTimes.length >= MAX_UNMUTES) return; // a site that keeps at it: leave its icon be
+      const button = playerUnmuteButton(media);
+      if (!button) return;
+      st.buttonAt = now;
+      st.unmuteTimes.push(now);
+      debug(`unmute: the site muted this video again; pressing its own control so its icon agrees (${describe(button)})`, media);
+      try {
+        button.click();
+      } catch (_) { /* leave it */ }
+    },
+    true
+  );
+
+  // Clicks on the pill belong to the pill alone. Its element sits in the
+  // site's player, and some sites act on clicks on the way down, before the
+  // pill can stop them (Instagram opens the video full screen). So catch
+  // them first, at the window, before any of the page's own listeners (this
+  // runs at document start), and hand the pill its own copy, dispatched
+  // inside its closed shadow root where the page never sees it.
+  const PILL_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick', 'contextmenu', 'touchstart', 'touchend'];
+  for (const type of PILL_EVENTS) {
+    window.addEventListener(
+      type,
+      (e) => {
+        if (!e.isTrusted) return;
+        const el = overlay.targetOf(e);
+        if (!el) return;
+        e.stopImmediatePropagation();
+        if (type === 'pointerdown') noteInput(e); // still counts as the viewer clicking (for sound)
+        if (type === 'mousedown') e.preventDefault(); // don't take focus from the player
+        // Nor follow a link the player sits in (Instagram's feed: each video
+        // is inside a link to its reel), in this tab or, middle-clicked, a new one.
+        if (type === 'click' || type === 'auxclick') e.preventDefault();
+        if (type.startsWith('touch')) return; // the pointer and mouse events that follow do the work
+        const init = {
+          bubbles: true, cancelable: true, composed: false, view: window, detail: e.detail,
+          screenX: e.screenX, screenY: e.screenY, clientX: e.clientX, clientY: e.clientY,
+          ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey, button: e.button, buttons: e.buttons,
+        };
+        const copy = e instanceof PointerEvent
+          ? new PointerEvent(type, { ...init, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, width: e.width, height: e.height, pressure: e.pressure })
+          : new MouseEvent(type, init);
+        el.dispatchEvent(copy);
+        if (copy.defaultPrevented) e.preventDefault(); // e.g. no browser menu on right-click
+      },
+      true
+    );
+  }
+
+  /** A click or key press by the viewer (for Force unmute's first-click rule). */
+  function noteInput(e) {
+    lastInputAt = performance.now();
+    lastInput = e.type === 'keydown' ? { key: e.key } : { x: e.clientX, y: e.clientY };
+    if (!soundBlocked) return;
+    soundBlocked = false;
+    setTimeout(unmutePlaying, 0); // after the page has handled the click
+  }
+
   // The first click or key press lets the page play sound.
   for (const type of ['pointerdown', 'keydown']) {
     window.addEventListener(
       type,
-      (e) => {
-        lastInputAt = performance.now();
-        lastInput = e.type === 'keydown' ? { key: e.key } : { x: e.clientX, y: e.clientY };
-        if (!soundBlocked) return;
-        soundBlocked = false;
-        setTimeout(unmutePlaying, 0); // after the page has handled the click
-      },
+      noteInput,
       true
     );
   }
@@ -1598,6 +1702,7 @@
     const NOTCH_PX = 100; // scroll distance of one wheel notch (touchpads send it in small pieces)
     let host = null;
     let pill = null;
+    let pillRoot = null; // the pill's closed shadow root
     let label = null;
     let backBtn = null;
     let aheadBtn = null;
@@ -1623,10 +1728,15 @@
 
     function build() {
       host = document.createElement('playnice-overlay');
+      // As wide as the pill with − and + out (see fullWidth), with the pill
+      // centred in it: they open out evenly, laid out by the browser rather
+      // than by moving the pill a rounded pixel at a time as it grows.
       host.style.cssText =
         'all:initial!important;position:fixed!important;top:0!important;left:0!important;' +
-        'z-index:2147483647!important;display:block!important;pointer-events:none!important;';
+        'z-index:2147483647!important;display:block!important;pointer-events:none!important;' +
+        'text-align:center!important;white-space:nowrap!important;';
       const root = host.attachShadow({ mode: 'closed' });
+      pillRoot = root;
       // Sized from --qs-h so the same pill can match YouTube's control height.
       root.innerHTML = `
         <style>
@@ -1655,6 +1765,11 @@
           /* Skip buttons light up which way they go: back red, ahead green. */
           .skip.back:hover { color: #ff6b6b; }
           .skip.ahead:hover { color: #51cf66; }
+          /* − and + light up the same way: slower red, faster green. */
+          .minus:hover { color: #ff6b6b; }
+          .plus:hover { color: #51cf66; }
+          /* Yellow while a double-click holds the video at 1x (double-click again to go back). */
+          .speed.held { color: #ffd43b; }
           button:active { background: rgba(255, 255, 255, .3); }
           button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
           .speed {
@@ -1876,6 +1991,7 @@
       label.classList.toggle('live', live);
       const hint = 'Double-click to switch between 1x and your speed\nRight-click to hide on this video';
       const st = tracked.get(media);
+      label.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(media.playbackRate - 1) < EPS);
       const gif = !live && !!st && st.gif && settings.gifNormal && target != null;
       label.title = live ? `Live stream detected: playing at 1x speed to prevent buffering\n${hint}`
         : gif ? `GIF: playing at normal speed (1x)\n${hint}` : hint;
@@ -1945,6 +2061,7 @@
       return out;
     }
 
+    const BAR_TAG = /-(progress|slider|seek|scrub|timeline)/;
     const PROGRESS_SELECTOR = [
       '[role="slider"]', 'input[type="range"]', 'progress',
       '[class*="progress" i]', '[class*="scrubber" i]', '[class*="seek" i]', '[class*="timeline" i]',
@@ -1977,6 +2094,23 @@
       if (wrapper) {
         const sr = shadowOf(wrapper);
         if (sr) scopes.push(sr);
+      }
+      // Players built from nested components keep their controls in shadow
+      // roots further in (Reddit's: a <shreddit-media-ui> inside the player's
+      // own shadow root): search those too, a few levels deep.
+      for (let i = 0; i < scopes.length && scopes.length < 24; i++) {
+        let els;
+        try {
+          els = scopes[i].querySelectorAll('*');
+        } catch (_) {
+          continue;
+        }
+        for (const el of els) {
+          // Only custom elements have their own shadow roots here; not the pill's own.
+          if (!el.localName.includes('-') || el.localName.startsWith('playnice-')) continue;
+          const sr = shadowOf(el);
+          if (sr && !scopes.includes(sr) && !contains(sr.host, video)) scopes.push(sr);
+        }
       }
       let bar = null;
       let barTop = Infinity;
@@ -2042,6 +2176,7 @@
       const parts = barCache.get(video) || { ...findPlayerParts(video) };
       const controls = [];
       const times = [];
+      const bars = []; // progress bars and sliders: taken space in the row, though not controls by their markup
       for (const scope of parts.scopes || []) {
         let found;
         try {
@@ -2050,19 +2185,32 @@
           continue;
         }
         for (const el of found) if (el !== video && !contains(el, video) && el !== host) controls.push(el);
+        for (const el of scope.querySelectorAll('*')) {
+          // By their markup (role, class) or their component's name (Reddit's <shreddit-progress-bar>).
+          if (el !== host && !contains(el, video) && (BAR_TAG.test(el.localName) || el.matches(PROGRESS_SELECTOR))) bars.push(el);
+        }
         // Time displays are plain text ("0:57", "/", "2:32"): find them by what they say.
         const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
         for (let tn = walker.nextNode(), i = 0; tn && i < 400; tn = walker.nextNode(), i++) {
           if (TIME_TEXT.test(tn.data) && tn.parentElement) times.push(tn.parentElement);
         }
       }
-      c = { t: now, controls, times, bar: parts.bar, scopes: parts.scopes };
+      c = { t: now, controls, times, bars, bar: parts.bar, scopes: parts.scopes };
       dockCache.set(video, c);
       return c;
     }
 
     /** Where to dock in `video`'s control row: { left, right, cy, h, hidden } in viewport px, or null. */
-    function controlSlot(video, box) {
+    /**
+     * The player's control row along the bottom: where the pill can dock
+     * ({ left, right, side, cy, h, hidden, anchor, top }), or null. With
+     * `rowOnly`, just where the row starts ({ top, hidden }), whether or not
+     * there's a place to dock in it (for the bottom positions to stay above it).
+     * With `align` ('l', 'c' or 'r', from a bottom pill position), every free
+     * gap along the row instead ({ gaps, align, cy, h, hidden, anchor }), for
+     * the pill to take the leftmost, middle or rightmost one it fits in.
+     */
+    function controlSlot(video, box, rowOnly = false, align = null) {
       const parts = controlParts(video);
       let top = box.bottom - Math.min(90, box.height * 0.25);
       if (parts.bar && parts.bar.isConnected) {
@@ -2091,6 +2239,7 @@
         if (inRow(r)) timeRects.push({ el: bubble, r });
       }
       if (row.length + timeRects.length < 2) {
+        if (rowOnly) return null;
         dockWhy(`no control row: ${row.length} controls and ${timeRects.length} time displays near the bottom (of ${parts.controls.length} and ${parts.times.length} in the player; searched ${(parts.scopes || []).map((sc) => sc.nodeName + (sc.className && typeof sc.className === 'string' ? '.' + sc.className.split(' ')[0] : '')).join(', ') || 'nothing'})`);
         return null;
       }
@@ -2104,7 +2253,28 @@
       const shown = all.find((o) => isShown(o.el));
       const sample = (shown || timeRects[0] || row[0]).el;
       const hidden = !shown;
+      if (rowOnly) return { top: Math.min(...near.map((o) => o.r.top)), hidden };
       const centerX = box.left + box.width / 2;
+      // Everything taking up room in the row: its controls, time displays,
+      // and progress bars and sliders (not controls by their markup).
+      const taken = [...near];
+      const bars = [];
+      for (const el of parts.bars) {
+        const r = el.isConnected && el.getBoundingClientRect();
+        if (r && r.width > 0 && r.height > 0 && Math.abs(r.top + r.height / 2 - cy) < h) bars.push({ el, r });
+      }
+      taken.push(...bars);
+      if (align) {
+        const spans = taken.map((o) => [o.r.left, o.r.right]).sort((a, b) => a[0] - b[0]);
+        const gaps = [];
+        let x = box.left + 8;
+        for (const [l, r] of spans) {
+          if (l > x) gaps.push({ left: x, right: Math.min(l, box.right - 8) });
+          x = Math.max(x, r);
+        }
+        if (box.right - 8 > x) gaps.push({ left: x, right: box.right - 8 });
+        return { gaps: gaps.filter((g) => g.right > g.left), align, cy, h, hidden, anchor: sample };
+      }
       const times = timeRects.filter((o) => Math.abs(o.r.top + o.r.height / 2 - cy) < h);
       let side;
       let edge;
@@ -2131,15 +2301,18 @@
         }
         side = 'after';
       }
-      // The free space on that side, up to the next control (or the frame's edge).
+      // The free space on that side, up to the next control or bar (or the frame's edge).
+      const across = bars.some((o) => o.r.left < edge - 1 && o.r.right > edge + 1); // a bar running across the spot
       let limit;
       if (side === 'after') {
         limit = box.right - 8;
-        for (const o of near) if (o.r.left >= edge - 1 && o.r.left < limit) limit = o.r.left;
+        for (const o of taken) if (o.r.left >= edge - 1 && o.r.left < limit) limit = o.r.left;
+        if (across) limit = edge;
         return { left: edge, right: limit, side, cy, h, hidden, anchor: sample };
       }
       limit = box.left + 8;
-      for (const o of near) if (o.r.right <= edge + 1 && o.r.right > limit) limit = o.r.right;
+      for (const o of taken) if (o.r.right <= edge + 1 && o.r.right > limit) limit = o.r.right;
+      if (across) limit = edge;
       return { left: limit, right: edge, side, cy, h, hidden, anchor: sample };
     }
 
@@ -2150,19 +2323,35 @@
      * rather than only to the right, over the next control.
      */
     function fullWidth(h) {
-      let now = 0; // what − and + (with their margins) take up at this moment
-      for (const b of [minusBtn, plusBtn]) {
-        const cs = getComputedStyle(b);
-        now += b.offsetWidth + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight);
+      // Added up from the parts that don't move, with − and + at their full
+      // .78 × --qs-h, so it holds still while they open or fold (the pill's
+      // own width, mid-animation, would drift a pixel either way frame to frame).
+      const cs = getComputedStyle(pill);
+      let w = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      let shown = 0;
+      for (const c of pill.children) {
+        const ccs = getComputedStyle(c);
+        if (ccs.display === 'none') continue;
+        shown++;
+        if (c === minusBtn || c === plusBtn) w += h * 0.78;
+        else w += c.getBoundingClientRect().width + parseFloat(ccs.marginLeft) + parseFloat(ccs.marginRight);
       }
-      return pill.offsetWidth - now + 2 * Math.round(h * 0.78); // each one out: .78 × --qs-h wide, no margin
+      w += (parseFloat(cs.columnGap) || 0) * Math.max(0, shown - 1);
+      return Math.ceil(w);
+    }
+
+    /** Give the pill's element `full` px of room (the pill sits in its middle). */
+    function setRoom(full) {
+      host.style.setProperty('width', `${full}px`, 'important');
     }
 
     /** Sit in the player's control row; false when there isn't one (or no room), to float instead. */
     function placeInControls(fallbackParent) {
       const { box } = frameOf(current);
       if (box.width < MIN_OVERLAY_W || box.height < MIN_OVERLAY_H) return false;
-      let slot = controlSlot(current, box);
+      // A bottom pill position picks where along the row: left, middle or right.
+      const align = pillPos !== 'dock' && pillPos[0] === 'b' ? pillPos[1] : null;
+      let slot = controlSlot(current, box, false, align);
       if (slot && !slot.hidden) {
         // Where the controls sit when they're up. Players that slide their
         // controls away (down, out of the video) are hiding them: fade out
@@ -2177,29 +2366,64 @@
         // The controls are gone (hidden with display: none, or slid away): keep the spot, faded out.
         slot = { ...lastSlot.slot, hidden: true };
       } else return false;
-      host.style.setProperty('--qs-h', `${slot.h}px`);
       const gap = Math.round(slot.h * 0.3);
-      const room = slot.right - slot.left - 2 * gap;
+      // Where it can go: every free gap along the row (with a bottom position),
+      // or the one beside the time display.
+      const gaps = slot.gaps || [{ left: slot.left, right: slot.right }];
+      const side = slot.align || (slot.side === 'after' ? 'l' : 'r');
+      const cx = box.left + box.width / 2;
+      // The gap for a pill `w` wide, and where in it: the leftmost or rightmost
+      // one it fits in, or (middle) the one that gets it nearest the middle.
+      const choose = (w) => {
+        let best = null;
+        for (const g of gaps) {
+          const lo = g.left + gap;
+          const hi = g.right - gap - w;
+          if (hi < lo) continue;
+          const x = side === 'l' ? lo : side === 'r' ? hi : Math.min(Math.max(cx - w / 2, lo), hi);
+          const score = side === 'l' ? x : side === 'r' ? -x : Math.abs(x + w / 2 - cx);
+          if (!best || score < best.score) best = { g, score };
+        }
+        return best && best.g;
+      };
+      // Will it fit? Worked out from the pill as it is now, scaled to the
+      // row's size, without resizing it or showing or hiding its skip buttons
+      // to measure: when it doesn't fit, it floats instead, and trying it
+      // here every frame would restart − and + opening, so they shake.
+      const curH = parseFloat(host.style.getPropertyValue('--qs-h')) || FLOAT_H;
+      const scale = slot.h / curH;
+      const now = fullWidth(curH);
+      const skipPair = 2 * (curH * 0.78 + (parseFloat(getComputedStyle(pill).columnGap) || 0)); // both skip buttons and their gaps
+      const skipsShown = !pill.classList.contains('noskip');
+      const withSkips = (skipsShown ? now : now + skipPair) * scale;
+      const withoutSkips = (skipsShown ? now - skipPair : now) * scale;
       let why = skipHiddenWhy(box.width);
-      pill.classList.toggle('noskip', !!why);
-      if (!why && fullWidth(slot.h) > room) why = NO_ROOM;
-      setSkipWhy(why);
-      const pw = pill.offsetWidth;
-      const full = fullWidth(slot.h);
-      const ph = pill.offsetHeight;
-      if (full > room) {
-        dockWhy(`no room in the control row (${Math.round(room)}px free, pill is ${Math.round(full)}px with − and + out)`);
+      let spot = !why && choose(withSkips);
+      if (!spot) {
+        if (!why) why = NO_ROOM;
+        spot = choose(withoutSkips);
+      }
+      if (!spot) {
+        const widest = Math.max(0, ...gaps.map((g) => g.right - g.left - 2 * gap));
+        dockWhy(`no room in the control row (${Math.round(widest)}px free at most, pill is ${Math.round(withoutSkips)}px with − and + out)`);
         return false;
       }
-      dockWhy(`docked ${slot.side} ${slot.side === 'after' ? 'the time/buttons' : 'the time'}${slot.hidden ? ' (controls hidden)' : ''}`);
+      host.style.setProperty('--qs-h', `${slot.h}px`);
+      setSkipWhy(why);
+      const full = fullWidth(slot.h);
+      const ph = pill.offsetHeight;
+      dockWhy(`docked ${slot.align ? `at the ${{ l: 'left', c: 'middle', r: 'right' }[slot.align]} of the row` : `${slot.side} ${slot.side === 'after' ? 'the time/buttons' : 'the time'}`}${slot.hidden ? ' (controls hidden)' : ''}`);
       // Inside the player itself (the part holding the video and its
       // controls), so pointing at the pill still counts as being over the
       // player: otherwise the player hides its controls as the pointer
       // reaches the pill, the pill goes with them, and the two bounce.
       const container = slot.anchor && slot.anchor.isConnected ? commonAncestor(current, slot.anchor) : null;
       moveHost(container && container !== document.documentElement ? container : host.parentNode || fallbackParent);
-      // In the middle of the room it takes with − and + out.
-      const x = (slot.side === 'after' ? slot.left + gap : slot.right - gap - full) + (full - pw) / 2;
+      // The room it takes with − and + out; the pill sits in the middle of it.
+      const lo = spot.left + gap;
+      const hi = Math.max(lo, spot.right - gap - full);
+      const x = side === 'l' ? lo : side === 'r' ? hi : Math.min(Math.max(cx - full / 2, lo), hi);
+      setRoom(full);
       setBox(x, slot.cy - ph / 2, false);
       // Come and go with the player's controls, unless the pointer is on the pill.
       pill.classList.toggle('dim', slot.hidden && overlayMode !== 'always' && !overPill && performance.now() > flashUntil);
@@ -2249,12 +2473,17 @@
       fixOff = { x: 0, y: 0 };
     }
 
-    /** The nearest element holding both `a` and `b` (across shadow roots), or null. */
+    /**
+     * The nearest element or shadow root holding both `a` and `b` (across
+     * shadow roots), or null. A shadow root, not its host, when they meet
+     * inside one: the host's own children don't show unless it slots them
+     * (Reddit's player), so the pill goes in beside them.
+     */
     function commonAncestor(a, b) {
       const up = (n) => n.parentNode || n.host || null;
       const seen = new Set();
       for (let n = a; n; n = up(n)) seen.add(n);
-      for (let n = b; n; n = up(n)) if (seen.has(n) && n.nodeType === 1) return n;
+      for (let n = b; n; n = up(n)) if (seen.has(n) && (n.nodeType === 1 || n.nodeType === 11)) return n;
       return null;
     }
 
@@ -2303,11 +2532,16 @@
         }
       }
       setSkipWhy(why);
-      const pw = pill.offsetWidth;
       const full = fullWidth(h);
       const ph = pill.offsetHeight;
-      // In the middle of the room it takes with − and + out, so they open out evenly.
-      let x = right + gap - pr.left;
+      // The room it takes with − and + out; the pill sits in the middle of it, so they open out evenly.
+      // Just after the time display, or with a bottom pill position, at the
+      // left, middle or right of the free space between the two button groups.
+      const lo = right + gap;
+      const hi = Math.max(lo, rightEdge - gap - full);
+      const align = pillPos !== 'dock' && pillPos[0] === 'b' ? pillPos[1] : 'l';
+      const mid = pr.left + pr.width / 2 - full / 2;
+      let x = (align === 'r' ? hi : align === 'c' ? Math.min(Math.max(mid, lo), hi) : lo) - pr.left;
       let y = btn.top + (btn.height - ph) / 2 - pr.top;
       if (lift) {
         const bar = visibleRect(player.querySelector('.ytp-progress-bar-container'));
@@ -2315,7 +2549,7 @@
         x = Math.max(0, Math.min(btn.left - pr.left, pr.width - full));
         y = barTop - gap - ph - pr.top;
       }
-      x += (full - pw) / 2;
+      setRoom(full);
       setBox(x, y, true);
       // Hide with the controls, unless the pointer is on the pill itself.
       const controlsHidden = player.classList.contains('ytp-autohide') && overlayMode !== 'always' && !overPill && performance.now() > flashUntil;
@@ -2329,7 +2563,6 @@
       host.style.setProperty('--qs-h', `${FLOAT_H}px`);
       pill.classList.remove('dim');
       setSkipVisible(box.width);
-      const pw = pill.offsetWidth;
       const full = fullWidth(FLOAT_H);
       const ph = pill.offsetHeight;
       const m = 12;
@@ -2344,13 +2577,18 @@
       if (v === 't') y = box.top + m;
       else if (v === 'm') y = box.top + (box.height - ph) / 2;
       else {
-        // Bottom: sit just above the progress bar when the player has one.
-        const floor = barTop != null && barTop > box.top + box.height * 0.4 ? Math.min(barTop, box.bottom) - 8 : box.bottom - m;
+        // Bottom: sit just above the progress bar when the player has one,
+        // and above its row of controls while they show (Reddit's progress
+        // bar is in that row, between the play button and the time).
+        let floor = barTop != null && barTop > box.top + box.height * 0.4 ? Math.min(barTop, box.bottom) - 8 : box.bottom - m;
+        const row = controlSlot(current, box, true);
+        if (row && !row.hidden && row.top > box.top + box.height * 0.4) floor = Math.min(floor, row.top - 8);
         y = floor - ph;
       }
       // Keep it on screen when the video is partly scrolled out of view.
-      x = Math.min(Math.max(x, 4), window.innerWidth - full - 4) + (full - pw) / 2;
+      x = Math.min(Math.max(x, 4), window.innerWidth - full - 4);
       y = Math.min(Math.max(y, 4), window.innerHeight - ph - 4);
+      setRoom(full);
       setBox(x, y, false);
       if (DEBUG) {
         if (lastPlaced.video === current && Math.abs(lastPlaced.y - y) > 20) {
@@ -2361,7 +2599,7 @@
       }
       // "Near the pill": stay invisible until the pointer comes close to it.
       const near = !!pointer &&
-        pointer.x >= x - NEAR_PX && pointer.x <= x + pw + NEAR_PX &&
+        pointer.x >= x - NEAR_PX && pointer.x <= x + full + NEAR_PX &&
         pointer.y >= y - NEAR_PX && pointer.y <= y + ph + NEAR_PX;
       const now = performance.now();
       if (!near) nearSince = 0;
@@ -2633,6 +2871,13 @@
           lingerUntil = 0;
           hide(true);
         }
+      },
+      /** The element of the pill an event from the page landed on, or null when it isn't on the pill. */
+      targetOf(e) {
+        if (!host || !pillRoot || !e.composedPath().includes(host)) return null;
+        const p = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
+        const el = pillRoot.elementFromPoint(p.clientX, p.clientY);
+        return el && pillRoot.contains(el) ? el : pill;
       },
       refresh(media) {
         if (media === current && label) setLabel(media);

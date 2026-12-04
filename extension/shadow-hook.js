@@ -70,8 +70,16 @@
     try {
       if (this instanceof HTMLVideoElement && !this.paused) {
         const muted = desc.get.call(this);
-        // The site re-muting a video the viewer wants to hear.
-        if (value && !muted && !viewerActed(this)) return;
+        // The site re-muting a video the viewer wants to hear. Its own sound
+        // icon still thinks the video is muted (Instagram's Reels): tell the
+        // content script, which presses the site's unmute button so the two
+        // agree again.
+        if (value && !muted && !viewerActed(this)) {
+          try {
+            this.dispatchEvent(new CustomEvent('playnice:remute', { bubbles: true, composed: true }));
+          } catch (_) { /* never break the page */ }
+          return;
+        }
         // The site unmuting before the page may play sound: Chrome would pause it.
         if (!value && muted && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       }
