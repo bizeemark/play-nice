@@ -8,7 +8,7 @@ body { width: 396px; padding: 14px; margin: 0 auto; }
 header, footer { display: flex; align-items: center; justify-content: space-between; }
 header { margin-bottom: 12px; }
 header .brand { gap: 10px; font-size: 16px; }
-header .brand img { width: 30px; height: 30px; }
+header .brand img { width: 26px; height: 26px; }
 footer { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
 
 main.disabled { opacity: .45; pointer-events: none; }

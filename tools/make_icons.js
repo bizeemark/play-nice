@@ -2,6 +2,7 @@
 // Render Play Nice's PNG icons from the SVG drawings in tools/logo.js:
 //   extension/icons/icon{16,32,48,128}.png   the full logo with no background (extensions page, popup, options)
 //   extension/icons/toolbar{16,32}.png       just the play button (the Chrome toolbar)
+//   extension/icons/play.svg, logo.svg      the same two drawings as SVG (popup and settings headers)
 //   store/images/icon-128.png                the logo on its navy square at 96 px, in a transparent 128 px square,
 //                                            as the Chrome Web Store asks
 //
@@ -35,6 +36,9 @@ async function png(page, svg, art, box = art) {
   for (const size of [16, 32, 48, 128]) out.push([`extension/icons/icon${size}.png`, await png(page, logo({ bg: 'none' }), size)]);
   for (const size of [16, 32]) out.push([`extension/icons/toolbar${size}.png`, await png(page, toolbar(), size)]);
   out.push(['store/images/icon-128.png', await png(page, logo(), 96, 128)]);
+  // Vector copies for the popup and settings page headers, sharp at any size.
+  out.push(['extension/icons/play.svg', Buffer.from(toolbar())]);
+  out.push(['extension/icons/logo.svg', Buffer.from(logo({ bg: 'none' }))]);
   await browser.close();
   for (const [file, buf] of out) {
     fs.writeFileSync(path.join(ROOT, file), buf);

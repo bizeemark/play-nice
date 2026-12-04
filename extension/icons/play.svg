@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="to"><path d="M30.1 13.57Q16 6 16 22L16 106Q16 122 30.1 114.43L109.9 71.57Q124 64 109.9 56.43Z"/></clipPath>
+    <clipPath id="ti"><path d="M32.37 21.38Q21.8 15.7 21.8 27.7L21.8 100.3Q21.8 112.3 32.37 106.62L101.17 69.68Q111.74 64 101.17 58.32Z"/></clipPath>
+    <linearGradient id="trr" x1="0" y1="6" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f7b23c"/><stop offset="1" stop-color="#f5a03c"/></linearGradient>
+    <linearGradient id="trl" x1="0" y1="6" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ee7440"/><stop offset="1" stop-color="#f89c5c"/></linearGradient>
+    <linearGradient id="tiy" x1="59.2" y1="29.2" x2="107.8" y2="77.92" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fee27a"/><stop offset=".5" stop-color="#fbc94f"/><stop offset="1" stop-color="#f6a73e"/></linearGradient>
+    <linearGradient id="tic" x1="21.4" y1="11.8" x2="53.8" y2="104.6" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fcab66"/><stop offset=".45" stop-color="#f47d4b"/><stop offset="1" stop-color="#e5533f"/></linearGradient>
+    <linearGradient id="tio" x1="57.04" y1="98.8" x2="124" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ec6c46"/><stop offset="1" stop-color="#f28544"/></linearGradient>
+    <linearGradient id="trb" x1="16" y1="122" x2="124" y2="6" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f58a4e"/><stop offset=".45" stop-color="#f39a45"/><stop offset="1" stop-color="#f7b83e"/></linearGradient>
+    <filter id="tb" filterUnits="userSpaceOnUse" x="-200" y="-200" width="600" height="600">
+      <feGaussianBlur stdDeviation="9.86"/></filter>
+  </defs>
+  <g clip-path="url(#to)"><rect x="-200" y="-200" width="600" height="600" fill="url(#trb)"/>
+  </g>
+  <g clip-path="url(#ti)"><g filter="url(#tb)">
+    <rect x="-200" y="-200" width="600" height="600" fill="url(#tic)"/>
+    <path d="M-4 82.56Q37.6 87.2 57.04 103.44L57.04 142L-4 142Z" fill="#f47e58"/>
+    <rect x="57.04" y="-200" width="400" height="600" fill="url(#tio)"/>
+    <path d="M57.04 -24L154 -24L140.2 59.36L95.92 75.6C72.16 87.2 54.88 94.16 57.04 70.96Z" fill="url(#tiy)"/>
+  </g></g>
+</svg>
