@@ -1064,5 +1064,13 @@
   },
   "hide_on_this_video": {
     "message": "在此视频上隐藏"
+  },
+  "version_n": {
+    "message": "版本 $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
   }
 }

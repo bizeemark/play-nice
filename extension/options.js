@@ -875,6 +875,7 @@
     renderBehavior();
   }
 
+  $('version').textContent = t('version_n', chrome.runtime.getManifest().version);
   renderAll();
   renderShortcuts();
 })();

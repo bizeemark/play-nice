@@ -1064,5 +1064,13 @@
   },
   "hide_on_this_video": {
     "message": "Ascunde pe acest videoclip"
+  },
+  "version_n": {
+    "message": "Versiunea $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
   }
 }

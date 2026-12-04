@@ -1109,5 +1109,14 @@
   "hide_on_this_video": {
     "message": "Hide on this video",
     "description": "Button on the pill after a right-click"
+  },
+  "version_n": {
+    "message": "Version $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    },
+    "description": "Bottom of the settings page, e.g. “Version 0.25.1”"
   }
 }

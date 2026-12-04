@@ -111,6 +111,7 @@ code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: va
 .shortcuts li:first-child { border-top: 0; }
 
 footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.foot-left { display: flex; align-items: center; gap: 16px; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
