@@ -60,6 +60,8 @@
       b.hidden = Number(b.dataset.speed) > max; // past "Maximum speed"
       b.setAttribute('aria-pressed', String(Math.abs(Number(b.dataset.speed) - v) < 0.001));
     }
+    // The position picker's pills show the default speed, as the overlay will.
+    for (const pill of picker.querySelectorAll('.mini-pill')) pill.textContent = `− ${S.formatSpeed(v)} +`;
   }
 
   $('speed-range').addEventListener('input', (e) => setDefault(e.target.value));
@@ -97,7 +99,7 @@
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-label', POSITION_NAMES[code]);
     b.title = POSITION_NAMES[code];
-    b.innerHTML = '<span class="mini-pill">− 1.5x +</span>';
+    b.innerHTML = '<span class="mini-pill"></span>'; // the speed is filled in by renderDefault
     b.addEventListener('click', () => {
       settings.overlayPosition = code;
       renderOverlay();
