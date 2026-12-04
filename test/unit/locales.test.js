@@ -1,0 +1,68 @@
+'use strict';
+// Translations: every _locales/<lang>/messages.json has the same messages as
+// English, with the same placeholders, and everything the code asks for exists.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const EXT = path.join(__dirname, '../../extension');
+const LOCALES = path.join(EXT, '_locales');
+const read = (lang) => JSON.parse(fs.readFileSync(path.join(LOCALES, lang, 'messages.json'), 'utf8'));
+const langs = fs.readdirSync(LOCALES).filter((d) => fs.existsSync(path.join(LOCALES, d, 'messages.json')));
+const en = read('en');
+
+/** The $NAME$ placeholders a message uses, lower-cased and sorted. */
+const used = (message) => [...new Set((message.match(/\$([a-z0-9_]+)\$/gi) || []).map((m) => m.slice(1, -1).toLowerCase()))].sort();
+const tags = (message) => (message.match(/<\/?[a-z]+>/g) || []).sort();
+// Messages filled in with innerHTML (data-i18n-html): their markup must survive translation.
+const htmlKeys = new Set();
+for (const f of ['popup.html', 'options.html']) {
+  for (const m of fs.readFileSync(path.join(EXT, f), 'utf8').matchAll(/data-i18n-html="([^"]+)"/g)) htmlKeys.add(m[1]);
+}
+
+test('English and the first languages are there', () => {
+  for (const lang of ['en', 'es', 'pt_BR', 'fr', 'de', 'ja', 'zh_CN']) assert.ok(langs.includes(lang), lang);
+});
+
+for (const lang of langs) {
+  test(`${lang}: same messages and placeholders as English`, () => {
+    const msgs = read(lang);
+    assert.deepEqual(Object.keys(msgs).sort(), Object.keys(en).sort());
+    for (const [key, e] of Object.entries(en)) {
+      const m = msgs[key];
+      assert.equal(typeof m.message, 'string', `${lang}.${key}`);
+      assert.ok(m.message.trim(), `${lang}.${key} is empty`);
+      const names = Object.keys(e.placeholders || {}).sort();
+      assert.deepEqual(Object.keys(m.placeholders || {}).sort(), names, `${lang}.${key} placeholders`);
+      for (const n of names) assert.equal(m.placeholders[n].content, e.placeholders[n].content, `${lang}.${key}.${n}`);
+      assert.deepEqual(used(m.message), names, `${lang}.${key} uses its placeholders`);
+      if (htmlKeys.has(key)) assert.deepEqual(tags(m.message), tags(e.message), `${lang}.${key} markup`);
+    }
+  });
+
+  test(`${lang}: store description is short and names no sites`, () => {
+    const d = read(lang).ext_description.message;
+    assert.ok(d.length <= 132, `${lang} description is ${d.length} characters`);
+    assert.doesNotMatch(d, /\.(com|tv|net|org)\b|youtube|netflix|twitch|vimeo|facebook|instagram|tiktok|rumble|x\.com|twitter/i);
+    assert.equal(read(lang).ext_name.message, 'Play Nice');
+  });
+}
+
+test('every message the code asks for is in English', () => {
+  const wanted = new Set();
+  const add = (re, text) => { for (const m of text.matchAll(re)) wanted.add(m[1]); };
+  for (const f of ['popup.html', 'options.html']) {
+    add(/data-i18n(?:-html|-title|-aria|-placeholder)?="([^"]+)"/g, fs.readFileSync(path.join(EXT, f), 'utf8'));
+  }
+  for (const f of ['popup.js', 'options.js', 'content.js', 'lib/i18n.js', 'lib/speed.js']) {
+    add(/\b(?:t|tr|say)\('([a-z0-9_]+)'/g, fs.readFileSync(path.join(EXT, f), 'utf8'));
+  }
+  add(/__MSG_([a-z0-9_]+)__/g, fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
+  assert.ok(wanted.size > 250, `found ${wanted.size}`);
+  const missing = [...wanted].filter((k) => !en[k]);
+  assert.deepEqual(missing, []);
+  // And nothing in English that nothing uses.
+  const unused = Object.keys(en).filter((k) => !wanted.has(k) && k !== 'lang');
+  assert.deepEqual(unused, []);
+});

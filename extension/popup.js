@@ -3,6 +3,9 @@
   const S = globalThis.PlayNiceSpeed;
   const Store = globalThis.PlayNiceStore;
   const $ = (id) => document.getElementById(id);
+  const { t } = PlayNiceI18n;
+  PlayNiceI18n.localize();
+  const POSITION_NAMES = PlayNiceI18n.positionNames();
 
   let settings = await Store.load();
   let host = ''; // hostname of the active tab's site, '' if Play Nice can't run there
@@ -141,7 +144,7 @@
     fitTimer = setTimeout(fit, 50);
   }
 
-  const MODE_NAMES = { video: 'mouse over video', near: 'mouse near pill', always: 'always shown', off: 'always hidden' };
+  const MODE_NAMES = { video: t('mode_lc_video'), near: t('mode_lc_near'), always: t('mode_lc_always'), off: t('mode_lc_off') };
   const overlayKey = () => S.matchRule(settings.siteOverlay, host); // existing per-site overlay choice
   const positionKey = () => S.matchRule(settings.sitePosition, host);
   // "Site screen position": a little video frame to click where the pill
@@ -155,7 +158,7 @@
     b.dataset.pos = pos;
     b.className = pos === 'dock' ? 'mp-bar' : pos ? 'mp-cell' : 'mp-cell mp-default';
     if (pos && pos !== 'dock') b.innerHTML = '<span class="mp-pill">−&#8202;1x&#8202;+</span>';
-    else if (!pos) b.textContent = 'Default';
+    else if (!pos) b.textContent = t('default');
     b.addEventListener('click', () => {
       const map = { ...settings.sitePosition };
       delete map[positionKey()];
@@ -211,14 +214,14 @@
     if (host) {
       $('site-name').textContent = ruleKey() || saveKey();
       let note;
-      if (audio) note = 'Audio-only site: Play Nice leaves music, podcast, radio and audiobook sites alone. Choose Enabled above to use it here.';
-      else if (excluded) note = 'Disabled on this site: Play Nice leaves videos here alone. Choose Enabled above to turn it back on.';
-      else if (own) note = 'This site’s own speed. Overlay + and − change it too.';
-      else if (Math.abs(settings.defaultSpeed - 1) < 0.001) note = 'No speed saved: videos keep the site’s own speed. Pick one to save it.';
-      else note = `Using your default (${S.formatSpeed(settings.defaultSpeed)}). Pick a speed to save one for this site.`;
+      if (audio) note = t('note_audio_only');
+      else if (excluded) note = t('note_disabled_here');
+      else if (own) note = t('note_own_speed');
+      else if (Math.abs(settings.defaultSpeed - 1) < 0.001) note = t('note_no_speed');
+      else note = t('note_using_default', S.formatSpeed(settings.defaultSpeed));
       // Site settings are saved to the profile like any others (and synced,
       // with "Sync with Chrome" on), so the site name outlives the private window.
-      if (tab && tab.incognito) note += ' Private window: changes for this site are saved to your Chrome profile like any others' + (syncing ? ', and synced.' : '.');
+      if (tab && tab.incognito) note += ' ' + (syncing ? t('note_private_synced') : t('note_private'));
       $('site-note').textContent = note;
       $('site-reset').hidden = !own;
       $('speed-editor').classList.toggle('off', excluded);
@@ -235,7 +238,7 @@
         const on = b.dataset.pos === chosen;
         b.setAttribute('aria-checked', String(on));
         b.tabIndex = on ? 0 : -1;
-        const name = b.dataset.pos ? S.POSITION_NAMES[b.dataset.pos] : `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
+        const name = b.dataset.pos ? POSITION_NAMES[b.dataset.pos] : t('default_with', POSITION_NAMES[settings.overlayPosition].toLowerCase());
         b.title = name;
         b.setAttribute('aria-label', name);
         // The spot the default puts it in, faintly marked while Default is chosen.
@@ -249,7 +252,7 @@
       // Just the position in use, to fit beside "Pill position:" on one line;
       // the picker's highlighted Default cell shows when it's the default.
       const shown = chosen || settings.overlayPosition;
-      $('site-position-label').textContent = shown === 'dock' ? 'Player dock' : S.POSITION_NAMES[shown];
+      $('site-position-label').textContent = shown === 'dock' ? t('player_dock') : POSITION_NAMES[shown];
       checkRadio('sound', S.unmuteOn(settings, host) ? 'unmute' : S.siteListed(settings, 'muteSites', host) ? 'mute' : '');
       $('site-autoplay-row').hidden = excluded;
       checkRadio('autoplay', S.autoplayOn(settings, host) ? 'autoplay' : S.siteListed(settings, 'blockAutoplaySites', host) ? 'block' : '');
@@ -263,11 +266,11 @@
       $('site-replay').checked = S.noReplayOn(settings, host);
       $('site-recap-row').hidden = excluded || /(^|\.)netflix\.com$/.test(host);
       $('site-recap').checked = S.recapOn(settings, host);
-      $('site-overlay-default').textContent = `Default (${MODE_NAMES[S.defaultOverlayMode(settings)]})`;
+      $('site-overlay-default').textContent = t('default_with', MODE_NAMES[S.defaultOverlayMode(settings)]);
       const overlayChoice = overlayKey() ? settings.siteOverlay[overlayKey()] : '';
       for (const r of document.querySelectorAll('input[name="site-overlay"]')) r.checked = r.value === overlayChoice;
       $('site-overlay-row').title = /(^|\.)youtube\.com$/.test(host) && S.dockOn(settings, host)
-        ? 'On YouTube the pill sits in the player’s controls and shows whenever they do.'
+        ? t('youtube_dock_note')
         : '';
       for (const b of presets.children) {
         b.hidden = Number(b.dataset.speed) > settings.maxSpeed; // past "Maximum speed"
@@ -281,10 +284,10 @@
     $('skip-back').hidden = $('skip-ahead').hidden = !host || excluded;
     $('skip-back').innerHTML = S.skipIcon(-1, settings.skipBack);
     $('skip-ahead').innerHTML = S.skipIcon(1, settings.skipAhead);
-    $('skip-back').setAttribute('aria-label', `Back ${settings.skipBack} seconds`);
-    $('skip-ahead').setAttribute('aria-label', `Ahead ${settings.skipAhead} seconds`);
-    $('skip-back').title = `Skip back ${settings.skipBack} seconds in the video that’s playing`;
-    $('skip-ahead').title = `Skip ahead ${settings.skipAhead} seconds in the video that’s playing`;
+    $('skip-back').setAttribute('aria-label', t('back_n_seconds', settings.skipBack));
+    $('skip-ahead').setAttribute('aria-label', t('ahead_n_seconds', settings.skipAhead));
+    $('skip-back').title = t('skip_back_title', settings.skipBack);
+    $('skip-ahead').title = t('skip_ahead_title', settings.skipAhead);
 
     const liveNote = !!host && !excluded && settings.enabled && playingLive;
     $('live-note').hidden = !liveNote;

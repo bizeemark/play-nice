@@ -10,6 +10,9 @@
   window.__playNiceLoaded = true;
 
   const S = globalThis.PlayNiceSpeed;
+  const tr = globalThis.PlayNiceI18n.t; // translated text (see lib/i18n.js)
+  // For a message placed in an attribute of markup built here.
+  const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   // Troubleshooting: run localStorage.playNiceDebug = '1' in the page's console and reload.
   const DEBUG = (() => {
     try {
@@ -531,7 +534,7 @@
     st.stalls = [];
     debug(`buffering: easing off to ${S.formatSpeed(to)}`, media);
     apply(media);
-    overlay.notify(media, `Buffering: eased to ${S.formatSpeed(to)}`, 'Undo', () => {
+    overlay.notify(media, tr('eased_to', S.formatSpeed(to)), tr('undo'), () => {
       st.cap = null;
       st.noEase = true; // the viewer said no: leave this video at their speed
       apply(media);
@@ -1142,8 +1145,8 @@
     st.posSavedT = at;
     st.posPastStart = true;
     media.currentTime = at;
-    const note = recapped >= 1 ? `Resumed at ${S.formatTime(at)} (${Math.round(recapped)} s recap)` : `Resumed at ${S.formatTime(at)}`;
-    overlay.notify(media, note, 'Start over', () => {
+    const note = recapped >= 1 ? tr('resumed_at_recap', [S.formatTime(at), Math.round(recapped)]) : tr('resumed_at', S.formatTime(at));
+    overlay.notify(media, note, tr('start_over'), () => {
       media.currentTime = 0;
       st.posPastStart = false;
       st.posSavedT = null;
@@ -1231,7 +1234,7 @@
     }
     const went = Math.round(from - t);
     debug(`recap: paused ${Math.round(away / 1000)} s; going back ${went} s to ${S.formatTime(t)}`, media);
-    overlay.notify(media, `Recap: back ${went} s`, 'Undo', () => {
+    overlay.notify(media, tr('recap_back', went), tr('undo'), () => {
       media.currentTime = from;
       debug('recap: undone');
     });
@@ -1381,7 +1384,7 @@
       }
       if (!shown && age >= PREPARING_AFTER_MS) {
         shown = true;
-        overlay.message(media, 'Preparing video for playback. Please wait…');
+        overlay.message(media, tr('preparing_video'));
       }
     }, 250);
   }
@@ -1973,13 +1976,13 @@
             text-decoration: underline; text-underline-offset: 2px;
           }
         </style>
-        <div class="pill" role="group" aria-label="Playback speed">
+        <div class="pill" role="group" aria-label="${attr(tr('playback_speed'))}">
           <button type="button" class="skip back"></button>
-          <button type="button" class="minus" aria-label="Slower" title="Slower">−</button>
+          <button type="button" class="minus" aria-label="${attr(tr('slower'))}" title="${attr(tr('slower'))}">−</button>
           <span class="speed" aria-live="polite"></span>
           <span class="cue" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="cue-off" role="status">Disabled</span>
-          <button type="button" class="plus" aria-label="Faster" title="Faster">+</button>
+          <span class="cue-off" role="status">${attr(tr('pill_disabled'))}</span>
+          <button type="button" class="plus" aria-label="${attr(tr('faster'))}" title="${attr(tr('faster'))}">+</button>
           <button type="button" class="skip ahead"></button>
           <span class="note" role="status"><span class="note-text"></span><button type="button" class="note-btn"></button></span>
         </div>`;
@@ -2071,7 +2074,7 @@
         const media = current;
         if (!media) return;
         e.preventDefault();
-        notify(media, '', 'Hide on this video', () => {
+        notify(media, '', tr('hide_on_this_video'), () => {
           stateOf(media).noPill = true;
           debug('pill: hidden on this video', media);
           pillWantChanged(media);
@@ -2098,8 +2101,8 @@
       iconKey = key;
       backBtn.innerHTML = S.skipIcon(-1, settings.skipBack);
       aheadBtn.innerHTML = S.skipIcon(1, settings.skipAhead);
-      backBtn.title = `Back ${settings.skipBack} seconds`;
-      aheadBtn.title = `Ahead ${settings.skipAhead} seconds`;
+      backBtn.title = tr('back_n_seconds', settings.skipBack);
+      aheadBtn.title = tr('ahead_n_seconds', settings.skipAhead);
       aheadOff = false; // updateAhead() sets it again if it applies
       aheadBtn.classList.remove('off');
       backBtn.setAttribute('aria-label', backBtn.title);
@@ -2132,13 +2135,13 @@
       label.classList.toggle('live', live);
       // Held at 1x: − and + can't change it, so they stay folded away (with "Fold away" off too).
       pill.classList.toggle('locked', live);
-      const hint = 'Double-click to switch between 1x and your speed\nRight-click to hide on this video';
+      const hint = tr('pill_hint');
       const st = tracked.get(media);
       label.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(media.playbackRate - 1) < EPS);
       const gif = !live && !!st && st.gif && settings.gifNormal && target != null;
-      label.title = live && behindNow ? `Live stream, behind the live edge: playing at 1x speed\n${hint}`
-        : live ? `Live stream detected: playing at 1x speed to prevent buffering\n${hint}`
-        : gif ? `GIF: playing at normal speed (1x)\n${hint}` : hint;
+      label.title = live && behindNow ? `${tr('live_behind')}\n${hint}`
+        : live ? `${tr('live_note')}\n${hint}`
+        : gif ? `${tr('gif_normal')}\n${hint}` : hint;
     }
 
     const contains = (ancestor, node) => {
@@ -2805,7 +2808,7 @@
       aheadOff = off;
       aheadBtn.classList.toggle('off', off);
       aheadBtn.setAttribute('aria-disabled', String(off));
-      aheadBtn.title = off ? `Live: not ${settings.skipAhead} seconds behind the newest part, nothing to skip ahead to` : `Ahead ${settings.skipAhead} seconds`;
+      aheadBtn.title = off ? tr('live_no_ahead', settings.skipAhead) : tr('ahead_n_seconds', settings.skipAhead);
     }
 
     function place() {

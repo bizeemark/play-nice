@@ -3,6 +3,8 @@
   const S = globalThis.PlayNiceSpeed;
   const Store = globalThis.PlayNiceStore;
   const $ = (id) => document.getElementById(id);
+  const { t } = PlayNiceI18n;
+  PlayNiceI18n.localize();
 
   let settings = await Store.load();
   let saveTimer = 0;
@@ -13,7 +15,7 @@
     saveTimer = setTimeout(async () => {
       saveTimer = 0;
       await Store.save(settings);
-      $('saved').textContent = 'Saved';
+      $('saved').textContent = t('saved');
       clearTimeout(savedTimer);
       savedTimer = setTimeout(() => ($('saved').textContent = ''), 1500);
     }, delay);
@@ -81,7 +83,7 @@
 
   // -------------------------------------------------------------- overlay
 
-  const POSITION_NAMES = S.POSITION_NAMES;
+  const POSITION_NAMES = PlayNiceI18n.positionNames();
   const picker = $('pos-picker');
   // A 3×3 grid drawn as a little video frame; the middle cell is the "screen".
   for (const code of ['tl', 'tc', 'tr', 'ml', null, 'mr', 'bl', 'bc', 'br']) {
@@ -169,7 +171,7 @@
   // ------------------------------------------------- per-site overlay
 
   // Each site can have its own overlay mode and/or pill position; "" = use the default.
-  const MODE_NAMES = { video: 'Mouse over the video', near: 'Mouse near the pill', always: 'Always shown', off: 'Always hidden' };
+  const MODE_NAMES = { video: t('mouse_over_the_video'), near: t('mouse_near_the_pill'), always: t('always_shown'), off: t('always_hidden') };
   function choiceSelect(names, value, defaultLabel, onChange) {
     const sel = document.createElement('select');
     for (const [v, label] of [['', defaultLabel], ...Object.entries(names)]) {
@@ -182,14 +184,14 @@
     if (onChange) sel.addEventListener('change', () => onChange(sel.value));
     return sel;
   }
-  const modeSelect = (value, onChange) => choiceSelect(MODE_NAMES, value, 'Default', onChange);
-  const positionSelect = (value, onChange) => choiceSelect(POSITION_NAMES, value, 'Default', onChange);
-  const dockSelect = (value, onChange) => choiceSelect({ on: 'On', off: 'Off' }, value, 'Default', onChange);
+  const modeSelect = (value, onChange) => choiceSelect(MODE_NAMES, value, t('default'), onChange);
+  const positionSelect = (value, onChange) => choiceSelect(POSITION_NAMES, value, t('default'), onChange);
+  const dockSelect = (value, onChange) => choiceSelect({ on: t('on'), off: t('off') }, value, t('default'), onChange);
 
   for (const [id, make, label] of [
-    ['site-overlay-mode', modeSelect, 'Overlay on this site'],
-    ['site-overlay-pos', positionSelect, 'Pill position on this site'],
-    ['site-overlay-dock', dockSelect, 'Dock in the player’s controls on this site'],
+    ['site-overlay-mode', modeSelect, t('overlay_on_this_site')],
+    ['site-overlay-pos', positionSelect, t('pill_position_on_this_site')],
+    ['site-overlay-dock', dockSelect, t('dock_in_the_players_controls_on')],
   ]) {
     const sel = make('');
     sel.id = id;
@@ -219,28 +221,28 @@
         setSiteChoice('siteOverlay', host, v);
         save(0);
       });
-      modeSel.setAttribute('aria-label', `Overlay on ${host}`);
+      modeSel.setAttribute('aria-label', t('overlay_on_host', host));
       mode.appendChild(modeSel);
       const pos = document.createElement('td');
       const posSel = positionSelect(settings.sitePosition[host], (v) => {
         setSiteChoice('sitePosition', host, v);
         save(0);
       });
-      posSel.setAttribute('aria-label', `Pill position on ${host}`);
+      posSel.setAttribute('aria-label', t('pill_position_on_host', host));
       pos.appendChild(posSel);
       const dock = document.createElement('td');
       const dockSel = dockSelect(settings.siteDock[host], (v) => {
         setSiteChoice('siteDock', host, v);
         save(0);
       });
-      dockSel.setAttribute('aria-label', `Dock in the player’s controls on ${host}`);
+      dockSel.setAttribute('aria-label', t('dock_on_host', host));
       dock.appendChild(dockSel);
       const actions = document.createElement('td');
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'remove';
       remove.textContent = '×';
-      remove.title = `Remove ${host} (use the defaults)`;
+      remove.title = t('remove_host_defaults', host);
       remove.setAttribute('aria-label', remove.title);
       remove.addEventListener('click', () => {
         setSiteChoice('siteOverlay', host, '');
@@ -262,11 +264,11 @@
     const pos = $('site-overlay-pos').value;
     const dockChoice = $('site-overlay-dock').value;
     if (!host) {
-      $('site-overlay-error').textContent = 'Enter a site like example.com.';
+      $('site-overlay-error').textContent = t('enter_a_site_like', 'example.com');
       return;
     }
     if (!mode && !pos && !dockChoice) {
-      $('site-overlay-error').textContent = 'Pick an overlay setting, a position or docking for this site.';
+      $('site-overlay-error').textContent = t('pick_overlay_setting');
       return;
     }
     setSiteChoice('siteOverlay', host, mode);
@@ -326,7 +328,7 @@
       input.max = String(settings.maxSpeed);
       input.step = '0.05';
       input.value = String(value);
-      input.setAttribute('aria-label', `Speed for ${host}`);
+      input.setAttribute('aria-label', t('speed_for_host', host));
       input.addEventListener('change', () => {
         setRule(host, S.clampSpeed(input.value, value, settings.maxSpeed));
         input.value = String(settings.siteRules[host]);
@@ -347,8 +349,8 @@
     remove.type = 'button';
     remove.className = 'remove';
     remove.textContent = '×';
-    remove.title = `Remove ${host}`;
-    remove.setAttribute('aria-label', `Remove ${host}`);
+    remove.title = t('remove_host', host);
+    remove.setAttribute('aria-label', t('remove_host', host));
     remove.addEventListener('click', () => {
       removeRule(host);
       rerender();
@@ -361,7 +363,7 @@
     e.preventDefault();
     const host = S.normalizeHost($('rule-host').value);
     if (!host) {
-      $('rule-error').textContent = 'Enter a site like example.com.';
+      $('rule-error').textContent = t('enter_a_site_like', 'example.com');
       return;
     }
     setRule(host, S.clampSpeed($('rule-speed').value, settings.defaultSpeed, settings.maxSpeed));
@@ -395,7 +397,7 @@
     e.preventDefault();
     const host = S.normalizeHost($('excluded-host').value);
     if (!host) {
-      $('excluded-error').textContent = 'Enter a site like example.com.';
+      $('excluded-error').textContent = t('enter_a_site_like', 'example.com');
       return;
     }
     setRule(host, S.OFF);
@@ -424,7 +426,7 @@
         remove.type = 'button';
         remove.className = 'remove';
         remove.textContent = '×';
-        remove.title = `Remove ${host}`;
+        remove.title = t('remove_host', host);
         remove.setAttribute('aria-label', remove.title);
         remove.addEventListener('click', () => {
           const map = { ...settings[field] };
@@ -441,7 +443,7 @@
       e.preventDefault();
       const host = S.normalizeHost($(`${prefix}-host`).value);
       if (!host) {
-        $(`${prefix}-error`).textContent = `Enter a site like ${example}.`;
+        $(`${prefix}-error`).textContent = t('enter_a_site_like', example);
         return;
       }
       settings[field] = { ...settings[field], [host]: true };
@@ -492,7 +494,7 @@
       remove.type = 'button';
       remove.className = 'remove';
       remove.textContent = '×';
-      remove.title = `Remove ${host}`;
+      remove.title = t('remove_host', host);
       remove.setAttribute('aria-label', remove.title);
       remove.addEventListener('click', () => {
         Object.assign(settings, S.withoutAudioSite(settings, host));
@@ -504,7 +506,7 @@
     }
     const removed = Object.keys(settings.audioSitesOff).length;
     $('audio-restore-row').hidden = removed === 0;
-    $('audio-restore').textContent = `Restore ${removed} removed built-in site${removed === 1 ? '' : 's'}`;
+    $('audio-restore').textContent = removed === 1 ? t('audio_restore_one') : t('audio_restore_many', removed);
   }
 
   $('audio-restore').addEventListener('click', () => {
@@ -517,7 +519,7 @@
     e.preventDefault();
     const host = S.normalizeHost($('audio-host').value);
     if (!host) {
-      $('audio-error').textContent = 'Enter a site like example.fm.';
+      $('audio-error').textContent = t('enter_a_site_like', 'example.fm');
       return;
     }
     Object.assign(settings, S.withAudioSite(settings, host));
@@ -547,14 +549,14 @@
       site.textContent = host;
       const mode = document.createElement('td');
       const sel = document.createElement('select');
-      for (const [v, label] of [['stop', 'Block looping'], ['allow', 'Allow looping']]) {
+      for (const [v, label] of [['stop', t('block_looping')], ['allow', t('allow_looping')]]) {
         const o = document.createElement('option');
         o.value = v;
         o.textContent = label;
         sel.appendChild(o);
       }
       sel.value = settings.noReplaySites[host] ? 'stop' : 'allow';
-      sel.setAttribute('aria-label', `Replays on ${host}`);
+      sel.setAttribute('aria-label', t('replays_on_host', host));
       sel.addEventListener('change', () => {
         settings.noReplaySites = { ...settings.noReplaySites, [host]: sel.value === 'stop' };
         save(0);
@@ -565,7 +567,7 @@
       remove.type = 'button';
       remove.className = 'remove';
       remove.textContent = '×';
-      remove.title = `Remove ${host} (follow the switch above)`;
+      remove.title = t('remove_host_switch', host);
       remove.setAttribute('aria-label', remove.title);
       remove.addEventListener('click', () => {
         const map = { ...settings.noReplaySites };
@@ -584,7 +586,7 @@
     e.preventDefault();
     const host = S.normalizeHost($('replay-host').value);
     if (!host) {
-      $('replay-error').textContent = 'Enter a site like instagram.com.';
+      $('replay-error').textContent = t('enter_a_site_like', 'instagram.com');
       return;
     }
     settings.noReplaySites = { ...settings.noReplaySites, [host]: $('replay-mode').value === 'stop' };
@@ -626,9 +628,9 @@
     const mins = [...new Set([0.5, rule.after, 5, 10, 30, 60, 120].filter((m) => m >= 0.5))].sort((a, b) => a - b);
     const parts = mins.map((m) => {
       const back = S.recapSeconds(m * 60000, rule, Infinity);
-      return `${S.formatPause(m)}: ${back ? `${back} s` : 'none'}`;
+      return `${S.formatPause(m, t)}: ${back ? t('seconds_short', back) : t('recap_none')}`;
     });
-    return `Paused for ${parts.join(' · ')} (in videos long enough for the share above not to matter).`;
+    return t('recap_examples', parts.join(' · '));
   }
 
   function renderRecap() {
@@ -652,14 +654,14 @@
       site.textContent = host;
       const mode = document.createElement('td');
       const sel = document.createElement('select');
-      for (const [v, label] of [['on', 'Recap on'], ['off', 'Recap off']]) {
+      for (const [v, label] of [['on', t('recap_on')], ['off', t('recap_off')]]) {
         const o = document.createElement('option');
         o.value = v;
         o.textContent = label;
         sel.appendChild(o);
       }
       sel.value = settings.recapSites[host] ? 'on' : 'off';
-      sel.setAttribute('aria-label', `Recap on resume on ${host}`);
+      sel.setAttribute('aria-label', t('recap_on_host', host));
       sel.addEventListener('change', () => {
         settings.recapSites = { ...settings.recapSites, [host]: sel.value === 'on' };
         save(0);
@@ -670,7 +672,7 @@
       remove.type = 'button';
       remove.className = 'remove';
       remove.textContent = '×';
-      remove.title = `Remove ${host} (follow the switch above)`;
+      remove.title = t('remove_host_switch', host);
       remove.setAttribute('aria-label', remove.title);
       remove.addEventListener('click', () => {
         const map = { ...settings.recapSites };
@@ -689,7 +691,7 @@
     e.preventDefault();
     const host = S.normalizeHost($('recap-host').value);
     if (!host) {
-      $('recap-error').textContent = 'Enter a site like youtube.com.';
+      $('recap-error').textContent = t('enter_a_site_like', 'youtube.com');
       return;
     }
     settings.recapSites = { ...settings.recapSites, [host]: $('recap-mode').value === 'on' };
@@ -740,7 +742,7 @@
         keys.appendChild(kbd);
       } else {
         keys.className = 'muted';
-        keys.textContent = 'Not set';
+        keys.textContent = t('not_set');
       }
       li.append(label, keys);
       list.appendChild(li);
@@ -756,7 +758,7 @@
   // --------------------------------------------------------------- reset
 
   $('reset').addEventListener('click', async () => {
-    if (!confirm('Reset Play Nice to its default settings? Your site speeds and excluded sites will be removed.')) return;
+    if (!confirm(t('confirm_reset'))) return;
     clearTimeout(saveTimer);
     saveTimer = 0;
     await Store.reset();
@@ -790,10 +792,10 @@
       await Store.setSync(on);
       settings = await Store.load();
       renderAll();
-      backupStatus(on ? 'Syncing with Chrome. Site speeds from your other computers were kept.' : 'Settings are now kept on this computer only.');
+      backupStatus(on ? t('sync_now_on') : t('sync_now_off'));
     } catch (err) {
       e.target.checked = !on;
-      backupStatus(`Couldn’t change sync: ${err.message || err}`, true);
+      backupStatus(t('sync_failed', err.message || err), true);
     }
     e.target.disabled = false;
   });
@@ -819,7 +821,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    backupStatus(`Exported ${Object.keys(backup.settings.siteRules).length} site settings.`);
+    backupStatus(t('exported_n', Object.keys(backup.settings.siteRules).length));
   });
 
   $('import').addEventListener('click', () => $('import-file').click());
@@ -827,21 +829,21 @@
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    if (file.size > 1024 * 1024) return backupStatus('That file is too big to be a Play Nice backup.', true);
+    if (file.size > 1024 * 1024) return backupStatus(t('backup_too_big'), true);
     const imported = S.parseBackup(await file.text());
-    if (!imported) return backupStatus('That file isn’t a Play Nice settings backup.', true);
+    if (!imported) return backupStatus(t('backup_not_ours'), true);
     const sites = Object.keys(imported.siteRules).length;
-    if (!confirm(`Replace your current settings with the ones in “${file.name}” (${sites} site settings)?`)) return;
+    if (!confirm(t('confirm_import', [file.name, sites]))) return;
     clearTimeout(saveTimer);
     saveTimer = 0;
     try {
       await Store.save(imported);
     } catch (err) {
-      return backupStatus(`Couldn’t import: ${err.message || err}`, true);
+      return backupStatus(t('import_failed', err.message || err), true);
     }
     settings = await Store.load();
     renderAll();
-    backupStatus(`Imported settings from ${file.name}.`);
+    backupStatus(t('imported_from', file.name));
   });
 
   $('theme').addEventListener('change', (e) => {

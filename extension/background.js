@@ -81,7 +81,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
       const target = { tabId: tab.id, allFrames: true };
       try {
         await chrome.scripting.executeScript({ target, files: ['shadow-hook.js'], world: 'MAIN' });
-        await chrome.scripting.executeScript({ target, files: ['lib/speed.js', 'lib/store.js', 'content.js'] });
+        await chrome.scripting.executeScript({ target, files: ['lib/speed.js', 'lib/store.js', 'lib/i18n.js', 'content.js'] });
       } catch (_) {
         // Restricted or discarded tab; it picks the script up on its next load.
       }

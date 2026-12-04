@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Play Nice",
-  "short_name": "Play Nice",
-  "version": "0.24.9",
-  "description": "Makes web video players behave: per-site speed, skips, autoplay and sound control, no loops or up-next, theater view and more.",
+  "name": "__MSG_ext_name__",
+  "short_name": "__MSG_ext_name__",
+  "version": "0.25.0",
+  "default_locale": "en",
+  "description": "__MSG_ext_description__",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage",
@@ -36,6 +37,7 @@
       "js": [
         "lib/speed.js",
         "lib/store.js",
+        "lib/i18n.js",
         "content.js"
       ],
       "run_at": "document_start",
@@ -44,7 +46,7 @@
     }
   ],
   "action": {
-    "default_title": "Play Nice",
+    "default_title": "__MSG_ext_name__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/toolbar16.png",
@@ -60,28 +62,28 @@
       "suggested_key": {
         "default": "Alt+Shift+Period"
       },
-      "description": "Speed up videos on this site"
+      "description": "__MSG_cmd_speed_up__"
     },
     "speed-down": {
       "suggested_key": {
         "default": "Alt+Shift+Comma"
       },
-      "description": "Slow down videos on this site"
+      "description": "__MSG_cmd_speed_down__"
     },
     "speed-default": {
       "suggested_key": {
         "default": "Alt+Shift+0"
       },
-      "description": "Return the current video to this site's speed"
+      "description": "__MSG_cmd_speed_default__"
     },
     "speed-normal": {
-      "description": "Play the current video at normal (1x) speed"
+      "description": "__MSG_cmd_speed_normal__"
     },
     "skip-back": {
-      "description": "Skip back (15 s unless changed in settings)"
+      "description": "__MSG_cmd_skip_back__"
     },
     "skip-ahead": {
-      "description": "Skip ahead (30 s unless changed in settings)"
+      "description": "__MSG_cmd_skip_ahead__"
     }
   },
   "icons": {

@@ -1,0 +1,1113 @@
+{
+  "off": {
+    "message": "Off"
+  },
+  "disable_this_site": {
+    "message": "Disable this site"
+  },
+  "enabled": {
+    "message": "Enabled"
+  },
+  "reset_speed": {
+    "message": "Reset Speed"
+  },
+  "not_live": {
+    "message": "Not live?"
+  },
+  "on_this_site": {
+    "message": "On this site"
+  },
+  "show_site_overlay_controls": {
+    "message": "Show site overlay controls:"
+  },
+  "default": {
+    "message": "Default"
+  },
+  "mouse_over_the_video": {
+    "message": "Mouse over the video"
+  },
+  "mouse_near_the_pill": {
+    "message": "Mouse near the pill"
+  },
+  "always_shown": {
+    "message": "Always shown"
+  },
+  "always_hidden": {
+    "message": "Always hidden"
+  },
+  "pill_position": {
+    "message": "Pill position:"
+  },
+  "add_into_player_dock": {
+    "message": "Add into player dock"
+  },
+  "sound": {
+    "message": "Sound"
+  },
+  "force_unmute": {
+    "message": "Force unmute"
+  },
+  "site_default": {
+    "message": "Site default"
+  },
+  "force_mute": {
+    "message": "Force mute"
+  },
+  "autoplay": {
+    "message": "Autoplay"
+  },
+  "force_autoplay": {
+    "message": "Force autoplay"
+  },
+  "block_autoplay": {
+    "message": "Block autoplay"
+  },
+  "viewing_mode": {
+    "message": "Viewing mode"
+  },
+  "standard": {
+    "message": "Standard"
+  },
+  "theater": {
+    "message": "Theater"
+  },
+  "block_looping_videos": {
+    "message": "Block looping videos"
+  },
+  "recap_on_resume": {
+    "message": "Recap on resume"
+  },
+  "block_playing_up_next_videos": {
+    "message": "Block playing up-next videos"
+  },
+  "hide_live_chat": {
+    "message": "Hide live chat"
+  },
+  "play_nice_cant_run_on_this": {
+    "message": "Play Nice can’t run on this page."
+  },
+  "default_speed_for_other_sites": {
+    "message": "Default speed for other sites"
+  },
+  "turn_play_nice_off_on_every": {
+    "message": "Turn Play Nice off on every site"
+  },
+  "leave_this_site_alone_no_speed": {
+    "message": "Leave this site alone: no speed changes, overlay or other options here"
+  },
+  "play_nice_works_here_and_on": {
+    "message": "Play Nice works here and on every site you haven’t disabled"
+  },
+  "all_settings": {
+    "message": "All settings"
+  },
+  "remove_this_sites_speed_and_go": {
+    "message": "Remove this site’s speed and go back to your default"
+  },
+  "slower": {
+    "message": "Slower"
+  },
+  "faster": {
+    "message": "Faster"
+  },
+  "speed_for_this_site": {
+    "message": "Speed for this site"
+  },
+  "this_video_isnt_live_stop_treating": {
+    "message": "This video isn’t live: stop treating videos on this site as live streams (undo in settings)"
+  },
+  "overlay_position_on_this_site": {
+    "message": "Overlay position on this site"
+  },
+  "try_to_put_the_pill_in": {
+    "message": "Try to put the pill in this site’s video player controls, beside its time display. Where that doesn’t work, it uses the position above."
+  },
+  "sound_on_this_site": {
+    "message": "Sound on this site"
+  },
+  "videos_here_start_with_sound_chrome": {
+    "message": "Videos here start with sound. Chrome may wait for your first click on the page."
+  },
+  "leave_the_sound_to_the_site": {
+    "message": "Leave the sound to the site."
+  },
+  "every_video_here_starts_muted_unmute": {
+    "message": "Every video here starts muted. Unmute one with the player’s sound button and it keeps its sound."
+  },
+  "autoplay_on_this_site": {
+    "message": "Autoplay on this site"
+  },
+  "the_video_thats_mostly_on_screen": {
+    "message": "The video that’s mostly on screen starts playing, and pauses when you scroll past it."
+  },
+  "leave_autoplay_to_the_site": {
+    "message": "Leave autoplay to the site."
+  },
+  "videos_that_start_by_themselves_are": {
+    "message": "Videos that start by themselves are paused until you press play."
+  },
+  "viewing_mode_on_this_site": {
+    "message": "Viewing mode on this site"
+  },
+  "switch_the_player_out_of_theater": {
+    "message": "Switch the player out of theater view when a video page opens."
+  },
+  "leave_the_players_view_to_the": {
+    "message": "Leave the player’s view to the site."
+  },
+  "switch_the_player_to_theater_wide": {
+    "message": "Switch the player to theater (wide) view when a video page opens."
+  },
+  "when_a_video_here_finishes_it": {
+    "message": "When a video here finishes, it stays on its last frame instead of starting over. Pressing replay yourself still works."
+  },
+  "after_a_long_pause_pressing_play": {
+    "message": "After a long pause, pressing play here starts a few seconds earlier: further back the longer it was paused."
+  },
+  "when_a_video_here_finishes_the": {
+    "message": "When a video here finishes, the player doesn’t go on to the next one by itself. Press play to start it."
+  },
+  "close_the_live_chat_beside_videos": {
+    "message": "Close the live chat beside videos here when the page opens."
+  },
+  "lower_default_speed": {
+    "message": "Lower default speed"
+  },
+  "raise_default_speed": {
+    "message": "Raise default speed"
+  },
+  "play_nice_settings": {
+    "message": "Play Nice settings"
+  },
+  "makes_web_video_players_behave_your": {
+    "message": "Makes web video players behave: your speed on every site, plus control over autoplay, sound, looping, up-next videos, theater view and live chat. Everything here is the default; the toolbar popup sets things for the site you’re on."
+  },
+  "default_speed": {
+    "message": "Default speed"
+  },
+  "maximum_speed": {
+    "message": "Maximum speed"
+  },
+  "the_overlay_popup_shortcuts_and_these": {
+    "message": "The overlay, popup, shortcuts and these settings won’t go past this speed. Lowering it also brings down any saved speeds above it. Chrome allows up to 16x."
+  },
+  "speed_overlay": {
+    "message": "Speed overlay"
+  },
+  "a_playback_control_pill_appears_over": {
+    "message": "A playback control pill appears over the video while your pointer is over it. On players with a progress bar, bottom pill position sits just above the bar."
+  },
+  "when_to_show_it": {
+    "message": "When to show it"
+  },
+  "near_the_pill_keeps_it_out": {
+    "message": "“Near the pill” keeps it out of sight until your pointer comes within a short distance of where it sits. “Always shown” keeps it up on the main video on screen, wherever the pointer is. In YouTube’s playback dock it shows with the player’s controls (or all the time, with “Always shown”)."
+  },
+  "pointer_near_the_pill": {
+    "message": "Pointer near the pill"
+  },
+  "pointer_anywhere_over_the_video": {
+    "message": "Pointer anywhere over the video"
+  },
+  "fold_away_and": {
+    "message": "Fold away − and +"
+  },
+  "the_pill_shows_just_the_speed": {
+    "message": "The pill shows just the speed and skip buttons; − and + open out when your pointer rests on the speed, and fold away again when it leaves the pill. Off keeps them showing all the time."
+  },
+  "scrolling_over_the_pill": {
+    "message": "Scrolling over the pill"
+  },
+  "scroll_up_for_faster_or_down": {
+    "message": "Scroll up for faster or down for slower, or scroll up to move forward and down to move back through the video by the scroll step below. “Off” leaves scrolling to the page."
+  },
+  "changes_the_speed": {
+    "message": "Changes the speed"
+  },
+  "moves_back_or_forward": {
+    "message": "Moves back or forward"
+  },
+  "reverse_scroll_direction": {
+    "message": "Reverse scroll direction"
+  },
+  "scroll_down_for_faster_or_to": {
+    "message": "Scroll down for faster or to move forward, and up for slower or to move back."
+  },
+  "scroll_step": {
+    "message": "Scroll step"
+  },
+  "how_far_each_scroll_notch_moves": {
+    "message": "How far each scroll notch moves through the video, with “Moves back or forward”."
+  },
+  "background_opacity": {
+    "message": "Background opacity"
+  },
+  "how_see_through_the_pill_is": {
+    "message": "How see-through the pill is. 30% matches YouTube’s own controls."
+  },
+  "add_control_pill_into_the_players": {
+    "message": "Add control pill into the player’s dock"
+  },
+  "play_nice_puts_the_control_pill": {
+    "message": "Play Nice puts the control pill into the video player’s own control bar, beside the time display, and it comes and goes with those controls. On YouTube it sits under the progress bar, sized like the player’s own buttons. Media players differ a lot: where Play Nice can’t find a player’s controls, or there’s no room, the pill uses its usual position instead. This is the default for every site; “Add into player dock” in the toolbar popup (or the per-site list below) turns it on or off for one site, and that choice always wins."
+  },
+  "per_site_overlay": {
+    "message": "Per-site overlay"
+  },
+  "show_hide_or_change_when_the": {
+    "message": "Show, hide or change when the overlay appears on particular sites, where the pill sits on them, and whether it docks in the site’s player controls (for sites where that doesn’t work, turn it Off). Anything left on Default follows the settings above. You can also set these from the toolbar popup."
+  },
+  "add": {
+    "message": "Add"
+  },
+  "site": {
+    "message": "Site"
+  },
+  "overlay": {
+    "message": "Overlay"
+  },
+  "position": {
+    "message": "Position"
+  },
+  "player_dock": {
+    "message": "Player dock"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "no_per_site_overlay_settings": {
+    "message": "No per-site overlay settings."
+  },
+  "skip_buttons": {
+    "message": "Skip buttons"
+  },
+  "circular_arrows_at_each_end_of": {
+    "message": "Circular arrows at each end of the overlay jump back or ahead in the video. They also appear in the toolbar popup, and you can give them shortcuts. They hide on small players, during YouTube ads and on Netflix, where skipping breaks the player."
+  },
+  "skip_back": {
+    "message": "Skip back"
+  },
+  "skip_ahead": {
+    "message": "Skip ahead"
+  },
+  "site_speeds": {
+    "message": "Site speeds"
+  },
+  "speed": {
+    "message": "Speed"
+  },
+  "no_site_speeds_yet_use_the": {
+    "message": "No site speeds yet. Use the overlay on a video, or add one here."
+  },
+  "excluded_sites": {
+    "message": "Excluded sites"
+  },
+  "play_nice_doesnt_change_speeds_or": {
+    "message": "Play Nice doesn’t change speeds or show the overlay on these sites. You can also exclude the site you’re on, or turn it back on, from the toolbar popup: choose “Disable this site” or “Enabled” at the top."
+  },
+  "exclude": {
+    "message": "Exclude"
+  },
+  "no_excluded_sites": {
+    "message": "No excluded sites."
+  },
+  "audio_only_sites": {
+    "message": "Audio-only sites"
+  },
+  "music_podcast_radio_and_audiobook_sites": {
+    "message": "Music, podcast, radio and audiobook sites play sound, not video, so Play Nice leaves them alone: no speed changes, overlay or other options. Turn the switch off to treat them like any other site. Choosing Enabled in the toolbar popup on one of these sites takes it off the list. If you turn the switch off, you’ll usually want “Also speed up audio players” below on too, since many of these sites play through plain audio players."
+  },
+  "no_audio_only_sites": {
+    "message": "No audio-only sites."
+  },
+  "also_speed_up_audio_players": {
+    "message": "Also speed up audio players"
+  },
+  "some_sites_like_x_com_start": {
+    "message": "Some sites, like x.com, start every video muted. On these sites Play Nice turns the sound on when a video starts playing. If you mute a video with the player’s own button, it stays muted. Chrome only allows sound after you’ve clicked or pressed a key on the page, so the first video may stay muted until you do."
+  },
+  "no_sites_yet": {
+    "message": "No sites yet."
+  },
+  "other_sites_play_videos_with_sound": {
+    "message": "Other sites play videos with sound you didn’t ask for. On these sites every video is muted when it starts. Unmute one with the player’s own sound button and it keeps its sound."
+  },
+  "some_sites_like_facebook_com_wait": {
+    "message": "Some sites, like facebook.com, wait for you to press play. On these sites the video that’s mostly on screen starts playing, and pauses again when you scroll past it. A video you pause yourself stays paused. If Chrome won’t allow sound yet, it plays muted (add the site to Force unmute too, and the sound comes on after your first click)."
+  },
+  "other_sites_start_videos_by_themselves": {
+    "message": "Other sites start videos by themselves, often with sound. On these sites a video that starts on its own is paused straight away, and plays once you press play. The next video a player moves on to waits for you too."
+  },
+  "some_players_like_apnews_coms_go": {
+    "message": "Some players, like apnews.com’s, go straight on to the next video in their list when one finishes. On these sites that next video is paused as it starts, and plays when you press play. Ads in between still play."
+  },
+  "viewing_mode_and_live_chat": {
+    "message": "Viewing mode and live chat"
+  },
+  "on_these_sites_play_nice_presses": {
+    "message": "On these sites Play Nice presses the player’s own buttons when a video page opens, once per page, so you can switch back. Set them from the popup’s “Viewing mode” too. It knows YouTube and Rumble, and players with a “Theater mode” or “Hide/Close/Collapse chat” button."
+  },
+  "when_a_video_finishes_it_stays": {
+    "message": "When a video finishes, it stays on its last frame instead of starting over, whether the video is set to loop or the site restarts it. Pressing play or replay yourself still works. The switch covers every site; the sites below are set differently, from the toolbar popup’s “Block looping videos” or here."
+  },
+  "block_looping": {
+    "message": "Block looping"
+  },
+  "allow_looping": {
+    "message": "Allow looping"
+  },
+  "replays": {
+    "message": "Replays"
+  },
+  "no_sites_set_differently": {
+    "message": "No sites set differently."
+  },
+  "after_youve_paused_a_video_for": {
+    "message": "After you’ve paused a video for a while, pressing play starts it a few seconds before where you stopped, so you can pick the thread back up. The longer the pause, the further back it goes. A short pause carries on exactly where it was. The overlay shows how far it went back, with an Undo button. It also applies when “Remember where you left off” picks a video back up. Not for live streams, ads, or if you move the playhead yourself while paused, and never on Netflix, where jumping in the video breaks the player."
+  },
+  "how_far_back": {
+    "message": "How far back"
+  },
+  "gentle": {
+    "message": "Gentle"
+  },
+  "generous": {
+    "message": "Generous"
+  },
+  "custom": {
+    "message": "Custom"
+  },
+  "start_after_a_pause_of": {
+    "message": "Start after a pause of"
+  },
+  "then_go_back": {
+    "message": "Then go back"
+  },
+  "plus": {
+    "message": "Plus"
+  },
+  "never_more_than": {
+    "message": "Never more than"
+  },
+  "short_videos_no_more_than": {
+    "message": "Short videos: no more than"
+  },
+  "a_share_of_the_videos_length": {
+    "message": "A share of the video’s length, so a 1-minute clip doesn’t jump back to the start."
+  },
+  "the_switch_covers_every_site_the": {
+    "message": "The switch covers every site. The sites below are set differently, from the toolbar popup’s “Recap on resume” or here."
+  },
+  "recap_on": {
+    "message": "Recap on"
+  },
+  "recap_off": {
+    "message": "Recap off"
+  },
+  "recap": {
+    "message": "Recap"
+  },
+  "behavior": {
+    "message": "Behavior"
+  },
+  "respect_speeds_i_pick_in_the": {
+    "message": "Respect speeds I pick in the player"
+  },
+  "if_you_change_a_videos_speed": {
+    "message": "If you change a video’s speed yourself, Play Nice stops resetting it until the next video."
+  },
+  "play_live_streams_at_1x": {
+    "message": "Play live streams at 1x"
+  },
+  "live_video_cant_run_ahead_of": {
+    "message": "Live video can’t run ahead of the broadcast, so above 1x it keeps stopping to buffer. Live streams play at 1x and other videos keep the site’s speed."
+  },
+  "play_gifs_at_normal_speed": {
+    "message": "Play GIFs at normal speed"
+  },
+  "sites_show_gifs_as_short_silent": {
+    "message": "Sites show GIFs as short, silent, looping videos. A video with no sound track that loops or lasts 30 seconds or less (or one the player labels “GIF”) plays at 1x instead of the site’s speed, without the speed pill, and keeps looping even with “Block looping videos” on. To hide the pill on any other video, right-click the pill and choose “Hide on this video” (until the page reloads)."
+  },
+  "sites_where_nothing_is_treated_as": {
+    "message": "Sites where nothing is treated as a live stream (for players that make ordinary videos look live). Added from the popup’s “Not live?” too."
+  },
+  "no_sites": {
+    "message": "No sites."
+  },
+  "remember_where_you_left_off": {
+    "message": "Remember where you left off"
+  },
+  "close_or_reload_a_page_mid": {
+    "message": "Close or reload a page mid-video and it picks up from the same spot if you come back within 24 hours. Only for videos of 2 minutes or more, not live streams or Incognito. Positions stay on this computer and are forgotten once a video is finished (95% or the last 30 seconds), after 24 hours, or when you turn this off."
+  },
+  "slow_down_when_a_video_keeps": {
+    "message": "Slow down when a video keeps buffering"
+  },
+  "if_a_video_playing_above_1x": {
+    "message": "If a video playing above 1x stops to buffer twice within a minute, it drops one speed step (2x to 1.75x, and so on, not below 1x), for that video only. After two minutes of smooth playing it steps back up. The pill says when it eases off, with an Undo button."
+  },
+  "skip_short_clips": {
+    "message": "Skip short clips"
+  },
+  "leave_videos_shorter_than_this_at": {
+    "message": "Leave videos shorter than this at normal speed, such as previews and looping clips. 0 speeds up everything."
+  },
+  "shortcut_step": {
+    "message": "Shortcut step"
+  },
+  "how_much_each_click_or_shortcut": {
+    "message": "How much each + / − click or shortcut changes the speed."
+  },
+  "keyboard_shortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "change_shortcuts": {
+    "message": "Change shortcuts"
+  },
+  "appearance": {
+    "message": "Appearance"
+  },
+  "theme": {
+    "message": "Theme"
+  },
+  "for_this_settings_page_and_the": {
+    "message": "For this settings page and the toolbar popup. “Browser default” follows your browser’s or system’s light or dark mode."
+  },
+  "browser_default": {
+    "message": "Browser default"
+  },
+  "light": {
+    "message": "Light"
+  },
+  "dark": {
+    "message": "Dark"
+  },
+  "sync_and_backup": {
+    "message": "Sync and backup"
+  },
+  "sync_settings_with_chrome": {
+    "message": "Sync settings with Chrome"
+  },
+  "your_site_speeds_and_settings_follow": {
+    "message": "Your site speeds and settings follow you to every computer signed in to this Chrome profile. Turn off to keep them on this computer only."
+  },
+  "back_up_settings": {
+    "message": "Back up settings"
+  },
+  "save_everything_to_a_file_or": {
+    "message": "Save everything to a file, or load a file you saved. Loading replaces your current settings."
+  },
+  "export": {
+    "message": "Export"
+  },
+  "import": {
+    "message": "Import"
+  },
+  "reset_all_settings": {
+    "message": "Reset all settings"
+  },
+  "turn_play_nice_on_or_off": {
+    "message": "Turn Play Nice on or off everywhere"
+  },
+  "play_nice_on": {
+    "message": "Play Nice on"
+  },
+  "default_speed_exact": {
+    "message": "Default speed (exact)"
+  },
+  "show_the_overlay_on_videos": {
+    "message": "Show the overlay on videos"
+  },
+  "show_speed_overlay": {
+    "message": "Show speed overlay"
+  },
+  "overlay_position": {
+    "message": "Overlay position"
+  },
+  "when_to_show_the_overlay": {
+    "message": "When to show the overlay"
+  },
+  "what_scrolling_over_the_pill_does": {
+    "message": "What scrolling over the pill does"
+  },
+  "overlay_background_opacity": {
+    "message": "Overlay background opacity"
+  },
+  "example_com_or_a_link": {
+    "message": "example.com or a link"
+  },
+  "overlay_on_this_site": {
+    "message": "Overlay on this site"
+  },
+  "pill_position_on_this_site": {
+    "message": "Pill position on this site"
+  },
+  "dock_in_the_players_controls_on": {
+    "message": "Dock in the player’s controls on this site"
+  },
+  "put_the_pill_in_the_sites": {
+    "message": "Put the pill in the site’s media player dock (Default follows “Add control pill into other sites’ media player dock”)"
+  },
+  "show_skip_buttons_on_the_overlay": {
+    "message": "Show skip buttons on the overlay"
+  },
+  "site_to_exclude": {
+    "message": "Site to exclude"
+  },
+  "leave_audio_only_sites_alone": {
+    "message": "Leave audio-only sites alone"
+  },
+  "audio_only_site_to_add": {
+    "message": "Audio-only site to add"
+  },
+  "example_fm_or_a_link": {
+    "message": "example.fm or a link"
+  },
+  "site_to_unmute_videos_on": {
+    "message": "Site to unmute videos on"
+  },
+  "x_com_or_a_link": {
+    "message": "x.com or a link"
+  },
+  "site_to_mute_videos_on": {
+    "message": "Site to mute videos on"
+  },
+  "site_to_autoplay_videos_on": {
+    "message": "Site to autoplay videos on"
+  },
+  "facebook_com_or_a_link": {
+    "message": "facebook.com or a link"
+  },
+  "site_to_block_autoplay_on": {
+    "message": "Site to block autoplay on"
+  },
+  "site_to_block_up_next_videos": {
+    "message": "Site to block up-next videos on"
+  },
+  "apnews_com_or_a_link": {
+    "message": "apnews.com or a link"
+  },
+  "site_to_open_in_theater_view": {
+    "message": "Site to open in theater view"
+  },
+  "youtube_com_or_a_link": {
+    "message": "youtube.com or a link"
+  },
+  "site_to_keep_in_standard_view": {
+    "message": "Site to keep in standard view"
+  },
+  "site_to_hide_live_chat_on": {
+    "message": "Site to hide live chat on"
+  },
+  "rumble_com_or_a_link": {
+    "message": "rumble.com or a link"
+  },
+  "block_looping_videos_on_every_site": {
+    "message": "Block looping videos on every site"
+  },
+  "instagram_com_or_a_link": {
+    "message": "instagram.com or a link"
+  },
+  "replays_on_this_site": {
+    "message": "Replays on this site"
+  },
+  "recap_on_resume_on_every_site": {
+    "message": "Recap on resume on every site"
+  },
+  "how_far_back_recap_on_resume": {
+    "message": "How far back Recap on resume goes"
+  },
+  "seconds_more": {
+    "message": "Seconds more"
+  },
+  "minutes": {
+    "message": "Minutes"
+  },
+  "recap_on_this_site": {
+    "message": "Recap on this site"
+  },
+  "site_to_turn_live_detection_off": {
+    "message": "Site to turn live detection off on"
+  },
+  "abcnews_com_or_a_link": {
+    "message": "abcnews.com or a link"
+  },
+  "lang": {
+    "message": "en",
+    "description": "BCP 47 language code of this translation (for <html lang>). Not shown."
+  },
+  "ext_name": {
+    "message": "Play Nice",
+    "description": "Extension name. Keep “Play Nice” untranslated."
+  },
+  "ext_description": {
+    "message": "Makes web video players behave: per-site speed, skips, autoplay and sound control, no loops or up-next, theater view and more.",
+    "description": "Chrome Web Store / extensions page summary, at most 132 characters. Name no websites."
+  },
+  "cmd_speed_up": {
+    "message": "Speed up videos on this site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_speed_down": {
+    "message": "Slow down videos on this site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_speed_default": {
+    "message": "Return the current video to this site's speed",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_speed_normal": {
+    "message": "Play the current video at normal (1x) speed",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_skip_back": {
+    "message": "Skip back (15 s unless changed in settings)",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_skip_ahead": {
+    "message": "Skip ahead (30 s unless changed in settings)",
+    "description": "Keyboard shortcut name"
+  },
+  "live_note": {
+    "message": "Live stream detected: playing at 1x speed to prevent buffering",
+    "description": "Popup note and pill tooltip on a live stream"
+  },
+  "site_speeds_intro": {
+    "message": "The overlay’s + and − save the speed for the site you’re on. A site speed also covers its subdomains: <code>youtube.com</code> includes <code>m.youtube.com</code>.",
+    "description": "HTML: keep the <code> tags and the site names in them"
+  },
+  "audio_players_desc": {
+    "message": "Podcasts and other <code>&lt;audio&gt;</code> players on any site get the same speed, like a podcast embedded in an article. Sites in the Audio-only list above are still left alone.",
+    "description": "HTML: keep <code>&lt;audio&gt;</code> as it is"
+  },
+  "unit_s": {
+    "message": "s",
+    "description": "Seconds, after a number box"
+  },
+  "unit_min": {
+    "message": "min",
+    "description": "Minutes, after a number box"
+  },
+  "recap_s_every": {
+    "message": "s every",
+    "description": "Between two number boxes: “[3] s every [1] min more”"
+  },
+  "recap_min_more": {
+    "message": "min more",
+    "description": "After the second number box: “[3] s every [1] min more”"
+  },
+  "pos_tl": {
+    "message": "Top left"
+  },
+  "pos_tc": {
+    "message": "Top center"
+  },
+  "pos_tr": {
+    "message": "Top right"
+  },
+  "pos_ml": {
+    "message": "Middle left"
+  },
+  "pos_mr": {
+    "message": "Middle right"
+  },
+  "pos_bl": {
+    "message": "Bottom left"
+  },
+  "pos_bc": {
+    "message": "Bottom center"
+  },
+  "pos_br": {
+    "message": "Bottom right"
+  },
+  "pos_dock": {
+    "message": "In the player’s controls",
+    "description": "Pill position: inside the video player’s own control bar"
+  },
+  "back_n_seconds": {
+    "message": "Back $SECONDS$ seconds",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    },
+    "description": "Skip button"
+  },
+  "ahead_n_seconds": {
+    "message": "Ahead $SECONDS$ seconds",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    },
+    "description": "Skip button"
+  },
+  "seconds_short": {
+    "message": "$SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    },
+    "description": "A number of seconds, short"
+  },
+  "minutes_short": {
+    "message": "$MINUTES$ min",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    },
+    "description": "A number of minutes, short"
+  },
+  "hours_short": {
+    "message": "$HOURS$ hr",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      }
+    },
+    "description": "A number of hours, short"
+  },
+  "hours_minutes_short": {
+    "message": "$HOURS$ hr $MINUTES$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    },
+    "description": "Hours and minutes, short"
+  },
+  "mode_lc_video": {
+    "message": "mouse over video",
+    "description": "Lower case, shown as “Default (mouse over video)”"
+  },
+  "mode_lc_near": {
+    "message": "mouse near pill",
+    "description": "Lower case, shown as “Default (mouse near pill)”"
+  },
+  "mode_lc_always": {
+    "message": "always shown",
+    "description": "Lower case, shown as “Default (always shown)”"
+  },
+  "mode_lc_off": {
+    "message": "always hidden",
+    "description": "Lower case, shown as “Default (always hidden)”"
+  },
+  "default_with": {
+    "message": "Default ($CURRENT$)",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    },
+    "description": "The default choice, with what it currently is"
+  },
+  "note_audio_only": {
+    "message": "Audio-only site: Play Nice leaves music, podcast, radio and audiobook sites alone. Choose Enabled above to use it here."
+  },
+  "note_disabled_here": {
+    "message": "Disabled on this site: Play Nice leaves videos here alone. Choose Enabled above to turn it back on."
+  },
+  "note_own_speed": {
+    "message": "This site’s own speed. Overlay + and − change it too."
+  },
+  "note_no_speed": {
+    "message": "No speed saved: videos keep the site’s own speed. Pick one to save it."
+  },
+  "note_using_default": {
+    "message": "Using your default ($SPEED$). Pick a speed to save one for this site.",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_private": {
+    "message": "Private window: changes for this site are saved to your Chrome profile like any others."
+  },
+  "note_private_synced": {
+    "message": "Private window: changes for this site are saved to your Chrome profile like any others, and synced."
+  },
+  "youtube_dock_note": {
+    "message": "On YouTube the pill sits in the player’s controls and shows whenever they do."
+  },
+  "skip_back_title": {
+    "message": "Skip back $SECONDS$ seconds in the video that’s playing",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "skip_ahead_title": {
+    "message": "Skip ahead $SECONDS$ seconds in the video that’s playing",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "Saved",
+    "description": "Shown briefly after a setting is saved"
+  },
+  "on": {
+    "message": "On"
+  },
+  "overlay_on_host": {
+    "message": "Overlay on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "pill_position_on_host": {
+    "message": "Pill position on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "dock_on_host": {
+    "message": "Dock in the player’s controls on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_defaults": {
+    "message": "Remove $SITE$ (use the defaults)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host": {
+    "message": "Remove $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_switch": {
+    "message": "Remove $SITE$ (follow the switch above)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enter_a_site_like": {
+    "message": "Enter a site like $EXAMPLE$.",
+    "placeholders": {
+      "example": {
+        "content": "$1"
+      }
+    },
+    "description": "Error under a site box"
+  },
+  "pick_overlay_setting": {
+    "message": "Pick an overlay setting, a position or docking for this site."
+  },
+  "speed_for_host": {
+    "message": "Speed for $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "audio_restore_one": {
+    "message": "Restore 1 removed built-in site"
+  },
+  "audio_restore_many": {
+    "message": "Restore $COUNT$ removed built-in sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replays_on_host": {
+    "message": "Replays on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_none": {
+    "message": "none",
+    "description": "No recap for this pause length"
+  },
+  "recap_examples": {
+    "message": "Paused for $EXAMPLES$ (in videos long enough for the share above not to matter).",
+    "placeholders": {
+      "examples": {
+        "content": "$1"
+      }
+    },
+    "description": "The examples are a list like “1 min: 3 s · 5 min: 7 s”"
+  },
+  "recap_on_host": {
+    "message": "Recap on resume on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_set": {
+    "message": "Not set",
+    "description": "Keyboard shortcut with no keys"
+  },
+  "confirm_reset": {
+    "message": "Reset Play Nice to its default settings? Your site speeds and excluded sites will be removed."
+  },
+  "sync_now_on": {
+    "message": "Syncing with Chrome. Site speeds from your other computers were kept."
+  },
+  "sync_now_off": {
+    "message": "Settings are now kept on this computer only."
+  },
+  "sync_failed": {
+    "message": "Couldn’t change sync: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "exported_n": {
+    "message": "Exported $COUNT$ site settings.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backup_too_big": {
+    "message": "That file is too big to be a Play Nice backup."
+  },
+  "backup_not_ours": {
+    "message": "That file isn’t a Play Nice settings backup."
+  },
+  "confirm_import": {
+    "message": "Replace your current settings with the ones in “$FILE$” ($COUNT$ site settings)?",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_failed": {
+    "message": "Couldn’t import: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "imported_from": {
+    "message": "Imported settings from $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "playback_speed": {
+    "message": "Playback speed",
+    "description": "Name of the speed pill, for screen readers"
+  },
+  "pill_disabled": {
+    "message": "Disabled",
+    "description": "Shown in the pill when Play Nice is off for this video"
+  },
+  "pill_hint": {
+    "message": "Double-click to switch between 1x and your speed\nRight-click to hide on this video",
+    "description": "Pill tooltip, two lines"
+  },
+  "live_behind": {
+    "message": "Live stream, behind the live edge: playing at 1x speed",
+    "description": "Pill tooltip"
+  },
+  "gif_normal": {
+    "message": "GIF: playing at normal speed (1x)",
+    "description": "Pill tooltip"
+  },
+  "live_no_ahead": {
+    "message": "Live: not $SECONDS$ seconds behind the newest part, nothing to skip ahead to",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    },
+    "description": "Skip-ahead tooltip on a live stream"
+  },
+  "eased_to": {
+    "message": "Buffering: eased to $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    },
+    "description": "Pill notice when the speed is lowered because of buffering"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "resumed_at": {
+    "message": "Resumed at $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    },
+    "description": "Pill notice; the time is like 12:34"
+  },
+  "resumed_at_recap": {
+    "message": "Resumed at $TIME$ ($SECONDS$ s recap)",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "seconds": {
+        "content": "$2"
+      }
+    },
+    "description": "Pill notice"
+  },
+  "start_over": {
+    "message": "Start over",
+    "description": "Button: play the video from the beginning"
+  },
+  "recap_back": {
+    "message": "Recap: back $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    },
+    "description": "Pill notice after resuming a little earlier"
+  },
+  "preparing_video": {
+    "message": "Preparing video for playback. Please wait…"
+  },
+  "hide_on_this_video": {
+    "message": "Hide on this video",
+    "description": "Button on the pill after a right-click"
+  }
+}

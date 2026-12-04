@@ -498,12 +498,14 @@
   }
 
   /** "45 s", "2 min", "1 hr 30 min": a pause length for the settings' examples. */
-  function formatPause(minutes) {
-    if (minutes < 1) return `${Math.round(minutes * 60)} s`;
-    if (minutes < 60) return `${round(minutes, 1)} min`;
+  function formatPause(minutes, t) {
+    // `t`: the translation lookup (PlayNiceI18n.t), for the units; English without it.
+    const say = (key, english, subs) => (t && t(key, subs)) || english;
+    if (minutes < 1) return say('seconds_short', `${Math.round(minutes * 60)} s`, Math.round(minutes * 60));
+    if (minutes < 60) return say('minutes_short', `${round(minutes, 1)} min`, round(minutes, 1));
     const h = Math.floor(minutes / 60);
     const m = Math.round(minutes % 60);
-    return m ? `${h} hr ${m} min` : `${h} hr`;
+    return m ? say('hours_minutes_short', `${h} hr ${m} min`, [h, m]) : say('hours_short', `${h} hr`, h);
   }
 
   /** Whether videos on `hostname` should be unmuted when they start playing. */
