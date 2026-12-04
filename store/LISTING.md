@@ -64,6 +64,7 @@ SMART ABOUT LIVE STREAMS AND BUFFERING
 YOURS TO CONTROL
 • Everything is set per site from the toolbar popup, with defaults and full lists in the settings page.
 • Turn Play Nice off everywhere, or just for one site, from the top of the popup.
+• Leaves music, podcast, radio and audiobook sites alone, so songs aren't sped up. Add your own or take sites off the list.
 • Settings follow you through Chrome sync, or stay on this computer. Export and import a backup any time.
 
 PRIVATE BY DESIGN
@@ -139,7 +140,7 @@ Runs an hourly cleanup that deletes saved video positions older than 24 hours (t
 Host permissions (<all_urls>)
 
 ```
-Video plays on every kind of site, and the user decides which sites Play Nice works on. The content script needs to run on any page with an HTML5 video to set its playback speed, show the on-video control, and apply the user's per-site choices (autoplay, sound, looping, up-next videos, viewing mode, live chat). It reads and changes only the page's video elements and the player's own buttons; it does not read page content for any other purpose, and nothing is sent anywhere. The user can turn Play Nice off for any site from the popup.
+Video plays on every kind of site, and the user decides which sites Play Nice works on. The content script needs to run on any page with an HTML5 video to set its playback speed, show the on-video control, and apply the user's per-site choices (autoplay, sound, looping, up-next videos, viewing mode, live chat, recap on resume). It reads and changes only the page's video elements and the player's own buttons; it does not read page content for any other purpose, and nothing is sent anywhere. The user can turn Play Nice off for any site from the popup.
 ```
 
 ### Remote code
