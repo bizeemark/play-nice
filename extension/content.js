@@ -286,6 +286,7 @@
     if (!why) return;
     debug(`live: treating this video as live (${why})`, media);
     st.live = true;
+    liveLag(media); // start the live edge's clock now, not when the pill first shows
     st.liveByDuration = why.startsWith('endless duration');
     st.userRate = null;
     st.fights = 0;
@@ -313,6 +314,10 @@
         st.userRate = null;
         st.fights = 0;
         st.loadAt = performance.now();
+        st.liveEdge = null; // a new stream: its live edge is found afresh
+        st.lagMin = null;
+        st.lagSettled = false;
+        st.lagRunAt = 0;
         st.toggleFrom = null;
         st.userMuted = false;
         st.userUnmuted = false;
@@ -379,6 +384,7 @@
         siteReplaying(media, st);
         break;
       case 'timeupdate':
+        if (isLive(media)) liveLag(media); // keep the live edge's clock (and the player's own delay) set while it plays
         if (noReplayHere && media.loop && !st.gif) {
           st.wasLooping = true; // the site meant it to loop (a sign of a GIF; see checkGif)
           media.loop = false; // the browser's own loop: switch it off
@@ -1183,7 +1189,8 @@
 
   // With "Recap on resume" on, a video that's been paused a while plays again
   // from a little earlier, further back the longer the pause (S.recapSeconds),
-  // with an Undo on the pill. Not for live streams, ads, a different video
+  // with an Undo on the pill. Not for ads, live streams without that much
+  // still buffered behind where they're paused, a different video
   // than the one paused, or when the viewer moved the playhead while paused.
   const RECAP_MOVED_S = 1.5;
 
@@ -1191,7 +1198,8 @@
 
   function notePause(media, st) {
     st.pauseAt = 0;
-    if (!recapHere || st.live || media.ended || isAdVideo(media)) return;
+    if (isLive(media)) liveLag(media); // set the live edge's clock before the pause
+    if (!recapHere || media.ended || isAdVideo(media)) return;
     st.pauseAt = Date.now(); // wall clock, so time asleep counts too
     st.pauseT = media.currentTime;
     st.pauseSrc = srcOf(media);
@@ -1200,13 +1208,18 @@
   function recapOnPlay(media, st) {
     const pausedAt = st.pauseAt;
     st.pauseAt = 0;
-    if (!pausedAt || !recapHere || st.live || !canSkip(media) || isAdVideo(media)) return;
+    if (!pausedAt || !recapHere || !canSkip(media) || isAdVideo(media)) return;
     if (srcOf(media) !== st.pauseSrc) return debug('recap: a different video; no recap');
     const from = media.currentTime;
     if (Math.abs(from - st.pauseT) > RECAP_MOVED_S) return debug('recap: moved while paused; no recap');
     const away = Date.now() - pausedAt;
     const back = S.recapSeconds(away, S.recapRule(settings), media.duration, settings.recapShare);
     if (back < 1) return;
+    // Live: only as far back as the player still has (a live stream's
+    // seekable start can't be trusted, and going back further would stall).
+    if (isLive(media) && liveBehind(media) < back) {
+      return debug(`recap: live, only ${Math.round(liveBehind(media))} s buffered behind (wanted ${back} s); no recap`);
+    }
     const ranges = media.seekable;
     const start = ranges && ranges.length ? ranges.start(0) : 0;
     const t = Math.max(start, from - back);
@@ -1683,15 +1696,78 @@
   }
 
   /**
-   * The newest part of a live stream that can be played: the end of what's
-   * seekable, or of what's buffered when that's no real time (Twitch's
-   * player says it can seek to its huge placeholder duration).
+   * Where a live stream's live edge is now, in media time. Not the seekable
+   * end, which players fill with a placeholder (YouTube's runs an hour past
+   * the live edge, Twitch's to a huge stand-in duration). Instead: the
+   * newest part the player has downloaded, and from then on that plus the
+   * time since, as the stream carries on (while paused, too: pause for five
+   * minutes and you're five minutes behind, with that much to skip ahead
+   * through, before the player has downloaded any of it).
    */
-  function liveEnd(media) {
-    const end = (ranges) => (ranges && ranges.length ? ranges.end(ranges.length - 1) : NaN);
-    const seekEnd = end(media.seekable);
-    if (Number.isFinite(seekEnd) && !S.isLiveDuration(seekEnd) && seekEnd < media.currentTime + 3600) return seekEnd;
-    return end(media.buffered);
+  function liveEdge(media) {
+    const st = stateOf(media);
+    const now = performance.now();
+    let est = st.liveEdge ? st.liveEdge.t + (now - st.liveEdge.wall) / 1000 : -Infinity;
+    const ranges = media.buffered;
+    const newest = ranges && ranges.length ? ranges.end(ranges.length - 1) : NaN;
+    if (Number.isFinite(newest) && !(newest <= est)) {
+      st.liveEdge = { t: newest, wall: now };
+      est = newest;
+    }
+    return Number.isFinite(est) ? est : NaN;
+  }
+
+  const LIVE_BEHIND_S = 10; // behind the live edge by more than this (past the player's own delay): "behind"
+
+  /**
+   * How far a live stream is behind its live edge, past the player's own
+   * delay (the least it's been behind while playing: YouTube plays a little
+   * short of what it's downloaded). 0 at the live edge.
+   */
+  const LAG_SETTLE_MS = 5000; // playing this long after a load, play or seek before the player's delay is measured
+
+  function liveLag(media) {
+    const st = stateOf(media);
+    const lag = liveEdge(media) - media.currentTime;
+    if (!Number.isFinite(lag)) return 0;
+    // The player's own delay: the least seen once it has been playing a
+    // few seconds (just after a load or a seek it hasn't downloaded up to
+    // the edge yet, and the delay would come out too small, so the stream
+    // would look behind for good). Until then, the first look (a stream that
+    // loads paused, and stays paused, is behind by the time since).
+    const now = performance.now();
+    if (media.paused || media.seeking || media.readyState < 3) st.lagRunAt = 0;
+    else if (!st.lagRunAt) st.lagRunAt = now;
+    const settled = !!st.lagRunAt && now - st.lagRunAt > LAG_SETTLE_MS;
+    if (settled && (!st.lagSettled || lag < st.lagMin)) {
+      st.lagMin = lag;
+      st.lagSettled = true;
+    } else if (st.lagMin == null) st.lagMin = lag;
+    // YouTube's badge saying it's at the live edge settles it; saying it
+    // isn't doesn't (it's strict: as close as skipping ahead goes, 6 s
+    // short of the edge, it still says "behind"), so that's measured.
+    if (ytLiveHead(media) === true) return 0;
+    return Math.max(0, lag - st.lagMin);
+  }
+
+  /** YouTube's own answer, from its Live badge: true at the live edge, false behind it, null when it doesn't say. */
+  function ytLiveHead(media) {
+    const player = media.closest('.html5-video-player');
+    const badge = player && player.querySelector('.ytp-live-badge');
+    // Only while it plays: paused, YouTube can leave the badge saying "at
+    // the live edge" however long the pause, while the stream runs on.
+    if (!badge || !badge.getClientRects().length || media.paused) return null;
+    return badge.classList.contains('ytp-live-badge-is-livehead');
+  }
+
+  /** How many seconds of a live stream are buffered behind where it's playing (what a recap can go back over). */
+  function liveBehind(media) {
+    const ranges = media.buffered;
+    const t = media.currentTime;
+    for (let i = 0; ranges && i < ranges.length; i++) {
+      if (ranges.start(i) <= t + 0.5 && ranges.end(i) >= t - 0.5) return t - ranges.start(i);
+    }
+    return 0;
   }
 
   const LIVE_PAD = 1.15; // live: skip ahead only with this much room for it (15% to spare)
@@ -1702,7 +1778,9 @@
    * off as the buffer grows and shrinks by a second or two.
    */
   function atLiveEdge(media, seconds) {
-    return !!media && isLive(media) && S.liveAheadRoom(media.currentTime, liveEnd(media)) < seconds * LIVE_PAD;
+    if (!media || !isLive(media)) return false;
+    if (ytLiveHead(media) === true) return true; // YouTube says it's at the live edge
+    return S.liveAheadRoom(media.currentTime, liveEdge(media)) < seconds * LIVE_PAD;
   }
 
   /** Jump back (dir -1) or ahead (dir 1) by the skip setting (or `by` seconds), inside what the player can seek to. */
@@ -1826,6 +1904,8 @@
             content: ""; display: inline-block; width: .38em; height: .38em; border-radius: 50%;
             background: #ff4e45; margin-right: .3em; vertical-align: .12em;
           }
+          /* Faded pink dot: live, but behind the live edge (paused, or gone back). */
+          .speed.live.behind::before { background: #ffb3b0; opacity: .7; }
           /* − and + fold away beside the speed until the pointer rests on the
              speed (see EXPAND_DELAY_MS), then stay out while it's on the pill.
              Only with "Fold away − and +" on (the .fold class). */
@@ -2056,7 +2136,8 @@
       const st = tracked.get(media);
       label.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(media.playbackRate - 1) < EPS);
       const gif = !live && !!st && st.gif && settings.gifNormal && target != null;
-      label.title = live ? `Live stream detected: playing at 1x speed to prevent buffering\n${hint}`
+      label.title = live && behindNow ? `Live stream, behind the live edge: playing at 1x speed\n${hint}`
+        : live ? `Live stream detected: playing at 1x speed to prevent buffering\n${hint}`
         : gif ? `GIF: playing at normal speed (1x)\n${hint}` : hint;
     }
 
@@ -2711,7 +2792,14 @@
 
     /** Grey out skip ahead on a live stream at its live edge (and say why). */
     let aheadOff = false;
+    let behindNow = false;
     function updateAhead() {
+      const behind = !!current && liveHeld(current) && liveLag(current) > LIVE_BEHIND_S;
+      if (behind !== behindNow) {
+        behindNow = behind;
+        label.classList.toggle('behind', behind);
+        setLabel(current);
+      }
       const off = atLiveEdge(current, settings.skipAhead);
       if (off === aheadOff) return;
       aheadOff = off;
