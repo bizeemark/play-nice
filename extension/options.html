@@ -58,12 +58,17 @@
       </label>
       <label class="row slider-row">
         <span><strong>Scrolling over the pill</strong><br>
-          <span class="muted">Scroll up for faster or down for slower, or scroll to move back and forward through the video by the scroll step below. “Off” leaves scrolling to the page.</span></span>
+          <span class="muted">Scroll up for faster or down for slower, or scroll up to move forward and down to move back through the video by the scroll step below. “Off” leaves scrolling to the page.</span></span>
         <select id="pillScroll" aria-label="What scrolling over the pill does">
           <option value="speed">Changes the speed</option>
           <option value="seek">Moves back or forward</option>
           <option value="off">Off</option>
         </select>
+      </label>
+      <label class="row" id="pillScrollReverse-row">
+        <span><strong>Reverse scroll direction</strong><br>
+          <span class="muted">Scroll down for faster or to move forward, and up for slower or to move back.</span></span>
+        <span class="switch"><input type="checkbox" id="pillScrollReverse"><span></span></span>
       </label>
       <label class="row" id="scrubStep-row">
         <span><strong>Scroll step</strong><br>

@@ -150,6 +150,11 @@
   $('pillScroll').addEventListener('change', (e) => {
     settings.pillScroll = e.target.value;
     $('scrubStep').disabled = settings.pillScroll !== 'seek';
+    $('pillScrollReverse').disabled = settings.pillScroll === 'off';
+    save(0);
+  });
+  $('pillScrollReverse').addEventListener('change', (e) => {
+    settings.pillScrollReverse = e.target.checked;
     save(0);
   });
 
@@ -284,6 +289,8 @@
     $('overlayReveal').value = settings.overlayReveal;
     $('pillScroll').value = settings.pillScroll;
     $('scrubStep').disabled = settings.pillScroll !== 'seek';
+    $('pillScrollReverse').checked = settings.pillScrollReverse;
+    $('pillScrollReverse').disabled = settings.pillScroll === 'off';
     $('overlay-setup').classList.toggle('off', !settings.overlay);
     for (const b of picker.querySelectorAll('.pos')) {
       const on = b.dataset.pos === settings.overlayPosition;

@@ -22,6 +22,7 @@
     overlayReveal: 'near', // 'near': only when the pointer is near the pill itself; 'video': anywhere over the video; 'always'
     pillScroll: 'speed', // scrolling over the pill: 'speed' changes the speed, 'seek' scrubs back/ahead, 'off' leaves the scroll to the page
     scrubStep: 5, // seconds per wheel notch when pillScroll is 'seek'
+    pillScrollReverse: false, // scrolling over the pill: down for faster / ahead instead of up
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     ytDock: true, // on YouTube, sit in the control row under the progress bar
     dockOther: false, // elsewhere, try the player's own control row first (falling back to the site's position)
@@ -283,6 +284,7 @@
       overlayPosition: POSITIONS.includes(s.overlayPosition) ? s.overlayPosition : DEFAULTS.overlayPosition,
       overlayReveal: REVEALS.includes(s.overlayReveal) ? s.overlayReveal : DEFAULTS.overlayReveal,
       pillScroll: PILL_SCROLLS.includes(s.pillScroll) ? s.pillScroll : DEFAULTS.pillScroll,
+      pillScrollReverse: bool('pillScrollReverse'),
       skipButtons: bool('skipButtons'),
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),
       scrubStep: skip(s.scrubStep, DEFAULTS.scrubStep),

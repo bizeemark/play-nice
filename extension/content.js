@@ -1726,7 +1726,8 @@
           e.preventDefault();
           const px = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 400 : 1);
           if (!px) return;
-          const dir = px < 0 ? 1 : -1; // up: faster, or ahead
+          // Up: faster, or ahead; the other way round with "Reverse scroll direction".
+          const dir = (px < 0 ? 1 : -1) * (settings.pillScrollReverse ? -1 : 1);
           const step = () => (mode === 'speed' ? adjust(dir > 0 ? 'up' : 'down', current) : skip(dir, current, settings.scrubStep));
           // A mouse wheel sends one big delta per notch (53 to 120 px, by
           // system): one step each. Touchpads send small ones: add them up.
