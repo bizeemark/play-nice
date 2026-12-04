@@ -1064,5 +1064,13 @@
   },
   "hide_on_this_video": {
     "message": "Piilota tältä videolta"
+  },
+  "version_n": {
+    "message": "Versio $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
   }
 }

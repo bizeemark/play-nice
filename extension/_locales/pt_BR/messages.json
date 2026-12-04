@@ -1064,5 +1064,13 @@
   },
   "hide_on_this_video": {
     "message": "Ocultar neste vídeo"
+  },
+  "version_n": {
+    "message": "Versão $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
   }
 }
