@@ -1,0 +1,1068 @@
+{
+  "off": {
+    "message": "Désactivé"
+  },
+  "disable_this_site": {
+    "message": "Désactiver sur ce site"
+  },
+  "enabled": {
+    "message": "Activé"
+  },
+  "reset_speed": {
+    "message": "Réinitialiser la vitesse"
+  },
+  "not_live": {
+    "message": "Pas en direct ?"
+  },
+  "on_this_site": {
+    "message": "Sur ce site"
+  },
+  "show_site_overlay_controls": {
+    "message": "Afficher les commandes en surimpression :"
+  },
+  "default": {
+    "message": "Par défaut"
+  },
+  "mouse_over_the_video": {
+    "message": "Souris sur la vidéo"
+  },
+  "mouse_near_the_pill": {
+    "message": "Souris près de la pastille"
+  },
+  "always_shown": {
+    "message": "Toujours affichée"
+  },
+  "always_hidden": {
+    "message": "Toujours masquée"
+  },
+  "pill_position": {
+    "message": "Position de la pastille :"
+  },
+  "add_into_player_dock": {
+    "message": "Intégrer à la barre du lecteur"
+  },
+  "sound": {
+    "message": "Son"
+  },
+  "force_unmute": {
+    "message": "Forcer le son"
+  },
+  "site_default": {
+    "message": "Comme le site"
+  },
+  "force_mute": {
+    "message": "Forcer la sourdine"
+  },
+  "autoplay": {
+    "message": "Lecture auto"
+  },
+  "force_autoplay": {
+    "message": "Forcer la lecture auto"
+  },
+  "block_autoplay": {
+    "message": "Bloquer la lecture auto"
+  },
+  "viewing_mode": {
+    "message": "Mode d’affichage"
+  },
+  "standard": {
+    "message": "Standard"
+  },
+  "theater": {
+    "message": "Cinéma"
+  },
+  "block_looping_videos": {
+    "message": "Bloquer les vidéos en boucle"
+  },
+  "recap_on_resume": {
+    "message": "Rappel à la reprise"
+  },
+  "block_playing_up_next_videos": {
+    "message": "Bloquer la vidéo suivante"
+  },
+  "hide_live_chat": {
+    "message": "Masquer le chat en direct"
+  },
+  "play_nice_cant_run_on_this": {
+    "message": "Play Nice ne peut pas fonctionner sur cette page."
+  },
+  "default_speed_for_other_sites": {
+    "message": "Vitesse par défaut des autres sites"
+  },
+  "turn_play_nice_off_on_every": {
+    "message": "Désactiver Play Nice sur tous les sites"
+  },
+  "leave_this_site_alone_no_speed": {
+    "message": "Laisser ce site tranquille : ni vitesse, ni commandes, ni autres options ici"
+  },
+  "play_nice_works_here_and_on": {
+    "message": "Play Nice fonctionne ici et sur tous les sites que vous n’avez pas désactivés"
+  },
+  "all_settings": {
+    "message": "Tous les paramètres"
+  },
+  "remove_this_sites_speed_and_go": {
+    "message": "Supprimer la vitesse de ce site et revenir à votre vitesse par défaut"
+  },
+  "slower": {
+    "message": "Plus lent"
+  },
+  "faster": {
+    "message": "Plus rapide"
+  },
+  "speed_for_this_site": {
+    "message": "Vitesse pour ce site"
+  },
+  "this_video_isnt_live_stop_treating": {
+    "message": "Cette vidéo n’est pas en direct : ne plus traiter les vidéos de ce site comme des directs (annulable dans les paramètres)"
+  },
+  "overlay_position_on_this_site": {
+    "message": "Position des commandes sur ce site"
+  },
+  "try_to_put_the_pill_in": {
+    "message": "Essaie de placer la pastille dans les commandes du lecteur de ce site, à côté de la durée. Si cela ne marche pas, elle prend la position ci-dessus."
+  },
+  "sound_on_this_site": {
+    "message": "Son sur ce site"
+  },
+  "videos_here_start_with_sound_chrome": {
+    "message": "Les vidéos d’ici démarrent avec le son. Chrome peut attendre votre premier clic sur la page."
+  },
+  "leave_the_sound_to_the_site": {
+    "message": "Le son est laissé au site."
+  },
+  "every_video_here_starts_muted_unmute": {
+    "message": "Toutes les vidéos d’ici démarrent en sourdine. Réactivez le son d’une vidéo avec le bouton du lecteur et elle le garde."
+  },
+  "autoplay_on_this_site": {
+    "message": "Lecture auto sur ce site"
+  },
+  "the_video_thats_mostly_on_screen": {
+    "message": "La vidéo qui occupe l’essentiel de l’écran démarre, et se met en pause quand vous la dépassez en faisant défiler."
+  },
+  "leave_autoplay_to_the_site": {
+    "message": "La lecture auto est laissée au site."
+  },
+  "videos_that_start_by_themselves_are": {
+    "message": "Les vidéos qui démarrent seules restent en pause jusqu’à ce que vous appuyiez sur lecture."
+  },
+  "viewing_mode_on_this_site": {
+    "message": "Mode d’affichage sur ce site"
+  },
+  "switch_the_player_out_of_theater": {
+    "message": "Sortir le lecteur du mode cinéma à l’ouverture d’une page vidéo."
+  },
+  "leave_the_players_view_to_the": {
+    "message": "L’affichage du lecteur est laissé au site."
+  },
+  "switch_the_player_to_theater_wide": {
+    "message": "Passer le lecteur en mode cinéma (large) à l’ouverture d’une page vidéo."
+  },
+  "when_a_video_here_finishes_it": {
+    "message": "Quand une vidéo d’ici se termine, elle reste sur sa dernière image au lieu de recommencer. Relancer vous-même fonctionne toujours."
+  },
+  "after_a_long_pause_pressing_play": {
+    "message": "Après une longue pause, appuyer sur lecture ici reprend quelques secondes plus tôt : d’autant plus tôt que la pause a été longue."
+  },
+  "when_a_video_here_finishes_the": {
+    "message": "Quand une vidéo d’ici se termine, le lecteur ne passe pas tout seul à la suivante. Appuyez sur lecture pour la lancer."
+  },
+  "close_the_live_chat_beside_videos": {
+    "message": "Fermer le chat en direct à côté des vidéos d’ici à l’ouverture de la page."
+  },
+  "lower_default_speed": {
+    "message": "Baisser la vitesse par défaut"
+  },
+  "raise_default_speed": {
+    "message": "Augmenter la vitesse par défaut"
+  },
+  "play_nice_settings": {
+    "message": "Paramètres de Play Nice"
+  },
+  "makes_web_video_players_behave_your": {
+    "message": "Fait obéir les lecteurs vidéo du web : votre vitesse sur chaque site, et la maîtrise de la lecture auto, du son, des boucles, des vidéos suivantes, du mode cinéma et du chat en direct. Tout ce qui est ici sert de réglage par défaut ; la fenêtre de la barre d’outils règle le site sur lequel vous êtes."
+  },
+  "default_speed": {
+    "message": "Vitesse par défaut"
+  },
+  "maximum_speed": {
+    "message": "Vitesse maximale"
+  },
+  "the_overlay_popup_shortcuts_and_these": {
+    "message": "Les commandes, la fenêtre, les raccourcis et ces paramètres ne dépasseront pas cette vitesse. La baisser réduit aussi les vitesses enregistrées au-dessus. Chrome permet jusqu’à 16x."
+  },
+  "speed_overlay": {
+    "message": "Commandes de vitesse"
+  },
+  "a_playback_control_pill_appears_over": {
+    "message": "Une pastille de commande apparaît sur la vidéo tant que le pointeur la survole. Sur les lecteurs avec une barre de progression, la position du bas se place juste au-dessus de la barre."
+  },
+  "when_to_show_it": {
+    "message": "Quand l’afficher"
+  },
+  "near_the_pill_keeps_it_out": {
+    "message": "« Près de la pastille » la cache jusqu’à ce que le pointeur s’approche de son emplacement. « Toujours affichée » la laisse visible sur la vidéo principale à l’écran, où que soit le pointeur. Dans la barre de lecture de YouTube, elle s’affiche avec les commandes du lecteur (ou en permanence, avec « Toujours affichée »)."
+  },
+  "pointer_near_the_pill": {
+    "message": "Pointeur près de la pastille"
+  },
+  "pointer_anywhere_over_the_video": {
+    "message": "Pointeur n’importe où sur la vidéo"
+  },
+  "fold_away_and": {
+    "message": "Replier − et +"
+  },
+  "the_pill_shows_just_the_speed": {
+    "message": "La pastille n’affiche que la vitesse et les boutons de saut ; − et + se déplient quand le pointeur s’arrête sur la vitesse, et se replient quand il quitte la pastille. Désactivé les laisse toujours visibles."
+  },
+  "scrolling_over_the_pill": {
+    "message": "Défilement sur la pastille"
+  },
+  "scroll_up_for_faster_or_down": {
+    "message": "Faites défiler vers le haut pour accélérer ou vers le bas pour ralentir, ou vers le haut pour avancer et vers le bas pour reculer dans la vidéo selon le pas ci-dessous. « Désactivé » laisse le défilement à la page."
+  },
+  "changes_the_speed": {
+    "message": "Change la vitesse"
+  },
+  "moves_back_or_forward": {
+    "message": "Recule ou avance"
+  },
+  "reverse_scroll_direction": {
+    "message": "Inverser le sens de défilement"
+  },
+  "scroll_down_for_faster_or_to": {
+    "message": "Vers le bas pour accélérer ou avancer, vers le haut pour ralentir ou reculer."
+  },
+  "scroll_step": {
+    "message": "Pas de défilement"
+  },
+  "how_far_each_scroll_notch_moves": {
+    "message": "De combien chaque cran de molette déplace la vidéo, avec « Recule ou avance »."
+  },
+  "background_opacity": {
+    "message": "Opacité du fond"
+  },
+  "how_see_through_the_pill_is": {
+    "message": "La transparence de la pastille. 30% correspond aux commandes de YouTube."
+  },
+  "add_control_pill_into_the_players": {
+    "message": "Intégrer la pastille à la barre du lecteur"
+  },
+  "play_nice_puts_the_control_pill": {
+    "message": "Play Nice place la pastille dans la barre de commandes du lecteur, à côté de la durée, et elle apparaît et disparaît avec ces commandes. Sur YouTube, elle se place sous la barre de progression, à la taille des boutons du lecteur. Les lecteurs varient beaucoup : quand Play Nice ne trouve pas leurs commandes, ou qu’il n’y a pas la place, la pastille reprend sa position habituelle. C’est le réglage par défaut de tous les sites ; « Intégrer à la barre du lecteur » dans la fenêtre de la barre d’outils (ou la liste par site ci-dessous) l’active ou le désactive pour un site, et ce choix l’emporte toujours."
+  },
+  "per_site_overlay": {
+    "message": "Commandes par site"
+  },
+  "show_hide_or_change_when_the": {
+    "message": "Affichez, masquez ou changez le moment où les commandes apparaissent sur certains sites, l’emplacement de la pastille et son intégration aux commandes du lecteur (sur les sites où cela ne marche pas, mettez Désactivé). Ce qui reste sur Par défaut suit les réglages ci-dessus. Vous pouvez aussi les régler depuis la fenêtre de la barre d’outils."
+  },
+  "add": {
+    "message": "Ajouter"
+  },
+  "site": {
+    "message": "Site"
+  },
+  "overlay": {
+    "message": "Commandes"
+  },
+  "position": {
+    "message": "Position"
+  },
+  "player_dock": {
+    "message": "Barre du lecteur"
+  },
+  "remove": {
+    "message": "Supprimer"
+  },
+  "no_per_site_overlay_settings": {
+    "message": "Aucun réglage de commandes par site."
+  },
+  "skip_buttons": {
+    "message": "Boutons de saut"
+  },
+  "circular_arrows_at_each_end_of": {
+    "message": "Des flèches circulaires aux deux bouts des commandes font reculer ou avancer la vidéo. Elles apparaissent aussi dans la fenêtre de la barre d’outils, et vous pouvez leur attribuer des raccourcis. Elles se cachent sur les petits lecteurs, pendant les pubs YouTube et sur Netflix, où sauter casse le lecteur."
+  },
+  "skip_back": {
+    "message": "Reculer"
+  },
+  "skip_ahead": {
+    "message": "Avancer"
+  },
+  "site_speeds": {
+    "message": "Vitesses par site"
+  },
+  "speed": {
+    "message": "Vitesse"
+  },
+  "no_site_speeds_yet_use_the": {
+    "message": "Aucune vitesse par site pour l’instant. Utilisez les commandes sur une vidéo, ou ajoutez-en une ici."
+  },
+  "excluded_sites": {
+    "message": "Sites exclus"
+  },
+  "play_nice_doesnt_change_speeds_or": {
+    "message": "Play Nice ne change pas la vitesse et n’affiche pas les commandes sur ces sites. Vous pouvez aussi exclure le site sur lequel vous êtes, ou le réactiver, depuis la fenêtre de la barre d’outils : choisissez « Désactiver sur ce site » ou « Activé » en haut."
+  },
+  "exclude": {
+    "message": "Exclure"
+  },
+  "no_excluded_sites": {
+    "message": "Aucun site exclu."
+  },
+  "audio_only_sites": {
+    "message": "Sites audio uniquement"
+  },
+  "music_podcast_radio_and_audiobook_sites": {
+    "message": "Les sites de musique, podcasts, radio et livres audio diffusent du son, pas de la vidéo, donc Play Nice les laisse tranquilles : ni vitesse, ni commandes, ni autres options. Désactivez l’interrupteur pour les traiter comme n’importe quel site. Choisir Activé dans la fenêtre de la barre d’outils sur l’un de ces sites le retire de la liste. Si vous désactivez l’interrupteur, activez en général aussi « Accélérer aussi les lecteurs audio » ci-dessous, car beaucoup de ces sites utilisent de simples lecteurs audio."
+  },
+  "no_audio_only_sites": {
+    "message": "Aucun site audio uniquement."
+  },
+  "also_speed_up_audio_players": {
+    "message": "Accélérer aussi les lecteurs audio"
+  },
+  "some_sites_like_x_com_start": {
+    "message": "Certains sites, comme x.com, lancent chaque vidéo en sourdine. Sur ces sites, Play Nice active le son quand une vidéo démarre. Si vous coupez le son d’une vidéo avec le bouton du lecteur, elle reste en sourdine. Chrome n’autorise le son qu’après un clic ou une touche sur la page, donc la première vidéo peut rester muette jusque-là."
+  },
+  "no_sites_yet": {
+    "message": "Aucun site pour l’instant."
+  },
+  "other_sites_play_videos_with_sound": {
+    "message": "D’autres sites lancent des vidéos avec un son que vous n’avez pas demandé. Sur ces sites, chaque vidéo démarre en sourdine. Réactivez le son d’une vidéo avec le bouton du lecteur et elle le garde."
+  },
+  "some_sites_like_facebook_com_wait": {
+    "message": "Certains sites, comme facebook.com, attendent que vous appuyiez sur lecture. Sur ces sites, la vidéo qui occupe l’essentiel de l’écran démarre, et se remet en pause quand vous la dépassez. Une vidéo que vous mettez en pause reste en pause. Si Chrome n’autorise pas encore le son, elle démarre en sourdine (ajoutez aussi le site à Forcer le son, et le son viendra après votre premier clic)."
+  },
+  "other_sites_start_videos_by_themselves": {
+    "message": "D’autres sites lancent les vidéos tout seuls, souvent avec le son. Sur ces sites, une vidéo qui démarre seule est mise en pause aussitôt, et se lance quand vous appuyez sur lecture. La vidéo suivante d’un lecteur vous attend aussi."
+  },
+  "some_players_like_apnews_coms_go": {
+    "message": "Certains lecteurs, comme celui d’apnews.com, enchaînent sur la vidéo suivante de leur liste quand une se termine. Sur ces sites, cette vidéo suivante est mise en pause au démarrage, et se lance quand vous appuyez sur lecture. Les pubs entre les deux continuent de passer."
+  },
+  "viewing_mode_and_live_chat": {
+    "message": "Mode d’affichage et chat en direct"
+  },
+  "on_these_sites_play_nice_presses": {
+    "message": "Sur ces sites, Play Nice appuie sur les boutons du lecteur à l’ouverture d’une page vidéo, une fois par page, pour que vous puissiez revenir en arrière. Réglable aussi depuis « Mode d’affichage » dans la fenêtre. Il connaît YouTube et Rumble, et les lecteurs avec un bouton « Mode cinéma » ou « Masquer/Fermer/Réduire le chat »."
+  },
+  "when_a_video_finishes_it_stays": {
+    "message": "Quand une vidéo se termine, elle reste sur sa dernière image au lieu de recommencer, que la vidéo soit en boucle ou que le site la relance. Appuyer vous-même sur lecture ou relancer fonctionne toujours. L’interrupteur vaut pour tous les sites ; les sites ci-dessous sont réglés autrement, depuis « Bloquer les vidéos en boucle » dans la fenêtre de la barre d’outils ou ici."
+  },
+  "block_looping": {
+    "message": "Bloquer la boucle"
+  },
+  "allow_looping": {
+    "message": "Autoriser la boucle"
+  },
+  "replays": {
+    "message": "Relectures"
+  },
+  "no_sites_set_differently": {
+    "message": "Aucun site réglé autrement."
+  },
+  "after_youve_paused_a_video_for": {
+    "message": "Après avoir mis une vidéo en pause un moment, appuyer sur lecture la reprend quelques secondes avant l’endroit où vous l’aviez laissée, pour retrouver le fil. Plus la pause est longue, plus elle recule. Une courte pause reprend exactement au même endroit. Les commandes indiquent de combien elle a reculé, avec un bouton Annuler. Cela s’applique aussi quand « Reprendre où vous en étiez » relance une vidéo. Pas pour les directs, les pubs, ni si vous déplacez vous-même la tête de lecture pendant la pause, et jamais sur Netflix, où sauter dans la vidéo casse le lecteur."
+  },
+  "how_far_back": {
+    "message": "Jusqu’où reculer"
+  },
+  "gentle": {
+    "message": "Léger"
+  },
+  "generous": {
+    "message": "Généreux"
+  },
+  "custom": {
+    "message": "Personnalisé"
+  },
+  "start_after_a_pause_of": {
+    "message": "À partir d’une pause de"
+  },
+  "then_go_back": {
+    "message": "Puis reculer de"
+  },
+  "plus": {
+    "message": "Plus"
+  },
+  "never_more_than": {
+    "message": "Jamais plus de"
+  },
+  "short_videos_no_more_than": {
+    "message": "Vidéos courtes : pas plus de"
+  },
+  "a_share_of_the_videos_length": {
+    "message": "Une part de la durée de la vidéo, pour qu’un clip d’une minute ne revienne pas au début."
+  },
+  "the_switch_covers_every_site_the": {
+    "message": "L’interrupteur vaut pour tous les sites. Les sites ci-dessous sont réglés autrement, depuis « Rappel à la reprise » dans la fenêtre de la barre d’outils ou ici."
+  },
+  "recap_on": {
+    "message": "Rappel activé"
+  },
+  "recap_off": {
+    "message": "Rappel désactivé"
+  },
+  "recap": {
+    "message": "Rappel"
+  },
+  "behavior": {
+    "message": "Comportement"
+  },
+  "respect_speeds_i_pick_in_the": {
+    "message": "Respecter la vitesse que je choisis dans le lecteur"
+  },
+  "if_you_change_a_videos_speed": {
+    "message": "Si vous changez vous-même la vitesse d’une vidéo, Play Nice cesse de la réinitialiser jusqu’à la vidéo suivante."
+  },
+  "play_live_streams_at_1x": {
+    "message": "Lire les directs à 1x"
+  },
+  "live_video_cant_run_ahead_of": {
+    "message": "Une vidéo en direct ne peut pas devancer la diffusion : au-dessus de 1x, elle s’arrête sans cesse pour charger. Les directs passent à 1x et les autres vidéos gardent la vitesse du site."
+  },
+  "play_gifs_at_normal_speed": {
+    "message": "Lire les GIF à vitesse normale"
+  },
+  "sites_show_gifs_as_short_silent": {
+    "message": "Les sites affichent les GIF sous forme de courtes vidéos muettes en boucle. Une vidéo sans piste son qui boucle ou dure 30 secondes ou moins (ou que le lecteur marque « GIF ») passe à 1x au lieu de la vitesse du site, sans pastille, et continue de boucler même avec « Bloquer les vidéos en boucle ». Pour masquer la pastille sur une autre vidéo, faites un clic droit dessus et choisissez « Masquer sur cette vidéo » (jusqu’au rechargement de la page)."
+  },
+  "sites_where_nothing_is_treated_as": {
+    "message": "Sites où rien n’est traité comme un direct (pour les lecteurs qui font passer des vidéos ordinaires pour des directs). Ajoutés aussi depuis « Pas en direct ? » dans la fenêtre."
+  },
+  "no_sites": {
+    "message": "Aucun site."
+  },
+  "remember_where_you_left_off": {
+    "message": "Reprendre où vous en étiez"
+  },
+  "close_or_reload_a_page_mid": {
+    "message": "Fermez ou rechargez une page en pleine vidéo et elle reprend au même endroit si vous revenez dans les 24 heures. Seulement pour les vidéos de 2 minutes ou plus, pas les directs ni la navigation privée. Les positions restent sur cet ordinateur et sont oubliées une fois la vidéo terminée (95% ou les 30 dernières secondes), après 24 heures, ou quand vous désactivez ceci."
+  },
+  "slow_down_when_a_video_keeps": {
+    "message": "Ralentir quand une vidéo n’arrête pas de charger"
+  },
+  "if_a_video_playing_above_1x": {
+    "message": "Si une vidéo au-dessus de 1x s’arrête deux fois en une minute pour charger, elle baisse d’un cran (de 2x à 1.75x, etc., jamais sous 1x), pour cette vidéo seulement. Après deux minutes de lecture fluide, elle remonte. La pastille l’indique quand elle ralentit, avec un bouton Annuler."
+  },
+  "skip_short_clips": {
+    "message": "Ignorer les clips courts"
+  },
+  "leave_videos_shorter_than_this_at": {
+    "message": "Laisse à vitesse normale les vidéos plus courtes que cela, comme les aperçus et les clips en boucle. 0 accélère tout."
+  },
+  "shortcut_step": {
+    "message": "Pas des raccourcis"
+  },
+  "how_much_each_click_or_shortcut": {
+    "message": "De combien chaque clic sur + / − ou raccourci change la vitesse."
+  },
+  "keyboard_shortcuts": {
+    "message": "Raccourcis clavier"
+  },
+  "change_shortcuts": {
+    "message": "Modifier les raccourcis"
+  },
+  "appearance": {
+    "message": "Apparence"
+  },
+  "theme": {
+    "message": "Thème"
+  },
+  "for_this_settings_page_and_the": {
+    "message": "Pour cette page de paramètres et la fenêtre de la barre d’outils. « Par défaut du navigateur » suit le mode clair ou sombre du navigateur ou du système."
+  },
+  "browser_default": {
+    "message": "Par défaut du navigateur"
+  },
+  "light": {
+    "message": "Clair"
+  },
+  "dark": {
+    "message": "Sombre"
+  },
+  "sync_and_backup": {
+    "message": "Synchronisation et sauvegarde"
+  },
+  "sync_settings_with_chrome": {
+    "message": "Synchroniser les paramètres avec Chrome"
+  },
+  "your_site_speeds_and_settings_follow": {
+    "message": "Vos vitesses et paramètres vous suivent sur chaque ordinateur connecté à ce profil Chrome. Désactivez pour les garder sur cet ordinateur uniquement."
+  },
+  "back_up_settings": {
+    "message": "Sauvegarder les paramètres"
+  },
+  "save_everything_to_a_file_or": {
+    "message": "Enregistrez tout dans un fichier, ou chargez un fichier enregistré. Le chargement remplace vos paramètres actuels."
+  },
+  "export": {
+    "message": "Exporter"
+  },
+  "import": {
+    "message": "Importer"
+  },
+  "reset_all_settings": {
+    "message": "Réinitialiser tous les paramètres"
+  },
+  "turn_play_nice_on_or_off": {
+    "message": "Activer ou désactiver Play Nice partout"
+  },
+  "play_nice_on": {
+    "message": "Play Nice activé"
+  },
+  "default_speed_exact": {
+    "message": "Vitesse par défaut (exacte)"
+  },
+  "show_the_overlay_on_videos": {
+    "message": "Afficher les commandes sur les vidéos"
+  },
+  "show_speed_overlay": {
+    "message": "Afficher les commandes de vitesse"
+  },
+  "overlay_position": {
+    "message": "Position des commandes"
+  },
+  "when_to_show_the_overlay": {
+    "message": "Quand afficher les commandes"
+  },
+  "what_scrolling_over_the_pill_does": {
+    "message": "Effet du défilement sur la pastille"
+  },
+  "overlay_background_opacity": {
+    "message": "Opacité du fond des commandes"
+  },
+  "example_com_or_a_link": {
+    "message": "example.com ou un lien"
+  },
+  "overlay_on_this_site": {
+    "message": "Commandes sur ce site"
+  },
+  "pill_position_on_this_site": {
+    "message": "Position de la pastille sur ce site"
+  },
+  "dock_in_the_players_controls_on": {
+    "message": "Intégrer aux commandes du lecteur sur ce site"
+  },
+  "put_the_pill_in_the_sites": {
+    "message": "Placer la pastille dans la barre du lecteur du site (Par défaut suit « Intégrer la pastille à la barre du lecteur »)"
+  },
+  "show_skip_buttons_on_the_overlay": {
+    "message": "Afficher les boutons de saut sur les commandes"
+  },
+  "site_to_exclude": {
+    "message": "Site à exclure"
+  },
+  "leave_audio_only_sites_alone": {
+    "message": "Laisser tranquilles les sites audio uniquement"
+  },
+  "audio_only_site_to_add": {
+    "message": "Site audio uniquement à ajouter"
+  },
+  "example_fm_or_a_link": {
+    "message": "example.fm ou un lien"
+  },
+  "site_to_unmute_videos_on": {
+    "message": "Site où activer le son des vidéos"
+  },
+  "x_com_or_a_link": {
+    "message": "x.com ou un lien"
+  },
+  "site_to_mute_videos_on": {
+    "message": "Site où couper le son des vidéos"
+  },
+  "site_to_autoplay_videos_on": {
+    "message": "Site où lancer les vidéos automatiquement"
+  },
+  "facebook_com_or_a_link": {
+    "message": "facebook.com ou un lien"
+  },
+  "site_to_block_autoplay_on": {
+    "message": "Site où bloquer la lecture auto"
+  },
+  "site_to_block_up_next_videos": {
+    "message": "Site où bloquer la vidéo suivante"
+  },
+  "apnews_com_or_a_link": {
+    "message": "apnews.com ou un lien"
+  },
+  "site_to_open_in_theater_view": {
+    "message": "Site à ouvrir en mode cinéma"
+  },
+  "youtube_com_or_a_link": {
+    "message": "youtube.com ou un lien"
+  },
+  "site_to_keep_in_standard_view": {
+    "message": "Site à garder en mode standard"
+  },
+  "site_to_hide_live_chat_on": {
+    "message": "Site où masquer le chat en direct"
+  },
+  "rumble_com_or_a_link": {
+    "message": "rumble.com ou un lien"
+  },
+  "block_looping_videos_on_every_site": {
+    "message": "Bloquer les vidéos en boucle sur tous les sites"
+  },
+  "instagram_com_or_a_link": {
+    "message": "instagram.com ou un lien"
+  },
+  "replays_on_this_site": {
+    "message": "Relectures sur ce site"
+  },
+  "recap_on_resume_on_every_site": {
+    "message": "Rappel à la reprise sur tous les sites"
+  },
+  "how_far_back_recap_on_resume": {
+    "message": "Jusqu’où recule le rappel à la reprise"
+  },
+  "seconds_more": {
+    "message": "Secondes de plus"
+  },
+  "minutes": {
+    "message": "Minutes"
+  },
+  "recap_on_this_site": {
+    "message": "Rappel sur ce site"
+  },
+  "site_to_turn_live_detection_off": {
+    "message": "Site où désactiver la détection des directs"
+  },
+  "abcnews_com_or_a_link": {
+    "message": "abcnews.com ou un lien"
+  },
+  "lang": {
+    "message": "fr"
+  },
+  "ext_name": {
+    "message": "Play Nice"
+  },
+  "ext_description": {
+    "message": "Fait obéir les lecteurs vidéo : vitesse par site, sauts, lecture auto et son maîtrisés, sans boucles ni vidéo suivante, et plus."
+  },
+  "cmd_speed_up": {
+    "message": "Accélérer les vidéos de ce site"
+  },
+  "cmd_speed_down": {
+    "message": "Ralentir les vidéos de ce site"
+  },
+  "cmd_speed_default": {
+    "message": "Remettre la vidéo à la vitesse de ce site"
+  },
+  "cmd_speed_normal": {
+    "message": "Lire la vidéo à vitesse normale (1x)"
+  },
+  "cmd_skip_back": {
+    "message": "Reculer (15 s sauf réglage contraire)"
+  },
+  "cmd_skip_ahead": {
+    "message": "Avancer (30 s sauf réglage contraire)"
+  },
+  "live_note": {
+    "message": "Direct détecté : lecture à 1x pour éviter les coupures"
+  },
+  "site_speeds_intro": {
+    "message": "Les boutons + et − des commandes enregistrent la vitesse du site sur lequel vous êtes. La vitesse d’un site couvre aussi ses sous-domaines : <code>youtube.com</code> inclut <code>m.youtube.com</code>."
+  },
+  "audio_players_desc": {
+    "message": "Les podcasts et autres lecteurs <code>&lt;audio&gt;</code> de tous les sites reçoivent la même vitesse, comme un podcast intégré à un article. Les sites de la liste audio uniquement ci-dessus restent tranquilles."
+  },
+  "unit_s": {
+    "message": "s"
+  },
+  "unit_min": {
+    "message": "min"
+  },
+  "recap_s_every": {
+    "message": "s toutes les"
+  },
+  "recap_min_more": {
+    "message": "min de plus"
+  },
+  "pos_tl": {
+    "message": "En haut à gauche"
+  },
+  "pos_tc": {
+    "message": "En haut au centre"
+  },
+  "pos_tr": {
+    "message": "En haut à droite"
+  },
+  "pos_ml": {
+    "message": "Au milieu à gauche"
+  },
+  "pos_mr": {
+    "message": "Au milieu à droite"
+  },
+  "pos_bl": {
+    "message": "En bas à gauche"
+  },
+  "pos_bc": {
+    "message": "En bas au centre"
+  },
+  "pos_br": {
+    "message": "En bas à droite"
+  },
+  "pos_dock": {
+    "message": "Dans les commandes du lecteur"
+  },
+  "back_n_seconds": {
+    "message": "Reculer de $SECONDS$ secondes",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "ahead_n_seconds": {
+    "message": "Avancer de $SECONDS$ secondes",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "seconds_short": {
+    "message": "$SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "minutes_short": {
+    "message": "$MINUTES$ min",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_short": {
+    "message": "$HOURS$ h",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_minutes_short": {
+    "message": "$HOURS$ h $MINUTES$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    }
+  },
+  "mode_lc_video": {
+    "message": "souris sur la vidéo"
+  },
+  "mode_lc_near": {
+    "message": "souris près de la pastille"
+  },
+  "mode_lc_always": {
+    "message": "toujours affichée"
+  },
+  "mode_lc_off": {
+    "message": "toujours masquée"
+  },
+  "default_with": {
+    "message": "Par défaut ($CURRENT$)",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_audio_only": {
+    "message": "Site audio uniquement : Play Nice laisse tranquilles les sites de musique, podcasts, radio et livres audio. Choisissez Activé ci-dessus pour l’utiliser ici."
+  },
+  "note_disabled_here": {
+    "message": "Désactivé sur ce site : Play Nice laisse les vidéos d’ici tranquilles. Choisissez Activé ci-dessus pour le réactiver."
+  },
+  "note_own_speed": {
+    "message": "Vitesse propre à ce site. Les boutons + et − des commandes la changent aussi."
+  },
+  "note_no_speed": {
+    "message": "Aucune vitesse enregistrée : les vidéos gardent la vitesse du site. Choisissez-en une pour l’enregistrer."
+  },
+  "note_using_default": {
+    "message": "Vitesse par défaut utilisée ($SPEED$). Choisissez une vitesse pour en enregistrer une pour ce site.",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_private": {
+    "message": "Fenêtre privée : les changements pour ce site sont enregistrés dans votre profil Chrome comme les autres."
+  },
+  "note_private_synced": {
+    "message": "Fenêtre privée : les changements pour ce site sont enregistrés dans votre profil Chrome comme les autres, et synchronisés."
+  },
+  "youtube_dock_note": {
+    "message": "Sur YouTube, la pastille se place dans les commandes du lecteur et s’affiche en même temps qu’elles."
+  },
+  "skip_back_title": {
+    "message": "Reculer de $SECONDS$ secondes dans la vidéo en cours",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "skip_ahead_title": {
+    "message": "Avancer de $SECONDS$ secondes dans la vidéo en cours",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "Enregistré"
+  },
+  "on": {
+    "message": "Activé"
+  },
+  "overlay_on_host": {
+    "message": "Commandes sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "pill_position_on_host": {
+    "message": "Position de la pastille sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "dock_on_host": {
+    "message": "Intégrer aux commandes du lecteur sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_defaults": {
+    "message": "Supprimer $SITE$ (revenir aux réglages par défaut)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host": {
+    "message": "Supprimer $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_switch": {
+    "message": "Supprimer $SITE$ (suivre l’interrupteur ci-dessus)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enter_a_site_like": {
+    "message": "Saisissez un site comme $EXAMPLE$.",
+    "placeholders": {
+      "example": {
+        "content": "$1"
+      }
+    }
+  },
+  "pick_overlay_setting": {
+    "message": "Choisissez un réglage des commandes, une position ou l’intégration pour ce site."
+  },
+  "speed_for_host": {
+    "message": "Vitesse pour $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "audio_restore_one": {
+    "message": "Rétablir 1 site intégré supprimé"
+  },
+  "audio_restore_many": {
+    "message": "Rétablir $COUNT$ sites intégrés supprimés",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replays_on_host": {
+    "message": "Relectures sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_none": {
+    "message": "aucun"
+  },
+  "recap_examples": {
+    "message": "Pause de $EXAMPLES$ (pour les vidéos assez longues pour que la limite ci-dessus ne compte pas).",
+    "placeholders": {
+      "examples": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_on_host": {
+    "message": "Rappel à la reprise sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_set": {
+    "message": "Non défini"
+  },
+  "confirm_reset": {
+    "message": "Rétablir les paramètres par défaut de Play Nice ? Vos vitesses par site et vos sites exclus seront supprimés."
+  },
+  "sync_now_on": {
+    "message": "Synchronisation avec Chrome. Les vitesses de vos autres ordinateurs ont été conservées."
+  },
+  "sync_now_off": {
+    "message": "Les paramètres sont désormais gardés sur cet ordinateur uniquement."
+  },
+  "sync_failed": {
+    "message": "Impossible de changer la synchronisation : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "exported_n": {
+    "message": "$COUNT$ réglages de sites exportés.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backup_too_big": {
+    "message": "Ce fichier est trop gros pour être une sauvegarde de Play Nice."
+  },
+  "backup_not_ours": {
+    "message": "Ce fichier n’est pas une sauvegarde des paramètres de Play Nice."
+  },
+  "confirm_import": {
+    "message": "Remplacer vos paramètres actuels par ceux de « $FILE$ » ($COUNT$ réglages de sites) ?",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_failed": {
+    "message": "Impossible d’importer : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "imported_from": {
+    "message": "Paramètres importés depuis $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "playback_speed": {
+    "message": "Vitesse de lecture"
+  },
+  "pill_disabled": {
+    "message": "Désactivé"
+  },
+  "pill_hint": {
+    "message": "Double-clic pour basculer entre 1x et votre vitesse\nClic droit pour masquer sur cette vidéo"
+  },
+  "live_behind": {
+    "message": "Direct, en retard sur l’instant présent : lecture à 1x"
+  },
+  "gif_normal": {
+    "message": "GIF : lecture à vitesse normale (1x)"
+  },
+  "live_no_ahead": {
+    "message": "Direct : moins de $SECONDS$ secondes de retard, rien vers quoi avancer",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "eased_to": {
+    "message": "Chargement : ralenti à $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "Annuler"
+  },
+  "resumed_at": {
+    "message": "Repris à $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumed_at_recap": {
+    "message": "Repris à $TIME$ (rappel de $SECONDS$ s)",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "seconds": {
+        "content": "$2"
+      }
+    }
+  },
+  "start_over": {
+    "message": "Depuis le début"
+  },
+  "recap_back": {
+    "message": "Rappel : $SECONDS$ s en arrière",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "preparing_video": {
+    "message": "Préparation de la vidéo. Veuillez patienter…"
+  },
+  "hide_on_this_video": {
+    "message": "Masquer sur cette vidéo"
+  }
+}

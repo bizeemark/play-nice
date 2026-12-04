@@ -99,7 +99,8 @@ label.row { cursor: pointer; }
 
 /* 3-way choices (sound, autoplay): a full-width row each, the two sets of
    choices in one shared column so they're the same width, with equal parts. */
-.tris { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+/* The names keep at least their longest word; in longer languages the choices wrap instead. */
+.tris { display: grid; grid-template-columns: minmax(min-content, 1fr) auto; }
 .tri {
   grid-column: 1 / -1;
   display: grid; grid-template-columns: subgrid; align-items: center; column-gap: 10px;
@@ -114,6 +115,8 @@ label.row { cursor: pointer; }
 .seg input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .seg input[value=""]:checked + span { background: var(--border); color: inherit; } /* "Site default": nothing forced */
 .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tri .seg span { white-space: normal; }
+.tri .seg label { display: grid; } /* a wrapped choice's highlight fills its part */
 
 /* Longer switch names wrap onto a second line in their column. */
 .toggles .row > span:first-child { white-space: normal; }
@@ -171,7 +174,7 @@ label.row { cursor: pointer; }
 .opt { position: relative; cursor: pointer; }
 .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .opt span {
-  display: block; padding: 3px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; text-align: center;
+  display: block; padding: 3px 12px; border-radius: 999px; font-size: 12px; text-align: center;
   border: 1px solid var(--border); background: var(--bg);
 }
 .opt:hover span { border-color: var(--accent); }
@@ -196,6 +199,7 @@ label.row { cursor: pointer; }
 .picker-foot .mini-picker-label { font-size: 11px; }
 /* Its own line: the words from the picker's left edge, the switch at the right. */
 .dock-switch { display: flex; flex: 1 0 100%; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; white-space: nowrap; margin-top: 2px; }
+.dock-switch > span:first-child { white-space: normal; }
 .switch.small { width: 32px; height: 18px; }
 .switch.small span::after { width: 14px; height: 14px; }
 .switch.small input:checked + span::after { transform: translateX(14px); }

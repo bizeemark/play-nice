@@ -1,0 +1,1068 @@
+{
+  "off": {
+    "message": "Aus"
+  },
+  "disable_this_site": {
+    "message": "Hier deaktivieren"
+  },
+  "enabled": {
+    "message": "Aktiv"
+  },
+  "reset_speed": {
+    "message": "Tempo zurücksetzen"
+  },
+  "not_live": {
+    "message": "Nicht live?"
+  },
+  "on_this_site": {
+    "message": "Auf dieser Website"
+  },
+  "show_site_overlay_controls": {
+    "message": "Overlay-Steuerung anzeigen:"
+  },
+  "default": {
+    "message": "Standard"
+  },
+  "mouse_over_the_video": {
+    "message": "Maus über dem Video"
+  },
+  "mouse_near_the_pill": {
+    "message": "Maus nahe der Leiste"
+  },
+  "always_shown": {
+    "message": "Immer sichtbar"
+  },
+  "always_hidden": {
+    "message": "Immer ausgeblendet"
+  },
+  "pill_position": {
+    "message": "Position der Leiste:"
+  },
+  "add_into_player_dock": {
+    "message": "In Player-Leiste einbetten"
+  },
+  "sound": {
+    "message": "Ton"
+  },
+  "force_unmute": {
+    "message": "Ton erzwingen"
+  },
+  "site_default": {
+    "message": "Wie die Website"
+  },
+  "force_mute": {
+    "message": "Stumm erzwingen"
+  },
+  "autoplay": {
+    "message": "Autoplay"
+  },
+  "force_autoplay": {
+    "message": "Autoplay erzwingen"
+  },
+  "block_autoplay": {
+    "message": "Autoplay blockieren"
+  },
+  "viewing_mode": {
+    "message": "Ansicht"
+  },
+  "standard": {
+    "message": "Standard"
+  },
+  "theater": {
+    "message": "Kino"
+  },
+  "block_looping_videos": {
+    "message": "Video-Schleifen blockieren"
+  },
+  "recap_on_resume": {
+    "message": "Rückblick beim Fortsetzen"
+  },
+  "block_playing_up_next_videos": {
+    "message": "Nächstes Video blockieren"
+  },
+  "hide_live_chat": {
+    "message": "Live-Chat ausblenden"
+  },
+  "play_nice_cant_run_on_this": {
+    "message": "Play Nice kann auf dieser Seite nicht laufen."
+  },
+  "default_speed_for_other_sites": {
+    "message": "Standardtempo für andere Websites"
+  },
+  "turn_play_nice_off_on_every": {
+    "message": "Play Nice auf allen Websites ausschalten"
+  },
+  "leave_this_site_alone_no_speed": {
+    "message": "Diese Website in Ruhe lassen: kein Tempo, kein Overlay, keine anderen Optionen hier"
+  },
+  "play_nice_works_here_and_on": {
+    "message": "Play Nice läuft hier und auf jeder Website, die du nicht deaktiviert hast"
+  },
+  "all_settings": {
+    "message": "Alle Einstellungen"
+  },
+  "remove_this_sites_speed_and_go": {
+    "message": "Tempo dieser Website entfernen und zum Standardtempo zurückkehren"
+  },
+  "slower": {
+    "message": "Langsamer"
+  },
+  "faster": {
+    "message": "Schneller"
+  },
+  "speed_for_this_site": {
+    "message": "Tempo für diese Website"
+  },
+  "this_video_isnt_live_stop_treating": {
+    "message": "Dieses Video ist nicht live: Videos auf dieser Website nicht mehr als Livestreams behandeln (in den Einstellungen rückgängig zu machen)"
+  },
+  "overlay_position_on_this_site": {
+    "message": "Overlay-Position auf dieser Website"
+  },
+  "try_to_put_the_pill_in": {
+    "message": "Versucht, die Leiste in die Player-Steuerung dieser Website neben die Zeitanzeige zu setzen. Wo das nicht klappt, gilt die Position oben."
+  },
+  "sound_on_this_site": {
+    "message": "Ton auf dieser Website"
+  },
+  "videos_here_start_with_sound_chrome": {
+    "message": "Videos starten hier mit Ton. Chrome wartet eventuell auf deinen ersten Klick auf der Seite."
+  },
+  "leave_the_sound_to_the_site": {
+    "message": "Der Ton bleibt der Website überlassen."
+  },
+  "every_video_here_starts_muted_unmute": {
+    "message": "Jedes Video startet hier stumm. Schaltest du den Ton mit der Player-Taste ein, bleibt er an."
+  },
+  "autoplay_on_this_site": {
+    "message": "Autoplay auf dieser Website"
+  },
+  "the_video_thats_mostly_on_screen": {
+    "message": "Das Video, das den Großteil des Bildschirms einnimmt, startet und pausiert, wenn du daran vorbeiscrollst."
+  },
+  "leave_autoplay_to_the_site": {
+    "message": "Autoplay bleibt der Website überlassen."
+  },
+  "videos_that_start_by_themselves_are": {
+    "message": "Videos, die von selbst starten, pausieren, bis du auf Play drückst."
+  },
+  "viewing_mode_on_this_site": {
+    "message": "Ansicht auf dieser Website"
+  },
+  "switch_the_player_out_of_theater": {
+    "message": "Den Player beim Öffnen einer Videoseite aus der Kinoansicht holen."
+  },
+  "leave_the_players_view_to_the": {
+    "message": "Die Player-Ansicht bleibt der Website überlassen."
+  },
+  "switch_the_player_to_theater_wide": {
+    "message": "Den Player beim Öffnen einer Videoseite in die Kinoansicht (breit) schalten."
+  },
+  "when_a_video_here_finishes_it": {
+    "message": "Wenn ein Video hier endet, bleibt es auf dem letzten Bild stehen, statt neu zu starten. Selbst Wiederholen drücken geht weiterhin."
+  },
+  "after_a_long_pause_pressing_play": {
+    "message": "Nach einer langen Pause startet Play hier ein paar Sekunden früher: je länger die Pause, desto weiter zurück."
+  },
+  "when_a_video_here_finishes_the": {
+    "message": "Wenn ein Video hier endet, springt der Player nicht von selbst zum nächsten. Drück auf Play, um es zu starten."
+  },
+  "close_the_live_chat_beside_videos": {
+    "message": "Den Live-Chat neben Videos hier beim Öffnen der Seite schließen."
+  },
+  "lower_default_speed": {
+    "message": "Standardtempo senken"
+  },
+  "raise_default_speed": {
+    "message": "Standardtempo erhöhen"
+  },
+  "play_nice_settings": {
+    "message": "Play Nice – Einstellungen"
+  },
+  "makes_web_video_players_behave_your": {
+    "message": "Bringt Web-Videoplayer zur Vernunft: dein Tempo auf jeder Website, dazu Kontrolle über Autoplay, Ton, Schleifen, nächste Videos, Kinoansicht und Live-Chat. Alles hier ist der Standard; das Fenster in der Symbolleiste stellt die Website ein, auf der du gerade bist."
+  },
+  "default_speed": {
+    "message": "Standardtempo"
+  },
+  "maximum_speed": {
+    "message": "Höchsttempo"
+  },
+  "the_overlay_popup_shortcuts_and_these": {
+    "message": "Overlay, Fenster, Tastenkürzel und diese Einstellungen gehen nicht über dieses Tempo hinaus. Senken setzt auch gespeicherte höhere Tempos herab. Chrome erlaubt bis zu 16x."
+  },
+  "speed_overlay": {
+    "message": "Tempo-Overlay"
+  },
+  "a_playback_control_pill_appears_over": {
+    "message": "Eine Steuerleiste erscheint über dem Video, solange der Mauszeiger darauf ist. Bei Playern mit Fortschrittsbalken sitzt sie unten direkt über dem Balken."
+  },
+  "when_to_show_it": {
+    "message": "Wann anzeigen"
+  },
+  "near_the_pill_keeps_it_out": {
+    "message": "„Nahe der Leiste“ blendet sie aus, bis der Mauszeiger in die Nähe ihres Platzes kommt. „Immer sichtbar“ zeigt sie auf dem Hauptvideo am Bildschirm, egal wo der Zeiger ist. In der YouTube-Player-Leiste erscheint sie mit der Player-Steuerung (oder dauerhaft, mit „Immer sichtbar“)."
+  },
+  "pointer_near_the_pill": {
+    "message": "Zeiger nahe der Leiste"
+  },
+  "pointer_anywhere_over_the_video": {
+    "message": "Zeiger irgendwo über dem Video"
+  },
+  "fold_away_and": {
+    "message": "− und + einklappen"
+  },
+  "the_pill_shows_just_the_speed": {
+    "message": "Die Leiste zeigt nur das Tempo und die Sprungtasten; − und + klappen auf, wenn der Zeiger auf dem Tempo ruht, und wieder zu, wenn er die Leiste verlässt. Aus zeigt sie immer."
+  },
+  "scrolling_over_the_pill": {
+    "message": "Scrollen über der Leiste"
+  },
+  "scroll_up_for_faster_or_down": {
+    "message": "Nach oben scrollen für schneller, nach unten für langsamer – oder nach oben vor- und nach unten zurückspulen, um den Scrollschritt unten. „Aus“ überlässt das Scrollen der Seite."
+  },
+  "changes_the_speed": {
+    "message": "Ändert das Tempo"
+  },
+  "moves_back_or_forward": {
+    "message": "Spult vor oder zurück"
+  },
+  "reverse_scroll_direction": {
+    "message": "Scrollrichtung umkehren"
+  },
+  "scroll_down_for_faster_or_to": {
+    "message": "Nach unten scrollen für schneller oder vor, nach oben für langsamer oder zurück."
+  },
+  "scroll_step": {
+    "message": "Scrollschritt"
+  },
+  "how_far_each_scroll_notch_moves": {
+    "message": "Wie weit jede Rastung des Mausrads im Video springt, mit „Spult vor oder zurück“."
+  },
+  "background_opacity": {
+    "message": "Hintergrund-Deckkraft"
+  },
+  "how_see_through_the_pill_is": {
+    "message": "Wie durchsichtig die Leiste ist. 30% entspricht der YouTube-Steuerung."
+  },
+  "add_control_pill_into_the_players": {
+    "message": "Steuerleiste in die Player-Leiste einbetten"
+  },
+  "play_nice_puts_the_control_pill": {
+    "message": "Play Nice setzt die Steuerleiste in die eigene Steuerung des Players, neben die Zeitanzeige, und sie kommt und geht mit dieser Steuerung. Auf YouTube sitzt sie unter dem Fortschrittsbalken, so groß wie die Player-Tasten. Player sind sehr unterschiedlich: Wo Play Nice die Steuerung nicht findet oder kein Platz ist, nimmt die Leiste ihre übliche Position ein. Das ist der Standard für alle Websites; „In Player-Leiste einbetten“ im Symbolleisten-Fenster (oder die Liste pro Website unten) schaltet es für eine Website ein oder aus, und diese Wahl hat immer Vorrang."
+  },
+  "per_site_overlay": {
+    "message": "Overlay pro Website"
+  },
+  "show_hide_or_change_when_the": {
+    "message": "Auf bestimmten Websites das Overlay zeigen, ausblenden oder ändern, wann es erscheint, wo die Leiste sitzt und ob sie in die Player-Steuerung eingebettet wird (wo das nicht klappt, auf Aus stellen). Was auf Standard bleibt, folgt den Einstellungen oben. Auch im Symbolleisten-Fenster einstellbar."
+  },
+  "add": {
+    "message": "Hinzufügen"
+  },
+  "site": {
+    "message": "Website"
+  },
+  "overlay": {
+    "message": "Overlay"
+  },
+  "position": {
+    "message": "Position"
+  },
+  "player_dock": {
+    "message": "Player-Leiste"
+  },
+  "remove": {
+    "message": "Entfernen"
+  },
+  "no_per_site_overlay_settings": {
+    "message": "Keine Overlay-Einstellungen pro Website."
+  },
+  "skip_buttons": {
+    "message": "Sprungtasten"
+  },
+  "circular_arrows_at_each_end_of": {
+    "message": "Kreispfeile an beiden Enden des Overlays springen im Video zurück oder vor. Sie erscheinen auch im Symbolleisten-Fenster, und du kannst ihnen Tastenkürzel geben. Auf kleinen Playern, während YouTube-Werbung und auf Netflix (wo Springen den Player stört) sind sie ausgeblendet."
+  },
+  "skip_back": {
+    "message": "Zurück"
+  },
+  "skip_ahead": {
+    "message": "Vor"
+  },
+  "site_speeds": {
+    "message": "Tempo pro Website"
+  },
+  "speed": {
+    "message": "Tempo"
+  },
+  "no_site_speeds_yet_use_the": {
+    "message": "Noch kein Tempo pro Website. Nutze das Overlay auf einem Video oder füge hier eins hinzu."
+  },
+  "excluded_sites": {
+    "message": "Ausgeschlossene Websites"
+  },
+  "play_nice_doesnt_change_speeds_or": {
+    "message": "Auf diesen Websites ändert Play Nice kein Tempo und zeigt kein Overlay. Die aktuelle Website kannst du auch im Symbolleisten-Fenster ausschließen oder wieder einschalten: oben „Hier deaktivieren“ oder „Aktiv“ wählen."
+  },
+  "exclude": {
+    "message": "Ausschließen"
+  },
+  "no_excluded_sites": {
+    "message": "Keine ausgeschlossenen Websites."
+  },
+  "audio_only_sites": {
+    "message": "Reine Audio-Websites"
+  },
+  "music_podcast_radio_and_audiobook_sites": {
+    "message": "Musik-, Podcast-, Radio- und Hörbuch-Websites spielen Ton, kein Video, darum lässt Play Nice sie in Ruhe: kein Tempo, kein Overlay, keine anderen Optionen. Schalte den Schalter aus, um sie wie jede andere Website zu behandeln. „Aktiv“ im Symbolleisten-Fenster auf einer dieser Websites nimmt sie von der Liste. Schaltest du den Schalter aus, willst du meist auch „Auch Audioplayer beschleunigen“ unten einschalten, da viele dieser Websites einfache Audioplayer nutzen."
+  },
+  "no_audio_only_sites": {
+    "message": "Keine reinen Audio-Websites."
+  },
+  "also_speed_up_audio_players": {
+    "message": "Auch Audioplayer beschleunigen"
+  },
+  "some_sites_like_x_com_start": {
+    "message": "Manche Websites wie x.com starten jedes Video stumm. Auf diesen Websites schaltet Play Nice den Ton ein, wenn ein Video startet. Schaltest du ein Video mit der Player-Taste stumm, bleibt es stumm. Chrome erlaubt Ton erst, nachdem du auf der Seite geklickt oder eine Taste gedrückt hast, daher kann das erste Video bis dahin stumm bleiben."
+  },
+  "no_sites_yet": {
+    "message": "Noch keine Websites."
+  },
+  "other_sites_play_videos_with_sound": {
+    "message": "Andere Websites spielen Videos mit Ton, um den du nicht gebeten hast. Auf diesen Websites startet jedes Video stumm. Schaltest du den Ton mit der Player-Taste ein, bleibt er an."
+  },
+  "some_sites_like_facebook_com_wait": {
+    "message": "Manche Websites wie facebook.com warten, bis du auf Play drückst. Auf diesen Websites startet das Video, das den Großteil des Bildschirms einnimmt, und pausiert wieder, wenn du daran vorbeiscrollst. Ein Video, das du selbst pausierst, bleibt pausiert. Erlaubt Chrome noch keinen Ton, läuft es stumm (füge die Website auch zu „Ton erzwingen“ hinzu, dann kommt der Ton nach deinem ersten Klick)."
+  },
+  "other_sites_start_videos_by_themselves": {
+    "message": "Andere Websites starten Videos von selbst, oft mit Ton. Auf diesen Websites wird ein Video, das von selbst startet, sofort pausiert und läuft, sobald du auf Play drückst. Auch das nächste Video eines Players wartet auf dich."
+  },
+  "some_players_like_apnews_coms_go": {
+    "message": "Manche Player, etwa der von apnews.com, springen nach einem Video direkt zum nächsten in ihrer Liste. Auf diesen Websites wird das nächste Video beim Start pausiert und läuft, wenn du auf Play drückst. Werbung dazwischen läuft weiter."
+  },
+  "viewing_mode_and_live_chat": {
+    "message": "Ansicht und Live-Chat"
+  },
+  "on_these_sites_play_nice_presses": {
+    "message": "Auf diesen Websites drückt Play Nice beim Öffnen einer Videoseite die Tasten des Players, einmal pro Seite, sodass du zurückschalten kannst. Auch über „Ansicht“ im Fenster einstellbar. Es kennt YouTube und Rumble sowie Player mit einer Taste „Kinomodus“ oder „Chat ausblenden/schließen/einklappen“."
+  },
+  "when_a_video_finishes_it_stays": {
+    "message": "Wenn ein Video endet, bleibt es auf dem letzten Bild stehen, statt neu zu starten – egal ob das Video auf Schleife steht oder die Website es neu startet. Selbst Play oder Wiederholen drücken geht weiterhin. Der Schalter gilt für alle Websites; die Websites unten sind anders eingestellt, über „Video-Schleifen blockieren“ im Symbolleisten-Fenster oder hier."
+  },
+  "block_looping": {
+    "message": "Schleife blockieren"
+  },
+  "allow_looping": {
+    "message": "Schleife erlauben"
+  },
+  "replays": {
+    "message": "Wiederholung"
+  },
+  "no_sites_set_differently": {
+    "message": "Keine abweichend eingestellten Websites."
+  },
+  "after_youve_paused_a_video_for": {
+    "message": "Hast du ein Video eine Weile pausiert, startet Play es ein paar Sekunden vor der Stelle, an der du aufgehört hast, damit du den Faden wiederfindest. Je länger die Pause, desto weiter zurück. Nach einer kurzen Pause geht es genau dort weiter. Das Overlay zeigt, wie weit es zurückging, mit einer Rückgängig-Taste. Das gilt auch, wenn „Wiedergabeposition merken“ ein Video fortsetzt. Nicht bei Livestreams, Werbung oder wenn du in der Pause selbst die Position verschiebst, und nie auf Netflix, wo Springen den Player stört."
+  },
+  "how_far_back": {
+    "message": "Wie weit zurück"
+  },
+  "gentle": {
+    "message": "Sanft"
+  },
+  "generous": {
+    "message": "Großzügig"
+  },
+  "custom": {
+    "message": "Eigene"
+  },
+  "start_after_a_pause_of": {
+    "message": "Ab einer Pause von"
+  },
+  "then_go_back": {
+    "message": "Dann zurück um"
+  },
+  "plus": {
+    "message": "Plus"
+  },
+  "never_more_than": {
+    "message": "Nie mehr als"
+  },
+  "short_videos_no_more_than": {
+    "message": "Kurze Videos: höchstens"
+  },
+  "a_share_of_the_videos_length": {
+    "message": "Ein Anteil der Videolänge, damit ein 1-Minuten-Clip nicht an den Anfang springt."
+  },
+  "the_switch_covers_every_site_the": {
+    "message": "Der Schalter gilt für alle Websites. Die Websites unten sind anders eingestellt, über „Rückblick beim Fortsetzen“ im Symbolleisten-Fenster oder hier."
+  },
+  "recap_on": {
+    "message": "Rückblick an"
+  },
+  "recap_off": {
+    "message": "Rückblick aus"
+  },
+  "recap": {
+    "message": "Rückblick"
+  },
+  "behavior": {
+    "message": "Verhalten"
+  },
+  "respect_speeds_i_pick_in_the": {
+    "message": "Im Player gewähltes Tempo beibehalten"
+  },
+  "if_you_change_a_videos_speed": {
+    "message": "Änderst du das Tempo eines Videos selbst, setzt Play Nice es bis zum nächsten Video nicht mehr zurück."
+  },
+  "play_live_streams_at_1x": {
+    "message": "Livestreams mit 1x abspielen"
+  },
+  "live_video_cant_run_ahead_of": {
+    "message": "Live-Video kann der Übertragung nicht vorauslaufen, darum stockt es über 1x ständig zum Puffern. Livestreams laufen mit 1x, andere Videos behalten das Tempo der Website."
+  },
+  "play_gifs_at_normal_speed": {
+    "message": "GIFs in normalem Tempo abspielen"
+  },
+  "sites_show_gifs_as_short_silent": {
+    "message": "Websites zeigen GIFs als kurze, stumme Videos in Schleife. Ein Video ohne Tonspur, das in Schleife läuft oder höchstens 30 Sekunden dauert (oder vom Player als „GIF“ markiert ist), läuft mit 1x statt im Tempo der Website, ohne Leiste, und läuft auch mit „Video-Schleifen blockieren“ weiter in Schleife. Um die Leiste auf einem anderen Video auszublenden, klicke sie mit rechts an und wähle „Auf diesem Video ausblenden“ (bis die Seite neu lädt)."
+  },
+  "sites_where_nothing_is_treated_as": {
+    "message": "Websites, auf denen nichts als Livestream gilt (für Player, die normale Videos live aussehen lassen). Auch über „Nicht live?“ im Fenster hinzugefügt."
+  },
+  "no_sites": {
+    "message": "Keine Websites."
+  },
+  "remember_where_you_left_off": {
+    "message": "Wiedergabeposition merken"
+  },
+  "close_or_reload_a_page_mid": {
+    "message": "Schließt oder lädst du eine Seite mitten im Video neu, geht es an derselben Stelle weiter, wenn du innerhalb von 24 Stunden zurückkommst. Nur für Videos ab 2 Minuten, nicht für Livestreams oder Inkognito. Positionen bleiben auf diesem Computer und werden vergessen, sobald ein Video fertig ist (95% oder die letzten 30 Sekunden), nach 24 Stunden oder wenn du dies ausschaltest."
+  },
+  "slow_down_when_a_video_keeps": {
+    "message": "Langsamer, wenn ein Video ständig puffert"
+  },
+  "if_a_video_playing_above_1x": {
+    "message": "Stockt ein Video über 1x zweimal innerhalb einer Minute zum Puffern, geht es eine Tempostufe runter (von 2x auf 1.75x usw., nie unter 1x), nur für dieses Video. Nach zwei Minuten flüssiger Wiedergabe geht es wieder hoch. Die Leiste meldet das Herunterschalten, mit einer Rückgängig-Taste."
+  },
+  "skip_short_clips": {
+    "message": "Kurze Clips auslassen"
+  },
+  "leave_videos_shorter_than_this_at": {
+    "message": "Videos, die kürzer sind, bleiben im normalen Tempo, etwa Vorschauen und Clips in Schleife. 0 beschleunigt alles."
+  },
+  "shortcut_step": {
+    "message": "Tempostufe"
+  },
+  "how_much_each_click_or_shortcut": {
+    "message": "Wie stark jeder Klick auf + / − oder jedes Tastenkürzel das Tempo ändert."
+  },
+  "keyboard_shortcuts": {
+    "message": "Tastenkürzel"
+  },
+  "change_shortcuts": {
+    "message": "Tastenkürzel ändern"
+  },
+  "appearance": {
+    "message": "Darstellung"
+  },
+  "theme": {
+    "message": "Design"
+  },
+  "for_this_settings_page_and_the": {
+    "message": "Für diese Einstellungsseite und das Symbolleisten-Fenster. „Browser-Standard“ folgt dem hellen oder dunklen Modus deines Browsers oder Systems."
+  },
+  "browser_default": {
+    "message": "Browser-Standard"
+  },
+  "light": {
+    "message": "Hell"
+  },
+  "dark": {
+    "message": "Dunkel"
+  },
+  "sync_and_backup": {
+    "message": "Synchronisierung und Sicherung"
+  },
+  "sync_settings_with_chrome": {
+    "message": "Einstellungen mit Chrome synchronisieren"
+  },
+  "your_site_speeds_and_settings_follow": {
+    "message": "Dein Tempo pro Website und deine Einstellungen folgen dir auf jeden Computer, der mit diesem Chrome-Profil angemeldet ist. Ausschalten, um sie nur auf diesem Computer zu behalten."
+  },
+  "back_up_settings": {
+    "message": "Einstellungen sichern"
+  },
+  "save_everything_to_a_file_or": {
+    "message": "Alles in einer Datei speichern oder eine gespeicherte Datei laden. Laden ersetzt deine aktuellen Einstellungen."
+  },
+  "export": {
+    "message": "Exportieren"
+  },
+  "import": {
+    "message": "Importieren"
+  },
+  "reset_all_settings": {
+    "message": "Alle Einstellungen zurücksetzen"
+  },
+  "turn_play_nice_on_or_off": {
+    "message": "Play Nice überall ein- oder ausschalten"
+  },
+  "play_nice_on": {
+    "message": "Play Nice an"
+  },
+  "default_speed_exact": {
+    "message": "Standardtempo (genau)"
+  },
+  "show_the_overlay_on_videos": {
+    "message": "Overlay auf Videos zeigen"
+  },
+  "show_speed_overlay": {
+    "message": "Tempo-Overlay zeigen"
+  },
+  "overlay_position": {
+    "message": "Overlay-Position"
+  },
+  "when_to_show_the_overlay": {
+    "message": "Wann das Overlay erscheint"
+  },
+  "what_scrolling_over_the_pill_does": {
+    "message": "Was Scrollen über der Leiste bewirkt"
+  },
+  "overlay_background_opacity": {
+    "message": "Deckkraft des Overlay-Hintergrunds"
+  },
+  "example_com_or_a_link": {
+    "message": "example.com oder ein Link"
+  },
+  "overlay_on_this_site": {
+    "message": "Overlay auf dieser Website"
+  },
+  "pill_position_on_this_site": {
+    "message": "Position der Leiste auf dieser Website"
+  },
+  "dock_in_the_players_controls_on": {
+    "message": "In die Player-Steuerung dieser Website einbetten"
+  },
+  "put_the_pill_in_the_sites": {
+    "message": "Die Leiste in die Player-Leiste der Website setzen (Standard folgt „Steuerleiste in die Player-Leiste einbetten“)"
+  },
+  "show_skip_buttons_on_the_overlay": {
+    "message": "Sprungtasten im Overlay zeigen"
+  },
+  "site_to_exclude": {
+    "message": "Auszuschließende Website"
+  },
+  "leave_audio_only_sites_alone": {
+    "message": "Reine Audio-Websites in Ruhe lassen"
+  },
+  "audio_only_site_to_add": {
+    "message": "Reine Audio-Website hinzufügen"
+  },
+  "example_fm_or_a_link": {
+    "message": "example.fm oder ein Link"
+  },
+  "site_to_unmute_videos_on": {
+    "message": "Website, auf der der Ton eingeschaltet wird"
+  },
+  "x_com_or_a_link": {
+    "message": "x.com oder ein Link"
+  },
+  "site_to_mute_videos_on": {
+    "message": "Website, auf der Videos stumm starten"
+  },
+  "site_to_autoplay_videos_on": {
+    "message": "Website mit Autoplay"
+  },
+  "facebook_com_or_a_link": {
+    "message": "facebook.com oder ein Link"
+  },
+  "site_to_block_autoplay_on": {
+    "message": "Website, auf der Autoplay blockiert wird"
+  },
+  "site_to_block_up_next_videos": {
+    "message": "Website, auf der das nächste Video blockiert wird"
+  },
+  "apnews_com_or_a_link": {
+    "message": "apnews.com oder ein Link"
+  },
+  "site_to_open_in_theater_view": {
+    "message": "Website, die in der Kinoansicht öffnet"
+  },
+  "youtube_com_or_a_link": {
+    "message": "youtube.com oder ein Link"
+  },
+  "site_to_keep_in_standard_view": {
+    "message": "Website, die in der Standardansicht bleibt"
+  },
+  "site_to_hide_live_chat_on": {
+    "message": "Website, auf der der Live-Chat ausgeblendet wird"
+  },
+  "rumble_com_or_a_link": {
+    "message": "rumble.com oder ein Link"
+  },
+  "block_looping_videos_on_every_site": {
+    "message": "Video-Schleifen auf allen Websites blockieren"
+  },
+  "instagram_com_or_a_link": {
+    "message": "instagram.com oder ein Link"
+  },
+  "replays_on_this_site": {
+    "message": "Wiederholung auf dieser Website"
+  },
+  "recap_on_resume_on_every_site": {
+    "message": "Rückblick beim Fortsetzen auf allen Websites"
+  },
+  "how_far_back_recap_on_resume": {
+    "message": "Wie weit der Rückblick zurückgeht"
+  },
+  "seconds_more": {
+    "message": "Sekunden mehr"
+  },
+  "minutes": {
+    "message": "Minuten"
+  },
+  "recap_on_this_site": {
+    "message": "Rückblick auf dieser Website"
+  },
+  "site_to_turn_live_detection_off": {
+    "message": "Website ohne Live-Erkennung"
+  },
+  "abcnews_com_or_a_link": {
+    "message": "abcnews.com oder ein Link"
+  },
+  "lang": {
+    "message": "de"
+  },
+  "ext_name": {
+    "message": "Play Nice"
+  },
+  "ext_description": {
+    "message": "Bringt Videoplayer zur Vernunft: Tempo pro Website, Sprungtasten, Autoplay und Ton im Griff, keine Schleifen und mehr."
+  },
+  "cmd_speed_up": {
+    "message": "Videos auf dieser Website beschleunigen"
+  },
+  "cmd_speed_down": {
+    "message": "Videos auf dieser Website verlangsamen"
+  },
+  "cmd_speed_default": {
+    "message": "Aktuelles Video auf das Tempo dieser Website zurücksetzen"
+  },
+  "cmd_speed_normal": {
+    "message": "Aktuelles Video in normalem Tempo (1x) abspielen"
+  },
+  "cmd_skip_back": {
+    "message": "Zurückspringen (15 s, sofern nicht geändert)"
+  },
+  "cmd_skip_ahead": {
+    "message": "Vorspringen (30 s, sofern nicht geändert)"
+  },
+  "live_note": {
+    "message": "Livestream erkannt: läuft mit 1x, damit er nicht puffert"
+  },
+  "site_speeds_intro": {
+    "message": "+ und − im Overlay speichern das Tempo für die aktuelle Website. Das Tempo einer Website gilt auch für ihre Subdomains: <code>youtube.com</code> umfasst <code>m.youtube.com</code>."
+  },
+  "audio_players_desc": {
+    "message": "Podcasts und andere <code>&lt;audio&gt;</code>-Player auf allen Websites bekommen dasselbe Tempo, etwa ein in einen Artikel eingebetteter Podcast. Websites aus der Audio-Liste oben bleiben unberührt."
+  },
+  "unit_s": {
+    "message": "s"
+  },
+  "unit_min": {
+    "message": "Min."
+  },
+  "recap_s_every": {
+    "message": "s je"
+  },
+  "recap_min_more": {
+    "message": "Min. mehr"
+  },
+  "pos_tl": {
+    "message": "Oben links"
+  },
+  "pos_tc": {
+    "message": "Oben Mitte"
+  },
+  "pos_tr": {
+    "message": "Oben rechts"
+  },
+  "pos_ml": {
+    "message": "Mitte links"
+  },
+  "pos_mr": {
+    "message": "Mitte rechts"
+  },
+  "pos_bl": {
+    "message": "Unten links"
+  },
+  "pos_bc": {
+    "message": "Unten Mitte"
+  },
+  "pos_br": {
+    "message": "Unten rechts"
+  },
+  "pos_dock": {
+    "message": "In der Player-Steuerung"
+  },
+  "back_n_seconds": {
+    "message": "$SECONDS$ Sekunden zurück",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "ahead_n_seconds": {
+    "message": "$SECONDS$ Sekunden vor",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "seconds_short": {
+    "message": "$SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "minutes_short": {
+    "message": "$MINUTES$ Min.",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_short": {
+    "message": "$HOURS$ Std.",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_minutes_short": {
+    "message": "$HOURS$ Std. $MINUTES$ Min.",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    }
+  },
+  "mode_lc_video": {
+    "message": "Maus über dem Video"
+  },
+  "mode_lc_near": {
+    "message": "Maus nahe der Leiste"
+  },
+  "mode_lc_always": {
+    "message": "immer sichtbar"
+  },
+  "mode_lc_off": {
+    "message": "immer ausgeblendet"
+  },
+  "default_with": {
+    "message": "Standard ($CURRENT$)",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_audio_only": {
+    "message": "Reine Audio-Website: Play Nice lässt Musik-, Podcast-, Radio- und Hörbuch-Websites in Ruhe. Wähle oben „Aktiv“, um es hier zu nutzen."
+  },
+  "note_disabled_here": {
+    "message": "Auf dieser Website deaktiviert: Play Nice lässt Videos hier in Ruhe. Wähle oben „Aktiv“, um es wieder einzuschalten."
+  },
+  "note_own_speed": {
+    "message": "Eigenes Tempo dieser Website. + und − im Overlay ändern es auch."
+  },
+  "note_no_speed": {
+    "message": "Kein Tempo gespeichert: Videos behalten das Tempo der Website. Wähle eines, um es zu speichern."
+  },
+  "note_using_default": {
+    "message": "Dein Standardtempo ($SPEED$) gilt. Wähle ein Tempo, um eines für diese Website zu speichern.",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_private": {
+    "message": "Privates Fenster: Änderungen für diese Website werden wie alle anderen in deinem Chrome-Profil gespeichert."
+  },
+  "note_private_synced": {
+    "message": "Privates Fenster: Änderungen für diese Website werden wie alle anderen in deinem Chrome-Profil gespeichert und synchronisiert."
+  },
+  "youtube_dock_note": {
+    "message": "Auf YouTube sitzt die Leiste in der Player-Steuerung und erscheint immer mit ihr."
+  },
+  "skip_back_title": {
+    "message": "Im laufenden Video $SECONDS$ Sekunden zurückspringen",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "skip_ahead_title": {
+    "message": "Im laufenden Video $SECONDS$ Sekunden vorspringen",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "Gespeichert"
+  },
+  "on": {
+    "message": "An"
+  },
+  "overlay_on_host": {
+    "message": "Overlay auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "pill_position_on_host": {
+    "message": "Position der Leiste auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "dock_on_host": {
+    "message": "In die Player-Steuerung auf $SITE$ einbetten",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_defaults": {
+    "message": "$SITE$ entfernen (Standard verwenden)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host": {
+    "message": "$SITE$ entfernen",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_switch": {
+    "message": "$SITE$ entfernen (dem Schalter oben folgen)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enter_a_site_like": {
+    "message": "Gib eine Website wie $EXAMPLE$ ein.",
+    "placeholders": {
+      "example": {
+        "content": "$1"
+      }
+    }
+  },
+  "pick_overlay_setting": {
+    "message": "Wähle eine Overlay-Einstellung, eine Position oder das Einbetten für diese Website."
+  },
+  "speed_for_host": {
+    "message": "Tempo für $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "audio_restore_one": {
+    "message": "1 entfernte integrierte Website wiederherstellen"
+  },
+  "audio_restore_many": {
+    "message": "$COUNT$ entfernte integrierte Websites wiederherstellen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replays_on_host": {
+    "message": "Wiederholung auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_none": {
+    "message": "keiner"
+  },
+  "recap_examples": {
+    "message": "Pause von $EXAMPLES$ (bei Videos, die lang genug sind, dass der Anteil oben keine Rolle spielt).",
+    "placeholders": {
+      "examples": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_on_host": {
+    "message": "Rückblick beim Fortsetzen auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_set": {
+    "message": "Nicht festgelegt"
+  },
+  "confirm_reset": {
+    "message": "Play Nice auf die Standardeinstellungen zurücksetzen? Dein Tempo pro Website und die ausgeschlossenen Websites werden entfernt."
+  },
+  "sync_now_on": {
+    "message": "Synchronisiert mit Chrome. Das Tempo pro Website von deinen anderen Computern wurde übernommen."
+  },
+  "sync_now_off": {
+    "message": "Einstellungen bleiben jetzt nur auf diesem Computer."
+  },
+  "sync_failed": {
+    "message": "Synchronisierung konnte nicht geändert werden: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "exported_n": {
+    "message": "$COUNT$ Website-Einstellungen exportiert.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backup_too_big": {
+    "message": "Diese Datei ist zu groß für eine Play Nice-Sicherung."
+  },
+  "backup_not_ours": {
+    "message": "Diese Datei ist keine Sicherung der Play Nice-Einstellungen."
+  },
+  "confirm_import": {
+    "message": "Deine aktuellen Einstellungen durch die aus „$FILE$“ ersetzen ($COUNT$ Website-Einstellungen)?",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_failed": {
+    "message": "Import fehlgeschlagen: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "imported_from": {
+    "message": "Einstellungen aus $FILE$ importiert.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "playback_speed": {
+    "message": "Wiedergabetempo"
+  },
+  "pill_disabled": {
+    "message": "Deaktiviert"
+  },
+  "pill_hint": {
+    "message": "Doppelklick wechselt zwischen 1x und deinem Tempo\nRechtsklick blendet die Leiste auf diesem Video aus"
+  },
+  "live_behind": {
+    "message": "Livestream, hinter dem Live-Punkt: läuft mit 1x"
+  },
+  "gif_normal": {
+    "message": "GIF: läuft in normalem Tempo (1x)"
+  },
+  "live_no_ahead": {
+    "message": "Live: nicht $SECONDS$ Sekunden hinter dem neuesten Stand, nichts zum Vorspringen",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "eased_to": {
+    "message": "Puffern: auf $SPEED$ verlangsamt",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "resumed_at": {
+    "message": "Fortgesetzt bei $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumed_at_recap": {
+    "message": "Fortgesetzt bei $TIME$ ($SECONDS$ s Rückblick)",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "seconds": {
+        "content": "$2"
+      }
+    }
+  },
+  "start_over": {
+    "message": "Von vorn"
+  },
+  "recap_back": {
+    "message": "Rückblick: $SECONDS$ s zurück",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "preparing_video": {
+    "message": "Video wird vorbereitet. Bitte warten…"
+  },
+  "hide_on_this_video": {
+    "message": "Auf diesem Video ausblenden"
+  }
+}

@@ -1,0 +1,1068 @@
+{
+  "off": {
+    "message": "Apagado"
+  },
+  "disable_this_site": {
+    "message": "Desactivar en este sitio"
+  },
+  "enabled": {
+    "message": "Activado"
+  },
+  "reset_speed": {
+    "message": "Restablecer velocidad"
+  },
+  "not_live": {
+    "message": "¿No es en directo?"
+  },
+  "on_this_site": {
+    "message": "En este sitio"
+  },
+  "show_site_overlay_controls": {
+    "message": "Mostrar los controles superpuestos:"
+  },
+  "default": {
+    "message": "Predeterminado"
+  },
+  "mouse_over_the_video": {
+    "message": "Ratón sobre el vídeo"
+  },
+  "mouse_near_the_pill": {
+    "message": "Ratón cerca de la cápsula"
+  },
+  "always_shown": {
+    "message": "Siempre visible"
+  },
+  "always_hidden": {
+    "message": "Siempre oculto"
+  },
+  "pill_position": {
+    "message": "Posición de la cápsula:"
+  },
+  "add_into_player_dock": {
+    "message": "Integrar en la barra del reproductor"
+  },
+  "sound": {
+    "message": "Sonido"
+  },
+  "force_unmute": {
+    "message": "Forzar sonido"
+  },
+  "site_default": {
+    "message": "Lo que diga el sitio"
+  },
+  "force_mute": {
+    "message": "Forzar silencio"
+  },
+  "autoplay": {
+    "message": "Reproducción automática"
+  },
+  "force_autoplay": {
+    "message": "Forzar"
+  },
+  "block_autoplay": {
+    "message": "Bloquear"
+  },
+  "viewing_mode": {
+    "message": "Modo de vista"
+  },
+  "standard": {
+    "message": "Estándar"
+  },
+  "theater": {
+    "message": "Cine"
+  },
+  "block_looping_videos": {
+    "message": "Bloquear vídeos en bucle"
+  },
+  "recap_on_resume": {
+    "message": "Repaso al reanudar"
+  },
+  "block_playing_up_next_videos": {
+    "message": "Bloquear el siguiente vídeo"
+  },
+  "hide_live_chat": {
+    "message": "Ocultar chat en directo"
+  },
+  "play_nice_cant_run_on_this": {
+    "message": "Play Nice no puede funcionar en esta página."
+  },
+  "default_speed_for_other_sites": {
+    "message": "Velocidad predeterminada para otros sitios"
+  },
+  "turn_play_nice_off_on_every": {
+    "message": "Apagar Play Nice en todos los sitios"
+  },
+  "leave_this_site_alone_no_speed": {
+    "message": "No tocar este sitio: sin cambios de velocidad, controles ni otras opciones"
+  },
+  "play_nice_works_here_and_on": {
+    "message": "Play Nice funciona aquí y en todos los sitios que no hayas desactivado"
+  },
+  "all_settings": {
+    "message": "Todos los ajustes"
+  },
+  "remove_this_sites_speed_and_go": {
+    "message": "Quitar la velocidad de este sitio y volver a la predeterminada"
+  },
+  "slower": {
+    "message": "Más lento"
+  },
+  "faster": {
+    "message": "Más rápido"
+  },
+  "speed_for_this_site": {
+    "message": "Velocidad para este sitio"
+  },
+  "this_video_isnt_live_stop_treating": {
+    "message": "Este vídeo no es en directo: dejar de tratar los vídeos de este sitio como directos (se deshace en los ajustes)"
+  },
+  "overlay_position_on_this_site": {
+    "message": "Posición de los controles en este sitio"
+  },
+  "try_to_put_the_pill_in": {
+    "message": "Intenta colocar la cápsula en los controles del reproductor de este sitio, junto al tiempo. Si no funciona, usa la posición de arriba."
+  },
+  "sound_on_this_site": {
+    "message": "Sonido en este sitio"
+  },
+  "videos_here_start_with_sound_chrome": {
+    "message": "Los vídeos de aquí empiezan con sonido. Chrome puede esperar a tu primer clic en la página."
+  },
+  "leave_the_sound_to_the_site": {
+    "message": "El sonido lo decide el sitio."
+  },
+  "every_video_here_starts_muted_unmute": {
+    "message": "Todos los vídeos de aquí empiezan silenciados. Si activas el sonido de uno con el botón del reproductor, lo conserva."
+  },
+  "autoplay_on_this_site": {
+    "message": "Reproducción automática en este sitio"
+  },
+  "the_video_thats_mostly_on_screen": {
+    "message": "El vídeo que ocupa la mayor parte de la pantalla empieza a reproducirse y se pausa al desplazarte más allá."
+  },
+  "leave_autoplay_to_the_site": {
+    "message": "La reproducción automática la decide el sitio."
+  },
+  "videos_that_start_by_themselves_are": {
+    "message": "Los vídeos que empiezan solos se pausan hasta que pulses reproducir."
+  },
+  "viewing_mode_on_this_site": {
+    "message": "Modo de vista en este sitio"
+  },
+  "switch_the_player_out_of_theater": {
+    "message": "Sacar el reproductor del modo cine al abrir la página de un vídeo."
+  },
+  "leave_the_players_view_to_the": {
+    "message": "La vista del reproductor la decide el sitio."
+  },
+  "switch_the_player_to_theater_wide": {
+    "message": "Poner el reproductor en modo cine (ancho) al abrir la página de un vídeo."
+  },
+  "when_a_video_here_finishes_it": {
+    "message": "Cuando un vídeo de aquí termina, se queda en el último fotograma en lugar de volver a empezar. Puedes seguir pulsando repetir tú mismo."
+  },
+  "after_a_long_pause_pressing_play": {
+    "message": "Tras una pausa larga, al pulsar reproducir aquí empieza unos segundos antes: cuanto más larga la pausa, más atrás."
+  },
+  "when_a_video_here_finishes_the": {
+    "message": "Cuando un vídeo de aquí termina, el reproductor no pasa solo al siguiente. Pulsa reproducir para empezarlo."
+  },
+  "close_the_live_chat_beside_videos": {
+    "message": "Cerrar el chat en directo junto a los vídeos de aquí al abrir la página."
+  },
+  "lower_default_speed": {
+    "message": "Bajar la velocidad predeterminada"
+  },
+  "raise_default_speed": {
+    "message": "Subir la velocidad predeterminada"
+  },
+  "play_nice_settings": {
+    "message": "Ajustes de Play Nice"
+  },
+  "makes_web_video_players_behave_your": {
+    "message": "Hace que los reproductores de vídeo web se porten bien: tu velocidad en cada sitio, y control sobre la reproducción automática, el sonido, los bucles, el siguiente vídeo, el modo cine y el chat en directo. Todo lo de aquí es lo predeterminado; la ventana de la barra de herramientas ajusta el sitio en el que estás."
+  },
+  "default_speed": {
+    "message": "Velocidad predeterminada"
+  },
+  "maximum_speed": {
+    "message": "Velocidad máxima"
+  },
+  "the_overlay_popup_shortcuts_and_these": {
+    "message": "Los controles, la ventana emergente, los atajos y estos ajustes no pasarán de esta velocidad. Al bajarla también se bajan las velocidades guardadas que la superen. Chrome permite hasta 16x."
+  },
+  "speed_overlay": {
+    "message": "Controles de velocidad"
+  },
+  "a_playback_control_pill_appears_over": {
+    "message": "Una cápsula de control aparece sobre el vídeo mientras el puntero está encima. En reproductores con barra de progreso, la posición inferior queda justo encima de la barra."
+  },
+  "when_to_show_it": {
+    "message": "Cuándo mostrarla"
+  },
+  "near_the_pill_keeps_it_out": {
+    "message": "«Cerca de la cápsula» la mantiene oculta hasta que el puntero se acerca a donde está. «Siempre visible» la deja a la vista en el vídeo principal de la pantalla, esté donde esté el puntero. En la barra de reproducción de YouTube aparece con los controles del reproductor (o siempre, con «Siempre visible»)."
+  },
+  "pointer_near_the_pill": {
+    "message": "Puntero cerca de la cápsula"
+  },
+  "pointer_anywhere_over_the_video": {
+    "message": "Puntero en cualquier parte del vídeo"
+  },
+  "fold_away_and": {
+    "message": "Plegar − y +"
+  },
+  "the_pill_shows_just_the_speed": {
+    "message": "La cápsula muestra solo la velocidad y los botones de salto; − y + se despliegan cuando el puntero se detiene en la velocidad, y se pliegan al salir de la cápsula. Desactivado los muestra siempre."
+  },
+  "scrolling_over_the_pill": {
+    "message": "Desplazar sobre la cápsula"
+  },
+  "scroll_up_for_faster_or_down": {
+    "message": "Desplaza hacia arriba para ir más rápido o hacia abajo para ir más lento, o hacia arriba para avanzar y hacia abajo para retroceder en el vídeo según el paso de abajo. «Apagado» deja el desplazamiento a la página."
+  },
+  "changes_the_speed": {
+    "message": "Cambia la velocidad"
+  },
+  "moves_back_or_forward": {
+    "message": "Retrocede o avanza"
+  },
+  "reverse_scroll_direction": {
+    "message": "Invertir la dirección"
+  },
+  "scroll_down_for_faster_or_to": {
+    "message": "Desplaza hacia abajo para ir más rápido o avanzar, y hacia arriba para ir más lento o retroceder."
+  },
+  "scroll_step": {
+    "message": "Paso de desplazamiento"
+  },
+  "how_far_each_scroll_notch_moves": {
+    "message": "Cuánto avanza cada muesca de la rueda en el vídeo, con «Retrocede o avanza»."
+  },
+  "background_opacity": {
+    "message": "Opacidad del fondo"
+  },
+  "how_see_through_the_pill_is": {
+    "message": "Lo transparente que es la cápsula. 30% iguala los controles de YouTube."
+  },
+  "add_control_pill_into_the_players": {
+    "message": "Integrar la cápsula en la barra del reproductor"
+  },
+  "play_nice_puts_the_control_pill": {
+    "message": "Play Nice coloca la cápsula en la barra de controles del propio reproductor, junto al tiempo, y aparece y desaparece con esos controles. En YouTube se sitúa bajo la barra de progreso, del tamaño de los botones del reproductor. Los reproductores varían mucho: si Play Nice no encuentra sus controles o no hay espacio, la cápsula usa su posición habitual. Esto es lo predeterminado para todos los sitios; «Integrar en la barra del reproductor» en la ventana de la barra de herramientas (o la lista por sitio de abajo) lo activa o desactiva en un sitio, y esa elección siempre manda."
+  },
+  "per_site_overlay": {
+    "message": "Controles por sitio"
+  },
+  "show_hide_or_change_when_the": {
+    "message": "Muestra, oculta o cambia cuándo aparecen los controles en sitios concretos, dónde se coloca la cápsula y si se integra en los controles del reproductor (en los sitios donde no funcione, ponlo en Apagado). Lo que quede en Predeterminado sigue los ajustes de arriba. También puedes ajustarlo desde la ventana de la barra de herramientas."
+  },
+  "add": {
+    "message": "Añadir"
+  },
+  "site": {
+    "message": "Sitio"
+  },
+  "overlay": {
+    "message": "Controles"
+  },
+  "position": {
+    "message": "Posición"
+  },
+  "player_dock": {
+    "message": "Barra del reproductor"
+  },
+  "remove": {
+    "message": "Quitar"
+  },
+  "no_per_site_overlay_settings": {
+    "message": "No hay ajustes de controles por sitio."
+  },
+  "skip_buttons": {
+    "message": "Botones de salto"
+  },
+  "circular_arrows_at_each_end_of": {
+    "message": "Flechas circulares en cada extremo de los controles saltan hacia atrás o adelante en el vídeo. También aparecen en la ventana de la barra de herramientas y puedes asignarles atajos. Se ocultan en reproductores pequeños, durante los anuncios de YouTube y en Netflix, donde saltar rompe el reproductor."
+  },
+  "skip_back": {
+    "message": "Atrás"
+  },
+  "skip_ahead": {
+    "message": "Adelante"
+  },
+  "site_speeds": {
+    "message": "Velocidades por sitio"
+  },
+  "speed": {
+    "message": "Velocidad"
+  },
+  "no_site_speeds_yet_use_the": {
+    "message": "Aún no hay velocidades por sitio. Usa los controles sobre un vídeo o añade una aquí."
+  },
+  "excluded_sites": {
+    "message": "Sitios excluidos"
+  },
+  "play_nice_doesnt_change_speeds_or": {
+    "message": "Play Nice no cambia la velocidad ni muestra los controles en estos sitios. También puedes excluir el sitio en el que estás, o volver a activarlo, desde la ventana de la barra de herramientas: elige «Desactivar en este sitio» o «Activado» arriba."
+  },
+  "exclude": {
+    "message": "Excluir"
+  },
+  "no_excluded_sites": {
+    "message": "No hay sitios excluidos."
+  },
+  "audio_only_sites": {
+    "message": "Sitios solo de audio"
+  },
+  "music_podcast_radio_and_audiobook_sites": {
+    "message": "Los sitios de música, pódcast, radio y audiolibros reproducen sonido, no vídeo, así que Play Nice no los toca: sin cambios de velocidad, controles ni otras opciones. Desactiva el interruptor para tratarlos como cualquier otro sitio. Elegir Activado en la ventana de la barra de herramientas en uno de ellos lo quita de la lista. Si desactivas el interruptor, normalmente querrás activar también «Acelerar también los reproductores de audio», ya que muchos de estos sitios usan reproductores de audio simples."
+  },
+  "no_audio_only_sites": {
+    "message": "No hay sitios solo de audio."
+  },
+  "also_speed_up_audio_players": {
+    "message": "Acelerar también los reproductores de audio"
+  },
+  "some_sites_like_x_com_start": {
+    "message": "Algunos sitios, como x.com, empiezan todos los vídeos silenciados. En estos sitios Play Nice activa el sonido cuando un vídeo empieza. Si silencias un vídeo con el botón del reproductor, sigue silenciado. Chrome solo permite sonido después de que hayas hecho clic o pulsado una tecla en la página, así que el primer vídeo puede seguir silenciado hasta entonces."
+  },
+  "no_sites_yet": {
+    "message": "Aún no hay sitios."
+  },
+  "other_sites_play_videos_with_sound": {
+    "message": "Otros sitios reproducen vídeos con sonido que no pediste. En estos sitios todos los vídeos se silencian al empezar. Si activas el sonido de uno con el botón del reproductor, lo conserva."
+  },
+  "some_sites_like_facebook_com_wait": {
+    "message": "Algunos sitios, como facebook.com, esperan a que pulses reproducir. En estos sitios el vídeo que ocupa la mayor parte de la pantalla empieza a reproducirse y se pausa al desplazarte más allá. Un vídeo que pausas tú sigue pausado. Si Chrome aún no permite sonido, se reproduce silenciado (añade el sitio también a Forzar sonido y el sonido llegará tras tu primer clic)."
+  },
+  "other_sites_start_videos_by_themselves": {
+    "message": "Otros sitios empiezan vídeos solos, a menudo con sonido. En estos sitios un vídeo que empieza solo se pausa al instante y se reproduce cuando pulsas reproducir. El siguiente vídeo al que pase el reproductor también te espera."
+  },
+  "some_players_like_apnews_coms_go": {
+    "message": "Algunos reproductores, como el de apnews.com, pasan directamente al siguiente vídeo de su lista cuando uno termina. En estos sitios ese siguiente vídeo se pausa al empezar y se reproduce cuando pulsas reproducir. Los anuncios intermedios se siguen reproduciendo."
+  },
+  "viewing_mode_and_live_chat": {
+    "message": "Modo de vista y chat en directo"
+  },
+  "on_these_sites_play_nice_presses": {
+    "message": "En estos sitios Play Nice pulsa los botones del propio reproductor al abrir la página de un vídeo, una vez por página, para que puedas volver atrás. También se ajusta desde «Modo de vista» en la ventana emergente. Conoce YouTube y Rumble, y reproductores con un botón de «Modo cine» o de «Ocultar/Cerrar/Contraer chat»."
+  },
+  "when_a_video_finishes_it_stays": {
+    "message": "Cuando un vídeo termina, se queda en el último fotograma en lugar de volver a empezar, tanto si el vídeo está en bucle como si el sitio lo reinicia. Pulsar reproducir o repetir tú mismo sigue funcionando. El interruptor cubre todos los sitios; los de abajo tienen otro ajuste, puesto desde «Bloquear vídeos en bucle» en la ventana de la barra de herramientas o aquí."
+  },
+  "block_looping": {
+    "message": "Bloquear bucle"
+  },
+  "allow_looping": {
+    "message": "Permitir bucle"
+  },
+  "replays": {
+    "message": "Repeticiones"
+  },
+  "no_sites_set_differently": {
+    "message": "Ningún sitio con otro ajuste."
+  },
+  "after_youve_paused_a_video_for": {
+    "message": "Después de pausar un vídeo un rato, al pulsar reproducir empieza unos segundos antes de donde lo dejaste, para que retomes el hilo. Cuanto más larga la pausa, más atrás vuelve. Una pausa corta sigue justo donde estaba. Los controles muestran cuánto ha retrocedido, con un botón Deshacer. También se aplica cuando «Recordar dónde lo dejaste» retoma un vídeo. No en directos, anuncios ni si mueves tú el cabezal durante la pausa, y nunca en Netflix, donde saltar en el vídeo rompe el reproductor."
+  },
+  "how_far_back": {
+    "message": "Cuánto retroceder"
+  },
+  "gentle": {
+    "message": "Suave"
+  },
+  "generous": {
+    "message": "Generoso"
+  },
+  "custom": {
+    "message": "Personalizado"
+  },
+  "start_after_a_pause_of": {
+    "message": "Empezar tras una pausa de"
+  },
+  "then_go_back": {
+    "message": "Luego retroceder"
+  },
+  "plus": {
+    "message": "Más"
+  },
+  "never_more_than": {
+    "message": "Nunca más de"
+  },
+  "short_videos_no_more_than": {
+    "message": "Vídeos cortos: no más del"
+  },
+  "a_share_of_the_videos_length": {
+    "message": "Una parte de la duración del vídeo, para que un clip de 1 minuto no vuelva al principio."
+  },
+  "the_switch_covers_every_site_the": {
+    "message": "El interruptor cubre todos los sitios. Los de abajo tienen otro ajuste, puesto desde «Repaso al reanudar» en la ventana de la barra de herramientas o aquí."
+  },
+  "recap_on": {
+    "message": "Repaso activado"
+  },
+  "recap_off": {
+    "message": "Repaso desactivado"
+  },
+  "recap": {
+    "message": "Repaso"
+  },
+  "behavior": {
+    "message": "Comportamiento"
+  },
+  "respect_speeds_i_pick_in_the": {
+    "message": "Respetar la velocidad que elija en el reproductor"
+  },
+  "if_you_change_a_videos_speed": {
+    "message": "Si cambias tú la velocidad de un vídeo, Play Nice deja de restablecerla hasta el siguiente vídeo."
+  },
+  "play_live_streams_at_1x": {
+    "message": "Reproducir directos a 1x"
+  },
+  "live_video_cant_run_ahead_of": {
+    "message": "Un vídeo en directo no puede ir por delante de la emisión, así que por encima de 1x se detiene una y otra vez para cargar. Los directos se reproducen a 1x y los demás vídeos mantienen la velocidad del sitio."
+  },
+  "play_gifs_at_normal_speed": {
+    "message": "Reproducir GIF a velocidad normal"
+  },
+  "sites_show_gifs_as_short_silent": {
+    "message": "Los sitios muestran los GIF como vídeos cortos, sin sonido y en bucle. Un vídeo sin pista de sonido que se repite o dura 30 segundos o menos (o que el reproductor marca como «GIF») se reproduce a 1x en lugar de a la velocidad del sitio, sin la cápsula, y sigue en bucle incluso con «Bloquear vídeos en bucle» activado. Para ocultar la cápsula en cualquier otro vídeo, haz clic derecho en ella y elige «Ocultar en este vídeo» (hasta que se recargue la página)."
+  },
+  "sites_where_nothing_is_treated_as": {
+    "message": "Sitios donde nada se trata como directo (para reproductores que hacen parecer en directo vídeos normales). También se añaden desde «¿No es en directo?» en la ventana emergente."
+  },
+  "no_sites": {
+    "message": "No hay sitios."
+  },
+  "remember_where_you_left_off": {
+    "message": "Recordar dónde lo dejaste"
+  },
+  "close_or_reload_a_page_mid": {
+    "message": "Cierra o recarga una página a mitad de vídeo y seguirá en el mismo punto si vuelves en 24 horas. Solo para vídeos de 2 minutos o más, ni directos ni incógnito. Las posiciones se quedan en este ordenador y se olvidan cuando terminas un vídeo (95% o los últimos 30 segundos), tras 24 horas o al desactivar esto."
+  },
+  "slow_down_when_a_video_keeps": {
+    "message": "Bajar la velocidad si un vídeo se queda cargando"
+  },
+  "if_a_video_playing_above_1x": {
+    "message": "Si un vídeo por encima de 1x se detiene a cargar dos veces en un minuto, baja un paso de velocidad (de 2x a 1.75x, etc., nunca por debajo de 1x), solo para ese vídeo. Tras dos minutos sin cortes vuelve a subir. La cápsula avisa cuando baja, con un botón Deshacer."
+  },
+  "skip_short_clips": {
+    "message": "Ignorar clips cortos"
+  },
+  "leave_videos_shorter_than_this_at": {
+    "message": "Deja a velocidad normal los vídeos más cortos que esto, como avances y clips en bucle. 0 acelera todo."
+  },
+  "shortcut_step": {
+    "message": "Paso de los atajos"
+  },
+  "how_much_each_click_or_shortcut": {
+    "message": "Cuánto cambia la velocidad cada clic en + / − o cada atajo."
+  },
+  "keyboard_shortcuts": {
+    "message": "Atajos de teclado"
+  },
+  "change_shortcuts": {
+    "message": "Cambiar atajos"
+  },
+  "appearance": {
+    "message": "Apariencia"
+  },
+  "theme": {
+    "message": "Tema"
+  },
+  "for_this_settings_page_and_the": {
+    "message": "Para esta página de ajustes y la ventana de la barra de herramientas. «Predeterminado del navegador» sigue el modo claro u oscuro de tu navegador o sistema."
+  },
+  "browser_default": {
+    "message": "Predeterminado del navegador"
+  },
+  "light": {
+    "message": "Claro"
+  },
+  "dark": {
+    "message": "Oscuro"
+  },
+  "sync_and_backup": {
+    "message": "Sincronización y copia de seguridad"
+  },
+  "sync_settings_with_chrome": {
+    "message": "Sincronizar ajustes con Chrome"
+  },
+  "your_site_speeds_and_settings_follow": {
+    "message": "Tus velocidades y ajustes te siguen a todos los ordenadores con este perfil de Chrome. Desactívalo para guardarlos solo en este ordenador."
+  },
+  "back_up_settings": {
+    "message": "Copia de seguridad"
+  },
+  "save_everything_to_a_file_or": {
+    "message": "Guarda todo en un archivo o carga uno que guardaste. Al cargarlo se sustituyen tus ajustes actuales."
+  },
+  "export": {
+    "message": "Exportar"
+  },
+  "import": {
+    "message": "Importar"
+  },
+  "reset_all_settings": {
+    "message": "Restablecer todos los ajustes"
+  },
+  "turn_play_nice_on_or_off": {
+    "message": "Activar o desactivar Play Nice en todas partes"
+  },
+  "play_nice_on": {
+    "message": "Play Nice activado"
+  },
+  "default_speed_exact": {
+    "message": "Velocidad predeterminada (exacta)"
+  },
+  "show_the_overlay_on_videos": {
+    "message": "Mostrar los controles sobre los vídeos"
+  },
+  "show_speed_overlay": {
+    "message": "Mostrar controles de velocidad"
+  },
+  "overlay_position": {
+    "message": "Posición de los controles"
+  },
+  "when_to_show_the_overlay": {
+    "message": "Cuándo mostrar los controles"
+  },
+  "what_scrolling_over_the_pill_does": {
+    "message": "Qué hace desplazar sobre la cápsula"
+  },
+  "overlay_background_opacity": {
+    "message": "Opacidad del fondo de los controles"
+  },
+  "example_com_or_a_link": {
+    "message": "example.com o un enlace"
+  },
+  "overlay_on_this_site": {
+    "message": "Controles en este sitio"
+  },
+  "pill_position_on_this_site": {
+    "message": "Posición de la cápsula en este sitio"
+  },
+  "dock_in_the_players_controls_on": {
+    "message": "Integrar en los controles del reproductor en este sitio"
+  },
+  "put_the_pill_in_the_sites": {
+    "message": "Colocar la cápsula en la barra del reproductor del sitio (Predeterminado sigue «Integrar la cápsula en la barra del reproductor»)"
+  },
+  "show_skip_buttons_on_the_overlay": {
+    "message": "Mostrar botones de salto en los controles"
+  },
+  "site_to_exclude": {
+    "message": "Sitio a excluir"
+  },
+  "leave_audio_only_sites_alone": {
+    "message": "No tocar los sitios solo de audio"
+  },
+  "audio_only_site_to_add": {
+    "message": "Sitio solo de audio a añadir"
+  },
+  "example_fm_or_a_link": {
+    "message": "example.fm o un enlace"
+  },
+  "site_to_unmute_videos_on": {
+    "message": "Sitio donde activar el sonido"
+  },
+  "x_com_or_a_link": {
+    "message": "x.com o un enlace"
+  },
+  "site_to_mute_videos_on": {
+    "message": "Sitio donde silenciar los vídeos"
+  },
+  "site_to_autoplay_videos_on": {
+    "message": "Sitio donde reproducir automáticamente"
+  },
+  "facebook_com_or_a_link": {
+    "message": "facebook.com o un enlace"
+  },
+  "site_to_block_autoplay_on": {
+    "message": "Sitio donde bloquear la reproducción automática"
+  },
+  "site_to_block_up_next_videos": {
+    "message": "Sitio donde bloquear el siguiente vídeo"
+  },
+  "apnews_com_or_a_link": {
+    "message": "apnews.com o un enlace"
+  },
+  "site_to_open_in_theater_view": {
+    "message": "Sitio que abrir en modo cine"
+  },
+  "youtube_com_or_a_link": {
+    "message": "youtube.com o un enlace"
+  },
+  "site_to_keep_in_standard_view": {
+    "message": "Sitio que mantener en vista estándar"
+  },
+  "site_to_hide_live_chat_on": {
+    "message": "Sitio donde ocultar el chat en directo"
+  },
+  "rumble_com_or_a_link": {
+    "message": "rumble.com o un enlace"
+  },
+  "block_looping_videos_on_every_site": {
+    "message": "Bloquear vídeos en bucle en todos los sitios"
+  },
+  "instagram_com_or_a_link": {
+    "message": "instagram.com o un enlace"
+  },
+  "replays_on_this_site": {
+    "message": "Repeticiones en este sitio"
+  },
+  "recap_on_resume_on_every_site": {
+    "message": "Repaso al reanudar en todos los sitios"
+  },
+  "how_far_back_recap_on_resume": {
+    "message": "Cuánto retrocede el repaso al reanudar"
+  },
+  "seconds_more": {
+    "message": "Segundos más"
+  },
+  "minutes": {
+    "message": "Minutos"
+  },
+  "recap_on_this_site": {
+    "message": "Repaso en este sitio"
+  },
+  "site_to_turn_live_detection_off": {
+    "message": "Sitio donde desactivar la detección de directos"
+  },
+  "abcnews_com_or_a_link": {
+    "message": "abcnews.com o un enlace"
+  },
+  "lang": {
+    "message": "es"
+  },
+  "ext_name": {
+    "message": "Play Nice"
+  },
+  "ext_description": {
+    "message": "Haz que los reproductores de vídeo se porten bien: velocidad por sitio, saltos, control de autoplay y sonido, sin bucles y más."
+  },
+  "cmd_speed_up": {
+    "message": "Acelerar los vídeos de este sitio"
+  },
+  "cmd_speed_down": {
+    "message": "Ralentizar los vídeos de este sitio"
+  },
+  "cmd_speed_default": {
+    "message": "Devolver el vídeo actual a la velocidad del sitio"
+  },
+  "cmd_speed_normal": {
+    "message": "Reproducir el vídeo actual a velocidad normal (1x)"
+  },
+  "cmd_skip_back": {
+    "message": "Saltar atrás (15 s salvo que lo cambies)"
+  },
+  "cmd_skip_ahead": {
+    "message": "Saltar adelante (30 s salvo que lo cambies)"
+  },
+  "live_note": {
+    "message": "Directo detectado: se reproduce a 1x para evitar cortes"
+  },
+  "site_speeds_intro": {
+    "message": "Los botones + y − de los controles guardan la velocidad del sitio en el que estás. La velocidad de un sitio cubre también sus subdominios: <code>youtube.com</code> incluye <code>m.youtube.com</code>."
+  },
+  "audio_players_desc": {
+    "message": "Los pódcast y otros reproductores <code>&lt;audio&gt;</code> de cualquier sitio reciben la misma velocidad, como un pódcast insertado en un artículo. Los sitios de la lista Solo audio de arriba siguen sin tocarse."
+  },
+  "unit_s": {
+    "message": "s"
+  },
+  "unit_min": {
+    "message": "min"
+  },
+  "recap_s_every": {
+    "message": "s cada"
+  },
+  "recap_min_more": {
+    "message": "min más"
+  },
+  "pos_tl": {
+    "message": "Arriba a la izquierda"
+  },
+  "pos_tc": {
+    "message": "Arriba al centro"
+  },
+  "pos_tr": {
+    "message": "Arriba a la derecha"
+  },
+  "pos_ml": {
+    "message": "En medio a la izquierda"
+  },
+  "pos_mr": {
+    "message": "En medio a la derecha"
+  },
+  "pos_bl": {
+    "message": "Abajo a la izquierda"
+  },
+  "pos_bc": {
+    "message": "Abajo al centro"
+  },
+  "pos_br": {
+    "message": "Abajo a la derecha"
+  },
+  "pos_dock": {
+    "message": "En los controles del reproductor"
+  },
+  "back_n_seconds": {
+    "message": "Atrás $SECONDS$ segundos",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "ahead_n_seconds": {
+    "message": "Adelante $SECONDS$ segundos",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "seconds_short": {
+    "message": "$SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "minutes_short": {
+    "message": "$MINUTES$ min",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_short": {
+    "message": "$HOURS$ h",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_minutes_short": {
+    "message": "$HOURS$ h $MINUTES$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    }
+  },
+  "mode_lc_video": {
+    "message": "ratón sobre el vídeo"
+  },
+  "mode_lc_near": {
+    "message": "ratón cerca de la cápsula"
+  },
+  "mode_lc_always": {
+    "message": "siempre visible"
+  },
+  "mode_lc_off": {
+    "message": "siempre oculto"
+  },
+  "default_with": {
+    "message": "Predeterminado ($CURRENT$)",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_audio_only": {
+    "message": "Sitio solo de audio: Play Nice no toca los sitios de música, pódcast, radio y audiolibros. Elige Activado arriba para usarlo aquí."
+  },
+  "note_disabled_here": {
+    "message": "Desactivado en este sitio: Play Nice no toca los vídeos de aquí. Elige Activado arriba para volver a activarlo."
+  },
+  "note_own_speed": {
+    "message": "Velocidad propia de este sitio. Los botones + y − de los controles también la cambian."
+  },
+  "note_no_speed": {
+    "message": "Sin velocidad guardada: los vídeos mantienen la velocidad del sitio. Elige una para guardarla."
+  },
+  "note_using_default": {
+    "message": "Se usa tu predeterminada ($SPEED$). Elige una velocidad para guardar una para este sitio.",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_private": {
+    "message": "Ventana privada: los cambios de este sitio se guardan en tu perfil de Chrome como cualquier otro."
+  },
+  "note_private_synced": {
+    "message": "Ventana privada: los cambios de este sitio se guardan en tu perfil de Chrome como cualquier otro, y se sincronizan."
+  },
+  "youtube_dock_note": {
+    "message": "En YouTube la cápsula está en los controles del reproductor y aparece siempre que ellos lo hacen."
+  },
+  "skip_back_title": {
+    "message": "Retroceder $SECONDS$ segundos en el vídeo que se está reproduciendo",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "skip_ahead_title": {
+    "message": "Avanzar $SECONDS$ segundos en el vídeo que se está reproduciendo",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "Guardado"
+  },
+  "on": {
+    "message": "Activado"
+  },
+  "overlay_on_host": {
+    "message": "Controles en $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "pill_position_on_host": {
+    "message": "Posición de la cápsula en $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "dock_on_host": {
+    "message": "Integrar en los controles del reproductor en $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_defaults": {
+    "message": "Quitar $SITE$ (usar lo predeterminado)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host": {
+    "message": "Quitar $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_switch": {
+    "message": "Quitar $SITE$ (seguir el interruptor de arriba)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enter_a_site_like": {
+    "message": "Escribe un sitio como $EXAMPLE$.",
+    "placeholders": {
+      "example": {
+        "content": "$1"
+      }
+    }
+  },
+  "pick_overlay_setting": {
+    "message": "Elige un ajuste de controles, una posición o la integración para este sitio."
+  },
+  "speed_for_host": {
+    "message": "Velocidad para $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "audio_restore_one": {
+    "message": "Restaurar 1 sitio integrado eliminado"
+  },
+  "audio_restore_many": {
+    "message": "Restaurar $COUNT$ sitios integrados eliminados",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replays_on_host": {
+    "message": "Repeticiones en $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_none": {
+    "message": "nada"
+  },
+  "recap_examples": {
+    "message": "Pausa de $EXAMPLES$ (en vídeos lo bastante largos como para que no importe el límite de arriba).",
+    "placeholders": {
+      "examples": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_on_host": {
+    "message": "Repaso al reanudar en $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_set": {
+    "message": "Sin asignar"
+  },
+  "confirm_reset": {
+    "message": "¿Restablecer Play Nice a sus ajustes predeterminados? Se eliminarán tus velocidades por sitio y los sitios excluidos."
+  },
+  "sync_now_on": {
+    "message": "Sincronizando con Chrome. Se han conservado las velocidades de tus otros ordenadores."
+  },
+  "sync_now_off": {
+    "message": "Los ajustes se guardan ahora solo en este ordenador."
+  },
+  "sync_failed": {
+    "message": "No se pudo cambiar la sincronización: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "exported_n": {
+    "message": "Se exportaron $COUNT$ ajustes de sitios.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backup_too_big": {
+    "message": "Ese archivo es demasiado grande para ser una copia de Play Nice."
+  },
+  "backup_not_ours": {
+    "message": "Ese archivo no es una copia de los ajustes de Play Nice."
+  },
+  "confirm_import": {
+    "message": "¿Sustituir tus ajustes actuales por los de «$FILE$» ($COUNT$ ajustes de sitios)?",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_failed": {
+    "message": "No se pudo importar: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "imported_from": {
+    "message": "Ajustes importados de $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "playback_speed": {
+    "message": "Velocidad de reproducción"
+  },
+  "pill_disabled": {
+    "message": "Desactivado"
+  },
+  "pill_hint": {
+    "message": "Doble clic para alternar entre 1x y tu velocidad\nClic derecho para ocultar en este vídeo"
+  },
+  "live_behind": {
+    "message": "Directo, por detrás del momento actual: se reproduce a 1x"
+  },
+  "gif_normal": {
+    "message": "GIF: se reproduce a velocidad normal (1x)"
+  },
+  "live_no_ahead": {
+    "message": "Directo: no hay $SECONDS$ segundos por delante, nada a lo que saltar",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "eased_to": {
+    "message": "Cargando: bajado a $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "resumed_at": {
+    "message": "Reanudado en $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumed_at_recap": {
+    "message": "Reanudado en $TIME$ (repaso de $SECONDS$ s)",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "seconds": {
+        "content": "$2"
+      }
+    }
+  },
+  "start_over": {
+    "message": "Desde el principio"
+  },
+  "recap_back": {
+    "message": "Repaso: $SECONDS$ s atrás",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "preparing_video": {
+    "message": "Preparando el vídeo. Espera un momento…"
+  },
+  "hide_on_this_video": {
+    "message": "Ocultar en este vídeo"
+  }
+}

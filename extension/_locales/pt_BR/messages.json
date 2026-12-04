@@ -1,0 +1,1068 @@
+{
+  "off": {
+    "message": "Desligado"
+  },
+  "disable_this_site": {
+    "message": "Desativar neste site"
+  },
+  "enabled": {
+    "message": "Ativado"
+  },
+  "reset_speed": {
+    "message": "Redefinir velocidade"
+  },
+  "not_live": {
+    "message": "Não é ao vivo?"
+  },
+  "on_this_site": {
+    "message": "Neste site"
+  },
+  "show_site_overlay_controls": {
+    "message": "Mostrar os controles sobrepostos:"
+  },
+  "default": {
+    "message": "Padrão"
+  },
+  "mouse_over_the_video": {
+    "message": "Mouse sobre o vídeo"
+  },
+  "mouse_near_the_pill": {
+    "message": "Mouse perto da cápsula"
+  },
+  "always_shown": {
+    "message": "Sempre visível"
+  },
+  "always_hidden": {
+    "message": "Sempre oculto"
+  },
+  "pill_position": {
+    "message": "Posição da cápsula:"
+  },
+  "add_into_player_dock": {
+    "message": "Encaixar na barra do player"
+  },
+  "sound": {
+    "message": "Som"
+  },
+  "force_unmute": {
+    "message": "Forçar som"
+  },
+  "site_default": {
+    "message": "Padrão do site"
+  },
+  "force_mute": {
+    "message": "Forçar mudo"
+  },
+  "autoplay": {
+    "message": "Reprodução automática"
+  },
+  "force_autoplay": {
+    "message": "Forçar"
+  },
+  "block_autoplay": {
+    "message": "Bloquear"
+  },
+  "viewing_mode": {
+    "message": "Modo de exibição"
+  },
+  "standard": {
+    "message": "Padrão"
+  },
+  "theater": {
+    "message": "Cinema"
+  },
+  "block_looping_videos": {
+    "message": "Bloquear vídeos em loop"
+  },
+  "recap_on_resume": {
+    "message": "Recapitular ao retomar"
+  },
+  "block_playing_up_next_videos": {
+    "message": "Bloquear o próximo vídeo"
+  },
+  "hide_live_chat": {
+    "message": "Ocultar chat ao vivo"
+  },
+  "play_nice_cant_run_on_this": {
+    "message": "O Play Nice não funciona nesta página."
+  },
+  "default_speed_for_other_sites": {
+    "message": "Velocidade padrão para outros sites"
+  },
+  "turn_play_nice_off_on_every": {
+    "message": "Desligar o Play Nice em todos os sites"
+  },
+  "leave_this_site_alone_no_speed": {
+    "message": "Não mexer neste site: sem mudanças de velocidade, controles ou outras opções"
+  },
+  "play_nice_works_here_and_on": {
+    "message": "O Play Nice funciona aqui e em todos os sites que você não desativou"
+  },
+  "all_settings": {
+    "message": "Todas as configurações"
+  },
+  "remove_this_sites_speed_and_go": {
+    "message": "Remover a velocidade deste site e voltar ao seu padrão"
+  },
+  "slower": {
+    "message": "Mais devagar"
+  },
+  "faster": {
+    "message": "Mais rápido"
+  },
+  "speed_for_this_site": {
+    "message": "Velocidade para este site"
+  },
+  "this_video_isnt_live_stop_treating": {
+    "message": "Este vídeo não é ao vivo: parar de tratar os vídeos deste site como transmissões ao vivo (desfaça nas configurações)"
+  },
+  "overlay_position_on_this_site": {
+    "message": "Posição dos controles neste site"
+  },
+  "try_to_put_the_pill_in": {
+    "message": "Tenta colocar a cápsula nos controles do player deste site, ao lado do tempo. Onde isso não funciona, usa a posição acima."
+  },
+  "sound_on_this_site": {
+    "message": "Som neste site"
+  },
+  "videos_here_start_with_sound_chrome": {
+    "message": "Os vídeos aqui começam com som. O Chrome pode esperar seu primeiro clique na página."
+  },
+  "leave_the_sound_to_the_site": {
+    "message": "O som fica a cargo do site."
+  },
+  "every_video_here_starts_muted_unmute": {
+    "message": "Todo vídeo aqui começa no mudo. Ative o som de um com o botão do player e ele mantém o som."
+  },
+  "autoplay_on_this_site": {
+    "message": "Reprodução automática neste site"
+  },
+  "the_video_thats_mostly_on_screen": {
+    "message": "O vídeo que ocupa a maior parte da tela começa a tocar e pausa quando você rola para além dele."
+  },
+  "leave_autoplay_to_the_site": {
+    "message": "A reprodução automática fica a cargo do site."
+  },
+  "videos_that_start_by_themselves_are": {
+    "message": "Vídeos que começam sozinhos ficam pausados até você dar play."
+  },
+  "viewing_mode_on_this_site": {
+    "message": "Modo de exibição neste site"
+  },
+  "switch_the_player_out_of_theater": {
+    "message": "Tirar o player do modo cinema quando a página de um vídeo abrir."
+  },
+  "leave_the_players_view_to_the": {
+    "message": "A exibição do player fica a cargo do site."
+  },
+  "switch_the_player_to_theater_wide": {
+    "message": "Colocar o player no modo cinema (largo) quando a página de um vídeo abrir."
+  },
+  "when_a_video_here_finishes_it": {
+    "message": "Quando um vídeo aqui termina, ele fica no último quadro em vez de recomeçar. Apertar repetir você mesmo ainda funciona."
+  },
+  "after_a_long_pause_pressing_play": {
+    "message": "Depois de uma pausa longa, dar play aqui começa alguns segundos antes: quanto mais longa a pausa, mais para trás."
+  },
+  "when_a_video_here_finishes_the": {
+    "message": "Quando um vídeo aqui termina, o player não passa sozinho para o próximo. Dê play para começar."
+  },
+  "close_the_live_chat_beside_videos": {
+    "message": "Fechar o chat ao vivo ao lado dos vídeos aqui quando a página abrir."
+  },
+  "lower_default_speed": {
+    "message": "Diminuir velocidade padrão"
+  },
+  "raise_default_speed": {
+    "message": "Aumentar velocidade padrão"
+  },
+  "play_nice_settings": {
+    "message": "Configurações do Play Nice"
+  },
+  "makes_web_video_players_behave_your": {
+    "message": "Faz os players de vídeo da web se comportarem: sua velocidade em todo site, além de controle sobre reprodução automática, som, loops, próximos vídeos, modo cinema e chat ao vivo. Tudo aqui é o padrão; a janela da barra de ferramentas ajusta o site em que você está."
+  },
+  "default_speed": {
+    "message": "Velocidade padrão"
+  },
+  "maximum_speed": {
+    "message": "Velocidade máxima"
+  },
+  "the_overlay_popup_shortcuts_and_these": {
+    "message": "Os controles, a janela, os atalhos e estas configurações não passam desta velocidade. Diminuí-la também reduz as velocidades salvas acima dela. O Chrome permite até 16x."
+  },
+  "speed_overlay": {
+    "message": "Controles de velocidade"
+  },
+  "a_playback_control_pill_appears_over": {
+    "message": "Uma cápsula de controle aparece sobre o vídeo enquanto o ponteiro está sobre ele. Em players com barra de progresso, a posição inferior fica logo acima da barra."
+  },
+  "when_to_show_it": {
+    "message": "Quando mostrar"
+  },
+  "near_the_pill_keeps_it_out": {
+    "message": "“Perto da cápsula” a mantém escondida até o ponteiro chegar perto de onde ela fica. “Sempre visível” a deixa à vista no vídeo principal da tela, onde quer que esteja o ponteiro. Na barra de reprodução do YouTube ela aparece com os controles do player (ou sempre, com “Sempre visível”)."
+  },
+  "pointer_near_the_pill": {
+    "message": "Ponteiro perto da cápsula"
+  },
+  "pointer_anywhere_over_the_video": {
+    "message": "Ponteiro em qualquer parte do vídeo"
+  },
+  "fold_away_and": {
+    "message": "Recolher − e +"
+  },
+  "the_pill_shows_just_the_speed": {
+    "message": "A cápsula mostra só a velocidade e os botões de pular; − e + se abrem quando o ponteiro para sobre a velocidade e se recolhem quando ele sai da cápsula. Desligado os mostra o tempo todo."
+  },
+  "scrolling_over_the_pill": {
+    "message": "Rolar sobre a cápsula"
+  },
+  "scroll_up_for_faster_or_down": {
+    "message": "Role para cima para acelerar ou para baixo para desacelerar, ou para cima para avançar e para baixo para voltar no vídeo pelo passo abaixo. “Desligado” deixa a rolagem para a página."
+  },
+  "changes_the_speed": {
+    "message": "Muda a velocidade"
+  },
+  "moves_back_or_forward": {
+    "message": "Volta ou avança"
+  },
+  "reverse_scroll_direction": {
+    "message": "Inverter direção da rolagem"
+  },
+  "scroll_down_for_faster_or_to": {
+    "message": "Role para baixo para acelerar ou avançar, e para cima para desacelerar ou voltar."
+  },
+  "scroll_step": {
+    "message": "Passo da rolagem"
+  },
+  "how_far_each_scroll_notch_moves": {
+    "message": "Quanto cada clique da roda move no vídeo, com “Volta ou avança”."
+  },
+  "background_opacity": {
+    "message": "Opacidade do fundo"
+  },
+  "how_see_through_the_pill_is": {
+    "message": "O quanto a cápsula é transparente. 30% iguala os controles do YouTube."
+  },
+  "add_control_pill_into_the_players": {
+    "message": "Encaixar a cápsula na barra do player"
+  },
+  "play_nice_puts_the_control_pill": {
+    "message": "O Play Nice coloca a cápsula na barra de controles do próprio player, ao lado do tempo, e ela aparece e some junto com esses controles. No YouTube ela fica abaixo da barra de progresso, do tamanho dos botões do player. Os players variam muito: onde o Play Nice não encontra os controles, ou não há espaço, a cápsula usa sua posição normal. Este é o padrão para todos os sites; “Encaixar na barra do player” na janela da barra de ferramentas (ou a lista por site abaixo) liga ou desliga isso em um site, e essa escolha sempre vale."
+  },
+  "per_site_overlay": {
+    "message": "Controles por site"
+  },
+  "show_hide_or_change_when_the": {
+    "message": "Mostre, oculte ou mude quando os controles aparecem em sites específicos, onde a cápsula fica neles e se ela se encaixa nos controles do player (nos sites onde isso não funciona, coloque Desligado). O que ficar em Padrão segue as configurações acima. Também dá para ajustar pela janela da barra de ferramentas."
+  },
+  "add": {
+    "message": "Adicionar"
+  },
+  "site": {
+    "message": "Site"
+  },
+  "overlay": {
+    "message": "Controles"
+  },
+  "position": {
+    "message": "Posição"
+  },
+  "player_dock": {
+    "message": "Barra do player"
+  },
+  "remove": {
+    "message": "Remover"
+  },
+  "no_per_site_overlay_settings": {
+    "message": "Nenhuma configuração de controles por site."
+  },
+  "skip_buttons": {
+    "message": "Botões de pular"
+  },
+  "circular_arrows_at_each_end_of": {
+    "message": "Setas circulares em cada ponta dos controles pulam para trás ou para frente no vídeo. Elas também aparecem na janela da barra de ferramentas, e você pode criar atalhos para elas. Somem em players pequenos, durante anúncios do YouTube e na Netflix, onde pular quebra o player."
+  },
+  "skip_back": {
+    "message": "Voltar"
+  },
+  "skip_ahead": {
+    "message": "Avançar"
+  },
+  "site_speeds": {
+    "message": "Velocidades por site"
+  },
+  "speed": {
+    "message": "Velocidade"
+  },
+  "no_site_speeds_yet_use_the": {
+    "message": "Nenhuma velocidade por site ainda. Use os controles em um vídeo ou adicione uma aqui."
+  },
+  "excluded_sites": {
+    "message": "Sites excluídos"
+  },
+  "play_nice_doesnt_change_speeds_or": {
+    "message": "O Play Nice não muda a velocidade nem mostra os controles nestes sites. Você também pode excluir o site em que está, ou reativá-lo, pela janela da barra de ferramentas: escolha “Desativar neste site” ou “Ativado” no topo."
+  },
+  "exclude": {
+    "message": "Excluir"
+  },
+  "no_excluded_sites": {
+    "message": "Nenhum site excluído."
+  },
+  "audio_only_sites": {
+    "message": "Sites só de áudio"
+  },
+  "music_podcast_radio_and_audiobook_sites": {
+    "message": "Sites de música, podcast, rádio e audiolivro tocam som, não vídeo, então o Play Nice não mexe neles: sem mudanças de velocidade, controles ou outras opções. Desligue a chave para tratá-los como qualquer outro site. Escolher Ativado na janela da barra de ferramentas em um desses sites o tira da lista. Se desligar a chave, normalmente você vai querer ligar também “Acelerar também players de áudio” abaixo, já que muitos desses sites usam players de áudio simples."
+  },
+  "no_audio_only_sites": {
+    "message": "Nenhum site só de áudio."
+  },
+  "also_speed_up_audio_players": {
+    "message": "Acelerar também players de áudio"
+  },
+  "some_sites_like_x_com_start": {
+    "message": "Alguns sites, como o x.com, começam todo vídeo no mudo. Nesses sites o Play Nice liga o som quando um vídeo começa. Se você silenciar um vídeo pelo botão do player, ele continua mudo. O Chrome só permite som depois que você clica ou aperta uma tecla na página, então o primeiro vídeo pode ficar mudo até lá."
+  },
+  "no_sites_yet": {
+    "message": "Nenhum site ainda."
+  },
+  "other_sites_play_videos_with_sound": {
+    "message": "Outros sites tocam vídeos com som que você não pediu. Nesses sites todo vídeo começa no mudo. Ative o som de um pelo botão do player e ele mantém o som."
+  },
+  "some_sites_like_facebook_com_wait": {
+    "message": "Alguns sites, como o facebook.com, esperam você dar play. Nesses sites o vídeo que ocupa a maior parte da tela começa a tocar e pausa de novo quando você rola para além dele. Um vídeo que você pausar continua pausado. Se o Chrome ainda não permitir som, ele toca no mudo (adicione o site também em Forçar som, e o som volta depois do seu primeiro clique)."
+  },
+  "other_sites_start_videos_by_themselves": {
+    "message": "Outros sites começam vídeos sozinhos, muitas vezes com som. Nesses sites um vídeo que começa sozinho é pausado na hora e toca quando você dá play. O próximo vídeo do player também espera por você."
+  },
+  "some_players_like_apnews_coms_go": {
+    "message": "Alguns players, como o do apnews.com, passam direto para o próximo vídeo da lista quando um termina. Nesses sites esse próximo vídeo é pausado ao começar e toca quando você dá play. Anúncios no meio continuam tocando."
+  },
+  "viewing_mode_and_live_chat": {
+    "message": "Modo de exibição e chat ao vivo"
+  },
+  "on_these_sites_play_nice_presses": {
+    "message": "Nesses sites o Play Nice aperta os botões do próprio player quando a página de um vídeo abre, uma vez por página, para você poder voltar atrás. Também dá para ajustar em “Modo de exibição” na janela. Ele conhece YouTube e Rumble, e players com botão de “Modo cinema” ou de “Ocultar/Fechar/Recolher chat”."
+  },
+  "when_a_video_finishes_it_stays": {
+    "message": "Quando um vídeo termina, ele fica no último quadro em vez de recomeçar, seja porque o vídeo está em loop ou porque o site o reinicia. Dar play ou repetir você mesmo ainda funciona. A chave vale para todos os sites; os sites abaixo têm outro ajuste, feito em “Bloquear vídeos em loop” na janela da barra de ferramentas ou aqui."
+  },
+  "block_looping": {
+    "message": "Bloquear loop"
+  },
+  "allow_looping": {
+    "message": "Permitir loop"
+  },
+  "replays": {
+    "message": "Repetições"
+  },
+  "no_sites_set_differently": {
+    "message": "Nenhum site com outro ajuste."
+  },
+  "after_youve_paused_a_video_for": {
+    "message": "Depois de pausar um vídeo por um tempo, dar play começa alguns segundos antes de onde você parou, para você retomar o fio da meada. Quanto mais longa a pausa, mais volta. Uma pausa curta continua exatamente de onde estava. Os controles mostram quanto voltou, com um botão Desfazer. Também vale quando “Lembrar onde parou” retoma um vídeo. Não em transmissões ao vivo, anúncios, ou se você mover a posição durante a pausa, e nunca na Netflix, onde pular no vídeo quebra o player."
+  },
+  "how_far_back": {
+    "message": "Quanto voltar"
+  },
+  "gentle": {
+    "message": "Leve"
+  },
+  "generous": {
+    "message": "Generoso"
+  },
+  "custom": {
+    "message": "Personalizado"
+  },
+  "start_after_a_pause_of": {
+    "message": "Começar após uma pausa de"
+  },
+  "then_go_back": {
+    "message": "Então voltar"
+  },
+  "plus": {
+    "message": "Mais"
+  },
+  "never_more_than": {
+    "message": "Nunca mais que"
+  },
+  "short_videos_no_more_than": {
+    "message": "Vídeos curtos: no máximo"
+  },
+  "a_share_of_the_videos_length": {
+    "message": "Uma parte da duração do vídeo, para um clipe de 1 minuto não voltar ao início."
+  },
+  "the_switch_covers_every_site_the": {
+    "message": "A chave vale para todos os sites. Os sites abaixo têm outro ajuste, feito em “Recapitular ao retomar” na janela da barra de ferramentas ou aqui."
+  },
+  "recap_on": {
+    "message": "Recapitular ligado"
+  },
+  "recap_off": {
+    "message": "Recapitular desligado"
+  },
+  "recap": {
+    "message": "Recapitular"
+  },
+  "behavior": {
+    "message": "Comportamento"
+  },
+  "respect_speeds_i_pick_in_the": {
+    "message": "Respeitar a velocidade que eu escolher no player"
+  },
+  "if_you_change_a_videos_speed": {
+    "message": "Se você mudar a velocidade de um vídeo, o Play Nice para de redefini-la até o próximo vídeo."
+  },
+  "play_live_streams_at_1x": {
+    "message": "Reproduzir transmissões ao vivo a 1x"
+  },
+  "live_video_cant_run_ahead_of": {
+    "message": "Um vídeo ao vivo não pode ficar à frente da transmissão, então acima de 1x ele vive parando para carregar. Transmissões ao vivo tocam a 1x e os outros vídeos mantêm a velocidade do site."
+  },
+  "play_gifs_at_normal_speed": {
+    "message": "Reproduzir GIFs na velocidade normal"
+  },
+  "sites_show_gifs_as_short_silent": {
+    "message": "Os sites mostram GIFs como vídeos curtos, sem som e em loop. Um vídeo sem faixa de som que fica em loop ou dura 30 segundos ou menos (ou que o player marca como “GIF”) toca a 1x em vez da velocidade do site, sem a cápsula, e continua em loop mesmo com “Bloquear vídeos em loop” ligado. Para ocultar a cápsula em qualquer outro vídeo, clique com o botão direito nela e escolha “Ocultar neste vídeo” (até a página recarregar)."
+  },
+  "sites_where_nothing_is_treated_as": {
+    "message": "Sites onde nada é tratado como ao vivo (para players que fazem vídeos comuns parecerem ao vivo). Também adicionados por “Não é ao vivo?” na janela."
+  },
+  "no_sites": {
+    "message": "Nenhum site."
+  },
+  "remember_where_you_left_off": {
+    "message": "Lembrar onde parou"
+  },
+  "close_or_reload_a_page_mid": {
+    "message": "Feche ou recarregue uma página no meio de um vídeo e ele continua do mesmo ponto se você voltar em até 24 horas. Só para vídeos de 2 minutos ou mais, não transmissões ao vivo nem anônimas. As posições ficam neste computador e são esquecidas quando o vídeo termina (95% ou os últimos 30 segundos), após 24 horas ou quando você desliga isto."
+  },
+  "slow_down_when_a_video_keeps": {
+    "message": "Desacelerar quando um vídeo fica carregando"
+  },
+  "if_a_video_playing_above_1x": {
+    "message": "Se um vídeo acima de 1x para para carregar duas vezes em um minuto, ele cai um passo de velocidade (de 2x para 1.75x, e assim por diante, nunca abaixo de 1x), só para aquele vídeo. Depois de dois minutos tocando sem travar, ele volta a subir. A cápsula avisa quando desacelera, com um botão Desfazer."
+  },
+  "skip_short_clips": {
+    "message": "Ignorar clipes curtos"
+  },
+  "leave_videos_shorter_than_this_at": {
+    "message": "Deixa na velocidade normal os vídeos mais curtos que isto, como prévias e clipes em loop. 0 acelera tudo."
+  },
+  "shortcut_step": {
+    "message": "Passo dos atalhos"
+  },
+  "how_much_each_click_or_shortcut": {
+    "message": "Quanto cada clique em + / − ou atalho muda a velocidade."
+  },
+  "keyboard_shortcuts": {
+    "message": "Atalhos de teclado"
+  },
+  "change_shortcuts": {
+    "message": "Mudar atalhos"
+  },
+  "appearance": {
+    "message": "Aparência"
+  },
+  "theme": {
+    "message": "Tema"
+  },
+  "for_this_settings_page_and_the": {
+    "message": "Para esta página de configurações e a janela da barra de ferramentas. “Padrão do navegador” segue o modo claro ou escuro do navegador ou do sistema."
+  },
+  "browser_default": {
+    "message": "Padrão do navegador"
+  },
+  "light": {
+    "message": "Claro"
+  },
+  "dark": {
+    "message": "Escuro"
+  },
+  "sync_and_backup": {
+    "message": "Sincronização e backup"
+  },
+  "sync_settings_with_chrome": {
+    "message": "Sincronizar configurações com o Chrome"
+  },
+  "your_site_speeds_and_settings_follow": {
+    "message": "Suas velocidades e configurações acompanham você em todo computador conectado a este perfil do Chrome. Desligue para mantê-las só neste computador."
+  },
+  "back_up_settings": {
+    "message": "Backup das configurações"
+  },
+  "save_everything_to_a_file_or": {
+    "message": "Salve tudo em um arquivo ou carregue um que você salvou. Carregar substitui suas configurações atuais."
+  },
+  "export": {
+    "message": "Exportar"
+  },
+  "import": {
+    "message": "Importar"
+  },
+  "reset_all_settings": {
+    "message": "Redefinir todas as configurações"
+  },
+  "turn_play_nice_on_or_off": {
+    "message": "Ligar ou desligar o Play Nice em todo lugar"
+  },
+  "play_nice_on": {
+    "message": "Play Nice ligado"
+  },
+  "default_speed_exact": {
+    "message": "Velocidade padrão (exata)"
+  },
+  "show_the_overlay_on_videos": {
+    "message": "Mostrar os controles nos vídeos"
+  },
+  "show_speed_overlay": {
+    "message": "Mostrar controles de velocidade"
+  },
+  "overlay_position": {
+    "message": "Posição dos controles"
+  },
+  "when_to_show_the_overlay": {
+    "message": "Quando mostrar os controles"
+  },
+  "what_scrolling_over_the_pill_does": {
+    "message": "O que rolar sobre a cápsula faz"
+  },
+  "overlay_background_opacity": {
+    "message": "Opacidade do fundo dos controles"
+  },
+  "example_com_or_a_link": {
+    "message": "example.com ou um link"
+  },
+  "overlay_on_this_site": {
+    "message": "Controles neste site"
+  },
+  "pill_position_on_this_site": {
+    "message": "Posição da cápsula neste site"
+  },
+  "dock_in_the_players_controls_on": {
+    "message": "Encaixar nos controles do player neste site"
+  },
+  "put_the_pill_in_the_sites": {
+    "message": "Colocar a cápsula na barra do player do site (Padrão segue “Encaixar a cápsula na barra do player”)"
+  },
+  "show_skip_buttons_on_the_overlay": {
+    "message": "Mostrar botões de pular nos controles"
+  },
+  "site_to_exclude": {
+    "message": "Site a excluir"
+  },
+  "leave_audio_only_sites_alone": {
+    "message": "Não mexer em sites só de áudio"
+  },
+  "audio_only_site_to_add": {
+    "message": "Site só de áudio a adicionar"
+  },
+  "example_fm_or_a_link": {
+    "message": "example.fm ou um link"
+  },
+  "site_to_unmute_videos_on": {
+    "message": "Site onde ativar o som dos vídeos"
+  },
+  "x_com_or_a_link": {
+    "message": "x.com ou um link"
+  },
+  "site_to_mute_videos_on": {
+    "message": "Site onde silenciar os vídeos"
+  },
+  "site_to_autoplay_videos_on": {
+    "message": "Site onde reproduzir vídeos automaticamente"
+  },
+  "facebook_com_or_a_link": {
+    "message": "facebook.com ou um link"
+  },
+  "site_to_block_autoplay_on": {
+    "message": "Site onde bloquear a reprodução automática"
+  },
+  "site_to_block_up_next_videos": {
+    "message": "Site onde bloquear o próximo vídeo"
+  },
+  "apnews_com_or_a_link": {
+    "message": "apnews.com ou um link"
+  },
+  "site_to_open_in_theater_view": {
+    "message": "Site a abrir no modo cinema"
+  },
+  "youtube_com_or_a_link": {
+    "message": "youtube.com ou um link"
+  },
+  "site_to_keep_in_standard_view": {
+    "message": "Site a manter no modo padrão"
+  },
+  "site_to_hide_live_chat_on": {
+    "message": "Site onde ocultar o chat ao vivo"
+  },
+  "rumble_com_or_a_link": {
+    "message": "rumble.com ou um link"
+  },
+  "block_looping_videos_on_every_site": {
+    "message": "Bloquear vídeos em loop em todos os sites"
+  },
+  "instagram_com_or_a_link": {
+    "message": "instagram.com ou um link"
+  },
+  "replays_on_this_site": {
+    "message": "Repetições neste site"
+  },
+  "recap_on_resume_on_every_site": {
+    "message": "Recapitular ao retomar em todos os sites"
+  },
+  "how_far_back_recap_on_resume": {
+    "message": "Quanto o recapitular volta"
+  },
+  "seconds_more": {
+    "message": "Segundos a mais"
+  },
+  "minutes": {
+    "message": "Minutos"
+  },
+  "recap_on_this_site": {
+    "message": "Recapitular neste site"
+  },
+  "site_to_turn_live_detection_off": {
+    "message": "Site onde desligar a detecção de ao vivo"
+  },
+  "abcnews_com_or_a_link": {
+    "message": "abcnews.com ou um link"
+  },
+  "lang": {
+    "message": "pt-BR"
+  },
+  "ext_name": {
+    "message": "Play Nice"
+  },
+  "ext_description": {
+    "message": "Faz os players de vídeo se comportarem: velocidade por site, pular, controle de autoplay e som, sem loops e mais."
+  },
+  "cmd_speed_up": {
+    "message": "Acelerar vídeos neste site"
+  },
+  "cmd_speed_down": {
+    "message": "Desacelerar vídeos neste site"
+  },
+  "cmd_speed_default": {
+    "message": "Voltar o vídeo atual à velocidade deste site"
+  },
+  "cmd_speed_normal": {
+    "message": "Reproduzir o vídeo atual na velocidade normal (1x)"
+  },
+  "cmd_skip_back": {
+    "message": "Voltar (15 s, a menos que mude nas configurações)"
+  },
+  "cmd_skip_ahead": {
+    "message": "Avançar (30 s, a menos que mude nas configurações)"
+  },
+  "live_note": {
+    "message": "Ao vivo detectado: tocando a 1x para evitar travamentos"
+  },
+  "site_speeds_intro": {
+    "message": "Os botões + e − dos controles salvam a velocidade do site em que você está. A velocidade de um site também vale para seus subdomínios: <code>youtube.com</code> inclui <code>m.youtube.com</code>."
+  },
+  "audio_players_desc": {
+    "message": "Podcasts e outros players <code>&lt;audio&gt;</code> em qualquer site recebem a mesma velocidade, como um podcast embutido em uma matéria. Os sites da lista Só de áudio acima continuam intocados."
+  },
+  "unit_s": {
+    "message": "s"
+  },
+  "unit_min": {
+    "message": "min"
+  },
+  "recap_s_every": {
+    "message": "s a cada"
+  },
+  "recap_min_more": {
+    "message": "min a mais"
+  },
+  "pos_tl": {
+    "message": "Superior esquerdo"
+  },
+  "pos_tc": {
+    "message": "Superior central"
+  },
+  "pos_tr": {
+    "message": "Superior direito"
+  },
+  "pos_ml": {
+    "message": "Meio à esquerda"
+  },
+  "pos_mr": {
+    "message": "Meio à direita"
+  },
+  "pos_bl": {
+    "message": "Inferior esquerdo"
+  },
+  "pos_bc": {
+    "message": "Inferior central"
+  },
+  "pos_br": {
+    "message": "Inferior direito"
+  },
+  "pos_dock": {
+    "message": "Nos controles do player"
+  },
+  "back_n_seconds": {
+    "message": "Voltar $SECONDS$ segundos",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "ahead_n_seconds": {
+    "message": "Avançar $SECONDS$ segundos",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "seconds_short": {
+    "message": "$SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "minutes_short": {
+    "message": "$MINUTES$ min",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_short": {
+    "message": "$HOURS$ h",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_minutes_short": {
+    "message": "$HOURS$ h $MINUTES$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    }
+  },
+  "mode_lc_video": {
+    "message": "mouse sobre o vídeo"
+  },
+  "mode_lc_near": {
+    "message": "mouse perto da cápsula"
+  },
+  "mode_lc_always": {
+    "message": "sempre visível"
+  },
+  "mode_lc_off": {
+    "message": "sempre oculto"
+  },
+  "default_with": {
+    "message": "Padrão ($CURRENT$)",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_audio_only": {
+    "message": "Site só de áudio: o Play Nice não mexe em sites de música, podcast, rádio e audiolivro. Escolha Ativado acima para usá-lo aqui."
+  },
+  "note_disabled_here": {
+    "message": "Desativado neste site: o Play Nice não mexe nos vídeos daqui. Escolha Ativado acima para religá-lo."
+  },
+  "note_own_speed": {
+    "message": "Velocidade própria deste site. Os botões + e − dos controles também a mudam."
+  },
+  "note_no_speed": {
+    "message": "Nenhuma velocidade salva: os vídeos mantêm a velocidade do site. Escolha uma para salvá-la."
+  },
+  "note_using_default": {
+    "message": "Usando seu padrão ($SPEED$). Escolha uma velocidade para salvar uma para este site.",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_private": {
+    "message": "Janela anônima: as mudanças deste site são salvas no seu perfil do Chrome como quaisquer outras."
+  },
+  "note_private_synced": {
+    "message": "Janela anônima: as mudanças deste site são salvas no seu perfil do Chrome como quaisquer outras, e sincronizadas."
+  },
+  "youtube_dock_note": {
+    "message": "No YouTube a cápsula fica nos controles do player e aparece sempre que eles aparecem."
+  },
+  "skip_back_title": {
+    "message": "Voltar $SECONDS$ segundos no vídeo que está tocando",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "skip_ahead_title": {
+    "message": "Avançar $SECONDS$ segundos no vídeo que está tocando",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "Salvo"
+  },
+  "on": {
+    "message": "Ligado"
+  },
+  "overlay_on_host": {
+    "message": "Controles em $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "pill_position_on_host": {
+    "message": "Posição da cápsula em $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "dock_on_host": {
+    "message": "Encaixar nos controles do player em $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_defaults": {
+    "message": "Remover $SITE$ (usar os padrões)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host": {
+    "message": "Remover $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_switch": {
+    "message": "Remover $SITE$ (seguir a chave acima)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enter_a_site_like": {
+    "message": "Digite um site como $EXAMPLE$.",
+    "placeholders": {
+      "example": {
+        "content": "$1"
+      }
+    }
+  },
+  "pick_overlay_setting": {
+    "message": "Escolha uma configuração de controles, uma posição ou o encaixe para este site."
+  },
+  "speed_for_host": {
+    "message": "Velocidade para $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "audio_restore_one": {
+    "message": "Restaurar 1 site padrão removido"
+  },
+  "audio_restore_many": {
+    "message": "Restaurar $COUNT$ sites padrão removidos",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replays_on_host": {
+    "message": "Repetições em $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_none": {
+    "message": "nada"
+  },
+  "recap_examples": {
+    "message": "Pausado por $EXAMPLES$ (em vídeos longos o bastante para o limite acima não importar).",
+    "placeholders": {
+      "examples": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_on_host": {
+    "message": "Recapitular ao retomar em $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_set": {
+    "message": "Não definido"
+  },
+  "confirm_reset": {
+    "message": "Redefinir o Play Nice para as configurações padrão? Suas velocidades por site e sites excluídos serão removidos."
+  },
+  "sync_now_on": {
+    "message": "Sincronizando com o Chrome. As velocidades dos seus outros computadores foram mantidas."
+  },
+  "sync_now_off": {
+    "message": "As configurações agora ficam só neste computador."
+  },
+  "sync_failed": {
+    "message": "Não foi possível mudar a sincronização: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "exported_n": {
+    "message": "$COUNT$ configurações de sites exportadas.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backup_too_big": {
+    "message": "Esse arquivo é grande demais para ser um backup do Play Nice."
+  },
+  "backup_not_ours": {
+    "message": "Esse arquivo não é um backup de configurações do Play Nice."
+  },
+  "confirm_import": {
+    "message": "Substituir suas configurações atuais pelas de “$FILE$” ($COUNT$ configurações de sites)?",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_failed": {
+    "message": "Não foi possível importar: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "imported_from": {
+    "message": "Configurações importadas de $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "playback_speed": {
+    "message": "Velocidade de reprodução"
+  },
+  "pill_disabled": {
+    "message": "Desativado"
+  },
+  "pill_hint": {
+    "message": "Clique duplo para alternar entre 1x e sua velocidade\nClique direito para ocultar neste vídeo"
+  },
+  "live_behind": {
+    "message": "Ao vivo, atrás do momento atual: tocando a 1x"
+  },
+  "gif_normal": {
+    "message": "GIF: tocando na velocidade normal (1x)"
+  },
+  "live_no_ahead": {
+    "message": "Ao vivo: não há $SECONDS$ segundos à frente, nada para avançar",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "eased_to": {
+    "message": "Carregando: reduzido para $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "Desfazer"
+  },
+  "resumed_at": {
+    "message": "Retomado em $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumed_at_recap": {
+    "message": "Retomado em $TIME$ (recapitulou $SECONDS$ s)",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "seconds": {
+        "content": "$2"
+      }
+    }
+  },
+  "start_over": {
+    "message": "Do início"
+  },
+  "recap_back": {
+    "message": "Recapitular: voltou $SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "preparing_video": {
+    "message": "Preparando o vídeo. Aguarde…"
+  },
+  "hide_on_this_video": {
+    "message": "Ocultar neste vídeo"
+  }
+}

@@ -1,0 +1,1068 @@
+{
+  "off": {
+    "message": "关闭"
+  },
+  "disable_this_site": {
+    "message": "在此网站停用"
+  },
+  "enabled": {
+    "message": "已启用"
+  },
+  "reset_speed": {
+    "message": "重置速度"
+  },
+  "not_live": {
+    "message": "不是直播？"
+  },
+  "on_this_site": {
+    "message": "此网站"
+  },
+  "show_site_overlay_controls": {
+    "message": "显示浮层控件："
+  },
+  "default": {
+    "message": "默认"
+  },
+  "mouse_over_the_video": {
+    "message": "鼠标在视频上时"
+  },
+  "mouse_near_the_pill": {
+    "message": "鼠标靠近控制条时"
+  },
+  "always_shown": {
+    "message": "始终显示"
+  },
+  "always_hidden": {
+    "message": "始终隐藏"
+  },
+  "pill_position": {
+    "message": "控制条位置："
+  },
+  "add_into_player_dock": {
+    "message": "嵌入播放器控制栏"
+  },
+  "sound": {
+    "message": "声音"
+  },
+  "force_unmute": {
+    "message": "强制开声"
+  },
+  "site_default": {
+    "message": "按网站默认"
+  },
+  "force_mute": {
+    "message": "强制静音"
+  },
+  "autoplay": {
+    "message": "自动播放"
+  },
+  "force_autoplay": {
+    "message": "强制自动播放"
+  },
+  "block_autoplay": {
+    "message": "阻止自动播放"
+  },
+  "viewing_mode": {
+    "message": "观看模式"
+  },
+  "standard": {
+    "message": "标准"
+  },
+  "theater": {
+    "message": "影院"
+  },
+  "block_looping_videos": {
+    "message": "阻止循环播放"
+  },
+  "recap_on_resume": {
+    "message": "继续播放时回退"
+  },
+  "block_playing_up_next_videos": {
+    "message": "阻止自动播放下一个视频"
+  },
+  "hide_live_chat": {
+    "message": "隐藏直播聊天"
+  },
+  "play_nice_cant_run_on_this": {
+    "message": "Play Nice 无法在此页面上运行。"
+  },
+  "default_speed_for_other_sites": {
+    "message": "其他网站的默认速度"
+  },
+  "turn_play_nice_off_on_every": {
+    "message": "在所有网站上关闭 Play Nice"
+  },
+  "leave_this_site_alone_no_speed": {
+    "message": "不干预此网站：不改速度、不显示浮层、不启用其他选项"
+  },
+  "play_nice_works_here_and_on": {
+    "message": "Play Nice 在此网站以及所有未停用的网站上运行"
+  },
+  "all_settings": {
+    "message": "所有设置"
+  },
+  "remove_this_sites_speed_and_go": {
+    "message": "删除此网站的速度，恢复为默认速度"
+  },
+  "slower": {
+    "message": "减速"
+  },
+  "faster": {
+    "message": "加速"
+  },
+  "speed_for_this_site": {
+    "message": "此网站的速度"
+  },
+  "this_video_isnt_live_stop_treating": {
+    "message": "此视频不是直播：不再把此网站的视频当作直播（可在设置中撤销）"
+  },
+  "overlay_position_on_this_site": {
+    "message": "此网站的浮层位置"
+  },
+  "try_to_put_the_pill_in": {
+    "message": "尝试把控制条放进此网站播放器的控制栏、时间显示旁边。不可行时使用上面的位置。"
+  },
+  "sound_on_this_site": {
+    "message": "此网站的声音"
+  },
+  "videos_here_start_with_sound_chrome": {
+    "message": "此网站的视频开始时有声音。Chrome 可能要等你第一次点击页面后才放声。"
+  },
+  "leave_the_sound_to_the_site": {
+    "message": "声音由网站决定。"
+  },
+  "every_video_here_starts_muted_unmute": {
+    "message": "此网站的每个视频开始时都静音。用播放器的声音按钮取消静音后，该视频会保持有声。"
+  },
+  "autoplay_on_this_site": {
+    "message": "此网站的自动播放"
+  },
+  "the_video_thats_mostly_on_screen": {
+    "message": "占据大部分屏幕的视频会开始播放，滚动离开时暂停。"
+  },
+  "leave_autoplay_to_the_site": {
+    "message": "自动播放由网站决定。"
+  },
+  "videos_that_start_by_themselves_are": {
+    "message": "自动开始的视频会暂停，直到你按下播放。"
+  },
+  "viewing_mode_on_this_site": {
+    "message": "此网站的观看模式"
+  },
+  "switch_the_player_out_of_theater": {
+    "message": "打开视频页面时退出影院模式。"
+  },
+  "leave_the_players_view_to_the": {
+    "message": "播放器的视图由网站决定。"
+  },
+  "switch_the_player_to_theater_wide": {
+    "message": "打开视频页面时切换到影院（宽屏）模式。"
+  },
+  "when_a_video_here_finishes_it": {
+    "message": "此网站的视频播完后停在最后一帧，不会从头重播。你自己按重播仍然有效。"
+  },
+  "after_a_long_pause_pressing_play": {
+    "message": "长时间暂停后，在此网站按播放会从几秒前开始：暂停越久，回退越多。"
+  },
+  "when_a_video_here_finishes_the": {
+    "message": "此网站的视频播完后，播放器不会自动播放下一个。按播放即可开始。"
+  },
+  "close_the_live_chat_beside_videos": {
+    "message": "打开页面时关闭此网站视频旁的直播聊天。"
+  },
+  "lower_default_speed": {
+    "message": "降低默认速度"
+  },
+  "raise_default_speed": {
+    "message": "提高默认速度"
+  },
+  "play_nice_settings": {
+    "message": "Play Nice 设置"
+  },
+  "makes_web_video_players_behave_your": {
+    "message": "让网页视频播放器听你的：每个网站都用你的速度，并可控制自动播放、声音、循环、下一个视频、影院模式和直播聊天。这里的所有设置都是默认值；工具栏弹窗用于设置你当前所在的网站。"
+  },
+  "default_speed": {
+    "message": "默认速度"
+  },
+  "maximum_speed": {
+    "message": "最高速度"
+  },
+  "the_overlay_popup_shortcuts_and_these": {
+    "message": "浮层、弹窗、快捷键和这些设置都不会超过此速度。调低后，高于它的已保存速度也会一并降低。Chrome 最高支持 16x。"
+  },
+  "speed_overlay": {
+    "message": "速度浮层"
+  },
+  "a_playback_control_pill_appears_over": {
+    "message": "鼠标指针在视频上时，视频上方会出现一个播放控制条。在有进度条的播放器上，底部位置正好位于进度条上方。"
+  },
+  "when_to_show_it": {
+    "message": "何时显示"
+  },
+  "near_the_pill_keeps_it_out": {
+    "message": "“靠近控制条”会一直隐藏，直到指针靠近它所在的位置。“始终显示”会在屏幕上的主视频上一直显示，无论指针在哪里。在 YouTube 的播放器控制栏中，它随播放器控件一起显示（选择“始终显示”则一直显示）。"
+  },
+  "pointer_near_the_pill": {
+    "message": "指针靠近控制条时"
+  },
+  "pointer_anywhere_over_the_video": {
+    "message": "指针在视频任意位置时"
+  },
+  "fold_away_and": {
+    "message": "收起 − 和 +"
+  },
+  "the_pill_shows_just_the_speed": {
+    "message": "控制条只显示速度和跳转按钮；指针停在速度上时展开 − 和 +，离开控制条后再收起。关闭则一直显示。"
+  },
+  "scrolling_over_the_pill": {
+    "message": "在控制条上滚动"
+  },
+  "scroll_up_for_faster_or_down": {
+    "message": "向上滚动加速、向下减速；或按下方的滚动步长，向上前进、向下后退。“关闭”则把滚动交给页面。"
+  },
+  "changes_the_speed": {
+    "message": "改变速度"
+  },
+  "moves_back_or_forward": {
+    "message": "后退或前进"
+  },
+  "reverse_scroll_direction": {
+    "message": "反转滚动方向"
+  },
+  "scroll_down_for_faster_or_to": {
+    "message": "向下滚动加速或前进，向上滚动减速或后退。"
+  },
+  "scroll_step": {
+    "message": "滚动步长"
+  },
+  "how_far_each_scroll_notch_moves": {
+    "message": "选择“后退或前进”时，滚轮每格在视频中移动的距离。"
+  },
+  "background_opacity": {
+    "message": "背景不透明度"
+  },
+  "how_see_through_the_pill_is": {
+    "message": "控制条的透明程度。30% 与 YouTube 自带控件一致。"
+  },
+  "add_control_pill_into_the_players": {
+    "message": "把控制条嵌入播放器控制栏"
+  },
+  "play_nice_puts_the_control_pill": {
+    "message": "Play Nice 会把控制条放进视频播放器自带的控制栏、时间显示旁边，并随这些控件一起出现和隐藏。在 YouTube 上，它位于进度条下方，大小与播放器按钮一致。各种播放器差异很大：如果 Play Nice 找不到播放器的控件，或者空间不够，控制条会使用它的常规位置。这是所有网站的默认设置；工具栏弹窗中的“嵌入播放器控制栏”（或下方的按网站列表）可为单个网站开启或关闭，并且始终以该选择为准。"
+  },
+  "per_site_overlay": {
+    "message": "按网站设置浮层"
+  },
+  "show_hide_or_change_when_the": {
+    "message": "为特定网站显示、隐藏浮层或更改其出现时机、控制条的位置，以及是否嵌入网站的播放器控件（不可行的网站请设为关闭）。保持“默认”的项目沿用上面的设置。也可以在工具栏弹窗中设置。"
+  },
+  "add": {
+    "message": "添加"
+  },
+  "site": {
+    "message": "网站"
+  },
+  "overlay": {
+    "message": "浮层"
+  },
+  "position": {
+    "message": "位置"
+  },
+  "player_dock": {
+    "message": "播放器控制栏"
+  },
+  "remove": {
+    "message": "删除"
+  },
+  "no_per_site_overlay_settings": {
+    "message": "没有按网站的浮层设置。"
+  },
+  "skip_buttons": {
+    "message": "跳转按钮"
+  },
+  "circular_arrows_at_each_end_of": {
+    "message": "浮层两端的圆形箭头可在视频中后退或前进。它们也会出现在工具栏弹窗中，还可以为它们设置快捷键。在小播放器上、YouTube 广告期间以及 Netflix 上（跳转会导致播放器出错）不显示。"
+  },
+  "skip_back": {
+    "message": "后退"
+  },
+  "skip_ahead": {
+    "message": "前进"
+  },
+  "site_speeds": {
+    "message": "网站速度"
+  },
+  "speed": {
+    "message": "速度"
+  },
+  "no_site_speeds_yet_use_the": {
+    "message": "还没有网站速度。在视频上使用浮层，或在这里添加。"
+  },
+  "excluded_sites": {
+    "message": "排除的网站"
+  },
+  "play_nice_doesnt_change_speeds_or": {
+    "message": "Play Nice 不会在这些网站上改变速度或显示浮层。你也可以在工具栏弹窗顶部选择“在此网站停用”或“已启用”，来排除或重新启用当前网站。"
+  },
+  "exclude": {
+    "message": "排除"
+  },
+  "no_excluded_sites": {
+    "message": "没有排除的网站。"
+  },
+  "audio_only_sites": {
+    "message": "纯音频网站"
+  },
+  "music_podcast_radio_and_audiobook_sites": {
+    "message": "音乐、播客、电台和有声书网站播放的是声音而不是视频，所以 Play Nice 不会干预它们：不改速度、不显示浮层、不启用其他选项。关闭开关后，它们会被当作普通网站。在这些网站上从工具栏弹窗选择“已启用”，会把它从列表中移除。如果关闭开关，通常也要打开下方的“同时加速音频播放器”，因为这些网站很多使用普通的音频播放器。"
+  },
+  "no_audio_only_sites": {
+    "message": "没有纯音频网站。"
+  },
+  "also_speed_up_audio_players": {
+    "message": "同时加速音频播放器"
+  },
+  "some_sites_like_x_com_start": {
+    "message": "有些网站（例如 x.com）的每个视频开始时都是静音。在这些网站上，视频开始播放时 Play Nice 会打开声音。如果你用播放器自带的按钮静音某个视频，它会保持静音。Chrome 只有在你点击页面或按键后才允许发声，所以第一个视频在此之前可能仍是静音。"
+  },
+  "no_sites_yet": {
+    "message": "还没有网站。"
+  },
+  "other_sites_play_videos_with_sound": {
+    "message": "另一些网站会播放你没要求的有声视频。在这些网站上，每个视频开始时都会静音。用播放器的声音按钮取消静音后，该视频会保持有声。"
+  },
+  "some_sites_like_facebook_com_wait": {
+    "message": "有些网站（例如 facebook.com）会等你按播放。在这些网站上，占据大部分屏幕的视频会开始播放，滚动离开时再次暂停。你自己暂停的视频会保持暂停。如果 Chrome 还不允许发声，就静音播放（把该网站也加入“强制开声”，第一次点击后就会有声音）。"
+  },
+  "other_sites_start_videos_by_themselves": {
+    "message": "另一些网站会自动开始播放视频，而且常常有声音。在这些网站上，自动开始的视频会立即暂停，按播放后才播放。播放器接下来播放的视频也会等你。"
+  },
+  "some_players_like_apnews_coms_go": {
+    "message": "有些播放器（例如 apnews.com 的）在一个视频播完后会直接播放列表中的下一个。在这些网站上，下一个视频一开始就会暂停，按播放后才播放。中间的广告照常播放。"
+  },
+  "viewing_mode_and_live_chat": {
+    "message": "观看模式和直播聊天"
+  },
+  "on_these_sites_play_nice_presses": {
+    "message": "在这些网站上，打开视频页面时 Play Nice 会按下播放器自带的按钮，每个页面一次，你可以再切换回来。也可以在弹窗的“观看模式”中设置。支持 YouTube 和 Rumble，以及带有“影院模式”或“隐藏/关闭/收起聊天”按钮的播放器。"
+  },
+  "when_a_video_finishes_it_stays": {
+    "message": "视频播完后停在最后一帧，不会从头开始，无论是视频设置了循环还是网站重新播放。你自己按播放或重播仍然有效。开关适用于所有网站；下方的网站有单独设置，来自工具栏弹窗的“阻止循环播放”或此处。"
+  },
+  "block_looping": {
+    "message": "阻止循环"
+  },
+  "allow_looping": {
+    "message": "允许循环"
+  },
+  "replays": {
+    "message": "重播"
+  },
+  "no_sites_set_differently": {
+    "message": "没有单独设置的网站。"
+  },
+  "after_youve_paused_a_video_for": {
+    "message": "视频暂停一段时间后，按播放会从停止处之前几秒开始，方便你接上内容。暂停越久，回退越多。短暂停顿则从原处继续。浮层会显示回退了多少，并提供撤销按钮。“记住播放位置”恢复视频时也适用。不适用于直播、广告，或暂停时你自己移动了播放位置的情况；在 Netflix 上从不启用，因为在视频中跳转会导致播放器出错。"
+  },
+  "how_far_back": {
+    "message": "回退多少"
+  },
+  "gentle": {
+    "message": "少量"
+  },
+  "generous": {
+    "message": "较多"
+  },
+  "custom": {
+    "message": "自定义"
+  },
+  "start_after_a_pause_of": {
+    "message": "暂停超过"
+  },
+  "then_go_back": {
+    "message": "然后回退"
+  },
+  "plus": {
+    "message": "另外"
+  },
+  "never_more_than": {
+    "message": "最多"
+  },
+  "short_videos_no_more_than": {
+    "message": "短视频：最多"
+  },
+  "a_share_of_the_videos_length": {
+    "message": "占视频时长的比例，这样 1 分钟的短片不会退回开头。"
+  },
+  "the_switch_covers_every_site_the": {
+    "message": "开关适用于所有网站。下方的网站有单独设置，来自工具栏弹窗的“继续播放时回退”或此处。"
+  },
+  "recap_on": {
+    "message": "回退开启"
+  },
+  "recap_off": {
+    "message": "回退关闭"
+  },
+  "recap": {
+    "message": "回退"
+  },
+  "behavior": {
+    "message": "行为"
+  },
+  "respect_speeds_i_pick_in_the": {
+    "message": "尊重我在播放器中选择的速度"
+  },
+  "if_you_change_a_videos_speed": {
+    "message": "如果你自己更改了视频速度，Play Nice 在下一个视频之前不会再重置它。"
+  },
+  "play_live_streams_at_1x": {
+    "message": "直播以 1x 播放"
+  },
+  "live_video_cant_run_ahead_of": {
+    "message": "直播视频无法跑在直播信号前面，所以高于 1x 时会不断停下来缓冲。直播以 1x 播放，其他视频保持网站速度。"
+  },
+  "play_gifs_at_normal_speed": {
+    "message": "GIF 以正常速度播放"
+  },
+  "sites_show_gifs_as_short_silent": {
+    "message": "网站把 GIF 显示为简短、无声、循环的视频。没有音轨且循环播放或时长不超过 30 秒的视频（或播放器标为“GIF”的视频）以 1x 播放而不是网站速度，不显示控制条，即使打开“阻止循环播放”也会继续循环。要在其他视频上隐藏控制条，请右键点击控制条并选择“在此视频上隐藏”（直到页面重新加载）。"
+  },
+  "sites_where_nothing_is_treated_as": {
+    "message": "不把任何视频当作直播的网站（适用于把普通视频显示得像直播的播放器）。也可通过弹窗中的“不是直播？”添加。"
+  },
+  "no_sites": {
+    "message": "没有网站。"
+  },
+  "remember_where_you_left_off": {
+    "message": "记住播放位置"
+  },
+  "close_or_reload_a_page_mid": {
+    "message": "视频看到一半时关闭或重新加载页面，24 小时内回来会从同一位置继续。仅适用于 2 分钟及以上的视频，不包括直播和无痕模式。位置只保存在这台电脑上，视频看完（95% 或最后 30 秒）、24 小时后或关闭此功能时会被清除。"
+  },
+  "slow_down_when_a_video_keeps": {
+    "message": "视频频繁缓冲时降低速度"
+  },
+  "if_a_video_playing_above_1x": {
+    "message": "如果以高于 1x 播放的视频在一分钟内两次停下来缓冲，就降低一档速度（从 2x 降到 1.75x，依此类推，不低于 1x），仅对该视频有效。流畅播放两分钟后再升回来。降速时控制条会提示，并提供撤销按钮。"
+  },
+  "skip_short_clips": {
+    "message": "跳过短片"
+  },
+  "leave_videos_shorter_than_this_at": {
+    "message": "短于此时长的视频（例如预览和循环短片）保持正常速度。0 表示全部加速。"
+  },
+  "shortcut_step": {
+    "message": "调节步长"
+  },
+  "how_much_each_click_or_shortcut": {
+    "message": "每次点击 + / − 或使用快捷键时速度的变化量。"
+  },
+  "keyboard_shortcuts": {
+    "message": "键盘快捷键"
+  },
+  "change_shortcuts": {
+    "message": "更改快捷键"
+  },
+  "appearance": {
+    "message": "外观"
+  },
+  "theme": {
+    "message": "主题"
+  },
+  "for_this_settings_page_and_the": {
+    "message": "用于此设置页面和工具栏弹窗。“跟随浏览器”会跟随浏览器或系统的浅色/深色模式。"
+  },
+  "browser_default": {
+    "message": "跟随浏览器"
+  },
+  "light": {
+    "message": "浅色"
+  },
+  "dark": {
+    "message": "深色"
+  },
+  "sync_and_backup": {
+    "message": "同步和备份"
+  },
+  "sync_settings_with_chrome": {
+    "message": "通过 Chrome 同步设置"
+  },
+  "your_site_speeds_and_settings_follow": {
+    "message": "你的网站速度和设置会同步到所有登录此 Chrome 个人资料的电脑。关闭后只保存在这台电脑上。"
+  },
+  "back_up_settings": {
+    "message": "备份设置"
+  },
+  "save_everything_to_a_file_or": {
+    "message": "把所有设置保存到文件，或载入你保存过的文件。载入会替换当前设置。"
+  },
+  "export": {
+    "message": "导出"
+  },
+  "import": {
+    "message": "导入"
+  },
+  "reset_all_settings": {
+    "message": "重置所有设置"
+  },
+  "turn_play_nice_on_or_off": {
+    "message": "在所有网站上开启或关闭 Play Nice"
+  },
+  "play_nice_on": {
+    "message": "Play Nice 开启"
+  },
+  "default_speed_exact": {
+    "message": "默认速度（精确值）"
+  },
+  "show_the_overlay_on_videos": {
+    "message": "在视频上显示浮层"
+  },
+  "show_speed_overlay": {
+    "message": "显示速度浮层"
+  },
+  "overlay_position": {
+    "message": "浮层位置"
+  },
+  "when_to_show_the_overlay": {
+    "message": "何时显示浮层"
+  },
+  "what_scrolling_over_the_pill_does": {
+    "message": "在控制条上滚动的作用"
+  },
+  "overlay_background_opacity": {
+    "message": "浮层背景不透明度"
+  },
+  "example_com_or_a_link": {
+    "message": "example.com 或链接"
+  },
+  "overlay_on_this_site": {
+    "message": "此网站的浮层"
+  },
+  "pill_position_on_this_site": {
+    "message": "此网站的控制条位置"
+  },
+  "dock_in_the_players_controls_on": {
+    "message": "在此网站嵌入播放器控件"
+  },
+  "put_the_pill_in_the_sites": {
+    "message": "把控制条放进网站的播放器控制栏（“默认”沿用“把控制条嵌入播放器控制栏”）"
+  },
+  "show_skip_buttons_on_the_overlay": {
+    "message": "在浮层上显示跳转按钮"
+  },
+  "site_to_exclude": {
+    "message": "要排除的网站"
+  },
+  "leave_audio_only_sites_alone": {
+    "message": "不干预纯音频网站"
+  },
+  "audio_only_site_to_add": {
+    "message": "要添加的纯音频网站"
+  },
+  "example_fm_or_a_link": {
+    "message": "example.fm 或链接"
+  },
+  "site_to_unmute_videos_on": {
+    "message": "要为视频开声的网站"
+  },
+  "x_com_or_a_link": {
+    "message": "x.com 或链接"
+  },
+  "site_to_mute_videos_on": {
+    "message": "要静音视频的网站"
+  },
+  "site_to_autoplay_videos_on": {
+    "message": "要自动播放视频的网站"
+  },
+  "facebook_com_or_a_link": {
+    "message": "facebook.com 或链接"
+  },
+  "site_to_block_autoplay_on": {
+    "message": "要阻止自动播放的网站"
+  },
+  "site_to_block_up_next_videos": {
+    "message": "要阻止下一个视频的网站"
+  },
+  "apnews_com_or_a_link": {
+    "message": "apnews.com 或链接"
+  },
+  "site_to_open_in_theater_view": {
+    "message": "以影院模式打开的网站"
+  },
+  "youtube_com_or_a_link": {
+    "message": "youtube.com 或链接"
+  },
+  "site_to_keep_in_standard_view": {
+    "message": "保持标准模式的网站"
+  },
+  "site_to_hide_live_chat_on": {
+    "message": "要隐藏直播聊天的网站"
+  },
+  "rumble_com_or_a_link": {
+    "message": "rumble.com 或链接"
+  },
+  "block_looping_videos_on_every_site": {
+    "message": "在所有网站上阻止循环播放"
+  },
+  "instagram_com_or_a_link": {
+    "message": "instagram.com 或链接"
+  },
+  "replays_on_this_site": {
+    "message": "此网站的重播"
+  },
+  "recap_on_resume_on_every_site": {
+    "message": "在所有网站上继续播放时回退"
+  },
+  "how_far_back_recap_on_resume": {
+    "message": "继续播放时回退多少"
+  },
+  "seconds_more": {
+    "message": "增加的秒数"
+  },
+  "minutes": {
+    "message": "分钟"
+  },
+  "recap_on_this_site": {
+    "message": "此网站的回退"
+  },
+  "site_to_turn_live_detection_off": {
+    "message": "要关闭直播检测的网站"
+  },
+  "abcnews_com_or_a_link": {
+    "message": "abcnews.com 或链接"
+  },
+  "lang": {
+    "message": "zh-CN"
+  },
+  "ext_name": {
+    "message": "Play Nice"
+  },
+  "ext_description": {
+    "message": "让网页视频播放器听你的：按网站设置速度、快进快退、控制自动播放和声音、阻止循环和下一个视频、影院模式等。"
+  },
+  "cmd_speed_up": {
+    "message": "加快此网站的视频"
+  },
+  "cmd_speed_down": {
+    "message": "减慢此网站的视频"
+  },
+  "cmd_speed_default": {
+    "message": "把当前视频恢复为此网站的速度"
+  },
+  "cmd_speed_normal": {
+    "message": "以正常速度（1x）播放当前视频"
+  },
+  "cmd_skip_back": {
+    "message": "后退（默认 15 秒，可在设置中更改）"
+  },
+  "cmd_skip_ahead": {
+    "message": "前进（默认 30 秒，可在设置中更改）"
+  },
+  "live_note": {
+    "message": "检测到直播：以 1x 播放以免缓冲"
+  },
+  "site_speeds_intro": {
+    "message": "浮层上的 + 和 − 会保存你当前所在网站的速度。网站速度也适用于其子域名：<code>youtube.com</code> 包括 <code>m.youtube.com</code>。"
+  },
+  "audio_players_desc": {
+    "message": "任何网站上的播客和其他 <code>&lt;audio&gt;</code> 播放器都使用相同速度，例如嵌入文章中的播客。上方纯音频列表中的网站仍不受影响。"
+  },
+  "unit_s": {
+    "message": "秒"
+  },
+  "unit_min": {
+    "message": "分钟"
+  },
+  "recap_s_every": {
+    "message": "秒，每"
+  },
+  "recap_min_more": {
+    "message": "分钟"
+  },
+  "pos_tl": {
+    "message": "左上"
+  },
+  "pos_tc": {
+    "message": "上中"
+  },
+  "pos_tr": {
+    "message": "右上"
+  },
+  "pos_ml": {
+    "message": "左中"
+  },
+  "pos_mr": {
+    "message": "右中"
+  },
+  "pos_bl": {
+    "message": "左下"
+  },
+  "pos_bc": {
+    "message": "下中"
+  },
+  "pos_br": {
+    "message": "右下"
+  },
+  "pos_dock": {
+    "message": "在播放器控件中"
+  },
+  "back_n_seconds": {
+    "message": "后退 $SECONDS$ 秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "ahead_n_seconds": {
+    "message": "前进 $SECONDS$ 秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "seconds_short": {
+    "message": "$SECONDS$ 秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "minutes_short": {
+    "message": "$MINUTES$ 分钟",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_short": {
+    "message": "$HOURS$ 小时",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_minutes_short": {
+    "message": "$HOURS$ 小时 $MINUTES$ 分钟",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    }
+  },
+  "mode_lc_video": {
+    "message": "鼠标在视频上"
+  },
+  "mode_lc_near": {
+    "message": "鼠标靠近控制条"
+  },
+  "mode_lc_always": {
+    "message": "始终显示"
+  },
+  "mode_lc_off": {
+    "message": "始终隐藏"
+  },
+  "default_with": {
+    "message": "默认（$CURRENT$）",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_audio_only": {
+    "message": "纯音频网站：Play Nice 不干预音乐、播客、电台和有声书网站。要在此使用，请在上方选择“已启用”。"
+  },
+  "note_disabled_here": {
+    "message": "已在此网站停用：Play Nice 不干预这里的视频。要重新开启，请在上方选择“已启用”。"
+  },
+  "note_own_speed": {
+    "message": "此网站自己的速度。浮层上的 + 和 − 也会更改它。"
+  },
+  "note_no_speed": {
+    "message": "未保存速度：视频保持网站自己的速度。选择一个速度即可保存。"
+  },
+  "note_using_default": {
+    "message": "正在使用你的默认速度（$SPEED$）。选择一个速度即可为此网站保存。",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_private": {
+    "message": "无痕窗口：此网站的更改与其他更改一样保存到你的 Chrome 个人资料。"
+  },
+  "note_private_synced": {
+    "message": "无痕窗口：此网站的更改与其他更改一样保存到你的 Chrome 个人资料，并会同步。"
+  },
+  "youtube_dock_note": {
+    "message": "在 YouTube 上，控制条位于播放器控件中，随控件一起显示。"
+  },
+  "skip_back_title": {
+    "message": "在正在播放的视频中后退 $SECONDS$ 秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "skip_ahead_title": {
+    "message": "在正在播放的视频中前进 $SECONDS$ 秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "已保存"
+  },
+  "on": {
+    "message": "开启"
+  },
+  "overlay_on_host": {
+    "message": "$SITE$ 的浮层",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "pill_position_on_host": {
+    "message": "$SITE$ 的控制条位置",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "dock_on_host": {
+    "message": "在 $SITE$ 嵌入播放器控件",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_defaults": {
+    "message": "删除 $SITE$（使用默认设置）",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host": {
+    "message": "删除 $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_switch": {
+    "message": "删除 $SITE$（沿用上方开关）",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enter_a_site_like": {
+    "message": "请输入网站，例如 $EXAMPLE$。",
+    "placeholders": {
+      "example": {
+        "content": "$1"
+      }
+    }
+  },
+  "pick_overlay_setting": {
+    "message": "请为此网站选择浮层设置、位置或嵌入方式。"
+  },
+  "speed_for_host": {
+    "message": "$SITE$ 的速度",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "audio_restore_one": {
+    "message": "恢复 1 个已删除的内置网站"
+  },
+  "audio_restore_many": {
+    "message": "恢复 $COUNT$ 个已删除的内置网站",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replays_on_host": {
+    "message": "$SITE$ 的重播",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_none": {
+    "message": "无"
+  },
+  "recap_examples": {
+    "message": "暂停 $EXAMPLES$（适用于足够长、不受上方比例限制的视频）。",
+    "placeholders": {
+      "examples": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_on_host": {
+    "message": "在 $SITE$ 继续播放时回退",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_set": {
+    "message": "未设置"
+  },
+  "confirm_reset": {
+    "message": "要将 Play Nice 恢复为默认设置吗？你的网站速度和排除的网站将被删除。"
+  },
+  "sync_now_on": {
+    "message": "正在与 Chrome 同步。已保留你其他电脑上的网站速度。"
+  },
+  "sync_now_off": {
+    "message": "设置现在只保存在这台电脑上。"
+  },
+  "sync_failed": {
+    "message": "无法更改同步：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "exported_n": {
+    "message": "已导出 $COUNT$ 项网站设置。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backup_too_big": {
+    "message": "该文件太大，不是 Play Nice 备份。"
+  },
+  "backup_not_ours": {
+    "message": "该文件不是 Play Nice 设置备份。"
+  },
+  "confirm_import": {
+    "message": "要用“$FILE$”中的设置（$COUNT$ 项网站设置）替换当前设置吗？",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_failed": {
+    "message": "无法导入：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "imported_from": {
+    "message": "已从 $FILE$ 导入设置。",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "playback_speed": {
+    "message": "播放速度"
+  },
+  "pill_disabled": {
+    "message": "已停用"
+  },
+  "pill_hint": {
+    "message": "双击在 1x 和你的速度之间切换\n右键点击可在此视频上隐藏"
+  },
+  "live_behind": {
+    "message": "直播（落后于最新进度）：以 1x 播放"
+  },
+  "gif_normal": {
+    "message": "GIF：以正常速度（1x）播放"
+  },
+  "live_no_ahead": {
+    "message": "直播：落后最新进度不到 $SECONDS$ 秒，无法前进",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "eased_to": {
+    "message": "缓冲：已降至 $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "撤销"
+  },
+  "resumed_at": {
+    "message": "从 $TIME$ 继续",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumed_at_recap": {
+    "message": "从 $TIME$ 继续（回退 $SECONDS$ 秒）",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "seconds": {
+        "content": "$2"
+      }
+    }
+  },
+  "start_over": {
+    "message": "从头播放"
+  },
+  "recap_back": {
+    "message": "已回退 $SECONDS$ 秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "preparing_video": {
+    "message": "正在准备播放视频，请稍候…"
+  },
+  "hide_on_this_video": {
+    "message": "在此视频上隐藏"
+  }
+}

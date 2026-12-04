@@ -1,0 +1,1068 @@
+{
+  "off": {
+    "message": "オフ"
+  },
+  "disable_this_site": {
+    "message": "このサイトで無効"
+  },
+  "enabled": {
+    "message": "有効"
+  },
+  "reset_speed": {
+    "message": "速度をリセット"
+  },
+  "not_live": {
+    "message": "ライブではない？"
+  },
+  "on_this_site": {
+    "message": "このサイトでの設定"
+  },
+  "show_site_overlay_controls": {
+    "message": "オーバーレイの表示:"
+  },
+  "default": {
+    "message": "既定"
+  },
+  "mouse_over_the_video": {
+    "message": "動画にマウスを乗せたとき"
+  },
+  "mouse_near_the_pill": {
+    "message": "パネルの近くにマウスがあるとき"
+  },
+  "always_shown": {
+    "message": "常に表示"
+  },
+  "always_hidden": {
+    "message": "常に非表示"
+  },
+  "pill_position": {
+    "message": "パネルの位置:"
+  },
+  "add_into_player_dock": {
+    "message": "プレーヤーのバーに組み込む"
+  },
+  "sound": {
+    "message": "音声"
+  },
+  "force_unmute": {
+    "message": "常に音を出す"
+  },
+  "site_default": {
+    "message": "サイトのまま"
+  },
+  "force_mute": {
+    "message": "常にミュート"
+  },
+  "autoplay": {
+    "message": "自動再生"
+  },
+  "force_autoplay": {
+    "message": "常に自動再生"
+  },
+  "block_autoplay": {
+    "message": "自動再生をブロック"
+  },
+  "viewing_mode": {
+    "message": "表示モード"
+  },
+  "standard": {
+    "message": "標準"
+  },
+  "theater": {
+    "message": "シアター"
+  },
+  "block_looping_videos": {
+    "message": "ループ再生をブロック"
+  },
+  "recap_on_resume": {
+    "message": "再開時に少し戻す"
+  },
+  "block_playing_up_next_videos": {
+    "message": "次の動画の自動再生をブロック"
+  },
+  "hide_live_chat": {
+    "message": "ライブチャットを隠す"
+  },
+  "play_nice_cant_run_on_this": {
+    "message": "このページでは Play Nice を使えません。"
+  },
+  "default_speed_for_other_sites": {
+    "message": "他のサイトの既定の速度"
+  },
+  "turn_play_nice_off_on_every": {
+    "message": "すべてのサイトで Play Nice をオフにする"
+  },
+  "leave_this_site_alone_no_speed": {
+    "message": "このサイトには何もしない（速度変更・オーバーレイ・その他の機能なし）"
+  },
+  "play_nice_works_here_and_on": {
+    "message": "このサイトと、無効にしていないすべてのサイトで Play Nice が動きます"
+  },
+  "all_settings": {
+    "message": "すべての設定"
+  },
+  "remove_this_sites_speed_and_go": {
+    "message": "このサイトの速度を削除して既定の速度に戻す"
+  },
+  "slower": {
+    "message": "遅く"
+  },
+  "faster": {
+    "message": "速く"
+  },
+  "speed_for_this_site": {
+    "message": "このサイトの速度"
+  },
+  "this_video_isnt_live_stop_treating": {
+    "message": "この動画はライブではありません: このサイトの動画をライブ配信として扱わないようにする（設定で元に戻せます）"
+  },
+  "overlay_position_on_this_site": {
+    "message": "このサイトでのオーバーレイの位置"
+  },
+  "try_to_put_the_pill_in": {
+    "message": "このサイトの動画プレーヤーの操作バー（時間表示の横）にパネルを入れます。うまくいかない場合は上の位置を使います。"
+  },
+  "sound_on_this_site": {
+    "message": "このサイトの音声"
+  },
+  "videos_here_start_with_sound_chrome": {
+    "message": "このサイトの動画は音声付きで始まります。ページを最初にクリックするまで Chrome が待つことがあります。"
+  },
+  "leave_the_sound_to_the_site": {
+    "message": "音声はサイトに任せます。"
+  },
+  "every_video_here_starts_muted_unmute": {
+    "message": "このサイトの動画はすべてミュートで始まります。プレーヤーの音声ボタンでミュートを解除した動画は音声が出たままになります。"
+  },
+  "autoplay_on_this_site": {
+    "message": "このサイトの自動再生"
+  },
+  "the_video_thats_mostly_on_screen": {
+    "message": "画面の大部分を占める動画が再生され、スクロールして通り過ぎると一時停止します。"
+  },
+  "leave_autoplay_to_the_site": {
+    "message": "自動再生はサイトに任せます。"
+  },
+  "videos_that_start_by_themselves_are": {
+    "message": "勝手に始まる動画は、再生を押すまで一時停止します。"
+  },
+  "viewing_mode_on_this_site": {
+    "message": "このサイトの表示モード"
+  },
+  "switch_the_player_out_of_theater": {
+    "message": "動画ページを開いたときにシアターモードを解除します。"
+  },
+  "leave_the_players_view_to_the": {
+    "message": "プレーヤーの表示はサイトに任せます。"
+  },
+  "switch_the_player_to_theater_wide": {
+    "message": "動画ページを開いたときにシアター（ワイド）表示にします。"
+  },
+  "when_a_video_here_finishes_it": {
+    "message": "このサイトの動画は終わると最後のフレームで止まり、最初から再生し直しません。自分でリプレイを押せば再生できます。"
+  },
+  "after_a_long_pause_pressing_play": {
+    "message": "長く一時停止したあとに再生すると、数秒前から再生します。止めていた時間が長いほど大きく戻ります。"
+  },
+  "when_a_video_here_finishes_the": {
+    "message": "このサイトの動画が終わっても、プレーヤーは次の動画に自動で進みません。再生を押すと始まります。"
+  },
+  "close_the_live_chat_beside_videos": {
+    "message": "ページを開いたときに動画横のライブチャットを閉じます。"
+  },
+  "lower_default_speed": {
+    "message": "既定の速度を下げる"
+  },
+  "raise_default_speed": {
+    "message": "既定の速度を上げる"
+  },
+  "play_nice_settings": {
+    "message": "Play Nice の設定"
+  },
+  "makes_web_video_players_behave_your": {
+    "message": "Web の動画プレーヤーを思いどおりに: どのサイトでも好きな速度で再生し、自動再生・音声・ループ・次の動画・シアター表示・ライブチャットも制御します。ここでの設定はすべて既定値です。今開いているサイトの設定はツールバーのポップアップで変更します。"
+  },
+  "default_speed": {
+    "message": "既定の速度"
+  },
+  "maximum_speed": {
+    "message": "最大速度"
+  },
+  "the_overlay_popup_shortcuts_and_these": {
+    "message": "オーバーレイ、ポップアップ、ショートカット、この設定画面ではこの速度を超えません。下げると、これより速い保存済みの速度も下がります。Chrome の上限は 16x です。"
+  },
+  "speed_overlay": {
+    "message": "速度オーバーレイ"
+  },
+  "a_playback_control_pill_appears_over": {
+    "message": "動画にポインターを乗せている間、再生操作パネルが動画の上に表示されます。プログレスバーのあるプレーヤーでは、下側の位置はバーのすぐ上になります。"
+  },
+  "when_to_show_it": {
+    "message": "表示するタイミング"
+  },
+  "near_the_pill_keeps_it_out": {
+    "message": "「パネルの近く」は、パネルの位置にポインターが近づくまで隠しておきます。「常に表示」は、ポインターの位置に関係なく画面上のメインの動画に表示し続けます。YouTube のプレーヤーバーでは、プレーヤーの操作ボタンと一緒に表示されます（「常に表示」ならずっと表示）。"
+  },
+  "pointer_near_the_pill": {
+    "message": "パネルの近くにポインターがあるとき"
+  },
+  "pointer_anywhere_over_the_video": {
+    "message": "動画のどこかにポインターがあるとき"
+  },
+  "fold_away_and": {
+    "message": "− と + をたたむ"
+  },
+  "the_pill_shows_just_the_speed": {
+    "message": "パネルには速度とスキップボタンだけを表示し、速度の上にポインターを止めると − と + が開き、パネルから離れるとたたまれます。オフにすると常に表示します。"
+  },
+  "scrolling_over_the_pill": {
+    "message": "パネル上でのスクロール"
+  },
+  "scroll_up_for_faster_or_down": {
+    "message": "上にスクロールで速く、下で遅く。または、下の「スクロール量」だけ上で先へ、下で前へ移動します。「オフ」ではスクロールをページに任せます。"
+  },
+  "changes_the_speed": {
+    "message": "速度を変える"
+  },
+  "moves_back_or_forward": {
+    "message": "前後に移動する"
+  },
+  "reverse_scroll_direction": {
+    "message": "スクロール方向を逆にする"
+  },
+  "scroll_down_for_faster_or_to": {
+    "message": "下にスクロールで速く／先へ、上で遅く／前へ。"
+  },
+  "scroll_step": {
+    "message": "スクロール量"
+  },
+  "how_far_each_scroll_notch_moves": {
+    "message": "「前後に移動する」のとき、ホイール 1 目盛りで動画を移動する量です。"
+  },
+  "background_opacity": {
+    "message": "背景の不透明度"
+  },
+  "how_see_through_the_pill_is": {
+    "message": "パネルの透け具合です。30% で YouTube の操作ボタンと同じになります。"
+  },
+  "add_control_pill_into_the_players": {
+    "message": "操作パネルをプレーヤーのバーに組み込む"
+  },
+  "play_nice_puts_the_control_pill": {
+    "message": "Play Nice は操作パネルを動画プレーヤー自体の操作バー（時間表示の横）に入れ、その操作バーと一緒に表示・非表示になります。YouTube ではプログレスバーの下に、プレーヤーのボタンと同じ大きさで表示されます。プレーヤーによって作りが大きく異なるため、操作バーが見つからない場合やスペースがない場合は、通常の位置に表示します。これはすべてのサイトの既定値です。ツールバーのポップアップの「プレーヤーのバーに組み込む」（または下のサイト別リスト）でサイトごとにオン／オフでき、その設定が常に優先されます。"
+  },
+  "per_site_overlay": {
+    "message": "サイト別のオーバーレイ"
+  },
+  "show_hide_or_change_when_the": {
+    "message": "特定のサイトでオーバーレイを表示・非表示にしたり、表示するタイミング、パネルの位置、プレーヤーの操作バーに組み込むかどうかを変えたりできます（うまくいかないサイトではオフにしてください）。「既定」のままの項目は上の設定に従います。ツールバーのポップアップからも設定できます。"
+  },
+  "add": {
+    "message": "追加"
+  },
+  "site": {
+    "message": "サイト"
+  },
+  "overlay": {
+    "message": "オーバーレイ"
+  },
+  "position": {
+    "message": "位置"
+  },
+  "player_dock": {
+    "message": "プレーヤーのバー"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "no_per_site_overlay_settings": {
+    "message": "サイト別のオーバーレイ設定はありません。"
+  },
+  "skip_buttons": {
+    "message": "スキップボタン"
+  },
+  "circular_arrows_at_each_end_of": {
+    "message": "オーバーレイの両端にある円形の矢印で、動画を前後に移動します。ツールバーのポップアップにも表示され、ショートカットを割り当てることもできます。小さいプレーヤー、YouTube の広告中、Netflix（スキップするとプレーヤーが壊れるため）では表示されません。"
+  },
+  "skip_back": {
+    "message": "戻る"
+  },
+  "skip_ahead": {
+    "message": "進む"
+  },
+  "site_speeds": {
+    "message": "サイト別の速度"
+  },
+  "speed": {
+    "message": "速度"
+  },
+  "no_site_speeds_yet_use_the": {
+    "message": "サイト別の速度はまだありません。動画上のオーバーレイを使うか、ここで追加してください。"
+  },
+  "excluded_sites": {
+    "message": "除外するサイト"
+  },
+  "play_nice_doesnt_change_speeds_or": {
+    "message": "これらのサイトでは、Play Nice は速度を変えず、オーバーレイも表示しません。今開いているサイトは、ツールバーのポップアップ上部で「このサイトで無効」または「有効」を選んで除外・解除することもできます。"
+  },
+  "exclude": {
+    "message": "除外"
+  },
+  "no_excluded_sites": {
+    "message": "除外しているサイトはありません。"
+  },
+  "audio_only_sites": {
+    "message": "音声のみのサイト"
+  },
+  "music_podcast_radio_and_audiobook_sites": {
+    "message": "音楽、ポッドキャスト、ラジオ、オーディオブックのサイトは動画ではなく音声を再生するため、Play Nice は何もしません（速度変更・オーバーレイ・その他の機能なし）。スイッチをオフにすると、他のサイトと同じように扱います。これらのサイトでツールバーのポップアップから「有効」を選ぶと、リストから外れます。スイッチをオフにする場合は、下の「音声プレーヤーも速くする」もオンにするのがおすすめです。これらのサイトの多くは単純な音声プレーヤーで再生しているためです。"
+  },
+  "no_audio_only_sites": {
+    "message": "音声のみのサイトはありません。"
+  },
+  "also_speed_up_audio_players": {
+    "message": "音声プレーヤーも速くする"
+  },
+  "some_sites_like_x_com_start": {
+    "message": "x.com などのサイトでは、動画がすべてミュートで始まります。これらのサイトでは、動画の再生が始まると Play Nice が音声をオンにします。プレーヤーのボタンでミュートにした動画はミュートのままです。Chrome はページをクリックするかキーを押すまで音声を許可しないため、最初の動画はそれまでミュートのままになることがあります。"
+  },
+  "no_sites_yet": {
+    "message": "まだサイトはありません。"
+  },
+  "other_sites_play_videos_with_sound": {
+    "message": "頼んでもいないのに音声付きで動画を流すサイトもあります。これらのサイトでは、動画はすべてミュートで始まります。プレーヤーの音声ボタンでミュートを解除した動画は音声が出たままになります。"
+  },
+  "some_sites_like_facebook_com_wait": {
+    "message": "facebook.com などのサイトは、再生を押すまで待ちます。これらのサイトでは、画面の大部分を占める動画が再生され、スクロールして通り過ぎると再び一時停止します。自分で一時停止した動画は止まったままです。Chrome がまだ音声を許可していない場合はミュートで再生されます（このサイトを「常に音を出す」にも追加すると、最初のクリック後に音声が出ます）。"
+  },
+  "other_sites_start_videos_by_themselves": {
+    "message": "勝手に動画を再生するサイトもあり、多くは音声付きです。これらのサイトでは、勝手に始まった動画はすぐに一時停止し、再生を押すと始まります。プレーヤーが次の動画に進んだときも同じく待ちます。"
+  },
+  "some_players_like_apnews_coms_go": {
+    "message": "apnews.com などのプレーヤーは、動画が終わるとリストの次の動画にそのまま進みます。これらのサイトでは、次の動画は始まった時点で一時停止し、再生を押すと始まります。間に入る広告はそのまま再生されます。"
+  },
+  "viewing_mode_and_live_chat": {
+    "message": "表示モードとライブチャット"
+  },
+  "on_these_sites_play_nice_presses": {
+    "message": "これらのサイトでは、動画ページを開いたときに Play Nice がプレーヤーのボタンを 1 ページにつき 1 回押します。あとから自分で切り替えることもできます。ポップアップの「表示モード」からも設定できます。YouTube と Rumble、および「シアターモード」や「チャットを隠す／閉じる／折りたたむ」ボタンのあるプレーヤーに対応しています。"
+  },
+  "when_a_video_finishes_it_stays": {
+    "message": "動画が終わると、最初から再生し直さずに最後のフレームで止まります。動画がループ設定でも、サイトが再生し直す場合でも同じです。自分で再生やリプレイを押せば再生できます。スイッチはすべてのサイトに適用されます。下のサイトは、ツールバーのポップアップの「ループ再生をブロック」またはここで個別に設定したものです。"
+  },
+  "block_looping": {
+    "message": "ループをブロック"
+  },
+  "allow_looping": {
+    "message": "ループを許可"
+  },
+  "replays": {
+    "message": "リプレイ"
+  },
+  "no_sites_set_differently": {
+    "message": "個別に設定したサイトはありません。"
+  },
+  "after_youve_paused_a_video_for": {
+    "message": "しばらく一時停止した動画を再生すると、止めた位置の数秒前から始まるので、話の流れを思い出せます。止めていた時間が長いほど大きく戻ります。短い一時停止ならそのままの位置から続きます。どれだけ戻ったかはオーバーレイに「元に戻す」ボタンと一緒に表示されます。「前回の位置を記憶する」で動画を再開したときにも適用されます。ライブ配信、広告、一時停止中に自分で再生位置を動かした場合は対象外で、Netflix（動画内を移動するとプレーヤーが壊れるため）では使いません。"
+  },
+  "how_far_back": {
+    "message": "戻す量"
+  },
+  "gentle": {
+    "message": "控えめ"
+  },
+  "generous": {
+    "message": "多め"
+  },
+  "custom": {
+    "message": "カスタム"
+  },
+  "start_after_a_pause_of": {
+    "message": "一時停止がこの時間を超えたら"
+  },
+  "then_go_back": {
+    "message": "まず戻す量"
+  },
+  "plus": {
+    "message": "さらに"
+  },
+  "never_more_than": {
+    "message": "最大"
+  },
+  "short_videos_no_more_than": {
+    "message": "短い動画: 最大"
+  },
+  "a_share_of_the_videos_length": {
+    "message": "動画の長さに対する割合です。1 分のクリップが最初まで戻らないようにします。"
+  },
+  "the_switch_covers_every_site_the": {
+    "message": "スイッチはすべてのサイトに適用されます。下のサイトは、ツールバーのポップアップの「再開時に少し戻す」またはここで個別に設定したものです。"
+  },
+  "recap_on": {
+    "message": "戻す"
+  },
+  "recap_off": {
+    "message": "戻さない"
+  },
+  "recap": {
+    "message": "少し戻す"
+  },
+  "behavior": {
+    "message": "動作"
+  },
+  "respect_speeds_i_pick_in_the": {
+    "message": "プレーヤーで選んだ速度を尊重する"
+  },
+  "if_you_change_a_videos_speed": {
+    "message": "動画の速度を自分で変えた場合、次の動画まで Play Nice は速度を元に戻しません。"
+  },
+  "play_live_streams_at_1x": {
+    "message": "ライブ配信は 1x で再生"
+  },
+  "live_video_cant_run_ahead_of": {
+    "message": "ライブ動画は配信より先には進めないため、1x を超えるとバッファリングで何度も止まります。ライブ配信は 1x で再生し、他の動画はサイトの速度のままにします。"
+  },
+  "play_gifs_at_normal_speed": {
+    "message": "GIF は通常の速度で再生"
+  },
+  "sites_show_gifs_as_short_silent": {
+    "message": "サイトは GIF を短い無音のループ動画として表示します。音声トラックがなく、ループするか 30 秒以下の動画（またはプレーヤーが「GIF」と表示している動画）は、サイトの速度ではなく 1x で再生し、パネルを表示せず、「ループ再生をブロック」がオンでもループを続けます。他の動画でパネルを隠すには、パネルを右クリックして「この動画で隠す」を選びます（ページを再読み込みするまで）。"
+  },
+  "sites_where_nothing_is_treated_as": {
+    "message": "ライブ配信として扱わないサイトです（普通の動画をライブのように見せるプレーヤー向け）。ポップアップの「ライブではない？」からも追加されます。"
+  },
+  "no_sites": {
+    "message": "サイトはありません。"
+  },
+  "remember_where_you_left_off": {
+    "message": "前回の位置を記憶する"
+  },
+  "close_or_reload_a_page_mid": {
+    "message": "動画の途中でページを閉じたり再読み込みしたりしても、24 時間以内に戻れば同じ位置から再開します。2 分以上の動画のみで、ライブ配信とシークレットモードは対象外です。位置はこのパソコンにだけ保存され、動画を見終えたとき（95% または残り 30 秒）、24 時間後、またはこの設定をオフにしたときに消去されます。"
+  },
+  "slow_down_when_a_video_keeps": {
+    "message": "バッファリングが続くときは速度を落とす"
+  },
+  "if_a_video_playing_above_1x": {
+    "message": "1x を超えて再生中の動画が 1 分以内に 2 回バッファリングで止まると、その動画だけ速度を 1 段階下げます（2x から 1.75x など。1x 未満にはしません）。2 分間スムーズに再生できたら元に戻します。速度を下げたときはパネルに「元に戻す」ボタンと一緒に表示されます。"
+  },
+  "skip_short_clips": {
+    "message": "短いクリップはそのまま"
+  },
+  "leave_videos_shorter_than_this_at": {
+    "message": "これより短い動画（プレビューやループするクリップなど）は通常の速度のままにします。0 ならすべて速くします。"
+  },
+  "shortcut_step": {
+    "message": "変更幅"
+  },
+  "how_much_each_click_or_shortcut": {
+    "message": "+ / − のクリックやショートカット 1 回で変わる速度の幅です。"
+  },
+  "keyboard_shortcuts": {
+    "message": "キーボード ショートカット"
+  },
+  "change_shortcuts": {
+    "message": "ショートカットを変更"
+  },
+  "appearance": {
+    "message": "外観"
+  },
+  "theme": {
+    "message": "テーマ"
+  },
+  "for_this_settings_page_and_the": {
+    "message": "この設定ページとツールバーのポップアップに適用されます。「ブラウザの設定」はブラウザまたはシステムのライト／ダークモードに従います。"
+  },
+  "browser_default": {
+    "message": "ブラウザの設定"
+  },
+  "light": {
+    "message": "ライト"
+  },
+  "dark": {
+    "message": "ダーク"
+  },
+  "sync_and_backup": {
+    "message": "同期とバックアップ"
+  },
+  "sync_settings_with_chrome": {
+    "message": "Chrome で設定を同期"
+  },
+  "your_site_speeds_and_settings_follow": {
+    "message": "サイト別の速度と設定が、この Chrome プロファイルでログインしているすべてのパソコンで使えます。オフにすると、このパソコンにだけ保存します。"
+  },
+  "back_up_settings": {
+    "message": "設定のバックアップ"
+  },
+  "save_everything_to_a_file_or": {
+    "message": "すべてをファイルに保存するか、保存したファイルを読み込みます。読み込むと現在の設定は置き換えられます。"
+  },
+  "export": {
+    "message": "書き出し"
+  },
+  "import": {
+    "message": "読み込み"
+  },
+  "reset_all_settings": {
+    "message": "すべての設定をリセット"
+  },
+  "turn_play_nice_on_or_off": {
+    "message": "すべてのサイトで Play Nice をオン／オフ"
+  },
+  "play_nice_on": {
+    "message": "Play Nice オン"
+  },
+  "default_speed_exact": {
+    "message": "既定の速度（数値）"
+  },
+  "show_the_overlay_on_videos": {
+    "message": "動画にオーバーレイを表示"
+  },
+  "show_speed_overlay": {
+    "message": "速度オーバーレイを表示"
+  },
+  "overlay_position": {
+    "message": "オーバーレイの位置"
+  },
+  "when_to_show_the_overlay": {
+    "message": "オーバーレイを表示するタイミング"
+  },
+  "what_scrolling_over_the_pill_does": {
+    "message": "パネル上でスクロールしたときの動作"
+  },
+  "overlay_background_opacity": {
+    "message": "オーバーレイ背景の不透明度"
+  },
+  "example_com_or_a_link": {
+    "message": "example.com またはリンク"
+  },
+  "overlay_on_this_site": {
+    "message": "このサイトのオーバーレイ"
+  },
+  "pill_position_on_this_site": {
+    "message": "このサイトでのパネルの位置"
+  },
+  "dock_in_the_players_controls_on": {
+    "message": "このサイトでプレーヤーの操作バーに組み込む"
+  },
+  "put_the_pill_in_the_sites": {
+    "message": "サイトのプレーヤーのバーにパネルを入れる（「既定」は「操作パネルをプレーヤーのバーに組み込む」に従います）"
+  },
+  "show_skip_buttons_on_the_overlay": {
+    "message": "オーバーレイにスキップボタンを表示"
+  },
+  "site_to_exclude": {
+    "message": "除外するサイト"
+  },
+  "leave_audio_only_sites_alone": {
+    "message": "音声のみのサイトには何もしない"
+  },
+  "audio_only_site_to_add": {
+    "message": "追加する音声のみのサイト"
+  },
+  "example_fm_or_a_link": {
+    "message": "example.fm またはリンク"
+  },
+  "site_to_unmute_videos_on": {
+    "message": "動画の音を出すサイト"
+  },
+  "x_com_or_a_link": {
+    "message": "x.com またはリンク"
+  },
+  "site_to_mute_videos_on": {
+    "message": "動画をミュートするサイト"
+  },
+  "site_to_autoplay_videos_on": {
+    "message": "動画を自動再生するサイト"
+  },
+  "facebook_com_or_a_link": {
+    "message": "facebook.com またはリンク"
+  },
+  "site_to_block_autoplay_on": {
+    "message": "自動再生をブロックするサイト"
+  },
+  "site_to_block_up_next_videos": {
+    "message": "次の動画をブロックするサイト"
+  },
+  "apnews_com_or_a_link": {
+    "message": "apnews.com またはリンク"
+  },
+  "site_to_open_in_theater_view": {
+    "message": "シアター表示で開くサイト"
+  },
+  "youtube_com_or_a_link": {
+    "message": "youtube.com またはリンク"
+  },
+  "site_to_keep_in_standard_view": {
+    "message": "標準表示のままにするサイト"
+  },
+  "site_to_hide_live_chat_on": {
+    "message": "ライブチャットを隠すサイト"
+  },
+  "rumble_com_or_a_link": {
+    "message": "rumble.com またはリンク"
+  },
+  "block_looping_videos_on_every_site": {
+    "message": "すべてのサイトでループ再生をブロック"
+  },
+  "instagram_com_or_a_link": {
+    "message": "instagram.com またはリンク"
+  },
+  "replays_on_this_site": {
+    "message": "このサイトのリプレイ"
+  },
+  "recap_on_resume_on_every_site": {
+    "message": "すべてのサイトで再開時に少し戻す"
+  },
+  "how_far_back_recap_on_resume": {
+    "message": "再開時に戻す量"
+  },
+  "seconds_more": {
+    "message": "追加の秒数"
+  },
+  "minutes": {
+    "message": "分"
+  },
+  "recap_on_this_site": {
+    "message": "このサイトで少し戻す"
+  },
+  "site_to_turn_live_detection_off": {
+    "message": "ライブ検出をオフにするサイト"
+  },
+  "abcnews_com_or_a_link": {
+    "message": "abcnews.com またはリンク"
+  },
+  "lang": {
+    "message": "ja"
+  },
+  "ext_name": {
+    "message": "Play Nice"
+  },
+  "ext_description": {
+    "message": "Web の動画プレーヤーを思いどおりに。サイト別の再生速度、スキップ、自動再生と音声の制御、ループや次の動画の停止、シアター表示など。"
+  },
+  "cmd_speed_up": {
+    "message": "このサイトの動画を速くする"
+  },
+  "cmd_speed_down": {
+    "message": "このサイトの動画を遅くする"
+  },
+  "cmd_speed_default": {
+    "message": "再生中の動画をこのサイトの速度に戻す"
+  },
+  "cmd_speed_normal": {
+    "message": "再生中の動画を通常の速度（1x）で再生"
+  },
+  "cmd_skip_back": {
+    "message": "戻る（設定で変更しない限り 15 秒）"
+  },
+  "cmd_skip_ahead": {
+    "message": "進む（設定で変更しない限り 30 秒）"
+  },
+  "live_note": {
+    "message": "ライブ配信を検出: バッファリングを防ぐため 1x で再生中"
+  },
+  "site_speeds_intro": {
+    "message": "オーバーレイの + と − で、今開いているサイトの速度を保存します。サイトの速度はサブドメインにも適用されます: <code>youtube.com</code> には <code>m.youtube.com</code> も含まれます。"
+  },
+  "audio_players_desc": {
+    "message": "記事に埋め込まれたポッドキャストなど、あらゆるサイトのポッドキャストや <code>&lt;audio&gt;</code> プレーヤーにも同じ速度を使います。上の音声のみのサイトのリストにあるサイトには何もしません。"
+  },
+  "unit_s": {
+    "message": "秒"
+  },
+  "unit_min": {
+    "message": "分"
+  },
+  "recap_s_every": {
+    "message": "秒 ／"
+  },
+  "recap_min_more": {
+    "message": "分ごと"
+  },
+  "pos_tl": {
+    "message": "左上"
+  },
+  "pos_tc": {
+    "message": "上中央"
+  },
+  "pos_tr": {
+    "message": "右上"
+  },
+  "pos_ml": {
+    "message": "左中央"
+  },
+  "pos_mr": {
+    "message": "右中央"
+  },
+  "pos_bl": {
+    "message": "左下"
+  },
+  "pos_bc": {
+    "message": "下中央"
+  },
+  "pos_br": {
+    "message": "右下"
+  },
+  "pos_dock": {
+    "message": "プレーヤーの操作バー内"
+  },
+  "back_n_seconds": {
+    "message": "$SECONDS$ 秒戻る",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "ahead_n_seconds": {
+    "message": "$SECONDS$ 秒進む",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "seconds_short": {
+    "message": "$SECONDS$ 秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "minutes_short": {
+    "message": "$MINUTES$ 分",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_short": {
+    "message": "$HOURS$ 時間",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_minutes_short": {
+    "message": "$HOURS$ 時間 $MINUTES$ 分",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    }
+  },
+  "mode_lc_video": {
+    "message": "動画にマウスを乗せたとき"
+  },
+  "mode_lc_near": {
+    "message": "パネルの近く"
+  },
+  "mode_lc_always": {
+    "message": "常に表示"
+  },
+  "mode_lc_off": {
+    "message": "常に非表示"
+  },
+  "default_with": {
+    "message": "既定（$CURRENT$）",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_audio_only": {
+    "message": "音声のみのサイト: Play Nice は音楽、ポッドキャスト、ラジオ、オーディオブックのサイトには何もしません。ここで使うには上の「有効」を選んでください。"
+  },
+  "note_disabled_here": {
+    "message": "このサイトでは無効: Play Nice はこのサイトの動画に何もしません。オンに戻すには上の「有効」を選んでください。"
+  },
+  "note_own_speed": {
+    "message": "このサイト専用の速度です。オーバーレイの + と − でも変わります。"
+  },
+  "note_no_speed": {
+    "message": "速度は未保存: 動画はサイトの速度のままです。速度を選ぶと保存されます。"
+  },
+  "note_using_default": {
+    "message": "既定の速度（$SPEED$）を使用中。速度を選ぶと、このサイト用に保存されます。",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_private": {
+    "message": "シークレット ウィンドウ: このサイトの変更も、他と同じく Chrome プロファイルに保存されます。"
+  },
+  "note_private_synced": {
+    "message": "シークレット ウィンドウ: このサイトの変更も、他と同じく Chrome プロファイルに保存され、同期されます。"
+  },
+  "youtube_dock_note": {
+    "message": "YouTube では、パネルはプレーヤーの操作バー内にあり、操作バーが表示されるときに表示されます。"
+  },
+  "skip_back_title": {
+    "message": "再生中の動画を $SECONDS$ 秒戻す",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "skip_ahead_title": {
+    "message": "再生中の動画を $SECONDS$ 秒進める",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "保存しました"
+  },
+  "on": {
+    "message": "オン"
+  },
+  "overlay_on_host": {
+    "message": "$SITE$ のオーバーレイ",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "pill_position_on_host": {
+    "message": "$SITE$ でのパネルの位置",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "dock_on_host": {
+    "message": "$SITE$ でプレーヤーの操作バーに組み込む",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_defaults": {
+    "message": "$SITE$ を削除（既定値を使用）",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host": {
+    "message": "$SITE$ を削除",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_switch": {
+    "message": "$SITE$ を削除（上のスイッチに従う）",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enter_a_site_like": {
+    "message": "$EXAMPLE$ のようにサイトを入力してください。",
+    "placeholders": {
+      "example": {
+        "content": "$1"
+      }
+    }
+  },
+  "pick_overlay_setting": {
+    "message": "このサイトのオーバーレイ設定、位置、組み込みのいずれかを選んでください。"
+  },
+  "speed_for_host": {
+    "message": "$SITE$ の速度",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "audio_restore_one": {
+    "message": "削除した組み込みサイト 1 件を元に戻す"
+  },
+  "audio_restore_many": {
+    "message": "削除した組み込みサイト $COUNT$ 件を元に戻す",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replays_on_host": {
+    "message": "$SITE$ のリプレイ",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_none": {
+    "message": "なし"
+  },
+  "recap_examples": {
+    "message": "一時停止 $EXAMPLES$（上の割合が影響しない十分に長い動画の場合）。",
+    "placeholders": {
+      "examples": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_on_host": {
+    "message": "$SITE$ で再開時に少し戻す",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_set": {
+    "message": "未設定"
+  },
+  "confirm_reset": {
+    "message": "Play Nice を初期設定に戻しますか？サイト別の速度と除外したサイトは削除されます。"
+  },
+  "sync_now_on": {
+    "message": "Chrome と同期中です。他のパソコンのサイト別の速度はそのまま残しました。"
+  },
+  "sync_now_off": {
+    "message": "設定はこのパソコンにだけ保存されるようになりました。"
+  },
+  "sync_failed": {
+    "message": "同期を変更できませんでした: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "exported_n": {
+    "message": "$COUNT$ 件のサイト設定を書き出しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backup_too_big": {
+    "message": "このファイルは大きすぎるため、Play Nice のバックアップではありません。"
+  },
+  "backup_not_ours": {
+    "message": "このファイルは Play Nice の設定のバックアップではありません。"
+  },
+  "confirm_import": {
+    "message": "現在の設定を「$FILE$」の設定（サイト設定 $COUNT$ 件）で置き換えますか？",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_failed": {
+    "message": "読み込めませんでした: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "imported_from": {
+    "message": "$FILE$ から設定を読み込みました。",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "playback_speed": {
+    "message": "再生速度"
+  },
+  "pill_disabled": {
+    "message": "無効"
+  },
+  "pill_hint": {
+    "message": "ダブルクリックで 1x と設定速度を切り替え\n右クリックでこの動画では非表示"
+  },
+  "live_behind": {
+    "message": "ライブ配信（最新より遅れています）: 1x で再生中"
+  },
+  "gif_normal": {
+    "message": "GIF: 通常の速度（1x）で再生中"
+  },
+  "live_no_ahead": {
+    "message": "ライブ: 最新から $SECONDS$ 秒も遅れていないため、先に進めません",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "eased_to": {
+    "message": "バッファリング: $SPEED$ に下げました",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "元に戻す"
+  },
+  "resumed_at": {
+    "message": "$TIME$ から再開",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumed_at_recap": {
+    "message": "$TIME$ から再開（$SECONDS$ 秒戻しました）",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "seconds": {
+        "content": "$2"
+      }
+    }
+  },
+  "start_over": {
+    "message": "最初から"
+  },
+  "recap_back": {
+    "message": "$SECONDS$ 秒戻しました",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "preparing_video": {
+    "message": "動画の再生を準備しています。お待ちください…"
+  },
+  "hide_on_this_video": {
+    "message": "この動画で隠す"
+  }
+}
