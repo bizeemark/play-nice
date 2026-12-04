@@ -1,0 +1,1068 @@
+{
+  "off": {
+    "message": "Oprit"
+  },
+  "disable_this_site": {
+    "message": "Dezactivează aici"
+  },
+  "enabled": {
+    "message": "Activat"
+  },
+  "reset_speed": {
+    "message": "Resetează viteza"
+  },
+  "not_live": {
+    "message": "Nu e live?"
+  },
+  "on_this_site": {
+    "message": "Pe acest site"
+  },
+  "show_site_overlay_controls": {
+    "message": "Afișează comenzile suprapuse:"
+  },
+  "default": {
+    "message": "Implicit"
+  },
+  "mouse_over_the_video": {
+    "message": "Mouse peste videoclip"
+  },
+  "mouse_near_the_pill": {
+    "message": "Mouse lângă bară"
+  },
+  "always_shown": {
+    "message": "Mereu vizibilă"
+  },
+  "always_hidden": {
+    "message": "Mereu ascunsă"
+  },
+  "pill_position": {
+    "message": "Poziția barei:"
+  },
+  "add_into_player_dock": {
+    "message": "Integrează în bara playerului"
+  },
+  "sound": {
+    "message": "Sunet"
+  },
+  "force_unmute": {
+    "message": "Forțează sunetul"
+  },
+  "site_default": {
+    "message": "Ca site-ul"
+  },
+  "force_mute": {
+    "message": "Forțează fără sunet"
+  },
+  "autoplay": {
+    "message": "Redare automată"
+  },
+  "force_autoplay": {
+    "message": "Forțează redarea automată"
+  },
+  "block_autoplay": {
+    "message": "Blochează redarea automată"
+  },
+  "viewing_mode": {
+    "message": "Mod de vizualizare"
+  },
+  "standard": {
+    "message": "Standard"
+  },
+  "theater": {
+    "message": "Cinema"
+  },
+  "block_looping_videos": {
+    "message": "Blochează redarea în buclă"
+  },
+  "recap_on_resume": {
+    "message": "Recapitulare la reluare"
+  },
+  "block_playing_up_next_videos": {
+    "message": "Blochează videoclipul următor"
+  },
+  "hide_live_chat": {
+    "message": "Ascunde chatul live"
+  },
+  "play_nice_cant_run_on_this": {
+    "message": "Play Nice nu poate rula pe această pagină."
+  },
+  "default_speed_for_other_sites": {
+    "message": "Viteza implicită pentru alte site-uri"
+  },
+  "turn_play_nice_off_on_every": {
+    "message": "Oprește Play Nice pe toate site-urile"
+  },
+  "leave_this_site_alone_no_speed": {
+    "message": "Lasă acest site în pace: fără schimbări de viteză, suprapunere sau alte opțiuni aici"
+  },
+  "play_nice_works_here_and_on": {
+    "message": "Play Nice funcționează aici și pe orice site pe care nu l-ai dezactivat"
+  },
+  "all_settings": {
+    "message": "Toate setările"
+  },
+  "remove_this_sites_speed_and_go": {
+    "message": "Elimină viteza acestui site și revino la viteza implicită"
+  },
+  "slower": {
+    "message": "Mai încet"
+  },
+  "faster": {
+    "message": "Mai repede"
+  },
+  "speed_for_this_site": {
+    "message": "Viteza pentru acest site"
+  },
+  "this_video_isnt_live_stop_treating": {
+    "message": "Acest videoclip nu e live: nu mai trata videoclipurile de pe acest site drept transmisiuni live (se poate anula din setări)"
+  },
+  "overlay_position_on_this_site": {
+    "message": "Poziția suprapunerii pe acest site"
+  },
+  "try_to_put_the_pill_in": {
+    "message": "Încearcă să pună bara în comenzile playerului acestui site, lângă afișajul timpului. Unde nu merge, folosește poziția de mai sus."
+  },
+  "sound_on_this_site": {
+    "message": "Sunet pe acest site"
+  },
+  "videos_here_start_with_sound_chrome": {
+    "message": "Videoclipurile de aici pornesc cu sunet. Chrome poate aștepta primul tău clic pe pagină."
+  },
+  "leave_the_sound_to_the_site": {
+    "message": "Sunetul e lăsat la alegerea site-ului."
+  },
+  "every_video_here_starts_muted_unmute": {
+    "message": "Fiecare videoclip de aici pornește fără sunet. Pornește sunetul unuia din butonul playerului și își păstrează sunetul."
+  },
+  "autoplay_on_this_site": {
+    "message": "Redare automată pe acest site"
+  },
+  "the_video_thats_mostly_on_screen": {
+    "message": "Videoclipul care ocupă cea mai mare parte a ecranului pornește și se oprește când derulezi mai departe."
+  },
+  "leave_autoplay_to_the_site": {
+    "message": "Redarea automată e lăsată la alegerea site-ului."
+  },
+  "videos_that_start_by_themselves_are": {
+    "message": "Videoclipurile care pornesc singure stau pe pauză până apeși redare."
+  },
+  "viewing_mode_on_this_site": {
+    "message": "Mod de vizualizare pe acest site"
+  },
+  "switch_the_player_out_of_theater": {
+    "message": "Scoate playerul din modul cinema când se deschide pagina unui videoclip."
+  },
+  "leave_the_players_view_to_the": {
+    "message": "Vizualizarea playerului e lăsată la alegerea site-ului."
+  },
+  "switch_the_player_to_theater_wide": {
+    "message": "Trece playerul în modul cinema (lat) când se deschide pagina unui videoclip."
+  },
+  "when_a_video_here_finishes_it": {
+    "message": "Când un videoclip de aici se termină, rămâne la ultimul cadru în loc să o ia de la capăt. Butonul de reluare apăsat de tine funcționează în continuare."
+  },
+  "after_a_long_pause_pressing_play": {
+    "message": "După o pauză lungă, redarea de aici pornește cu câteva secunde mai devreme: cu cât pauza a fost mai lungă, cu atât mai înapoi."
+  },
+  "when_a_video_here_finishes_the": {
+    "message": "Când un videoclip de aici se termină, playerul nu trece singur la următorul. Apasă redare ca să-l pornești."
+  },
+  "close_the_live_chat_beside_videos": {
+    "message": "Închide chatul live de lângă videoclipuri când se deschide pagina."
+  },
+  "lower_default_speed": {
+    "message": "Scade viteza implicită"
+  },
+  "raise_default_speed": {
+    "message": "Crește viteza implicită"
+  },
+  "play_nice_settings": {
+    "message": "Setări Play Nice"
+  },
+  "makes_web_video_players_behave_your": {
+    "message": "Face playerele video de pe web să se poarte frumos: viteza ta pe fiecare site, plus control asupra redării automate, sunetului, buclelor, videoclipurilor următoare, modului cinema și chatului live. Tot ce e aici e implicit; fereastra din bara de instrumente setează site-ul pe care ești."
+  },
+  "default_speed": {
+    "message": "Viteza implicită"
+  },
+  "maximum_speed": {
+    "message": "Viteza maximă"
+  },
+  "the_overlay_popup_shortcuts_and_these": {
+    "message": "Suprapunerea, fereastra, comenzile rapide și aceste setări nu depășesc această viteză. Scăderea ei scade și vitezele salvate mai mari. Chrome permite până la 16x."
+  },
+  "speed_overlay": {
+    "message": "Suprapunerea de viteză"
+  },
+  "a_playback_control_pill_appears_over": {
+    "message": "O bară de control apare peste videoclip cât timp cursorul e deasupra lui. La playerele cu bară de progres, poziția de jos stă chiar deasupra barei."
+  },
+  "when_to_show_it": {
+    "message": "Când se afișează"
+  },
+  "near_the_pill_keeps_it_out": {
+    "message": "„Lângă bară” o ține ascunsă până când cursorul se apropie de locul ei. „Mereu vizibilă” o lasă afișată pe videoclipul principal de pe ecran, oriunde ar fi cursorul. În bara playerului YouTube apare odată cu comenzile playerului (sau tot timpul, cu „Mereu vizibilă”)."
+  },
+  "pointer_near_the_pill": {
+    "message": "Cursor lângă bară"
+  },
+  "pointer_anywhere_over_the_video": {
+    "message": "Cursor oriunde peste videoclip"
+  },
+  "fold_away_and": {
+    "message": "Pliază − și +"
+  },
+  "the_pill_shows_just_the_speed": {
+    "message": "Bara arată doar viteza și butoanele de salt; − și + se deschid când cursorul stă pe viteză și se pliază la loc când părăsește bara. Oprit le arată tot timpul."
+  },
+  "scrolling_over_the_pill": {
+    "message": "Derulare peste bară"
+  },
+  "scroll_up_for_faster_or_down": {
+    "message": "Derulează în sus pentru mai repede sau în jos pentru mai încet, ori în sus pentru înainte și în jos pentru înapoi în videoclip, cu pasul de mai jos. „Oprit” lasă derularea paginii."
+  },
+  "changes_the_speed": {
+    "message": "Schimbă viteza"
+  },
+  "moves_back_or_forward": {
+    "message": "Merge înapoi sau înainte"
+  },
+  "reverse_scroll_direction": {
+    "message": "Inversează direcția de derulare"
+  },
+  "scroll_down_for_faster_or_to": {
+    "message": "Derulează în jos pentru mai repede sau înainte, și în sus pentru mai încet sau înapoi."
+  },
+  "scroll_step": {
+    "message": "Pas de derulare"
+  },
+  "how_far_each_scroll_notch_moves": {
+    "message": "Cât avansează în videoclip fiecare treaptă a rotiței, cu „Merge înapoi sau înainte”."
+  },
+  "background_opacity": {
+    "message": "Opacitatea fundalului"
+  },
+  "how_see_through_the_pill_is": {
+    "message": "Cât de transparentă e bara. 30% se potrivește cu comenzile YouTube."
+  },
+  "add_control_pill_into_the_players": {
+    "message": "Integrează bara de control în bara playerului"
+  },
+  "play_nice_puts_the_control_pill": {
+    "message": "Play Nice pune bara de control în bara de comenzi a playerului, lângă afișajul timpului, și apare și dispare odată cu acele comenzi. Pe YouTube stă sub bara de progres, de mărimea butoanelor playerului. Playerele diferă mult: unde Play Nice nu găsește comenzile playerului sau nu e loc, bara folosește poziția obișnuită. Aceasta e setarea implicită pentru toate site-urile; „Integrează în bara playerului” din fereastra barei de instrumente (sau lista pe site de mai jos) o pornește sau o oprește pentru un site, iar acea alegere are mereu prioritate."
+  },
+  "per_site_overlay": {
+    "message": "Suprapunere pe site"
+  },
+  "show_hide_or_change_when_the": {
+    "message": "Afișează, ascunde sau schimbă când apare suprapunerea pe anumite site-uri, unde stă bara și dacă se integrează în comenzile playerului (pe site-urile unde nu merge, pune Oprit). Ce rămâne pe Implicit urmează setările de mai sus. Le poți seta și din fereastra barei de instrumente."
+  },
+  "add": {
+    "message": "Adaugă"
+  },
+  "site": {
+    "message": "Site"
+  },
+  "overlay": {
+    "message": "Suprapunere"
+  },
+  "position": {
+    "message": "Poziție"
+  },
+  "player_dock": {
+    "message": "Bara playerului"
+  },
+  "remove": {
+    "message": "Elimină"
+  },
+  "no_per_site_overlay_settings": {
+    "message": "Nicio setare de suprapunere pe site."
+  },
+  "skip_buttons": {
+    "message": "Butoane de salt"
+  },
+  "circular_arrows_at_each_end_of": {
+    "message": "Săgețile circulare de la capetele suprapunerii sar înapoi sau înainte în videoclip. Apar și în fereastra barei de instrumente și le poți atribui comenzi rapide. Se ascund pe playerele mici, în timpul reclamelor YouTube și pe Netflix, unde saltul strică playerul."
+  },
+  "skip_back": {
+    "message": "Înapoi"
+  },
+  "skip_ahead": {
+    "message": "Înainte"
+  },
+  "site_speeds": {
+    "message": "Viteze pe site"
+  },
+  "speed": {
+    "message": "Viteză"
+  },
+  "no_site_speeds_yet_use_the": {
+    "message": "Nicio viteză pe site încă. Folosește suprapunerea pe un videoclip sau adaugă una aici."
+  },
+  "excluded_sites": {
+    "message": "Site-uri excluse"
+  },
+  "play_nice_doesnt_change_speeds_or": {
+    "message": "Play Nice nu schimbă viteza și nu afișează suprapunerea pe aceste site-uri. Poți exclude și site-ul pe care ești, sau îl poți reactiva, din fereastra barei de instrumente: alege sus „Dezactivează aici” sau „Activat”."
+  },
+  "exclude": {
+    "message": "Exclude"
+  },
+  "no_excluded_sites": {
+    "message": "Niciun site exclus."
+  },
+  "audio_only_sites": {
+    "message": "Site-uri doar audio"
+  },
+  "music_podcast_radio_and_audiobook_sites": {
+    "message": "Site-urile de muzică, podcasturi, radio și cărți audio redau sunet, nu video, așa că Play Nice le lasă în pace: fără schimbări de viteză, suprapunere sau alte opțiuni. Oprește comutatorul ca să le tratezi ca pe orice alt site. Alegerea Activat în fereastra barei de instrumente pe unul dintre ele îl scoate din listă. Dacă oprești comutatorul, de obicei vei vrea să pornești și „Accelerează și playerele audio” de mai jos, pentru că multe dintre aceste site-uri folosesc playere audio simple."
+  },
+  "no_audio_only_sites": {
+    "message": "Niciun site doar audio."
+  },
+  "also_speed_up_audio_players": {
+    "message": "Accelerează și playerele audio"
+  },
+  "some_sites_like_x_com_start": {
+    "message": "Unele site-uri, ca x.com, pornesc fiecare videoclip fără sunet. Pe aceste site-uri Play Nice pornește sunetul când începe un videoclip. Dacă oprești sunetul unui videoclip din butonul playerului, rămâne fără sunet. Chrome permite sunetul doar după ce ai dat clic sau ai apăsat o tastă pe pagină, așa că primul videoclip poate rămâne fără sunet până atunci."
+  },
+  "no_sites_yet": {
+    "message": "Niciun site încă."
+  },
+  "other_sites_play_videos_with_sound": {
+    "message": "Alte site-uri redau videoclipuri cu sunet pe care nu l-ai cerut. Pe aceste site-uri fiecare videoclip pornește fără sunet. Pornește sunetul unuia din butonul playerului și își păstrează sunetul."
+  },
+  "some_sites_like_facebook_com_wait": {
+    "message": "Unele site-uri, ca facebook.com, așteaptă să apeși redare. Pe aceste site-uri videoclipul care ocupă cea mai mare parte a ecranului pornește și se oprește din nou când derulezi mai departe. Un videoclip pus pe pauză de tine rămâne pe pauză. Dacă Chrome nu permite încă sunetul, se redă fără sunet (adaugă site-ul și la Forțează sunetul, iar sunetul pornește după primul tău clic)."
+  },
+  "other_sites_start_videos_by_themselves": {
+    "message": "Alte site-uri pornesc singure videoclipuri, adesea cu sunet. Pe aceste site-uri un videoclip care pornește singur e pus imediat pe pauză și pornește când apeși redare. Și următorul videoclip al playerului te așteaptă."
+  },
+  "some_players_like_apnews_coms_go": {
+    "message": "Unele playere, ca cel de pe apnews.com, trec direct la următorul videoclip din listă când unul se termină. Pe aceste site-uri acel videoclip următor e pus pe pauză când pornește și se redă când apeși redare. Reclamele dintre ele rulează în continuare."
+  },
+  "viewing_mode_and_live_chat": {
+    "message": "Mod de vizualizare și chat live"
+  },
+  "on_these_sites_play_nice_presses": {
+    "message": "Pe aceste site-uri Play Nice apasă butoanele playerului când se deschide pagina unui videoclip, o dată pe pagină, ca să poți reveni. Le poți seta și din „Mod de vizualizare” în fereastră. Cunoaște YouTube și Rumble, plus playerele cu buton „Mod cinema” sau „Ascunde/Închide/Restrânge chatul”."
+  },
+  "when_a_video_finishes_it_stays": {
+    "message": "Când un videoclip se termină, rămâne la ultimul cadru în loc să o ia de la capăt, fie că videoclipul e setat în buclă, fie că site-ul îl repornește. Redarea sau reluarea apăsată de tine funcționează în continuare. Comutatorul acoperă toate site-urile; site-urile de mai jos sunt setate altfel, din „Blochează redarea în buclă” în fereastra barei de instrumente sau de aici."
+  },
+  "block_looping": {
+    "message": "Blochează bucla"
+  },
+  "allow_looping": {
+    "message": "Permite bucla"
+  },
+  "replays": {
+    "message": "Reluări"
+  },
+  "no_sites_set_differently": {
+    "message": "Niciun site setat altfel."
+  },
+  "after_youve_paused_a_video_for": {
+    "message": "După ce ai ținut un videoclip pe pauză o vreme, redarea pornește cu câteva secunde înainte de locul unde te-ai oprit, ca să prinzi din nou firul. Cu cât pauza e mai lungă, cu atât merge mai înapoi. După o pauză scurtă continuă exact de unde era. Suprapunerea arată cât a mers înapoi, cu un buton Anulează. Se aplică și când „Ține minte unde ai rămas” reia un videoclip. Nu la transmisiuni live, reclame sau dacă muți tu poziția în timpul pauzei, și niciodată pe Netflix, unde saltul în videoclip strică playerul."
+  },
+  "how_far_back": {
+    "message": "Cât de mult înapoi"
+  },
+  "gentle": {
+    "message": "Puțin"
+  },
+  "generous": {
+    "message": "Generos"
+  },
+  "custom": {
+    "message": "Personalizat"
+  },
+  "start_after_a_pause_of": {
+    "message": "Începe după o pauză de"
+  },
+  "then_go_back": {
+    "message": "Apoi înapoi cu"
+  },
+  "plus": {
+    "message": "Plus"
+  },
+  "never_more_than": {
+    "message": "Niciodată mai mult de"
+  },
+  "short_videos_no_more_than": {
+    "message": "Videoclipuri scurte: cel mult"
+  },
+  "a_share_of_the_videos_length": {
+    "message": "O parte din durata videoclipului, ca un clip de 1 minut să nu sară înapoi la început."
+  },
+  "the_switch_covers_every_site_the": {
+    "message": "Comutatorul acoperă toate site-urile. Site-urile de mai jos sunt setate altfel, din „Recapitulare la reluare” în fereastra barei de instrumente sau de aici."
+  },
+  "recap_on": {
+    "message": "Recapitulare pornită"
+  },
+  "recap_off": {
+    "message": "Recapitulare oprită"
+  },
+  "recap": {
+    "message": "Recapitulare"
+  },
+  "behavior": {
+    "message": "Comportament"
+  },
+  "respect_speeds_i_pick_in_the": {
+    "message": "Respectă viteza aleasă de mine în player"
+  },
+  "if_you_change_a_videos_speed": {
+    "message": "Dacă schimbi tu viteza unui videoclip, Play Nice nu o mai resetează până la următorul videoclip."
+  },
+  "play_live_streams_at_1x": {
+    "message": "Redă transmisiunile live la 1x"
+  },
+  "live_video_cant_run_ahead_of": {
+    "message": "Un video live nu poate merge înaintea transmisiunii, așa că peste 1x se oprește întruna să încarce. Transmisiunile live rulează la 1x, iar celelalte videoclipuri păstrează viteza site-ului."
+  },
+  "play_gifs_at_normal_speed": {
+    "message": "Redă GIF-urile la viteză normală"
+  },
+  "sites_show_gifs_as_short_silent": {
+    "message": "Site-urile afișează GIF-urile ca videoclipuri scurte, fără sunet, în buclă. Un videoclip fără pistă audio care rulează în buclă sau durează 30 de secunde sau mai puțin (ori pe care playerul îl marchează „GIF”) rulează la 1x în loc de viteza site-ului, fără bară, și continuă în buclă chiar cu „Blochează redarea în buclă” pornit. Ca să ascunzi bara pe alt videoclip, dă clic dreapta pe ea și alege „Ascunde pe acest videoclip” (până la reîncărcarea paginii)."
+  },
+  "sites_where_nothing_is_treated_as": {
+    "message": "Site-uri unde nimic nu e tratat drept live (pentru playerele care fac videoclipurile obișnuite să pară live). Se adaugă și din „Nu e live?” în fereastră."
+  },
+  "no_sites": {
+    "message": "Niciun site."
+  },
+  "remember_where_you_left_off": {
+    "message": "Ține minte unde ai rămas"
+  },
+  "close_or_reload_a_page_mid": {
+    "message": "Închide sau reîncarcă o pagină în mijlocul unui videoclip și continuă din același loc dacă revii în 24 de ore. Doar pentru videoclipuri de cel puțin 2 minute, nu transmisiuni live sau Incognito. Pozițiile rămân pe acest computer și sunt uitate când videoclipul e terminat (95% sau ultimele 30 de secunde), după 24 de ore sau când oprești asta."
+  },
+  "slow_down_when_a_video_keeps": {
+    "message": "Încetinește când un videoclip tot încarcă"
+  },
+  "if_a_video_playing_above_1x": {
+    "message": "Dacă un videoclip redat peste 1x se oprește să încarce de două ori într-un minut, coboară o treaptă de viteză (de la 2x la 1.75x și tot așa, nu sub 1x), doar pentru acel videoclip. După două minute de redare fluentă urcă la loc. Bara anunță când încetinește, cu un buton Anulează."
+  },
+  "skip_short_clips": {
+    "message": "Ignoră clipurile scurte"
+  },
+  "leave_videos_shorter_than_this_at": {
+    "message": "Lasă la viteză normală videoclipurile mai scurte de atât, cum ar fi previzualizările și clipurile în buclă. 0 accelerează tot."
+  },
+  "shortcut_step": {
+    "message": "Pasul comenzilor rapide"
+  },
+  "how_much_each_click_or_shortcut": {
+    "message": "Cât schimbă viteza fiecare clic pe + / − sau comandă rapidă."
+  },
+  "keyboard_shortcuts": {
+    "message": "Comenzi rapide de la tastatură"
+  },
+  "change_shortcuts": {
+    "message": "Schimbă comenzile rapide"
+  },
+  "appearance": {
+    "message": "Aspect"
+  },
+  "theme": {
+    "message": "Temă"
+  },
+  "for_this_settings_page_and_the": {
+    "message": "Pentru această pagină de setări și fereastra barei de instrumente. „Ca browserul” urmează modul luminos sau întunecat al browserului sau sistemului."
+  },
+  "browser_default": {
+    "message": "Ca browserul"
+  },
+  "light": {
+    "message": "Luminos"
+  },
+  "dark": {
+    "message": "Întunecat"
+  },
+  "sync_and_backup": {
+    "message": "Sincronizare și copie de rezervă"
+  },
+  "sync_settings_with_chrome": {
+    "message": "Sincronizează setările cu Chrome"
+  },
+  "your_site_speeds_and_settings_follow": {
+    "message": "Vitezele pe site și setările te urmează pe orice computer conectat la acest profil Chrome. Oprește ca să le păstrezi doar pe acest computer."
+  },
+  "back_up_settings": {
+    "message": "Copie de rezervă a setărilor"
+  },
+  "save_everything_to_a_file_or": {
+    "message": "Salvează totul într-un fișier sau încarcă un fișier salvat. Încărcarea înlocuiește setările actuale."
+  },
+  "export": {
+    "message": "Exportă"
+  },
+  "import": {
+    "message": "Importă"
+  },
+  "reset_all_settings": {
+    "message": "Resetează toate setările"
+  },
+  "turn_play_nice_on_or_off": {
+    "message": "Pornește sau oprește Play Nice peste tot"
+  },
+  "play_nice_on": {
+    "message": "Play Nice pornit"
+  },
+  "default_speed_exact": {
+    "message": "Viteza implicită (exactă)"
+  },
+  "show_the_overlay_on_videos": {
+    "message": "Afișează suprapunerea pe videoclipuri"
+  },
+  "show_speed_overlay": {
+    "message": "Afișează suprapunerea de viteză"
+  },
+  "overlay_position": {
+    "message": "Poziția suprapunerii"
+  },
+  "when_to_show_the_overlay": {
+    "message": "Când se afișează suprapunerea"
+  },
+  "what_scrolling_over_the_pill_does": {
+    "message": "Ce face derularea peste bară"
+  },
+  "overlay_background_opacity": {
+    "message": "Opacitatea fundalului suprapunerii"
+  },
+  "example_com_or_a_link": {
+    "message": "example.com sau un link"
+  },
+  "overlay_on_this_site": {
+    "message": "Suprapunere pe acest site"
+  },
+  "pill_position_on_this_site": {
+    "message": "Poziția barei pe acest site"
+  },
+  "dock_in_the_players_controls_on": {
+    "message": "Integrează în comenzile playerului pe acest site"
+  },
+  "put_the_pill_in_the_sites": {
+    "message": "Pune bara în bara playerului site-ului (Implicit urmează „Integrează bara de control în bara playerului”)"
+  },
+  "show_skip_buttons_on_the_overlay": {
+    "message": "Afișează butoanele de salt pe suprapunere"
+  },
+  "site_to_exclude": {
+    "message": "Site de exclus"
+  },
+  "leave_audio_only_sites_alone": {
+    "message": "Lasă în pace site-urile doar audio"
+  },
+  "audio_only_site_to_add": {
+    "message": "Site doar audio de adăugat"
+  },
+  "example_fm_or_a_link": {
+    "message": "example.fm sau un link"
+  },
+  "site_to_unmute_videos_on": {
+    "message": "Site pe care pornește sunetul videoclipurilor"
+  },
+  "x_com_or_a_link": {
+    "message": "x.com sau un link"
+  },
+  "site_to_mute_videos_on": {
+    "message": "Site pe care videoclipurile pornesc fără sunet"
+  },
+  "site_to_autoplay_videos_on": {
+    "message": "Site cu redare automată"
+  },
+  "facebook_com_or_a_link": {
+    "message": "facebook.com sau un link"
+  },
+  "site_to_block_autoplay_on": {
+    "message": "Site pe care se blochează redarea automată"
+  },
+  "site_to_block_up_next_videos": {
+    "message": "Site pe care se blochează videoclipul următor"
+  },
+  "apnews_com_or_a_link": {
+    "message": "apnews.com sau un link"
+  },
+  "site_to_open_in_theater_view": {
+    "message": "Site de deschis în modul cinema"
+  },
+  "youtube_com_or_a_link": {
+    "message": "youtube.com sau un link"
+  },
+  "site_to_keep_in_standard_view": {
+    "message": "Site de păstrat în modul standard"
+  },
+  "site_to_hide_live_chat_on": {
+    "message": "Site pe care se ascunde chatul live"
+  },
+  "rumble_com_or_a_link": {
+    "message": "rumble.com sau un link"
+  },
+  "block_looping_videos_on_every_site": {
+    "message": "Blochează redarea în buclă pe toate site-urile"
+  },
+  "instagram_com_or_a_link": {
+    "message": "instagram.com sau un link"
+  },
+  "replays_on_this_site": {
+    "message": "Reluări pe acest site"
+  },
+  "recap_on_resume_on_every_site": {
+    "message": "Recapitulare la reluare pe toate site-urile"
+  },
+  "how_far_back_recap_on_resume": {
+    "message": "Cât de mult înapoi merge recapitularea"
+  },
+  "seconds_more": {
+    "message": "Secunde în plus"
+  },
+  "minutes": {
+    "message": "Minute"
+  },
+  "recap_on_this_site": {
+    "message": "Recapitulare pe acest site"
+  },
+  "site_to_turn_live_detection_off": {
+    "message": "Site fără detectare live"
+  },
+  "abcnews_com_or_a_link": {
+    "message": "abcnews.com sau un link"
+  },
+  "lang": {
+    "message": "ro"
+  },
+  "ext_name": {
+    "message": "Play Nice"
+  },
+  "ext_description": {
+    "message": "Face playerele video să se poarte frumos: viteză pe site, salturi, control pentru redare automată și sunet, fără bucle și altele."
+  },
+  "cmd_speed_up": {
+    "message": "Accelerează videoclipurile de pe acest site"
+  },
+  "cmd_speed_down": {
+    "message": "Încetinește videoclipurile de pe acest site"
+  },
+  "cmd_speed_default": {
+    "message": "Readu videoclipul curent la viteza acestui site"
+  },
+  "cmd_speed_normal": {
+    "message": "Redă videoclipul curent la viteză normală (1x)"
+  },
+  "cmd_skip_back": {
+    "message": "Salt înapoi (15 s, dacă nu e schimbat în setări)"
+  },
+  "cmd_skip_ahead": {
+    "message": "Salt înainte (30 s, dacă nu e schimbat în setări)"
+  },
+  "live_note": {
+    "message": "Transmisiune live detectată: rulează la 1x ca să nu se blocheze"
+  },
+  "site_speeds_intro": {
+    "message": "Butoanele + și − ale suprapunerii salvează viteza pentru site-ul pe care ești. Viteza unui site acoperă și subdomeniile lui: <code>youtube.com</code> include <code>m.youtube.com</code>."
+  },
+  "audio_players_desc": {
+    "message": "Podcasturile și alte playere <code>&lt;audio&gt;</code> de pe orice site primesc aceeași viteză, ca un podcast inclus într-un articol. Site-urile din lista doar audio de mai sus rămân neatinse."
+  },
+  "unit_s": {
+    "message": "s"
+  },
+  "unit_min": {
+    "message": "min"
+  },
+  "recap_s_every": {
+    "message": "s la fiecare"
+  },
+  "recap_min_more": {
+    "message": "min în plus"
+  },
+  "pos_tl": {
+    "message": "Sus stânga"
+  },
+  "pos_tc": {
+    "message": "Sus centru"
+  },
+  "pos_tr": {
+    "message": "Sus dreapta"
+  },
+  "pos_ml": {
+    "message": "Mijloc stânga"
+  },
+  "pos_mr": {
+    "message": "Mijloc dreapta"
+  },
+  "pos_bl": {
+    "message": "Jos stânga"
+  },
+  "pos_bc": {
+    "message": "Jos centru"
+  },
+  "pos_br": {
+    "message": "Jos dreapta"
+  },
+  "pos_dock": {
+    "message": "În comenzile playerului"
+  },
+  "back_n_seconds": {
+    "message": "Înapoi $SECONDS$ secunde",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "ahead_n_seconds": {
+    "message": "Înainte $SECONDS$ secunde",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "seconds_short": {
+    "message": "$SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "minutes_short": {
+    "message": "$MINUTES$ min",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_short": {
+    "message": "$HOURS$ h",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_minutes_short": {
+    "message": "$HOURS$ h $MINUTES$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    }
+  },
+  "mode_lc_video": {
+    "message": "mouse peste videoclip"
+  },
+  "mode_lc_near": {
+    "message": "mouse lângă bară"
+  },
+  "mode_lc_always": {
+    "message": "mereu vizibilă"
+  },
+  "mode_lc_off": {
+    "message": "mereu ascunsă"
+  },
+  "default_with": {
+    "message": "Implicit ($CURRENT$)",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_audio_only": {
+    "message": "Site doar audio: Play Nice lasă în pace site-urile de muzică, podcasturi, radio și cărți audio. Alege Activat mai sus ca să-l folosești aici."
+  },
+  "note_disabled_here": {
+    "message": "Dezactivat pe acest site: Play Nice lasă în pace videoclipurile de aici. Alege Activat mai sus ca să-l pornești din nou."
+  },
+  "note_own_speed": {
+    "message": "Viteza proprie a acestui site. Și butoanele + și − ale suprapunerii o schimbă."
+  },
+  "note_no_speed": {
+    "message": "Nicio viteză salvată: videoclipurile păstrează viteza site-ului. Alege una ca s-o salvezi."
+  },
+  "note_using_default": {
+    "message": "Se folosește viteza ta implicită ($SPEED$). Alege o viteză ca să salvezi una pentru acest site.",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_private": {
+    "message": "Fereastră privată: modificările pentru acest site se salvează în profilul tău Chrome ca oricare altele."
+  },
+  "note_private_synced": {
+    "message": "Fereastră privată: modificările pentru acest site se salvează în profilul tău Chrome ca oricare altele și se sincronizează."
+  },
+  "youtube_dock_note": {
+    "message": "Pe YouTube bara stă în comenzile playerului și apare odată cu ele."
+  },
+  "skip_back_title": {
+    "message": "Salt înapoi $SECONDS$ secunde în videoclipul care rulează",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "skip_ahead_title": {
+    "message": "Salt înainte $SECONDS$ secunde în videoclipul care rulează",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "Salvat"
+  },
+  "on": {
+    "message": "Pornit"
+  },
+  "overlay_on_host": {
+    "message": "Suprapunere pe $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "pill_position_on_host": {
+    "message": "Poziția barei pe $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "dock_on_host": {
+    "message": "Integrează în comenzile playerului pe $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_defaults": {
+    "message": "Elimină $SITE$ (folosește valorile implicite)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host": {
+    "message": "Elimină $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_switch": {
+    "message": "Elimină $SITE$ (urmează comutatorul de mai sus)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enter_a_site_like": {
+    "message": "Introdu un site, de exemplu $EXAMPLE$.",
+    "placeholders": {
+      "example": {
+        "content": "$1"
+      }
+    }
+  },
+  "pick_overlay_setting": {
+    "message": "Alege o setare de suprapunere, o poziție sau integrarea pentru acest site."
+  },
+  "speed_for_host": {
+    "message": "Viteza pentru $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "audio_restore_one": {
+    "message": "Restabilește 1 site predefinit eliminat"
+  },
+  "audio_restore_many": {
+    "message": "Restabilește site-urile predefinite eliminate ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replays_on_host": {
+    "message": "Reluări pe $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_none": {
+    "message": "nimic"
+  },
+  "recap_examples": {
+    "message": "Pauză de $EXAMPLES$ (la videoclipuri destul de lungi încât limita de mai sus să nu conteze).",
+    "placeholders": {
+      "examples": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_on_host": {
+    "message": "Recapitulare la reluare pe $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_set": {
+    "message": "Nesetat"
+  },
+  "confirm_reset": {
+    "message": "Resetezi Play Nice la setările implicite? Vitezele pe site și site-urile excluse vor fi eliminate."
+  },
+  "sync_now_on": {
+    "message": "Sincronizare cu Chrome. Vitezele de pe celelalte computere au fost păstrate."
+  },
+  "sync_now_off": {
+    "message": "Setările sunt acum păstrate doar pe acest computer."
+  },
+  "sync_failed": {
+    "message": "Sincronizarea nu a putut fi schimbată: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "exported_n": {
+    "message": "Setări de site exportate: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backup_too_big": {
+    "message": "Fișierul e prea mare ca să fie o copie de rezervă Play Nice."
+  },
+  "backup_not_ours": {
+    "message": "Fișierul nu e o copie de rezervă a setărilor Play Nice."
+  },
+  "confirm_import": {
+    "message": "Înlocuiești setările actuale cu cele din „$FILE$” (setări de site: $COUNT$)?",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_failed": {
+    "message": "Importul a eșuat: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "imported_from": {
+    "message": "Setări importate din $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "playback_speed": {
+    "message": "Viteza de redare"
+  },
+  "pill_disabled": {
+    "message": "Dezactivat"
+  },
+  "pill_hint": {
+    "message": "Dublu clic comută între 1x și viteza ta\nClic dreapta ascunde pe acest videoclip"
+  },
+  "live_behind": {
+    "message": "Transmisiune live, în urma momentului live: rulează la 1x"
+  },
+  "gif_normal": {
+    "message": "GIF: rulează la viteză normală (1x)"
+  },
+  "live_no_ahead": {
+    "message": "Live: sub $SECONDS$ secunde în urmă, nu ai unde sări înainte",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "eased_to": {
+    "message": "Încărcare: încetinit la $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "Anulează"
+  },
+  "resumed_at": {
+    "message": "Reluat de la $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumed_at_recap": {
+    "message": "Reluat de la $TIME$ (recapitulare $SECONDS$ s)",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "seconds": {
+        "content": "$2"
+      }
+    }
+  },
+  "start_over": {
+    "message": "De la început"
+  },
+  "recap_back": {
+    "message": "Recapitulare: $SECONDS$ s înapoi",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "preparing_video": {
+    "message": "Se pregătește videoclipul. Te rog așteaptă…"
+  },
+  "hide_on_this_video": {
+    "message": "Ascunde pe acest videoclip"
+  }
+}

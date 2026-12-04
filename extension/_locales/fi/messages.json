@@ -1,0 +1,1068 @@
+{
+  "off": {
+    "message": "Pois"
+  },
+  "disable_this_site": {
+    "message": "Pois tältä sivustolta"
+  },
+  "enabled": {
+    "message": "Päällä"
+  },
+  "reset_speed": {
+    "message": "Nollaa nopeus"
+  },
+  "not_live": {
+    "message": "Ei suora?"
+  },
+  "on_this_site": {
+    "message": "Tällä sivustolla"
+  },
+  "show_site_overlay_controls": {
+    "message": "Näytä peittosäätimet:"
+  },
+  "default": {
+    "message": "Oletus"
+  },
+  "mouse_over_the_video": {
+    "message": "Hiiri videon päällä"
+  },
+  "mouse_near_the_pill": {
+    "message": "Hiiri palkin lähellä"
+  },
+  "always_shown": {
+    "message": "Aina näkyvissä"
+  },
+  "always_hidden": {
+    "message": "Aina piilossa"
+  },
+  "pill_position": {
+    "message": "Palkin sijainti:"
+  },
+  "add_into_player_dock": {
+    "message": "Upota soittimen palkkiin"
+  },
+  "sound": {
+    "message": "Ääni"
+  },
+  "force_unmute": {
+    "message": "Pakota ääni"
+  },
+  "site_default": {
+    "message": "Sivuston mukaan"
+  },
+  "force_mute": {
+    "message": "Pakota mykistys"
+  },
+  "autoplay": {
+    "message": "Automaattitoisto"
+  },
+  "force_autoplay": {
+    "message": "Pakota automaattitoisto"
+  },
+  "block_autoplay": {
+    "message": "Estä automaattitoisto"
+  },
+  "viewing_mode": {
+    "message": "Näkymä"
+  },
+  "standard": {
+    "message": "Tavallinen"
+  },
+  "theater": {
+    "message": "Teatteri"
+  },
+  "block_looping_videos": {
+    "message": "Estä videoiden silmukka"
+  },
+  "recap_on_resume": {
+    "message": "Kertaus jatkettaessa"
+  },
+  "block_playing_up_next_videos": {
+    "message": "Estä seuraavan videon toisto"
+  },
+  "hide_live_chat": {
+    "message": "Piilota livechat"
+  },
+  "play_nice_cant_run_on_this": {
+    "message": "Play Nice ei voi toimia tällä sivulla."
+  },
+  "default_speed_for_other_sites": {
+    "message": "Oletusnopeus muille sivustoille"
+  },
+  "turn_play_nice_off_on_every": {
+    "message": "Sammuta Play Nice kaikilla sivustoilla"
+  },
+  "leave_this_site_alone_no_speed": {
+    "message": "Jätä tämä sivusto rauhaan: ei nopeusmuutoksia, peittoa tai muita asetuksia täällä"
+  },
+  "play_nice_works_here_and_on": {
+    "message": "Play Nice toimii täällä ja kaikilla sivustoilla, joita et ole poistanut käytöstä"
+  },
+  "all_settings": {
+    "message": "Kaikki asetukset"
+  },
+  "remove_this_sites_speed_and_go": {
+    "message": "Poista tämän sivuston nopeus ja palaa oletukseen"
+  },
+  "slower": {
+    "message": "Hitaammin"
+  },
+  "faster": {
+    "message": "Nopeammin"
+  },
+  "speed_for_this_site": {
+    "message": "Tämän sivuston nopeus"
+  },
+  "this_video_isnt_live_stop_treating": {
+    "message": "Tämä video ei ole suora: lakkaa käsittelemästä tämän sivuston videoita suorina lähetyksinä (kumottavissa asetuksissa)"
+  },
+  "overlay_position_on_this_site": {
+    "message": "Peiton sijainti tällä sivustolla"
+  },
+  "try_to_put_the_pill_in": {
+    "message": "Yrittää sijoittaa palkin tämän sivuston soittimen säätimiin aikanäytön viereen. Jos se ei onnistu, käytetään yllä olevaa sijaintia."
+  },
+  "sound_on_this_site": {
+    "message": "Ääni tällä sivustolla"
+  },
+  "videos_here_start_with_sound_chrome": {
+    "message": "Videot alkavat täällä äänen kanssa. Chrome voi odottaa ensimmäistä klikkaustasi sivulla."
+  },
+  "leave_the_sound_to_the_site": {
+    "message": "Ääni jätetään sivuston päätettäväksi."
+  },
+  "every_video_here_starts_muted_unmute": {
+    "message": "Jokainen video alkaa täällä mykistettynä. Jos laitat äänen päälle soittimen äänipainikkeella, ääni pysyy päällä."
+  },
+  "autoplay_on_this_site": {
+    "message": "Automaattitoisto tällä sivustolla"
+  },
+  "the_video_thats_mostly_on_screen": {
+    "message": "Suurimmaksi osaksi näytöllä oleva video alkaa toistua ja pysähtyy, kun vierität sen ohi."
+  },
+  "leave_autoplay_to_the_site": {
+    "message": "Automaattitoisto jätetään sivuston päätettäväksi."
+  },
+  "videos_that_start_by_themselves_are": {
+    "message": "Itsestään alkavat videot pysyvät tauolla, kunnes painat toista."
+  },
+  "viewing_mode_on_this_site": {
+    "message": "Näkymä tällä sivustolla"
+  },
+  "switch_the_player_out_of_theater": {
+    "message": "Poista soitin teatteritilasta, kun videosivu avautuu."
+  },
+  "leave_the_players_view_to_the": {
+    "message": "Soittimen näkymä jätetään sivuston päätettäväksi."
+  },
+  "switch_the_player_to_theater_wide": {
+    "message": "Vaihda soitin teatteritilaan (leveä), kun videosivu avautuu."
+  },
+  "when_a_video_here_finishes_it": {
+    "message": "Kun video päättyy täällä, se jää viimeiseen kuvaan eikä ala alusta. Uudelleentoisto toimii yhä itse painamalla."
+  },
+  "after_a_long_pause_pressing_play": {
+    "message": "Pitkän tauon jälkeen toisto alkaa täällä muutamaa sekuntia aiemmin: mitä pidempi tauko, sitä kauemmas taaksepäin."
+  },
+  "when_a_video_here_finishes_the": {
+    "message": "Kun video päättyy täällä, soitin ei siirry itsestään seuraavaan. Aloita se painamalla toista."
+  },
+  "close_the_live_chat_beside_videos": {
+    "message": "Sulje videoiden vieressä oleva livechat, kun sivu avautuu."
+  },
+  "lower_default_speed": {
+    "message": "Laske oletusnopeutta"
+  },
+  "raise_default_speed": {
+    "message": "Nosta oletusnopeutta"
+  },
+  "play_nice_settings": {
+    "message": "Play Nice -asetukset"
+  },
+  "makes_web_video_players_behave_your": {
+    "message": "Saa verkon videosoittimet käyttäytymään: oma nopeutesi jokaisella sivustolla sekä automaattitoiston, äänen, silmukoiden, seuraavien videoiden, teatteritilan ja livechatin hallinta. Kaikki tässä on oletusta; työkalupalkin ponnahdusikkuna säätää sivustoa, jolla olet."
+  },
+  "default_speed": {
+    "message": "Oletusnopeus"
+  },
+  "maximum_speed": {
+    "message": "Enimmäisnopeus"
+  },
+  "the_overlay_popup_shortcuts_and_these": {
+    "message": "Peitto, ponnahdusikkuna, pikanäppäimet ja nämä asetukset eivät ylitä tätä nopeutta. Laskeminen laskee myös tallennetut tätä suuremmat nopeudet. Chrome sallii enintään 16x."
+  },
+  "speed_overlay": {
+    "message": "Nopeuspeitto"
+  },
+  "a_playback_control_pill_appears_over": {
+    "message": "Toiston säätöpalkki näkyy videon päällä, kun osoitin on sen päällä. Edistymispalkillisissa soittimissa alasijainti on aivan palkin yläpuolella."
+  },
+  "when_to_show_it": {
+    "message": "Milloin näytetään"
+  },
+  "near_the_pill_keeps_it_out": {
+    "message": "”Palkin lähellä” pitää sen piilossa, kunnes osoitin tulee lähelle sen paikkaa. ”Aina näkyvissä” pitää sen näkyvissä näytön päävideolla, missä osoitin onkin. YouTuben soitinpalkissa se näkyy soittimen säätimien kanssa (tai koko ajan valinnalla ”Aina näkyvissä”)."
+  },
+  "pointer_near_the_pill": {
+    "message": "Osoitin palkin lähellä"
+  },
+  "pointer_anywhere_over_the_video": {
+    "message": "Osoitin missä tahansa videon päällä"
+  },
+  "fold_away_and": {
+    "message": "Taita − ja + piiloon"
+  },
+  "the_pill_shows_just_the_speed": {
+    "message": "Palkki näyttää vain nopeuden ja hyppypainikkeet; − ja + avautuvat, kun osoitin pysähtyy nopeuden päälle, ja taittuvat takaisin, kun se poistuu palkista. Pois näyttää ne aina."
+  },
+  "scrolling_over_the_pill": {
+    "message": "Vieritys palkin päällä"
+  },
+  "scroll_up_for_faster_or_down": {
+    "message": "Vieritä ylös nopeammaksi tai alas hitaammaksi, tai ylös eteenpäin ja alas taaksepäin videossa alla olevan vieritysaskeleen verran. ”Pois” jättää vierityksen sivulle."
+  },
+  "changes_the_speed": {
+    "message": "Muuttaa nopeutta"
+  },
+  "moves_back_or_forward": {
+    "message": "Siirtää taakse tai eteen"
+  },
+  "reverse_scroll_direction": {
+    "message": "Käännä vierityssuunta"
+  },
+  "scroll_down_for_faster_or_to": {
+    "message": "Vieritä alas nopeammaksi tai eteenpäin, ja ylös hitaammaksi tai taaksepäin."
+  },
+  "scroll_step": {
+    "message": "Vieritysaskel"
+  },
+  "how_far_each_scroll_notch_moves": {
+    "message": "Kuinka paljon kukin rullan pykälä siirtää videota valinnalla ”Siirtää taakse tai eteen”."
+  },
+  "background_opacity": {
+    "message": "Taustan peittävyys"
+  },
+  "how_see_through_the_pill_is": {
+    "message": "Kuinka läpinäkyvä palkki on. 30% vastaa YouTuben omia säätimiä."
+  },
+  "add_control_pill_into_the_players": {
+    "message": "Upota säätöpalkki soittimen palkkiin"
+  },
+  "play_nice_puts_the_control_pill": {
+    "message": "Play Nice sijoittaa säätöpalkin videosoittimen omaan säätöpalkkiin aikanäytön viereen, ja se tulee ja menee säätimien mukana. YouTubessa se on edistymispalkin alla soittimen painikkeiden kokoisena. Soittimet eroavat paljon: jos Play Nice ei löydä soittimen säätimiä tai tilaa ei ole, palkki käyttää tavallista sijaintiaan. Tämä on oletus kaikille sivustoille; ”Upota soittimen palkkiin” työkalupalkin ponnahdusikkunassa (tai alla oleva sivustokohtainen luettelo) kytkee sen päälle tai pois yhdeltä sivustolta, ja se valinta voittaa aina."
+  },
+  "per_site_overlay": {
+    "message": "Sivustokohtainen peitto"
+  },
+  "show_hide_or_change_when_the": {
+    "message": "Näytä, piilota tai muuta, milloin peitto näkyy tietyillä sivustoilla, missä palkki on ja upotetaanko se sivuston soittimen säätimiin (jos se ei toimi, valitse Pois). Oletukseksi jätetyt noudattavat yllä olevia asetuksia. Voit asettaa nämä myös työkalupalkin ponnahdusikkunasta."
+  },
+  "add": {
+    "message": "Lisää"
+  },
+  "site": {
+    "message": "Sivusto"
+  },
+  "overlay": {
+    "message": "Peitto"
+  },
+  "position": {
+    "message": "Sijainti"
+  },
+  "player_dock": {
+    "message": "Soittimen palkki"
+  },
+  "remove": {
+    "message": "Poista"
+  },
+  "no_per_site_overlay_settings": {
+    "message": "Ei sivustokohtaisia peittoasetuksia."
+  },
+  "skip_buttons": {
+    "message": "Hyppypainikkeet"
+  },
+  "circular_arrows_at_each_end_of": {
+    "message": "Peiton molemmissa päissä olevat kaarinuolet hyppäävät videossa taakse tai eteen. Ne näkyvät myös työkalupalkin ponnahdusikkunassa, ja niille voi antaa pikanäppäimet. Ne piilotetaan pienissä soittimissa, YouTuben mainosten aikana ja Netflixissä, jossa hyppiminen rikkoo soittimen."
+  },
+  "skip_back": {
+    "message": "Taaksepäin"
+  },
+  "skip_ahead": {
+    "message": "Eteenpäin"
+  },
+  "site_speeds": {
+    "message": "Sivustojen nopeudet"
+  },
+  "speed": {
+    "message": "Nopeus"
+  },
+  "no_site_speeds_yet_use_the": {
+    "message": "Ei vielä sivustojen nopeuksia. Käytä peittoa videolla tai lisää nopeus tässä."
+  },
+  "excluded_sites": {
+    "message": "Ohitetut sivustot"
+  },
+  "play_nice_doesnt_change_speeds_or": {
+    "message": "Play Nice ei muuta nopeuksia eikä näytä peittoa näillä sivustoilla. Voit myös ohittaa nykyisen sivuston tai ottaa sen takaisin käyttöön työkalupalkin ponnahdusikkunasta: valitse ylhäältä ”Pois tältä sivustolta” tai ”Päällä”."
+  },
+  "exclude": {
+    "message": "Ohita"
+  },
+  "no_excluded_sites": {
+    "message": "Ei ohitettuja sivustoja."
+  },
+  "audio_only_sites": {
+    "message": "Pelkän äänen sivustot"
+  },
+  "music_podcast_radio_and_audiobook_sites": {
+    "message": "Musiikki-, podcast-, radio- ja äänikirjasivustot toistavat ääntä, eivät videota, joten Play Nice jättää ne rauhaan: ei nopeusmuutoksia, peittoa tai muita asetuksia. Kytke kytkin pois, niin niitä kohdellaan kuten muitakin sivustoja. ”Päällä”-valinta työkalupalkin ponnahdusikkunassa tällaisella sivustolla poistaa sen luettelosta. Jos kytket kytkimen pois, kytke yleensä myös alla oleva ”Nopeuta myös äänisoittimia”, koska monet näistä sivustoista käyttävät tavallisia äänisoittimia."
+  },
+  "no_audio_only_sites": {
+    "message": "Ei pelkän äänen sivustoja."
+  },
+  "also_speed_up_audio_players": {
+    "message": "Nopeuta myös äänisoittimia"
+  },
+  "some_sites_like_x_com_start": {
+    "message": "Jotkin sivustot, kuten x.com, aloittavat jokaisen videon mykistettynä. Näillä sivustoilla Play Nice laittaa äänen päälle, kun video alkaa. Jos mykistät videon soittimen omalla painikkeella, se pysyy mykistettynä. Chrome sallii äänen vasta, kun olet klikannut tai painanut näppäintä sivulla, joten ensimmäinen video voi pysyä mykkänä siihen asti."
+  },
+  "no_sites_yet": {
+    "message": "Ei vielä sivustoja."
+  },
+  "other_sites_play_videos_with_sound": {
+    "message": "Toiset sivustot toistavat videoita äänellä, jota et pyytänyt. Näillä sivustoilla jokainen video mykistetään alussa. Jos laitat äänen päälle soittimen äänipainikkeella, ääni pysyy päällä."
+  },
+  "some_sites_like_facebook_com_wait": {
+    "message": "Jotkin sivustot, kuten facebook.com, odottavat, että painat toista. Näillä sivustoilla suurimmaksi osaksi näytöllä oleva video alkaa toistua ja pysähtyy taas, kun vierität sen ohi. Itse pysäyttämäsi video pysyy pysäytettynä. Jos Chrome ei vielä salli ääntä, video toistuu mykkänä (lisää sivusto myös kohtaan Pakota ääni, niin ääni tulee ensimmäisen klikkauksen jälkeen)."
+  },
+  "other_sites_start_videos_by_themselves": {
+    "message": "Toiset sivustot aloittavat videoita itsestään, usein äänen kanssa. Näillä sivustoilla itsestään alkava video pysäytetään heti, ja se toistuu, kun painat toista. Myös soittimen seuraava video odottaa sinua."
+  },
+  "some_players_like_apnews_coms_go": {
+    "message": "Jotkin soittimet, kuten apnews.comin, siirtyvät suoraan luettelonsa seuraavaan videoon, kun yksi päättyy. Näillä sivustoilla seuraava video pysäytetään sen alkaessa, ja se toistuu, kun painat toista. Välissä olevat mainokset toistuvat silti."
+  },
+  "viewing_mode_and_live_chat": {
+    "message": "Näkymä ja livechat"
+  },
+  "on_these_sites_play_nice_presses": {
+    "message": "Näillä sivustoilla Play Nice painaa soittimen omia painikkeita, kun videosivu avautuu, kerran sivua kohden, joten voit vaihtaa takaisin. Aseta nämä myös ponnahdusikkunan kohdasta ”Näkymä”. Se tuntee YouTuben ja Rumblen sekä soittimet, joissa on ”Teatteritila”- tai ”Piilota/Sulje/Pienennä chat” -painike."
+  },
+  "when_a_video_finishes_it_stays": {
+    "message": "Kun video päättyy, se jää viimeiseen kuvaan eikä ala alusta, oli video asetettu silmukalle tai sivusto käynnistää sen uudelleen. Toisto tai uudelleentoisto toimii yhä itse painamalla. Kytkin koskee kaikkia sivustoja; alla olevat sivustot on asetettu toisin työkalupalkin ponnahdusikkunan kohdasta ”Estä videoiden silmukka” tai täällä."
+  },
+  "block_looping": {
+    "message": "Estä silmukka"
+  },
+  "allow_looping": {
+    "message": "Salli silmukka"
+  },
+  "replays": {
+    "message": "Uusinnat"
+  },
+  "no_sites_set_differently": {
+    "message": "Ei toisin asetettuja sivustoja."
+  },
+  "after_youve_paused_a_video_for": {
+    "message": "Kun video on ollut tauolla jonkin aikaa, toisto alkaa muutamaa sekuntia ennen kohtaa, johon jäit, jotta pääset taas juonesta kiinni. Mitä pidempi tauko, sitä kauemmas taaksepäin. Lyhyen tauon jälkeen jatketaan täsmälleen samasta kohdasta. Peitto näyttää, kuinka paljon palattiin, ja siinä on Kumoa-painike. Tämä pätee myös, kun ”Muista kohta, johon jäit” jatkaa videota. Ei suorissa lähetyksissä, mainoksissa tai jos siirrät toistokohtaa itse tauon aikana, eikä koskaan Netflixissä, jossa hyppiminen rikkoo soittimen."
+  },
+  "how_far_back": {
+    "message": "Kuinka kauas"
+  },
+  "gentle": {
+    "message": "Maltillinen"
+  },
+  "generous": {
+    "message": "Runsas"
+  },
+  "custom": {
+    "message": "Oma"
+  },
+  "start_after_a_pause_of": {
+    "message": "Alkaen tauosta"
+  },
+  "then_go_back": {
+    "message": "Sitten taaksepäin"
+  },
+  "plus": {
+    "message": "Lisäksi"
+  },
+  "never_more_than": {
+    "message": "Enintään"
+  },
+  "short_videos_no_more_than": {
+    "message": "Lyhyet videot: enintään"
+  },
+  "a_share_of_the_videos_length": {
+    "message": "Osuus videon pituudesta, jottei minuutin pätkä palaa alkuun."
+  },
+  "the_switch_covers_every_site_the": {
+    "message": "Kytkin koskee kaikkia sivustoja. Alla olevat sivustot on asetettu toisin työkalupalkin ponnahdusikkunan kohdasta ”Kertaus jatkettaessa” tai täällä."
+  },
+  "recap_on": {
+    "message": "Kertaus päällä"
+  },
+  "recap_off": {
+    "message": "Kertaus pois"
+  },
+  "recap": {
+    "message": "Kertaus"
+  },
+  "behavior": {
+    "message": "Toiminta"
+  },
+  "respect_speeds_i_pick_in_the": {
+    "message": "Kunnioita soittimessa valitsemaani nopeutta"
+  },
+  "if_you_change_a_videos_speed": {
+    "message": "Jos muutat videon nopeutta itse, Play Nice ei palauta sitä ennen seuraavaa videota."
+  },
+  "play_live_streams_at_1x": {
+    "message": "Toista suorat lähetykset 1x-nopeudella"
+  },
+  "live_video_cant_run_ahead_of": {
+    "message": "Suora video ei voi edetä lähetystä nopeammin, joten yli 1x-nopeudella se pysähtyy jatkuvasti puskuroimaan. Suorat lähetykset toistetaan 1x-nopeudella ja muut videot sivuston nopeudella."
+  },
+  "play_gifs_at_normal_speed": {
+    "message": "Toista GIFit normaalinopeudella"
+  },
+  "sites_show_gifs_as_short_silent": {
+    "message": "Sivustot näyttävät GIFit lyhyinä, äänettöminä, silmukkaa toistavina videoina. Video ilman ääniraitaa, joka toistuu silmukassa tai kestää enintään 30 sekuntia (tai jonka soitin merkitsee ”GIF”), toistetaan 1x-nopeudella sivuston nopeuden sijaan, ilman palkkia, ja silmukka jatkuu vaikka ”Estä videoiden silmukka” olisi päällä. Piilottaaksesi palkin muulta videolta napsauta palkkia hiiren oikealla ja valitse ”Piilota tältä videolta” (kunnes sivu ladataan uudelleen)."
+  },
+  "sites_where_nothing_is_treated_as": {
+    "message": "Sivustot, joilla mitään ei käsitellä suorana lähetyksenä (soittimille, jotka saavat tavalliset videot näyttämään suorilta). Lisätään myös ponnahdusikkunan kohdasta ”Ei suora?”."
+  },
+  "no_sites": {
+    "message": "Ei sivustoja."
+  },
+  "remember_where_you_left_off": {
+    "message": "Muista kohta, johon jäit"
+  },
+  "close_or_reload_a_page_mid": {
+    "message": "Sulje tai lataa sivu uudelleen kesken videon, ja se jatkuu samasta kohdasta, jos palaat 24 tunnin sisällä. Vain vähintään 2 minuutin videoille, ei suorille lähetyksille eikä incognito-tilassa. Kohdat pysyvät tällä tietokoneella ja unohdetaan, kun video on katsottu (95% tai viimeiset 30 sekuntia), 24 tunnin jälkeen tai kun kytket tämän pois."
+  },
+  "slow_down_when_a_video_keeps": {
+    "message": "Hidasta, kun video puskuroi jatkuvasti"
+  },
+  "if_a_video_playing_above_1x": {
+    "message": "Jos yli 1x-nopeudella toistuva video pysähtyy puskuroimaan kahdesti minuutin sisällä, se laskee yhden nopeusportaan (2x:stä 1.75x:ään jne., ei alle 1x) vain tälle videolle. Kahden minuutin sujuvan toiston jälkeen nopeus nousee takaisin. Palkki kertoo hidastuksesta, ja siinä on Kumoa-painike."
+  },
+  "skip_short_clips": {
+    "message": "Ohita lyhyet pätkät"
+  },
+  "leave_videos_shorter_than_this_at": {
+    "message": "Jätä tätä lyhyemmät videot, kuten esikatselut ja silmukkapätkät, normaalinopeudelle. 0 nopeuttaa kaiken."
+  },
+  "shortcut_step": {
+    "message": "Säätöaskel"
+  },
+  "how_much_each_click_or_shortcut": {
+    "message": "Kuinka paljon kukin + / − -klikkaus tai pikanäppäin muuttaa nopeutta."
+  },
+  "keyboard_shortcuts": {
+    "message": "Pikanäppäimet"
+  },
+  "change_shortcuts": {
+    "message": "Muuta pikanäppäimiä"
+  },
+  "appearance": {
+    "message": "Ulkoasu"
+  },
+  "theme": {
+    "message": "Teema"
+  },
+  "for_this_settings_page_and_the": {
+    "message": "Tälle asetussivulle ja työkalupalkin ponnahdusikkunalle. ”Selaimen oletus” seuraa selaimesi tai järjestelmäsi vaaleaa tai tummaa tilaa."
+  },
+  "browser_default": {
+    "message": "Selaimen oletus"
+  },
+  "light": {
+    "message": "Vaalea"
+  },
+  "dark": {
+    "message": "Tumma"
+  },
+  "sync_and_backup": {
+    "message": "Synkronointi ja varmuuskopio"
+  },
+  "sync_settings_with_chrome": {
+    "message": "Synkronoi asetukset Chromen kanssa"
+  },
+  "your_site_speeds_and_settings_follow": {
+    "message": "Sivustojen nopeudet ja asetukset seuraavat sinua jokaiselle tietokoneelle, jolla on kirjauduttu tähän Chrome-profiiliin. Kytke pois, jos haluat pitää ne vain tällä tietokoneella."
+  },
+  "back_up_settings": {
+    "message": "Varmuuskopioi asetukset"
+  },
+  "save_everything_to_a_file_or": {
+    "message": "Tallenna kaikki tiedostoon tai lataa tallentamasi tiedosto. Lataaminen korvaa nykyiset asetuksesi."
+  },
+  "export": {
+    "message": "Vie"
+  },
+  "import": {
+    "message": "Tuo"
+  },
+  "reset_all_settings": {
+    "message": "Palauta kaikki asetukset"
+  },
+  "turn_play_nice_on_or_off": {
+    "message": "Kytke Play Nice päälle tai pois kaikkialla"
+  },
+  "play_nice_on": {
+    "message": "Play Nice päällä"
+  },
+  "default_speed_exact": {
+    "message": "Oletusnopeus (tarkka)"
+  },
+  "show_the_overlay_on_videos": {
+    "message": "Näytä peitto videoilla"
+  },
+  "show_speed_overlay": {
+    "message": "Näytä nopeuspeitto"
+  },
+  "overlay_position": {
+    "message": "Peiton sijainti"
+  },
+  "when_to_show_the_overlay": {
+    "message": "Milloin peitto näytetään"
+  },
+  "what_scrolling_over_the_pill_does": {
+    "message": "Mitä vieritys palkin päällä tekee"
+  },
+  "overlay_background_opacity": {
+    "message": "Peiton taustan peittävyys"
+  },
+  "example_com_or_a_link": {
+    "message": "example.com tai linkki"
+  },
+  "overlay_on_this_site": {
+    "message": "Peitto tällä sivustolla"
+  },
+  "pill_position_on_this_site": {
+    "message": "Palkin sijainti tällä sivustolla"
+  },
+  "dock_in_the_players_controls_on": {
+    "message": "Upota soittimen säätimiin tällä sivustolla"
+  },
+  "put_the_pill_in_the_sites": {
+    "message": "Sijoita palkki sivuston soittimen palkkiin (Oletus noudattaa asetusta ”Upota säätöpalkki soittimen palkkiin”)"
+  },
+  "show_skip_buttons_on_the_overlay": {
+    "message": "Näytä hyppypainikkeet peitossa"
+  },
+  "site_to_exclude": {
+    "message": "Ohitettava sivusto"
+  },
+  "leave_audio_only_sites_alone": {
+    "message": "Jätä pelkän äänen sivustot rauhaan"
+  },
+  "audio_only_site_to_add": {
+    "message": "Lisättävä pelkän äänen sivusto"
+  },
+  "example_fm_or_a_link": {
+    "message": "example.fm tai linkki"
+  },
+  "site_to_unmute_videos_on": {
+    "message": "Sivusto, jolla videoiden ääni laitetaan päälle"
+  },
+  "x_com_or_a_link": {
+    "message": "x.com tai linkki"
+  },
+  "site_to_mute_videos_on": {
+    "message": "Sivusto, jolla videot mykistetään"
+  },
+  "site_to_autoplay_videos_on": {
+    "message": "Sivusto, jolla videot toistetaan automaattisesti"
+  },
+  "facebook_com_or_a_link": {
+    "message": "facebook.com tai linkki"
+  },
+  "site_to_block_autoplay_on": {
+    "message": "Sivusto, jolla automaattitoisto estetään"
+  },
+  "site_to_block_up_next_videos": {
+    "message": "Sivusto, jolla seuraava video estetään"
+  },
+  "apnews_com_or_a_link": {
+    "message": "apnews.com tai linkki"
+  },
+  "site_to_open_in_theater_view": {
+    "message": "Teatteritilassa avattava sivusto"
+  },
+  "youtube_com_or_a_link": {
+    "message": "youtube.com tai linkki"
+  },
+  "site_to_keep_in_standard_view": {
+    "message": "Tavallisessa näkymässä pidettävä sivusto"
+  },
+  "site_to_hide_live_chat_on": {
+    "message": "Sivusto, jolla livechat piilotetaan"
+  },
+  "rumble_com_or_a_link": {
+    "message": "rumble.com tai linkki"
+  },
+  "block_looping_videos_on_every_site": {
+    "message": "Estä videoiden silmukka kaikilla sivustoilla"
+  },
+  "instagram_com_or_a_link": {
+    "message": "instagram.com tai linkki"
+  },
+  "replays_on_this_site": {
+    "message": "Uusinnat tällä sivustolla"
+  },
+  "recap_on_resume_on_every_site": {
+    "message": "Kertaus jatkettaessa kaikilla sivustoilla"
+  },
+  "how_far_back_recap_on_resume": {
+    "message": "Kuinka kauas kertaus palaa"
+  },
+  "seconds_more": {
+    "message": "Sekuntia lisää"
+  },
+  "minutes": {
+    "message": "Minuuttia"
+  },
+  "recap_on_this_site": {
+    "message": "Kertaus tällä sivustolla"
+  },
+  "site_to_turn_live_detection_off": {
+    "message": "Sivusto, jolla suoran lähetyksen tunnistus on pois"
+  },
+  "abcnews_com_or_a_link": {
+    "message": "abcnews.com tai linkki"
+  },
+  "lang": {
+    "message": "fi"
+  },
+  "ext_name": {
+    "message": "Play Nice"
+  },
+  "ext_description": {
+    "message": "Saa videosoittimet käyttäytymään: sivustokohtainen nopeus, hypyt, automaattitoiston ja äänen hallinta, ei silmukoita ja muuta."
+  },
+  "cmd_speed_up": {
+    "message": "Nopeuta tämän sivuston videoita"
+  },
+  "cmd_speed_down": {
+    "message": "Hidasta tämän sivuston videoita"
+  },
+  "cmd_speed_default": {
+    "message": "Palauta nykyinen video tämän sivuston nopeuteen"
+  },
+  "cmd_speed_normal": {
+    "message": "Toista nykyinen video normaalinopeudella (1x)"
+  },
+  "cmd_skip_back": {
+    "message": "Hyppää taakse (15 s, ellei muutettu asetuksissa)"
+  },
+  "cmd_skip_ahead": {
+    "message": "Hyppää eteen (30 s, ellei muutettu asetuksissa)"
+  },
+  "live_note": {
+    "message": "Suora lähetys havaittu: toistetaan 1x-nopeudella puskuroinnin välttämiseksi"
+  },
+  "site_speeds_intro": {
+    "message": "Peiton + ja − tallentavat nopeuden sivustolle, jolla olet. Sivuston nopeus koskee myös sen aliverkkotunnuksia: <code>youtube.com</code> sisältää <code>m.youtube.com</code>."
+  },
+  "audio_players_desc": {
+    "message": "Podcastit ja muut <code>&lt;audio&gt;</code>-soittimet millä tahansa sivustolla saavat saman nopeuden, kuten artikkeliin upotettu podcast. Yllä olevan pelkän äänen luettelon sivustot jätetään yhä rauhaan."
+  },
+  "unit_s": {
+    "message": "s"
+  },
+  "unit_min": {
+    "message": "min"
+  },
+  "recap_s_every": {
+    "message": "s jokaista"
+  },
+  "recap_min_more": {
+    "message": "min kohden"
+  },
+  "pos_tl": {
+    "message": "Ylhäällä vasemmalla"
+  },
+  "pos_tc": {
+    "message": "Ylhäällä keskellä"
+  },
+  "pos_tr": {
+    "message": "Ylhäällä oikealla"
+  },
+  "pos_ml": {
+    "message": "Keskellä vasemmalla"
+  },
+  "pos_mr": {
+    "message": "Keskellä oikealla"
+  },
+  "pos_bl": {
+    "message": "Alhaalla vasemmalla"
+  },
+  "pos_bc": {
+    "message": "Alhaalla keskellä"
+  },
+  "pos_br": {
+    "message": "Alhaalla oikealla"
+  },
+  "pos_dock": {
+    "message": "Soittimen säätimissä"
+  },
+  "back_n_seconds": {
+    "message": "$SECONDS$ sekuntia taaksepäin",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "ahead_n_seconds": {
+    "message": "$SECONDS$ sekuntia eteenpäin",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "seconds_short": {
+    "message": "$SECONDS$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "minutes_short": {
+    "message": "$MINUTES$ min",
+    "placeholders": {
+      "minutes": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_short": {
+    "message": "$HOURS$ h",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      }
+    }
+  },
+  "hours_minutes_short": {
+    "message": "$HOURS$ h $MINUTES$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    }
+  },
+  "mode_lc_video": {
+    "message": "hiiri videon päällä"
+  },
+  "mode_lc_near": {
+    "message": "hiiri palkin lähellä"
+  },
+  "mode_lc_always": {
+    "message": "aina näkyvissä"
+  },
+  "mode_lc_off": {
+    "message": "aina piilossa"
+  },
+  "default_with": {
+    "message": "Oletus ($CURRENT$)",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_audio_only": {
+    "message": "Pelkän äänen sivusto: Play Nice jättää musiikki-, podcast-, radio- ja äänikirjasivustot rauhaan. Valitse yltä Päällä käyttääksesi sitä täällä."
+  },
+  "note_disabled_here": {
+    "message": "Pois tältä sivustolta: Play Nice jättää täkäläiset videot rauhaan. Valitse yltä Päällä kytkeäksesi sen takaisin."
+  },
+  "note_own_speed": {
+    "message": "Tämän sivuston oma nopeus. Peiton + ja − muuttavat sitä myös."
+  },
+  "note_no_speed": {
+    "message": "Nopeutta ei tallennettu: videot pitävät sivuston oman nopeuden. Valitse nopeus tallentaaksesi sen."
+  },
+  "note_using_default": {
+    "message": "Käytössä oletusnopeutesi ($SPEED$). Valitse nopeus tallentaaksesi sen tälle sivustolle.",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "note_private": {
+    "message": "Yksityinen ikkuna: tämän sivuston muutokset tallennetaan Chrome-profiiliisi kuten muutkin."
+  },
+  "note_private_synced": {
+    "message": "Yksityinen ikkuna: tämän sivuston muutokset tallennetaan Chrome-profiiliisi kuten muutkin, ja ne synkronoidaan."
+  },
+  "youtube_dock_note": {
+    "message": "YouTubessa palkki on soittimen säätimissä ja näkyy aina, kun ne näkyvät."
+  },
+  "skip_back_title": {
+    "message": "Hyppää $SECONDS$ sekuntia taaksepäin toistuvassa videossa",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "skip_ahead_title": {
+    "message": "Hyppää $SECONDS$ sekuntia eteenpäin toistuvassa videossa",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved": {
+    "message": "Tallennettu"
+  },
+  "on": {
+    "message": "Päällä"
+  },
+  "overlay_on_host": {
+    "message": "Peitto: $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "pill_position_on_host": {
+    "message": "Palkin sijainti: $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "dock_on_host": {
+    "message": "Upota soittimen säätimiin: $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_defaults": {
+    "message": "Poista $SITE$ (käytä oletuksia)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host": {
+    "message": "Poista $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove_host_switch": {
+    "message": "Poista $SITE$ (noudata yllä olevaa kytkintä)",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "enter_a_site_like": {
+    "message": "Kirjoita sivusto, kuten $EXAMPLE$.",
+    "placeholders": {
+      "example": {
+        "content": "$1"
+      }
+    }
+  },
+  "pick_overlay_setting": {
+    "message": "Valitse tälle sivustolle peittoasetus, sijainti tai upotus."
+  },
+  "speed_for_host": {
+    "message": "Nopeus: $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "audio_restore_one": {
+    "message": "Palauta 1 poistettu valmis sivusto"
+  },
+  "audio_restore_many": {
+    "message": "Palauta $COUNT$ poistettua valmista sivustoa",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "replays_on_host": {
+    "message": "Uusinnat: $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_none": {
+    "message": "ei mitään"
+  },
+  "recap_examples": {
+    "message": "Tauko $EXAMPLES$ (videoissa, jotka ovat niin pitkiä, ettei yllä oleva osuus vaikuta).",
+    "placeholders": {
+      "examples": {
+        "content": "$1"
+      }
+    }
+  },
+  "recap_on_host": {
+    "message": "Kertaus jatkettaessa: $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_set": {
+    "message": "Ei asetettu"
+  },
+  "confirm_reset": {
+    "message": "Palautetaanko Play Nicen oletusasetukset? Sivustojen nopeudet ja ohitetut sivustot poistetaan."
+  },
+  "sync_now_on": {
+    "message": "Synkronoidaan Chromen kanssa. Muiden tietokoneidesi sivustonopeudet säilytettiin."
+  },
+  "sync_now_off": {
+    "message": "Asetukset säilytetään nyt vain tällä tietokoneella."
+  },
+  "sync_failed": {
+    "message": "Synkronointia ei voitu muuttaa: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "exported_n": {
+    "message": "Vietiin $COUNT$ sivustoasetusta.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "backup_too_big": {
+    "message": "Tiedosto on liian suuri ollakseen Play Nice -varmuuskopio."
+  },
+  "backup_not_ours": {
+    "message": "Tiedosto ei ole Play Nice -asetusten varmuuskopio."
+  },
+  "confirm_import": {
+    "message": "Korvataanko nykyiset asetuksesi tiedoston ”$FILE$” asetuksilla ($COUNT$ sivustoasetusta)?",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      }
+    }
+  },
+  "import_failed": {
+    "message": "Tuonti epäonnistui: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "imported_from": {
+    "message": "Asetukset tuotiin tiedostosta $FILE$.",
+    "placeholders": {
+      "file": {
+        "content": "$1"
+      }
+    }
+  },
+  "playback_speed": {
+    "message": "Toistonopeus"
+  },
+  "pill_disabled": {
+    "message": "Pois käytöstä"
+  },
+  "pill_hint": {
+    "message": "Kaksoisklikkaa vaihtaaksesi 1x:n ja oman nopeutesi välillä\nOikea klikkaus piilottaa tältä videolta"
+  },
+  "live_behind": {
+    "message": "Suora lähetys, jäljessä reaaliajasta: toistetaan 1x-nopeudella"
+  },
+  "gif_normal": {
+    "message": "GIF: toistetaan normaalinopeudella (1x)"
+  },
+  "live_no_ahead": {
+    "message": "Suora: alle $SECONDS$ sekuntia jäljessä, ei mihin hypätä eteenpäin",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "eased_to": {
+    "message": "Puskurointi: hidastettu nopeuteen $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1"
+      }
+    }
+  },
+  "undo": {
+    "message": "Kumoa"
+  },
+  "resumed_at": {
+    "message": "Jatkettu kohdasta $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "resumed_at_recap": {
+    "message": "Jatkettu kohdasta $TIME$ ($SECONDS$ s kertaus)",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      },
+      "seconds": {
+        "content": "$2"
+      }
+    }
+  },
+  "start_over": {
+    "message": "Alusta"
+  },
+  "recap_back": {
+    "message": "Kertaus: $SECONDS$ s taaksepäin",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "preparing_video": {
+    "message": "Valmistellaan videota toistoa varten. Odota…"
+  },
+  "hide_on_this_video": {
+    "message": "Piilota tältä videolta"
+  }
+}

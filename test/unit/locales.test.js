@@ -22,7 +22,7 @@ for (const f of ['popup.html', 'options.html']) {
 }
 
 test('English and the first languages are there', () => {
-  for (const lang of ['en', 'es', 'pt_BR', 'fr', 'de', 'ja', 'zh_CN']) assert.ok(langs.includes(lang), lang);
+  for (const lang of ['en', 'es', 'pt_BR', 'fr', 'de', 'ja', 'zh_CN', 'fi', 'ro']) assert.ok(langs.includes(lang), lang);
 });
 
 for (const lang of langs) {
