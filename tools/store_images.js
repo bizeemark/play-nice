@@ -15,11 +15,10 @@ const { chromium } = require('@playwright/test');
 const ROOT = path.join(__dirname, '..');
 const EXT = path.join(ROOT, 'extension');
 const OUT = path.join(ROOT, 'store', 'images');
-const ORANGE = '#e8590c';
 // The logo as an SVG data URL (tools/logo.js), so it stays sharp at any size
 // on the slides and promo tiles.
 const { logo } = require('./logo');
-const icon = (size) => 'data:image/svg+xml;utf8,' + encodeURIComponent(logo().replace('<svg ', `<svg width="${size}" height="${size}" `));
+const icon = (size) => 'data:image/svg+xml;utf8,' + encodeURIComponent(logo({ bg: 'none' }).replace('<svg ', `<svg width="${size}" height="${size}" `));
 
 // A silent 3-minute WAV: a seekable "video" with no picture, so the CSS
 // background (an illustrated landscape) shows through.
@@ -172,12 +171,12 @@ const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:ima
   await render(slide('Defaults for everything', 'Fine-tune the control, speeds and site lists, and keep them in Chrome sync or back them up.',
     shot(raw('settings.png'), 'left:140px; top:170px; width:1000px; height:610px;')), 'screenshot-5-settings.png');
 
-  // Promo tiles.
+  // Promo tiles: warm cream, so the orange and yellow logo stands out.
   const tile = (w, h, iconPx, title, sub, extra = '') => `<!doctype html><meta charset="utf-8"><style>
     body { margin: 0; width: ${w}px; height: ${h}px; overflow: hidden; font-family: system-ui, sans-serif;
-      background: linear-gradient(150deg, #ff7a2f 0%, ${ORANGE} 55%, #c84a07 100%); color: #fff;
+      background: linear-gradient(150deg, #fffaf2 0%, #fdebd6 60%, #f9dcbc 100%); color: #3a2316;
       display: flex; align-items: center; justify-content: center; gap: ${Math.round(iconPx * 0.3)}px; }
-    img { width: ${iconPx}px; height: ${iconPx}px; filter: drop-shadow(0 8px 20px rgba(80, 20, 0, .35)); }
+    img { width: ${iconPx}px; height: ${iconPx}px; filter: drop-shadow(0 8px 20px rgba(120, 60, 10, .2)); }
     h1 { margin: 0; font-size: ${Math.round(iconPx * 0.55)}px; letter-spacing: -0.02em; }
     p { margin: 6px 0 0; font-size: ${Math.round(iconPx * 0.17)}px; opacity: .92; max-width: ${Math.round(w * 0.5)}px; }
   </style><img src="${icon(iconPx * 2)}"><div><h1>${title}</h1><p>${sub}</p>${extra}</div>`;
