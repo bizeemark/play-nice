@@ -19,6 +19,8 @@ With "Sync with Chrome" turned on (the default), Chrome keeps these settings in 
 
 If you turn on the optional "Remember where you left off" feature, Play Nice also stores, on this computer only, a one-way fingerprint (hash) of the address of each video page you were partway through, and the time you reached. The addresses themselves are not stored. Each entry is deleted after 24 hours, when the video is finished, or as soon as you turn the feature off. These are never synced.
 
+The optional "Recap on resume" feature notes when a video was paused and where, only in the open page's memory, so it can start a little earlier when you press play again. Nothing about it is saved or sent, and it is gone when you close the page.
+
 ## What Play Nice reads on web pages
 
 To do its job, Play Nice works with the video elements on the pages you visit (for example to set their speed) and with the video player's own buttons (for example "Theater mode" or "Hide chat"). It does not read or store the content of pages for any other purpose, and nothing it sees leaves your browser.
