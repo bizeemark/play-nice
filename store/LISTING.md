@@ -4,7 +4,7 @@ Everything the Chrome Web Store Developer Dashboard asks for, in the order of it
 
 - Upload package: `play-nice.zip` (build it with `npm run package` from the project root).
 - Images: in `store/images/`.
-- Privacy policy: `store/PRIVACY.md`. It needs a public web address; see "Privacy policy URL" below.
+- Privacy policy: `store/PRIVACY.md`, published from the public GitHub repo; see "Privacy policy URL" below.
 - To remake the images after changes: `node tools/make_icons.js` (icons, including the store icon) and `node tools/store_images.js` (screenshots and promo tiles; needs Playwright, see the top of that file).
 
 ---
@@ -100,8 +100,8 @@ English
 ### Additional fields
 
 - Official URL: leave empty, or choose a verified site of your own if you have one.
-- Homepage URL: optional. The GitHub repo is private, so leave it empty unless you make it public.
-- Support URL: optional. An email address or a public page where people can reach you.
+- Homepage URL: optional. The GitHub repo is public, so `https://github.com/bizeemark/play-nice` works.
+- Support URL: optional. The repo's issues page, `https://github.com/bizeemark/play-nice/issues`, or another public page where people can reach you.
 - Mature content: No.
 
 ---
@@ -160,10 +160,13 @@ Then tick all three certifications:
 
 ### Privacy policy URL
 
-The store asks for a public link to the policy in `store/PRIVACY.md`. Because the GitHub repo is private, a link to the file there won't work for reviewers. Easy options:
+The GitHub repo is public, so link the policy file there:
 
-- Publish the policy as its own page (for example a public GitHub Gist, or GitHub Pages from a small public repo).
-- Make the repo public and link `https://github.com/bizeemark/play-nice/blob/master/store/PRIVACY.md`.
+```
+https://github.com/bizeemark/play-nice/blob/master/store/PRIVACY.md
+```
+
+It always shows the version on `master`, so pushing a change to `store/PRIVACY.md` updates the published policy; there's nothing to paste anywhere else.
 
 ---
 
@@ -179,5 +182,5 @@ The store asks for a public link to the policy in `store/PRIVACY.md`. Because th
 
 - [ ] Build the package with `npm run package` and check the version in `extension/manifest.json`.
 - [ ] Pay the one-time Chrome Web Store developer registration fee if this account hasn't before.
-- [ ] Publish the privacy policy and paste its link.
+- [ ] Push any change to `store/PRIVACY.md`, and paste its link (above) if it isn't in the dashboard yet.
 - [ ] Expect the first review to take longer than usual: an extension that runs on all sites gets an in-depth review. The permission justifications above are written for that review.
