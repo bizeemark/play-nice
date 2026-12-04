@@ -19,6 +19,7 @@
     }
   }
   const status = await pageStatus();
+  const syncing = await Store.syncOn();
   if (status && status.host) host = S.normalizeHost(status.host);
   playingRate = status ? status.rate : null;
   playingLive = !!(status && status.live);
@@ -215,6 +216,9 @@
       else if (own) note = 'This site’s own speed. Overlay + and − change it too.';
       else if (Math.abs(settings.defaultSpeed - 1) < 0.001) note = 'No speed saved: videos keep the site’s own speed. Pick one to save it.';
       else note = `Using your default (${S.formatSpeed(settings.defaultSpeed)}). Pick a speed to save one for this site.`;
+      // Site settings are saved to the profile like any others (and synced,
+      // with "Sync with Chrome" on), so the site name outlives the private window.
+      if (tab && tab.incognito) note += ' Private window: changes for this site are saved to your Chrome profile like any others' + (syncing ? ', and synced.' : '.');
       $('site-note').textContent = note;
       $('site-reset').hidden = !own;
       $('speed-editor').classList.toggle('off', excluded);

@@ -2708,6 +2708,7 @@
   function update(stored) {
     if (saveTimer) return; // our own site-speed write is pending; it wins
     const prevTarget = target;
+    const firstLoad = !ready;
     settings = S.normalizeSettings(stored);
     const site = S.siteState(settings, pageHost);
     active = site.active;
@@ -2730,11 +2731,12 @@
     theaterHere = active && S.siteListed(settings, 'theaterSites', pageHost);
     standardHere = active && !theaterHere && S.siteListed(settings, 'standardSites', pageHost);
     hideChatHere = active && S.siteListed(settings, 'hideChatSites', pageHost);
-    // Tells shadow-hook.js (page world) to ignore the site's own re-mutes.
-    try {
-      document.documentElement.toggleAttribute('data-playnice-unmute', unmuteHere);
-    } catch (_) { /* no document element yet */ }
-    const firstLoad = !ready;
+    // Tells shadow-hook.js (page world) whether to ignore the site's own re-mutes.
+    if (unmuteHere !== wasUnmuting) {
+      try {
+        document.dispatchEvent(new CustomEvent('playnice:unmute', { detail: unmuteHere, bubbles: true }));
+      } catch (_) { /* never break the page */ }
+    }
     ready = true;
     for (const media of allMedia()) {
       const st = stateOf(media);
@@ -2764,6 +2766,12 @@
     overlay.sync();
     if (unmuteHere && !wasUnmuting) unmutePlaying();
   }
+
+  // Versions before 0.24.0 marked the page itself for shadow-hook.js; clear
+  // that mark from tabs left open across the update.
+  try {
+    document.documentElement.removeAttribute('data-playnice-unmute');
+  } catch (_) { /* no document element yet: nothing to clear */ }
 
   const reload = () => Store.load().then(update, () => {});
   reload();

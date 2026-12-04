@@ -8,7 +8,10 @@
   'use strict';
   const proto = Element.prototype;
   const original = proto.attachShadow;
-  if (typeof original !== 'function' || original.__playnice) return;
+  // No marker left on the page to check for a second copy (one would let
+  // sites detect Play Nice): a second copy, after an update, only announces
+  // each shadow root twice, which the content script ignores.
+  if (typeof original !== 'function') return;
   const wrapped = function attachShadow(init) {
     const root = original.call(this, init);
     try {
@@ -16,17 +19,17 @@
     } catch (_) { /* never break the page */ }
     return root;
   };
-  Object.defineProperty(wrapped, '__playnice', { value: true });
   Object.defineProperty(wrapped, 'name', { value: 'attachShadow' });
   Object.defineProperty(wrapped, 'length', { value: original.length });
+  // Some sites' scripts check that built-ins look untouched and misbehave if not.
   wrapped.toString = () => original.toString();
   proto.attachShadow = wrapped;
 })();
 
 // 2. "Force unmute" sites: some players (x.com's, for one) mute a video
 //    again from their own code as soon as it has sound. While the content
-//    script marks the page with data-playnice-unmute (only on those sites),
-//    the page's "muted" setter is wrapped:
+//    script says so (a playnice:unmute event, only on those sites), the
+//    page's "muted" setter is wrapped:
 //    - a page script that mutes a playing video with sound is ignored,
 //      unless in the last second the viewer clicked on or beside that video
 //      (its mute button) or pressed a key;
@@ -38,11 +41,13 @@
 //    warnings stay the site's. The content script's changes don't pass through here.
 (() => {
   'use strict';
-  if (window.__playniceMuteHook) return; // already running in this page
-  Object.defineProperty(window, '__playniceMuteHook', { value: true });
   const proto = HTMLMediaElement.prototype;
   const desc = Object.getOwnPropertyDescriptor(proto, 'muted');
   if (!desc || !desc.set || !desc.configurable) return;
+  // A copy already running here (after an update) may have the setter
+  // wrapped right now; wrapping that again would lose the real one. Checked
+  // this way rather than with a marker the page could see.
+  if (!/\[native code\]\s*\}$/.test(Function.prototype.toString.call(desc.set))) return;
   const USER_MUTE_MS = 1000;
   let lastInput = -Infinity;
   let lastPoint = null; // where the latest click was; null for a key press
@@ -74,26 +79,18 @@
     desc.set.call(this, value);
   };
 
-  // Wrapped only while the page is marked; the original setter otherwise.
+  // Wrapped only while the content script says so; the original setter
+  // otherwise. An event rather than a mark on the page, so a site can't read
+  // this setting off its own document at any time.
   let wrapped = false;
-  const sync = () => {
-    const want = !!document.documentElement && document.documentElement.hasAttribute('data-playnice-unmute');
+  addEventListener('playnice:unmute', (e) => {
+    const want = e.detail === true;
     if (want === wrapped) return;
     wrapped = want;
     try {
       Object.defineProperty(proto, 'muted', want ? { ...desc, set } : desc);
     } catch (_) { /* leave it */ }
-  };
-  const watch = () => {
-    sync();
-    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-playnice-unmute'] });
-  };
-  if (document.documentElement) watch();
-  else new MutationObserver((_, obs) => {
-    if (!document.documentElement) return;
-    obs.disconnect();
-    watch();
-  }).observe(document, { childList: true });
+  }, true);
 })();
 
 // 3. YouTube (the site and its embeds, as on apnews.com): the player itself
