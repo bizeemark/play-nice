@@ -150,3 +150,6 @@ ul.excluded { max-height: 320px; overflow-y: auto; overscroll-behavior: contain;
 /* Audio-only sites: the list dims while the switch is off. */
 #audio-list.off { opacity: .5; }
 .audio-restore { margin: 8px 0 0; }
+.row.audio-players { margin-top: 16px; }
+#scrubStep-row:has(input:disabled) { opacity: .5; cursor: default; }
+.row.max-speed { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }

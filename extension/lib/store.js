@@ -37,6 +37,11 @@
     return next;
   }
 
+  /** Write just these keys, as given (for migrations that must not normalize the rest). */
+  async function patch(values) {
+    await (await area()).set(values);
+  }
+
   async function reset() {
     await (await area()).remove(KEYS);
   }
@@ -71,5 +76,5 @@
     });
   }
 
-  root.PlayNiceStore = { load, save, update, reset, syncOn, setSync, onChange };
+  root.PlayNiceStore = { load, save, update, patch, reset, syncOn, setSync, onChange };
 })(globalThis);

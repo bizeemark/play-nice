@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Play Nice settings</title>
   <link rel="stylesheet" href="ui.css">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
@@ -27,6 +28,11 @@
         <span class="unit">x</span>
       </div>
       <div class="chips" id="presets"></div>
+      <label class="row max-speed">
+        <span><strong>Maximum speed</strong><br>
+          <span class="muted">The overlay, popup, shortcuts and these settings won’t go past this speed. Lowering it also brings down any saved speeds above it. Chrome allows up to 16x.</span></span>
+        <span class="inline"><input type="number" id="maxSpeed" min="1" max="16" step="0.25"> x</span>
+      </label>
     </section>
 
     <section class="card">
@@ -36,19 +42,33 @@
           <input type="checkbox" id="overlay" aria-label="Show speed overlay"><span></span>
         </label>
       </div>
-      <p class="muted">A <strong>− 1.5x +</strong> control appears on a video while your pointer is over it. On players with a progress bar, bottom positions sit just above the bar. You can also scroll over it to change the speed.</p>
+      <p class="muted">A playback control pill appears over the video while your pointer is over it. On players with a progress bar, bottom pill position sits just above the bar.</p>
       <div class="overlay-setup" id="overlay-setup">
         <div class="pos-picker" id="pos-picker" role="radiogroup" aria-label="Overlay position"></div>
         <p class="muted pos-label" id="pos-label"></p>
       </div>
       <label class="row slider-row">
         <span><strong>When to show it</strong><br>
-          <span class="muted">“Near the pill” keeps it out of sight until your pointer comes within a short distance of where it sits. “Always shown” keeps it up on the main video on screen, wherever the pointer is. In YouTube’s control bar it shows with the player’s controls (or all the time, with “Always shown”).</span></span>
+          <span class="muted">“Near the pill” keeps it out of sight until your pointer comes within a short distance of where it sits. “Always shown” keeps it up on the main video on screen, wherever the pointer is. In YouTube’s playback dock it shows with the player’s controls (or all the time, with “Always shown”).</span></span>
         <select id="overlayReveal" aria-label="When to show the overlay">
           <option value="near">Pointer near the pill</option>
           <option value="video">Pointer anywhere over the video</option>
           <option value="always">Always shown</option>
         </select>
+      </label>
+      <label class="row slider-row">
+        <span><strong>Scrolling over the pill</strong><br>
+          <span class="muted">Scroll up for faster or down for slower, or scroll to move back and forward through the video by the scroll step below. “Off” leaves scrolling to the page.</span></span>
+        <select id="pillScroll" aria-label="What scrolling over the pill does">
+          <option value="speed">Changes the speed</option>
+          <option value="seek">Moves back or forward</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+      <label class="row" id="scrubStep-row">
+        <span><strong>Scroll step</strong><br>
+          <span class="muted">How far each scroll notch moves through the video, with “Moves back or forward”.</span></span>
+        <span class="inline"><input type="number" id="scrubStep" min="1" max="600" step="1"> s</span>
       </label>
       <label class="row">
         <span><strong>Background opacity</strong><br>
@@ -56,13 +76,13 @@
         <span class="inline"><input type="range" id="overlayOpacity" min="0" max="100" step="5" aria-label="Overlay background opacity"> <output id="opacity-out"></output></span>
       </label>
       <label class="row">
-        <span><strong>Put it in YouTube’s control bar</strong><br>
-          <span class="muted">On YouTube the pill sits under the progress bar, beside the time display and sized like the player’s own buttons. It moves along when the volume slider opens, and hides with the controls.</span></span>
+        <span><strong>Add control pill into YouTube’s playback dock</strong><br>
+          <span class="muted">On YouTube the Play Nice playback control pill sits under the progress bar, beside the time display and sized like the player’s own buttons. It moves along when the volume slider opens, and hides with the controls.</span></span>
         <span class="switch"><input type="checkbox" id="ytDock"><span></span></span>
       </label>
       <label class="row">
-        <span><strong>Put it in other players’ controls</strong><br>
-          <span class="muted">On other sites, try to sit the pill in the video player’s own control bar, beside its time display (or after its buttons) and sized like them, coming and going with the controls. Players differ a lot: if a player’s controls can’t be found, or there’s no room in them, the pill falls back to that site’s usual position (its own position from the popup, or the default above). This is the default for every site; turn it on or off for a single site with “Integrate into player controls” in the popup or the per-site list below.</span></span>
+        <span><strong>Add control pill into other sites’ media player dock</strong><br>
+          <span class="muted">On other sites, Play Nice tries to integrate the control pill into the video player’s own control bar. Note: media players can differ a lot. If Play Nice can’t find a player’s controls, or there’s no room to add it to the dock, the control pill falls back to the site’s default pill position. This sets the default for every site; turn it on or off for a single site with “Add into player dock” in the popup or the per-site list below.</span></span>
         <span class="switch"><input type="checkbox" id="dockOther"><span></span></span>
       </label>
 
@@ -77,7 +97,7 @@
       </form>
       <p class="error" id="site-overlay-error" role="alert"></p>
       <div class="list-scroll"><table class="rules" id="site-overlays">
-        <thead><tr><th>Site</th><th>Overlay</th><th>Position</th><th title="Put the pill in the site’s video player controls (Default follows “Put it in other players’ controls”)">Player controls</th><th><span class="sr">Remove</span></th></tr></thead>
+        <thead><tr><th>Site</th><th>Overlay</th><th>Position</th><th title="Put the pill in the site’s media player dock (Default follows “Add control pill into other sites’ media player dock”)">Player dock</th><th><span class="sr">Remove</span></th></tr></thead>
         <tbody></tbody>
       </table></div>
       <p class="muted empty" id="site-overlays-empty">No per-site overlay settings.</p>
@@ -120,7 +140,7 @@
 
     <section class="card">
       <h2>Excluded sites</h2>
-      <p class="muted">Play Nice doesn’t change speeds or show the overlay on these sites.</p>
+      <p class="muted">Play Nice doesn’t change speeds or show the overlay on these sites. You can also exclude the site you’re on, or turn it back on, from the toolbar popup: choose “Disable this site” or “Enabled” at the top.</p>
       <form id="add-excluded" class="add-rule" autocomplete="off">
         <input type="text" id="excluded-host" placeholder="example.com or a link" aria-label="Site to exclude" required>
         <button class="btn primary" type="submit">Exclude</button>
@@ -137,7 +157,7 @@
           <input type="checkbox" id="skipAudioSites" aria-label="Leave audio-only sites alone"><span></span>
         </label>
       </div>
-      <p class="muted">Music, podcast, radio and audiobook sites play sound, not video, so Play Nice leaves them alone: no speed changes, overlay or other options. Turn the switch off to treat them like any other site. Choosing Enabled in the toolbar popup on one of these sites takes it off the list.</p>
+      <p class="muted">Music, podcast, radio and audiobook sites play sound, not video, so Play Nice leaves them alone: no speed changes, overlay or other options. Turn the switch off to treat them like any other site. Choosing Enabled in the toolbar popup on one of these sites takes it off the list. If you turn the switch off, you’ll usually want “Also speed up audio players” below on too, since many of these sites play through plain audio players.</p>
       <form id="add-audio" class="add-rule" autocomplete="off">
         <input type="text" id="audio-host" placeholder="example.fm or a link" aria-label="Audio-only site to add" required>
         <button class="btn primary" type="submit">Add</button>
@@ -148,6 +168,11 @@
       <p class="audio-restore" id="audio-restore-row" hidden>
         <button type="button" class="btn link" id="audio-restore"></button>
       </p>
+      <label class="row audio-players">
+        <span><strong>Also speed up audio players</strong><br>
+          <span class="muted">Podcasts and other <code>&lt;audio&gt;</code> players on any site get the same speed, like a podcast embedded in an article. Sites in the Audio-only list above are still left alone.</span></span>
+        <span class="switch"><input type="checkbox" id="includeAudio"><span></span></span>
+      </label>
     </section>
 
     <section class="card">
@@ -329,7 +354,7 @@
       </label>
       <label class="row">
         <span><strong>Play GIFs at normal speed</strong><br>
-          <span class="muted">Sites show GIFs as short, silent, looping videos. A video with no sound track that loops or lasts 30 seconds or less (or one the player labels “GIF”) plays at 1x instead of the site’s speed, and keeps looping even with “Block looping videos” on.</span></span>
+          <span class="muted">Sites show GIFs as short, silent, looping videos. A video with no sound track that loops or lasts 30 seconds or less (or one the player labels “GIF”) plays at 1x instead of the site’s speed, without the speed pill, and keeps looping even with “Block looping videos” on. To hide the pill on any other video, right-click the pill and choose “Hide on this video” (until the page reloads).</span></span>
         <span class="switch"><input type="checkbox" id="gifNormal"><span></span></span>
       </label>
       <div class="sub-list">
@@ -353,11 +378,6 @@
         <span class="switch"><input type="checkbox" id="easeOnBuffer"><span></span></span>
       </label>
       <label class="row">
-        <span><strong>Also speed up audio players</strong><br>
-          <span class="muted">Podcasts and other <code>&lt;audio&gt;</code> elements get the same speed.</span></span>
-        <span class="switch"><input type="checkbox" id="includeAudio"><span></span></span>
-      </label>
-      <label class="row">
         <span><strong>Skip short clips</strong><br>
           <span class="muted">Leave videos shorter than this at normal speed, such as previews and looping clips. 0 speeds up everything.</span></span>
         <span class="inline"><input type="number" id="minDuration" min="0" max="36000" step="1"> s</span>
@@ -375,6 +395,19 @@
         <button type="button" class="btn" id="edit-shortcuts">Change shortcuts</button>
       </div>
       <ul class="shortcuts" id="shortcuts"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Appearance</h2>
+      <label class="row">
+        <span><strong>Theme</strong><br>
+          <span class="muted">For this settings page and the toolbar popup. “Browser default” follows your browser’s or system’s light or dark mode.</span></span>
+        <select id="theme" aria-label="Theme">
+          <option value="auto">Browser default</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
     </section>
 
     <section class="card">

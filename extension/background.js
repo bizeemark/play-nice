@@ -3,10 +3,18 @@
 importScripts('lib/speed.js', 'lib/store.js');
 
 // One-time settings changes for installs made before a new default.
-const MIGRATIONS = 1;
+const MIGRATIONS = 2;
 async function migrate(reason) {
   const { migrations = 0 } = await chrome.storage.local.get('migrations');
   if (migrations >= MIGRATIONS) return;
+  if (reason === 'update' && migrations < 2) {
+    // 0.24.0: speed controls stop at "Maximum speed", 6x for new installs.
+    // Installs from before then keep Chrome's full 16x, so no saved speed
+    // above 6x is cut down; it can be lowered in settings. Written on its
+    // own and before the load-and-save below, either of which would
+    // otherwise cap saved speeds at 6x first.
+    await globalThis.PlayNiceStore.patch({ maxSpeed: 16 });
+  }
   if (reason === 'update' && migrations < 1) {
     // 0.7.0: the overlay shows only near the pill by default. Earlier versions
     // saved the old default ("over the video") with everything else, so move

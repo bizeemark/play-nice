@@ -50,7 +50,7 @@
   });
 
   function setSiteSpeed(value, immediate) {
-    const v = S.clampSpeed(value);
+    const v = S.clampSpeed(value, undefined, settings.maxSpeed);
     settings.siteRules = { ...settings.siteRules, [saveKey()]: v };
     // The page follows a moment later; assume it has, so the "playing at"
     // row doesn't flash up while you're still clicking.
@@ -61,7 +61,7 @@
   }
 
   function setDefaultSpeed(value) {
-    settings.defaultSpeed = S.clampSpeed(value);
+    settings.defaultSpeed = S.clampSpeed(value, undefined, settings.maxSpeed);
     render();
     save(true);
   }
@@ -191,6 +191,7 @@
   }
 
   function render() {
+    PlayNiceTheme.apply(settings.theme);
     // Off here: disabled for this site, or an audio-only site left alone.
     const audio = !!host && ruleValue() !== S.OFF && S.audioOnly(settings, host);
     const excluded = ruleValue() === S.OFF || audio;
@@ -217,6 +218,7 @@
       $('site-note').textContent = note;
       $('site-reset').hidden = !own;
       $('speed-editor').classList.toggle('off', excluded);
+      $('speed').max = String(Math.min(4, settings.maxSpeed));
       $('speed').value = String(Math.min(4, Math.max(0.25, speed)));
       $('speed-out').textContent = S.formatSpeed(speed);
       $('site-overlay-row').hidden = excluded;
@@ -237,7 +239,7 @@
         const pill = b.querySelector('.mp-pill');
         if (pill) pill.textContent = pillText;
       }
-      // "Integrate into player controls": this site's own choice, else the setting for all sites.
+      // "Add into player dock": this site's own choice, else the setting for all sites.
       $('site-dock').checked = chosen === 'dock' || S.dockOn(settings, host);
       $('site-dock').disabled = chosen === 'dock'; // the progress-bar spot docks it already
       $('site-position-label').textContent = chosen
@@ -263,6 +265,7 @@
         ? 'On YouTube the pill sits in the player’s controls and shows whenever they do.'
         : '';
       for (const b of presets.children) {
+        b.hidden = Number(b.dataset.speed) > settings.maxSpeed; // past "Maximum speed"
         b.setAttribute('aria-pressed', String(own && Math.abs(Number(b.dataset.speed) - speed) < 0.001));
       }
     }
@@ -325,8 +328,8 @@
 
   $('speed').addEventListener('input', (e) => setSiteSpeed(e.target.value, false));
   $('speed').addEventListener('change', (e) => setSiteSpeed(e.target.value, true));
-  $('site-up').addEventListener('click', () => setSiteSpeed(S.stepSpeed(siteSpeed(), 1, settings.step), true));
-  $('site-down').addEventListener('click', () => setSiteSpeed(S.stepSpeed(siteSpeed(), -1, settings.step), true));
+  $('site-up').addEventListener('click', () => setSiteSpeed(S.stepSpeed(siteSpeed(), 1, settings.step, settings.maxSpeed), true));
+  $('site-down').addEventListener('click', () => setSiteSpeed(S.stepSpeed(siteSpeed(), -1, settings.step, settings.maxSpeed), true));
 
   $('site-reset').addEventListener('click', () => {
     const rules = { ...settings.siteRules };
@@ -406,11 +409,10 @@
     });
   }
 
-  $('default-up').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, 1, settings.step)));
-  $('default-down').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, -1, settings.step)));
+  $('default-up').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, 1, settings.step, settings.maxSpeed)));
+  $('default-down').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, -1, settings.step, settings.maxSpeed)));
 
-  $('open-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
-  $('open-shortcuts').addEventListener('click', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
+  $('open-settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
   // Overlay clicks on the page update storage while the popup is open.
   Store.onChange(async () => {

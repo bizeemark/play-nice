@@ -42,16 +42,22 @@
   }
 
   function setDefault(value, { fromNumber = false } = {}) {
-    settings.defaultSpeed = S.clampSpeed(value, settings.defaultSpeed);
+    settings.defaultSpeed = S.clampSpeed(value, settings.defaultSpeed, settings.maxSpeed);
     renderDefault({ skipNumber: fromNumber });
     save();
   }
 
   function renderDefault({ skipNumber = false } = {}) {
     const v = settings.defaultSpeed;
+    const max = settings.maxSpeed;
+    $('speed-range').max = String(Math.min(4, max));
+    $('speed-num').max = String(max);
+    $('rule-speed').max = String(max);
+    if (document.activeElement !== $('maxSpeed')) $('maxSpeed').value = String(max);
     $('speed-range').value = String(Math.min(4, Math.max(0.25, v)));
     if (!skipNumber) $('speed-num').value = String(v);
     for (const b of presets.children) {
+      b.hidden = Number(b.dataset.speed) > max; // past "Maximum speed"
       b.setAttribute('aria-pressed', String(Math.abs(Number(b.dataset.speed) - v) < 0.001));
     }
   }
@@ -61,6 +67,15 @@
     if (e.target.value !== '' && Number(e.target.value) > 0) setDefault(e.target.value, { fromNumber: true });
   });
   $('speed-num').addEventListener('change', () => renderDefault());
+
+  // Lowering it brings the default and any site speeds above it down too.
+  $('maxSpeed').addEventListener('change', (e) => {
+    settings = S.normalizeSettings({ ...settings, maxSpeed: e.target.value === '' ? settings.maxSpeed : e.target.value });
+    e.target.value = String(settings.maxSpeed);
+    renderDefault();
+    renderRules();
+    save(0);
+  });
 
   // -------------------------------------------------------------- overlay
 
@@ -129,6 +144,12 @@
   });
   $('ytDock').addEventListener('change', (e) => {
     settings.ytDock = e.target.checked;
+    save(0);
+  });
+
+  $('pillScroll').addEventListener('change', (e) => {
+    settings.pillScroll = e.target.value;
+    $('scrubStep').disabled = settings.pillScroll !== 'seek';
     save(0);
   });
 
@@ -261,6 +282,8 @@
     $('ytDock').checked = settings.ytDock;
     $('dockOther').checked = settings.dockOther;
     $('overlayReveal').value = settings.overlayReveal;
+    $('pillScroll').value = settings.pillScroll;
+    $('scrubStep').disabled = settings.pillScroll !== 'seek';
     $('overlay-setup').classList.toggle('off', !settings.overlay);
     for (const b of picker.querySelectorAll('.pos')) {
       const on = b.dataset.pos === settings.overlayPosition;
@@ -291,12 +314,12 @@
       const input = document.createElement('input');
       input.type = 'number';
       input.min = '0.1';
-      input.max = '16';
+      input.max = String(settings.maxSpeed);
       input.step = '0.05';
       input.value = String(value);
       input.setAttribute('aria-label', `Speed for ${host}`);
       input.addEventListener('change', () => {
-        setRule(host, S.clampSpeed(input.value, value));
+        setRule(host, S.clampSpeed(input.value, value, settings.maxSpeed));
         input.value = String(settings.siteRules[host]);
         save(0);
       });
@@ -332,7 +355,7 @@
       $('rule-error').textContent = 'Enter a site like example.com.';
       return;
     }
-    setRule(host, S.clampSpeed($('rule-speed').value, settings.defaultSpeed));
+    setRule(host, S.clampSpeed($('rule-speed').value, settings.defaultSpeed, settings.maxSpeed));
     $('rule-error').textContent = '';
     $('rule-host').value = '';
     renderRules();
@@ -670,7 +693,7 @@
   // ------------------------------------------------------------ behavior
 
   const TOGGLES = ['enabled', 'respectManual', 'includeAudio', 'liveNormal', 'gifNormal', 'rememberPosition', 'easeOnBuffer', 'skipButtons'];
-  const NUMBERS = ['minDuration', 'step', 'skipBack', 'skipAhead'];
+  const NUMBERS = ['minDuration', 'step', 'skipBack', 'skipAhead', 'scrubStep'];
   for (const id of TOGGLES) {
     $(id).addEventListener('change', (e) => {
       settings[id] = e.target.checked;
@@ -812,7 +835,15 @@
     backupStatus(`Imported settings from ${file.name}.`);
   });
 
+  $('theme').addEventListener('change', (e) => {
+    settings.theme = e.target.value;
+    PlayNiceTheme.apply(settings.theme);
+    save(0);
+  });
+
   function renderAll() {
+    PlayNiceTheme.apply(settings.theme);
+    $('theme').value = settings.theme;
     renderDefault();
     renderOverlay();
     renderSiteOverlays();

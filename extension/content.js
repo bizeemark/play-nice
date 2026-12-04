@@ -259,6 +259,16 @@
       apply(media);
     }
     overlay.refresh(media);
+    pillWantChanged(media); // GIFs don't get the pill
+  }
+
+  /** A video stopped wanting the pill (a GIF, or "Hide on this video"): take it off, and look again for one that does. */
+  function pillWantChanged(media) {
+    overlay.drop(media);
+    if (!hoverQueued) {
+      hoverQueued = true;
+      requestAnimationFrame(checkHover);
+    }
   }
 
   /** Live streams play at 1x here: on in settings, and not turned off for this site. */
@@ -320,6 +330,7 @@
         st.durLast = null;
         st.durGrowths = 0;
         st.gif = false;
+        st.noPill = false; // "Hide on this video" was for the previous video
         st.wasLooping = false;
         st.cap = null;
         st.stalls = [];
@@ -518,7 +529,7 @@
     for (const m of liveMedia()) {
       const st = tracked.get(m);
       if (!st || st.cap == null || m.paused || now - (st.lastStallAt || 0) < EASE_BACK_MS) continue;
-      const next = S.stepSpeed(st.cap, 1, settings.step);
+      const next = S.stepSpeed(st.cap, 1, settings.step, settings.maxSpeed);
       st.cap = target == null || next >= target - EPS ? null : next;
       st.lastStallAt = now; // wait again before the next step
       debug(`buffering: smooth for a while; back up to ${S.formatSpeed(targetFor(st) || next)}`, m);
@@ -688,11 +699,11 @@
     const base = list[0].playbackRate;
     const live = liveHeld(list[0]);
     let rate;
-    if (action === 'up') rate = S.stepSpeed(base, 1, settings.step);
-    else if (action === 'down') rate = S.stepSpeed(base, -1, settings.step);
+    if (action === 'up') rate = S.stepSpeed(base, 1, settings.step, settings.maxSpeed);
+    else if (action === 'down') rate = S.stepSpeed(base, -1, settings.step, settings.maxSpeed);
     else if (action === 'normal') rate = 1;
     else if (action === 'default') rate = targetFor(stateOf(list[0])) ?? siteSpeed;
-    else if (typeof action === 'number') rate = S.clampSpeed(action);
+    else if (typeof action === 'number') rate = S.clampSpeed(action, undefined, settings.maxSpeed);
     else return null;
 
     const persist = !live && action !== 'normal' && action !== 'default' && active && pageHost;
@@ -1551,8 +1562,8 @@
     return pick(media.filter((m) => !m.paused && !m.ended)) || pick(media.filter((m) => m.currentTime > 0));
   }
 
-  /** Jump back (dir -1) or ahead (dir 1) by the skip setting, inside what the player can seek to. */
-  function skip(dir, only) {
+  /** Jump back (dir -1) or ahead (dir 1) by the skip setting (or `by` seconds), inside what the player can seek to. */
+  function skip(dir, only, by) {
     if (!ready || !active) return null;
     const media = only || skipTarget();
     if (!canSkip(media)) return null;
@@ -1563,7 +1574,7 @@
       start = ranges.start(0);
       end = ranges.end(ranges.length - 1);
     }
-    const seconds = dir < 0 ? settings.skipBack : settings.skipAhead;
+    const seconds = by || (dir < 0 ? settings.skipBack : settings.skipAhead);
     const t = S.skipTime(media.currentTime, dir * seconds, start, end);
     try {
       media.currentTime = t;
@@ -1583,6 +1594,7 @@
     const FLASH_MS = 1200;
     const NOTE_MS = 6000; // how long a notice ("Resumed at 12:34") stays up
     const FLOAT_H = 32; // pill height when floating over a video
+    const NOTCH_PX = 100; // scroll distance of one wheel notch (touchpads send it in small pieces)
     let host = null;
     let pill = null;
     let label = null;
@@ -1665,6 +1677,7 @@
             font-size: calc(var(--qs-h) * .36); white-space: nowrap;
           }
           .pill.noting .note { display: inline-flex; }
+          .note-text:empty { display: none; }
           .note button {
             width: auto; height: auto; border-radius: calc(var(--qs-h) * .2);
             padding: calc(var(--qs-h) * .08) calc(var(--qs-h) * .2);
@@ -1700,15 +1713,49 @@
         if (current) toggleNormal(current);
       });
       aheadBtn.addEventListener('click', () => current && skip(1, current));
+      // Scrolling over the pill, one step per wheel notch: a speed step, or
+      // the scroll step back/ahead ("off" leaves the scroll to the page). A touchpad's
+      // many small deltas add up to notches.
+      let scrubDelta = 0;
+      let scrubAt = 0;
       pill.addEventListener(
         'wheel',
         (e) => {
-          if (!current) return;
+          const mode = settings.pillScroll;
+          if (!current || mode === 'off') return;
           e.preventDefault();
-          adjust(e.deltaY < 0 ? 'up' : 'down', current);
+          const px = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 400 : 1);
+          if (!px) return;
+          const dir = px < 0 ? 1 : -1; // up: faster, or ahead
+          const step = () => (mode === 'speed' ? adjust(dir > 0 ? 'up' : 'down', current) : skip(dir, current, settings.scrubStep));
+          // A mouse wheel sends one big delta per notch (53 to 120 px, by
+          // system): one step each. Touchpads send small ones: add them up.
+          if (Math.abs(px) >= 50) {
+            scrubDelta = 0;
+            step();
+            return;
+          }
+          if (e.timeStamp - scrubAt > 400 || Math.sign(px) !== Math.sign(scrubDelta)) scrubDelta = 0; // a new gesture, or turned around
+          scrubAt = e.timeStamp;
+          scrubDelta += px;
+          if (Math.abs(scrubDelta) >= NOTCH_PX) {
+            scrubDelta = 0;
+            step();
+          }
         },
         { passive: false }
       );
+      // Right-click: offer to hide the pill on this video (until it changes or the page reloads).
+      pill.addEventListener('contextmenu', (e) => {
+        const media = current;
+        if (!media) return;
+        e.preventDefault();
+        notify(media, '', 'Hide on this video', () => {
+          stateOf(media).noPill = true;
+          debug('pill: hidden on this video', media);
+          pillWantChanged(media);
+        });
+      });
       pill.addEventListener('pointerenter', () => (overPill = true));
       pill.addEventListener('pointerleave', () => (overPill = false));
       // Keep clicks on the pill from reaching the player (play/pause, fullscreen).
@@ -1759,7 +1806,7 @@
       label.textContent = S.formatSpeed(media.playbackRate);
       const live = liveHeld(media);
       label.classList.toggle('live', live);
-      const hint = 'Double-click to switch between 1x and your speed';
+      const hint = 'Double-click to switch between 1x and your speed\nRight-click to hide on this video';
       const st = tracked.get(media);
       const gif = !live && !!st && st.gif && settings.gifNormal && target != null;
       label.title = live ? `Live stream detected: playing at 1x speed to prevent buffering\n${hint}`
@@ -2257,8 +2304,14 @@
       raf = requestAnimationFrame(place);
     }
 
+    /** Not a GIF held at 1x, and not hidden with "Hide on this video". */
+    function wants(video) {
+      const st = tracked.get(video);
+      return !(st && (st.noPill || (st.gif && settings.gifNormal)));
+    }
+
     function show(video) {
-      if (!enabledHere() || !(video instanceof HTMLVideoElement)) return;
+      if (!enabledHere() || !(video instanceof HTMLVideoElement) || !wants(video)) return;
       if (!host) build();
       clearTimeout(hideTimer);
       if (current !== video) {
@@ -2294,6 +2347,21 @@
       };
       if (now) go();
       else hideTimer = setTimeout(go, HIDE_DELAY_MS);
+    }
+
+    /** Show `text` and an `actionText` button on the pill for a few seconds, over `media`. */
+    function notify(media, text, actionText, action) {
+      if (!(media instanceof HTMLVideoElement) || !enabledHere()) return;
+      show(media);
+      if (current !== media || !visible) return;
+      noteText.textContent = text;
+      noteBtn.textContent = actionText;
+      noteAction = action;
+      pill.classList.add('noting');
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(endNote, NOTE_MS);
+      flashUntil = performance.now() + NOTE_MS;
+      if (hovered !== media) hide();
     }
 
     function endNote() {
@@ -2458,19 +2526,16 @@
         show(media);
         if (hovered !== media) hide();
       },
-      /** Show `text` and an `actionText` button on the pill for a few seconds, over `media`. */
-      notify(media, text, actionText, action) {
-        if (!(media instanceof HTMLVideoElement) || !enabledHere()) return;
-        show(media);
-        if (current !== media) return;
-        noteText.textContent = text;
-        noteBtn.textContent = actionText;
-        noteAction = action;
-        pill.classList.add('noting');
-        clearTimeout(noteTimer);
-        noteTimer = setTimeout(endNote, NOTE_MS);
-        flashUntil = performance.now() + NOTE_MS;
-        if (hovered !== media) hide();
+      notify,
+      wants,
+      /** Take the pill off `media` now, if it's on it. */
+      drop(media) {
+        if (media === current && visible) {
+          endNote();
+          flashUntil = 0;
+          lingerUntil = 0;
+          hide(true);
+        }
       },
       refresh(media) {
         if (media === current && label) setLabel(media);
@@ -2489,11 +2554,10 @@
       sync() {
         // Settings changed: restyle, and drop the pill if it's no longer wanted here.
         applyStyleSettings();
-        if (!enabledHere()) hide(true);
-        else {
-          if (current && label) setLabel(current);
-          if (hovered && hovered.isConnected && !visible) show(hovered); // turned back on under the pointer
-        }
+        if (!enabledHere() || (current && visible && !wants(current))) hide(true); // e.g. "Play GIFs at normal speed" turned on
+        if (!enabledHere()) return;
+        if (current && label) setLabel(current);
+        if (hovered && hovered.isConnected && !visible) show(hovered); // turned back on under the pointer
       },
     };
   })();
@@ -2533,7 +2597,7 @@
     let best = null;
     let bestRank = -1;
     for (const m of liveMedia()) {
-      if (!(m instanceof HTMLVideoElement) || onScreen(m) < 0.5 || !isShown(m)) continue;
+      if (!(m instanceof HTMLVideoElement) || !overlay.wants(m) || onScreen(m) < 0.5 || !isShown(m)) continue;
       const r = overlay.boxOf(m);
       const rank = (m.paused ? 0 : 1e9) + r.width * r.height;
       if (rank > bestRank) {
@@ -2555,7 +2619,7 @@
     let hitRank = Infinity;
     let candidates = 0;
     for (const m of liveMedia()) {
-      if (!(m instanceof HTMLVideoElement)) continue;
+      if (!(m instanceof HTMLVideoElement) || !overlay.wants(m)) continue;
       const r = overlay.boxOf(m);
       if (r.width < MIN_OVERLAY_W || r.height < MIN_OVERLAY_H) continue;
       // "Mouse near the pill": the pointer counts near a video too, not just

@@ -45,7 +45,7 @@ test('normalizeSettings fills defaults and drops junk', () => {
     siteRules: { 'WWW.YouTube.com': '2', 'bad host': 3, 'example.org': 'off', 'x.com': 0 },
   });
   assert.equal(s.enabled, false);
-  assert.equal(s.defaultSpeed, 16);
+  assert.equal(s.defaultSpeed, 6); // the default maximum speed
   assert.equal(s.step, S.DEFAULTS.step);
   assert.equal(s.minDuration, 0);
   assert.deepEqual(s.siteRules, { 'youtube.com': 2, 'example.org': 'off' });
@@ -239,6 +239,44 @@ test('overlay mode: per-site choice over the default', () => {
   assert.equal(S.overlayMode({ ...s, overlay: false }, 'youtube.com'), 'off');
   assert.equal(S.overlayMode({ ...s, overlay: false }, 'x.com'), 'video'); // a site's own choice wins
   assert.equal(S.normalizeSettings({ overlayReveal: 'nope' }).overlayReveal, 'near');
+});
+
+test('maximum speed: 6x by default, 1x to 16x, capping saved speeds', () => {
+  assert.equal(S.normalizeSettings(null).maxSpeed, 6);
+  assert.equal(S.normalizeSettings({ maxSpeed: '3.1' }).maxSpeed, 3);
+  assert.equal(S.normalizeSettings({ maxSpeed: 40 }).maxSpeed, 16);
+  assert.equal(S.normalizeSettings({ maxSpeed: 0 }).maxSpeed, 1);
+  assert.equal(S.normalizeSettings({ maxSpeed: 'x' }).maxSpeed, 6);
+  const s = S.normalizeSettings({ defaultSpeed: 8, siteRules: { 'a.com': 10, 'b.com': 2, 'c.com': 'off' } });
+  assert.equal(s.defaultSpeed, 6);
+  assert.deepEqual(s.siteRules, { 'a.com': 6, 'b.com': 2, 'c.com': 'off' });
+  const old = S.normalizeSettings({ maxSpeed: 16, defaultSpeed: 8, siteRules: { 'a.com': 10 } });
+  assert.equal(old.defaultSpeed, 8);
+  assert.equal(old.siteRules['a.com'], 10);
+  assert.equal(S.clampSpeed(9, 1, 6), 6);
+  assert.equal(S.clampSpeed(9), 9);
+  assert.equal(S.stepSpeed(5.75, 1, 0.25, 6), 6);
+  assert.equal(S.stepSpeed(6, 1, 0.25, 6), 6);
+  assert.equal(S.stepSpeed(8, -1, 0.25, 6), 6); // above the maximum (the site's own speed): down comes to it
+  assert.equal(S.stepSpeed(6, 1, 0.25), 6.25); // no maximum given: Chrome's 16x
+});
+
+test('theme: browser default unless light or dark is chosen', () => {
+  assert.equal(S.normalizeSettings(null).theme, 'auto');
+  assert.equal(S.normalizeSettings({ theme: 'dark' }).theme, 'dark');
+  assert.equal(S.normalizeSettings({ theme: 'light' }).theme, 'light');
+  assert.equal(S.normalizeSettings({ theme: 'purple' }).theme, 'auto');
+});
+
+test('pill scroll: speed by default, seek or off when chosen', () => {
+  assert.equal(S.normalizeSettings(null).pillScroll, 'speed');
+  assert.equal(S.normalizeSettings({ pillScroll: 'seek' }).pillScroll, 'seek');
+  assert.equal(S.normalizeSettings({ pillScroll: 'off' }).pillScroll, 'off');
+  assert.equal(S.normalizeSettings({ pillScroll: 'zoom' }).pillScroll, 'speed');
+  assert.equal(S.normalizeSettings(null).scrubStep, 5);
+  assert.equal(S.normalizeSettings({ scrubStep: '10' }).scrubStep, 10);
+  assert.equal(S.normalizeSettings({ scrubStep: 0 }).scrubStep, 5);
+  assert.equal(S.normalizeSettings({ scrubStep: 9999 }).scrubStep, 600);
 });
 
 test('unmute sites: per site, covering subdomains', () => {

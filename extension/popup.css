@@ -5,11 +5,17 @@ html.fitting body { visibility: hidden; }
 
 body { width: 396px; padding: 14px; margin: 0 auto; }
 
-header, footer { display: flex; align-items: center; justify-content: space-between; }
+header { display: flex; align-items: center; justify-content: space-between; }
 header { margin-bottom: 12px; }
 header .brand { gap: 10px; font-size: 16px; }
 header .brand img { width: 26px; height: 26px; }
-footer { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+header .head-right { display: flex; align-items: center; gap: 6px; }
+.gear {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%; color: var(--muted);
+}
+.gear:hover { color: var(--accent-strong); background: var(--surface); }
+.gear:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 main.disabled { opacity: .45; pointer-events: none; }
 
@@ -185,7 +191,7 @@ label.row { cursor: pointer; }
 
 .live-note .btn.link { font-size: 12px; padding: 0 0 0 4px; }
 
-/* Under the picker: what is chosen, and the small "Integrate into player controls" switch. */
+/* Under the picker: what is chosen, and the small "Add into player dock" switch. */
 .picker-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
 .picker-foot .mini-picker-label { font-size: 11px; }
 /* Its own line: the words from the picker's left edge, the switch at the right. */

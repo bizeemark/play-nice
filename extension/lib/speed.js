@@ -11,6 +11,8 @@
   const DEFAULTS = Object.freeze({
     enabled: true,
     defaultSpeed: 1,
+    theme: 'auto', // settings page and popup: 'auto' follows the browser, or 'light' / 'dark'
+    maxSpeed: 6, // speed controls stop here (installs from before 0.24.0 were moved to 16; see background.js)
     step: 0.25,
     includeAudio: false,
     respectManual: true,
@@ -18,6 +20,8 @@
     overlay: true, // the − 1.5x + pill shown while hovering a video
     overlayPosition: 'tr',
     overlayReveal: 'near', // 'near': only when the pointer is near the pill itself; 'video': anywhere over the video; 'always'
+    pillScroll: 'speed', // scrolling over the pill: 'speed' changes the speed, 'seek' scrubs back/ahead, 'off' leaves the scroll to the page
+    scrubStep: 5, // seconds per wheel notch when pillScroll is 'seek'
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     ytDock: true, // on YouTube, sit in the control row under the progress bar
     dockOther: false, // elsewhere, try the player's own control row first (falling back to the site's position)
@@ -114,6 +118,8 @@
   // 'always': shown on the main video on screen without the pointer anywhere near.
   const OVERLAY_MODES = Object.freeze(['off', 'video', 'near', 'always']);
   const REVEALS = Object.freeze(['video', 'near', 'always']);
+  const PILL_SCROLLS = Object.freeze(['speed', 'seek', 'off']);
+  const THEMES = Object.freeze(['auto', 'light', 'dark']);
 
   const MAX_SKIP = 600; // seconds
 
@@ -126,10 +132,18 @@
     return Math.round(n * f) / f;
   }
 
-  function clampSpeed(value, fallback = DEFAULTS.defaultSpeed) {
+  /** A usable speed between MIN_SPEED and `max` (the viewer's maximum, or Chrome's 16x), else `fallback`. */
+  function clampSpeed(value, fallback = DEFAULTS.defaultSpeed, max = MAX_SPEED) {
     const n = typeof value === 'string' ? parseFloat(value) : value;
     if (typeof n !== 'number' || !Number.isFinite(n) || n <= 0) return fallback;
-    return round(Math.min(MAX_SPEED, Math.max(MIN_SPEED, n)));
+    return round(Math.min(max, MAX_SPEED, Math.max(MIN_SPEED, n)));
+  }
+
+  /** The "Maximum speed" setting: 1x to 16x, in quarter steps. */
+  function normalizeMaxSpeed(value) {
+    const n = typeof value === 'string' ? parseFloat(value) : value;
+    if (typeof n !== 'number' || !Number.isFinite(n)) return DEFAULTS.maxSpeed;
+    return Math.min(MAX_SPEED, Math.max(1, Math.round(n * 4) / 4));
   }
 
   function formatSpeed(value) {
@@ -167,12 +181,13 @@
   /** Merge stored values over the defaults, dropping anything malformed. */
   function normalizeSettings(stored) {
     const s = stored && typeof stored === 'object' ? stored : {};
+    const maxSpeed = normalizeMaxSpeed(s.maxSpeed);
     const rules = {};
     if (s.siteRules && typeof s.siteRules === 'object') {
       for (const [host, value] of Object.entries(s.siteRules)) {
         const h = normalizeHost(host);
         const v = normalizeRule(value);
-        if (h && v !== undefined) rules[h] = v;
+        if (h && v !== undefined) rules[h] = v === OFF ? v : Math.min(v, maxSpeed); // no saved speed above the maximum
       }
     }
     const siteOverlay = {};
@@ -251,7 +266,9 @@
     const step = Number(s.step);
     return {
       enabled: typeof s.enabled === 'boolean' ? s.enabled : DEFAULTS.enabled,
-      defaultSpeed: clampSpeed(s.defaultSpeed, DEFAULTS.defaultSpeed),
+      defaultSpeed: clampSpeed(s.defaultSpeed, DEFAULTS.defaultSpeed, maxSpeed),
+      maxSpeed,
+      theme: THEMES.includes(s.theme) ? s.theme : DEFAULTS.theme,
       step: Number.isFinite(step) && step >= 0.05 && step <= 4 ? round(step) : DEFAULTS.step,
       includeAudio: typeof s.includeAudio === 'boolean' ? s.includeAudio : DEFAULTS.includeAudio,
       respectManual: typeof s.respectManual === 'boolean' ? s.respectManual : DEFAULTS.respectManual,
@@ -265,8 +282,10 @@
       siteDock,
       overlayPosition: POSITIONS.includes(s.overlayPosition) ? s.overlayPosition : DEFAULTS.overlayPosition,
       overlayReveal: REVEALS.includes(s.overlayReveal) ? s.overlayReveal : DEFAULTS.overlayReveal,
+      pillScroll: PILL_SCROLLS.includes(s.pillScroll) ? s.pillScroll : DEFAULTS.pillScroll,
       skipButtons: bool('skipButtons'),
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),
+      scrubStep: skip(s.scrubStep, DEFAULTS.scrubStep),
       skipAhead: skip(s.skipAhead, DEFAULTS.skipAhead),
       liveNormal: bool('liveNormal'),
       gifNormal: bool('gifNormal'),
@@ -489,14 +508,14 @@
     return !!matchRule(settings && settings.unmuteSites, hostname);
   }
 
-  /** Step a rate up/down by `step`, snapping to the step grid first. */
-  function stepSpeed(current, direction, step = DEFAULTS.step) {
+  /** Step a rate up/down by `step`, snapping to the step grid first, and never above `max`. */
+  function stepSpeed(current, direction, step = DEFAULTS.step, max = MAX_SPEED) {
     const c = clampSpeed(current, 1);
     const grid = Math.round(c / step) * step;
     let next;
     if (Math.abs(grid - c) < 1e-6) next = c + direction * step;
     else next = direction > 0 ? Math.ceil(c / step) * step : Math.floor(c / step) * step;
-    return clampSpeed(Math.max(MIN_SPEED, next), c);
+    return clampSpeed(Math.max(MIN_SPEED, next), Math.min(c, max), max);
   }
 
   /**
