@@ -2305,8 +2305,14 @@
       raf = requestAnimationFrame(place);
     }
 
-    /** Not a GIF held at 1x, and not hidden with "Hide on this video". */
+    // YouTube's hover previews on the home page, search results and
+    // sidebars play in their own small player: no pill on those.
+    const onYouTube = /(^|\.)youtube\.com$/.test(location.hostname);
+    const YT_PREVIEW = '#inline-preview-player, ytd-video-preview, #video-preview';
+
+    /** Not a GIF held at 1x, not a YouTube hover preview, and not hidden with "Hide on this video". */
     function wants(video) {
+      if (onYouTube && video.closest(YT_PREVIEW)) return false;
       const st = tracked.get(video);
       return !(st && (st.noPill || (st.gif && settings.gifNormal)));
     }
