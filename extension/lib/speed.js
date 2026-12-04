@@ -127,6 +127,7 @@
   // Durations players use for "live, no end": Infinity, or a huge stand-in
   // such as 2^30 s (Twitch, Amazon IVS). No real video runs past ~115 days.
   const LIVE_DURATION = 1e7;
+  const LIVE_EDGE = 6; // seconds: a live stream this close to its newest part is "at the live edge"
 
   function round(n, places = 2) {
     const f = 10 ** places;
@@ -532,6 +533,16 @@
     return Math.min(hi, Math.max(lo, t));
   }
 
+  /**
+   * Live: how many seconds a skip ahead may go from `current`, stopping
+   * LIVE_EDGE short of the newest part `end` (right at it, a player stalls).
+   * Under 1 means it's at the live edge already: nothing to skip ahead to.
+   */
+  function liveAheadRoom(current, end) {
+    if (!Number.isFinite(current) || !Number.isFinite(end)) return 0;
+    return Math.max(0, end - LIVE_EDGE - current);
+  }
+
   /** True for durations that mean "live stream" rather than a real length. */
   function isLiveDuration(duration) {
     return duration === Infinity || (Number.isFinite(duration) && duration >= LIVE_DURATION);
@@ -726,6 +737,7 @@
     dockOn,
     MAX_SKIP,
     skipTime,
+    liveAheadRoom,
     isLiveDuration,
     parseBackup,
     makeBackup,

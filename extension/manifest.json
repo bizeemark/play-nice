@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Play Nice",
   "short_name": "Play Nice",
-  "version": "0.24.7",
+  "version": "0.24.8",
   "description": "Makes web video players behave: per-site speed, skips, autoplay and sound control, no loops or up-next, theater view and more.",
   "minimum_chrome_version": "116",
   "permissions": [

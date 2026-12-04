@@ -114,6 +114,8 @@
     return st.cap != null ? Math.min(target, st.cap) : target; // eased off for buffering
   }
 
+  const LIVE_NUDGE = 0.15; // a live player's catch-up speed: within this of 1x
+
   /** A live stream being held at 1x instead of the site's speed. */
   function liveHeld(media) {
     const st = tracked.get(media);
@@ -443,6 +445,13 @@
       return;
     }
     st.expected = null;
+    // Live, held at 1x: players nudge the speed a little to catch up with the
+    // live edge (Twitch's 1.03x after a skip back). That's never the viewer's
+    // choice, nor a fight to give up on: back to 1x every time.
+    if (ready && liveHeld(media) && Math.abs(rate - 1) <= LIVE_NUDGE && Math.abs(rate - 1) >= EPS) {
+      st.userRate = null;
+      return setRate(media, 1);
+    }
     const want = targetFor(st);
     if (!ready || want == null || st.userRate != null) return;
     if (Math.abs(rate - want) < EPS) return;
@@ -1667,6 +1676,35 @@
     return pick(media.filter((m) => !m.paused && !m.ended)) || pick(media.filter((m) => m.currentTime > 0));
   }
 
+  /** Whether `media` is a live stream (detected, or with an endless duration). */
+  function isLive(media) {
+    const st = tracked.get(media);
+    return !!(st && st.live) || S.isLiveDuration(media.duration);
+  }
+
+  /**
+   * The newest part of a live stream that can be played: the end of what's
+   * seekable, or of what's buffered when that's no real time (Twitch's
+   * player says it can seek to its huge placeholder duration).
+   */
+  function liveEnd(media) {
+    const end = (ranges) => (ranges && ranges.length ? ranges.end(ranges.length - 1) : NaN);
+    const seekEnd = end(media.seekable);
+    if (Number.isFinite(seekEnd) && !S.isLiveDuration(seekEnd) && seekEnd < media.currentTime + 3600) return seekEnd;
+    return end(media.buffered);
+  }
+
+  const LIVE_PAD = 1.15; // live: skip ahead only with this much room for it (15% to spare)
+
+  /**
+   * A live stream too near its newest part to skip `seconds` ahead with
+   * room to spare (LIVE_PAD): so the button doesn't flicker between on and
+   * off as the buffer grows and shrinks by a second or two.
+   */
+  function atLiveEdge(media, seconds) {
+    return !!media && isLive(media) && S.liveAheadRoom(media.currentTime, liveEnd(media)) < seconds * LIVE_PAD;
+  }
+
   /** Jump back (dir -1) or ahead (dir 1) by the skip setting (or `by` seconds), inside what the player can seek to. */
   function skip(dir, only, by) {
     if (!ready || !active) return null;
@@ -1680,6 +1718,9 @@
       end = ranges.end(ranges.length - 1);
     }
     const seconds = by || (dir < 0 ? settings.skipBack : settings.skipAhead);
+    // Live: ahead only when there's the whole skip (and some to spare)
+    // before the live edge; back as far as the buffer allows.
+    if (dir > 0 && atLiveEdge(media, seconds)) return null;
     const t = S.skipTime(media.currentTime, dir * seconds, start, end);
     try {
       media.currentTime = t;
@@ -1792,13 +1833,15 @@
             overflow: hidden;
             transition: width 150ms ease, margin 150ms ease, opacity 150ms ease, visibility 0s;
           }
-          .pill.fold:not(.expanded) .minus, .pill.fold:not(.expanded) .plus {
+          .pill.fold:not(.expanded) .minus, .pill.fold:not(.expanded) .plus,
+          .pill.locked .minus, .pill.locked .plus {
             width: 0; opacity: 0; visibility: hidden;
             margin: 0 calc(var(--qs-h) * -.02); /* and take their gap with them */
             transition: width 150ms ease, margin 150ms ease, opacity 150ms ease, visibility 0s 150ms;
           }
           @media (prefers-reduced-motion: reduce) {
-            .minus, .plus, .pill.fold:not(.expanded) .minus, .pill.fold:not(.expanded) .plus { transition: none; }
+            .minus, .plus, .pill.fold:not(.expanded) .minus, .pill.fold:not(.expanded) .plus,
+            .pill.locked .minus, .pill.locked .plus { transition: none; }
           }
           /* Scrolling to move through the video: the speed gives way to three
              arrows sweeping the way it's going, for a moment after each notch. */
@@ -1820,6 +1863,17 @@
           @media (prefers-reduced-motion: reduce) {
             .cue i { animation: none; opacity: .9; }
           }
+          /* Live, at the live edge: nothing ahead, so skip ahead is greyed out. */
+          .skip.ahead.off { opacity: .35; cursor: default; }
+          .skip.ahead.off:hover, .skip.ahead.off:active { color: inherit; background: none; }
+          /* Scrolling ahead at the live edge: "Disabled" in place of the speed for a moment. */
+          .cue-off {
+            display: none; min-width: calc(var(--qs-h) * 1.3); justify-content: center;
+            font: 600 calc(var(--qs-h) * .36)/1 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+            opacity: .7; white-space: nowrap;
+          }
+          .pill.scrub-off .speed, .pill.scrub-off .cue { display: none; }
+          .pill.scrub-off .cue-off { display: inline-flex; }
           .skip svg { width: calc(var(--qs-h) * .7); height: calc(var(--qs-h) * .7); overflow: visible; }
           .skip text { font-weight: 700; font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; fill: currentColor; }
           .pill.noskip .skip { display: none; }
@@ -1844,6 +1898,7 @@
           <button type="button" class="minus" aria-label="Slower" title="Slower">−</button>
           <span class="speed" aria-live="polite"></span>
           <span class="cue" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="cue-off" role="status">Disabled</span>
           <button type="button" class="plus" aria-label="Faster" title="Faster">+</button>
           <button type="button" class="skip ahead"></button>
           <span class="note" role="status"><span class="note-text"></span><button type="button" class="note-btn"></button></span>
@@ -1891,11 +1946,13 @@
       let scrubAt = 0;
       let cueTimer = 0;
       const CUE_MS = 700; // the arrows stay this long after the last notch
+      // `dir` 0: scrolling ahead on a live stream at its live edge ("Disabled").
       const cue = (dir) => {
         pill.classList.toggle('scrub-back', dir < 0);
         pill.classList.toggle('scrub-ahead', dir > 0);
+        pill.classList.toggle('scrub-off', dir === 0);
         clearTimeout(cueTimer);
-        cueTimer = setTimeout(() => pill.classList.remove('scrub-back', 'scrub-ahead'), CUE_MS);
+        cueTimer = setTimeout(() => pill.classList.remove('scrub-back', 'scrub-ahead', 'scrub-off'), CUE_MS);
       };
       pill.addEventListener(
         'wheel',
@@ -1909,6 +1966,7 @@
           const dir = (px < 0 ? 1 : -1) * (settings.pillScrollReverse ? -1 : 1);
           const step = () => {
             if (mode === 'speed') return adjust(dir > 0 ? 'up' : 'down', current);
+            if (dir > 0 && atLiveEdge(current, settings.scrubStep)) return cue(0);
             if (skip(dir, current, settings.scrubStep) != null) cue(dir);
           };
           // A mouse wheel sends one big delta per notch (53 to 120 px, by
@@ -1962,6 +2020,8 @@
       aheadBtn.innerHTML = S.skipIcon(1, settings.skipAhead);
       backBtn.title = `Back ${settings.skipBack} seconds`;
       aheadBtn.title = `Ahead ${settings.skipAhead} seconds`;
+      aheadOff = false; // updateAhead() sets it again if it applies
+      aheadBtn.classList.remove('off');
       backBtn.setAttribute('aria-label', backBtn.title);
       aheadBtn.setAttribute('aria-label', aheadBtn.title);
     }
@@ -1990,6 +2050,8 @@
       label.textContent = S.formatSpeed(media.playbackRate);
       const live = liveHeld(media);
       label.classList.toggle('live', live);
+      // Held at 1x: − and + can't change it, so they stay folded away (with "Fold away" off too).
+      pill.classList.toggle('locked', live);
       const hint = 'Double-click to switch between 1x and your speed\nRight-click to hide on this video';
       const st = tracked.get(media);
       label.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(media.playbackRate - 1) < EPS);
@@ -2647,9 +2709,21 @@
       return true;
     }
 
+    /** Grey out skip ahead on a live stream at its live edge (and say why). */
+    let aheadOff = false;
+    function updateAhead() {
+      const off = atLiveEdge(current, settings.skipAhead);
+      if (off === aheadOff) return;
+      aheadOff = off;
+      aheadBtn.classList.toggle('off', off);
+      aheadBtn.setAttribute('aria-disabled', String(off));
+      aheadBtn.title = off ? `Live: not ${settings.skipAhead} seconds behind the newest part, nothing to skip ahead to` : `Ahead ${settings.skipAhead} seconds`;
+    }
+
     function place() {
       raf = 0;
       if (!visible || !current) return;
+      updateAhead();
       if (!current.isConnected || document.fullscreenElement === current) return hide(true);
       const parent = parentFor(current);
       if (parent.matches && parent.matches('.html5-video-player') && dockPlayer(current) === parent) {
@@ -2945,12 +3019,16 @@
     // watching: TikTok draws its picture on a layer of its own and makes the
     // <video> transparent. Paused see-through ones (preloaded copies) aren't.
     const drawnElsewhere = el instanceof HTMLVideoElement && !el.paused;
+    // All the way up (across shadow roots): Twitch fades out a wrapper well
+    // above its buttons. Opacities multiply, and one nearly gone (mid-fade) counts as gone.
     let n = el;
-    for (let i = 0; n && n.nodeType === 1 && i < 6; i++) {
+    let opacity = 1;
+    for (let i = 0; n && n.nodeType === 1 && i < 40; i++) {
       const cs = getComputedStyle(n);
       if (cs.visibility === 'hidden') return false;
-      if (Number(cs.opacity) === 0 && !(i === 0 && drawnElsewhere)) return false;
-      n = n.parentElement;
+      if (!(i === 0 && drawnElsewhere)) opacity *= Number(cs.opacity);
+      if (opacity < 0.05) return false;
+      n = n.parentElement || (n.parentNode && n.parentNode.host) || null;
     }
     return true;
   }

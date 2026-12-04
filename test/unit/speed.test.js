@@ -190,6 +190,12 @@ test('skip and live settings normalise with sensible defaults', () => {
   assert.equal(S.normalizeSettings({ skipAhead: 'x' }).skipAhead, 30);
 });
 
+test('liveAheadRoom stops short of the live edge', () => {
+  assert.equal(S.liveAheadRoom(1000, 1003), 0); // at the edge: nothing ahead
+  assert.equal(S.liveAheadRoom(980, 1003), 17); // behind it: up to 6 s short
+  assert.equal(S.liveAheadRoom(980, NaN), 0); // unknown end
+});
+
 test('skipTime stays inside the seekable window', () => {
   assert.equal(S.skipTime(100, 30, 0, 600), 130);
   assert.equal(S.skipTime(5, -15, 0, 600), 0);
