@@ -86,14 +86,9 @@
         <span class="inline"><input type="range" id="overlayOpacity" min="0" max="100" step="5" aria-label="Overlay background opacity"> <output id="opacity-out"></output></span>
       </label>
       <label class="row">
-        <span><strong>Add control pill into YouTube’s playback dock</strong><br>
-          <span class="muted">On YouTube the Play Nice playback control pill sits under the progress bar, beside the time display and sized like the player’s own buttons. It moves along when the volume slider opens, and hides with the controls.</span></span>
-        <span class="switch"><input type="checkbox" id="ytDock"><span></span></span>
-      </label>
-      <label class="row">
-        <span><strong>Add control pill into other sites’ media player dock</strong><br>
-          <span class="muted">On other sites, Play Nice tries to integrate the control pill into the video player’s own control bar. Note: media players can differ a lot. If Play Nice can’t find a player’s controls, or there’s no room to add it to the dock, the control pill falls back to the site’s default pill position. This sets the default for every site; turn it on or off for a single site with “Add into player dock” in the popup or the per-site list below.</span></span>
-        <span class="switch"><input type="checkbox" id="dockOther"><span></span></span>
+        <span><strong>Add control pill into the player’s dock</strong><br>
+          <span class="muted">Play Nice puts the control pill into the video player’s own control bar, beside the time display, and it comes and goes with those controls. On YouTube it sits under the progress bar, sized like the player’s own buttons. Media players differ a lot: where Play Nice can’t find a player’s controls, or there’s no room, the pill uses its usual position instead. This is the default for every site; “Add into player dock” in the toolbar popup (or the per-site list below) turns it on or off for one site, and that choice always wins.</span></span>
+        <span class="switch"><input type="checkbox" id="dock"><span></span></span>
       </label>
 
       <h3>Per-site overlay</h3>

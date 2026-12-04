@@ -113,7 +113,7 @@ test('new installs default to 1x and a translucent overlay', () => {
   const s = S.normalizeSettings(null);
   assert.equal(s.defaultSpeed, 1);
   assert.equal(s.overlayOpacity, 30);
-  assert.equal(s.ytDock, true);
+  assert.equal(s.dock, true);
   assert.equal(S.normalizeSettings({ overlayOpacity: 140 }).overlayOpacity, 100);
   assert.equal(S.normalizeSettings({ overlayOpacity: '55' }).overlayOpacity, 55);
   assert.equal(S.normalizeSettings({ overlayOpacity: 'x' }).overlayOpacity, 30);
@@ -405,12 +405,16 @@ test('always overlay mode and stop auto-next sites', () => {
 });
 
 test('per-site docking in player controls', () => {
-  const s = S.normalizeSettings({ dockOther: true, siteDock: { 'www.cbsnews.com': 'off', 'ky3.com': 'on', bad: 'maybe' } });
+  const s = S.normalizeSettings({ dock: true, siteDock: { 'www.cbsnews.com': 'off', 'ky3.com': 'on', bad: 'maybe' } });
   assert.deepEqual(s.siteDock, { 'cbsnews.com': 'off', 'ky3.com': 'on' });
   assert.equal(S.dockOn(s, 'cbsnews.com'), false);
   assert.equal(S.dockOn(s, 'news.ky3.com'), true);
-  assert.equal(S.dockOn(s, 'other.com'), true); // follows dockOther
-  assert.equal(S.dockOn(S.normalizeSettings({ siteDock: { 'ky3.com': 'on' } }), 'other.com'), false);
+  assert.equal(S.dockOn(s, 'other.com'), true); // follows dock
+  assert.equal(S.dockOn(S.normalizeSettings({ siteDock: { 'ky3.com': 'on' } }), 'other.com'), true); // on by default
+  assert.equal(S.dockOn(S.normalizeSettings({ dock: false, siteDock: { 'ky3.com': 'on' } }), 'other.com'), false);
+  assert.equal(S.dockOn(S.normalizeSettings({ dock: false, siteDock: { 'ky3.com': 'on' } }), 'ky3.com'), true);
+  // The popup's per-site choice wins over the setting for all sites, YouTube included.
+  assert.equal(S.dockOn(S.normalizeSettings({ dock: true, siteDock: { 'youtube.com': 'off' } }), 'www.youtube.com'), false);
 });
 
 test('GIFs at normal speed is on by default', () => {

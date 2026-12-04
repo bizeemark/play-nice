@@ -3,7 +3,7 @@
 importScripts('lib/speed.js', 'lib/store.js');
 
 // One-time settings changes for installs made before a new default.
-const MIGRATIONS = 2;
+const MIGRATIONS = 3;
 async function migrate(reason) {
   const { migrations = 0 } = await chrome.storage.local.get('migrations');
   if (migrations >= MIGRATIONS) return;
@@ -14,6 +14,24 @@ async function migrate(reason) {
     // own and before the load-and-save below, either of which would
     // otherwise cap saved speeds at 6x first.
     await globalThis.PlayNiceStore.patch({ maxSpeed: 16 });
+  }
+  if (reason === 'update' && migrations < 3) {
+    // One "Add control pill into the player's dock" setting (on) in
+    // place of separate YouTube (on) and other-sites (off) ones, with the
+    // popup's per-site switch always winning. Someone who had turned YouTube
+    // docking off keeps it off there, as a per-site choice. After the
+    // maxSpeed patch above, so this save doesn't cap saved speeds at 6x.
+    const Store = globalThis.PlayNiceStore;
+    const area = chrome.storage[(await Store.syncOn()) ? 'sync' : 'local'];
+    const { ytDock } = await area.get('ytDock');
+    if (ytDock === false) {
+      await Store.update((s) => {
+        if (globalThis.PlayNiceSpeed.matchRule(s.siteDock, 'youtube.com')) return null;
+        s.siteDock = { ...s.siteDock, 'youtube.com': 'off' };
+        return s;
+      });
+    }
+    await area.remove(['ytDock', 'dockOther']);
   }
   if (reason === 'update' && migrations < 1) {
     // 0.7.0: the overlay shows only near the pill by default. Earlier versions

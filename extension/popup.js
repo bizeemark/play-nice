@@ -171,7 +171,7 @@
     const key = S.matchRule(map, host);
     if (key) delete map[key];
     // Only keep a site entry when it differs from the setting for all sites.
-    if (e.target.checked !== settings.dockOther) map[S.siteKey(host)] = e.target.checked ? 'on' : 'off';
+    if (e.target.checked !== settings.dock) map[S.siteKey(host)] = e.target.checked ? 'on' : 'off';
     settings.siteDock = map;
     render();
     save(true);
@@ -266,7 +266,7 @@
       $('site-overlay-default').textContent = `Default (${MODE_NAMES[S.defaultOverlayMode(settings)]})`;
       const overlayChoice = overlayKey() ? settings.siteOverlay[overlayKey()] : '';
       for (const r of document.querySelectorAll('input[name="site-overlay"]')) r.checked = r.value === overlayChoice;
-      $('site-overlay-row').title = /(^|\.)youtube\.com$/.test(host) && settings.ytDock
+      $('site-overlay-row').title = /(^|\.)youtube\.com$/.test(host) && S.dockOn(settings, host)
         ? 'On YouTube the pill sits in the player’s controls and shows whenever they do.'
         : '';
       for (const b of presets.children) {

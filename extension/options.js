@@ -140,12 +140,8 @@
     renderOverlay();
     save();
   });
-  $('dockOther').addEventListener('change', (e) => {
-    settings.dockOther = e.target.checked;
-    save(0);
-  });
-  $('ytDock').addEventListener('change', (e) => {
-    settings.ytDock = e.target.checked;
+  $('dock').addEventListener('change', (e) => {
+    settings.dock = e.target.checked;
     save(0);
   });
 
@@ -290,8 +286,7 @@
     $('overlayOpacity').value = String(settings.overlayOpacity);
     $('opacity-out').textContent = `${settings.overlayOpacity}%`;
     picker.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
-    $('ytDock').checked = settings.ytDock;
-    $('dockOther').checked = settings.dockOther;
+    $('dock').checked = settings.dock;
     $('overlayReveal').value = settings.overlayReveal;
     $('pillFold').checked = settings.pillFold;
     $('pillScroll').value = settings.pillScroll;

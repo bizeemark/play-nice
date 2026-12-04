@@ -25,9 +25,8 @@
     scrubStep: 5, // seconds per wheel notch when pillScroll is 'seek'
     pillScrollReverse: false, // scrolling over the pill: down for faster / ahead instead of up
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
-    ytDock: true, // on YouTube, sit in the control row under the progress bar
-    dockOther: false, // elsewhere, try the player's own control row first (falling back to the site's position)
-    siteDock: Object.freeze({}), // per-site exception to dockOther: { "cbsnews.com": "off" } ('on' or 'off')
+    dock: true, // try the player's own control row first (falling back to the site's position); YouTube's included
+    siteDock: Object.freeze({}), // per-site exception to dock, set from the popup: { "cbsnews.com": "off" } ('on' or 'off')
     skipButtons: true, // ⟲15 and ⟳30 at the ends of the pill
     skipBack: 15, // seconds
     skipAhead: 30, // seconds
@@ -279,8 +278,7 @@
       overlayOpacity: Number.isFinite(Number(s.overlayOpacity)) && s.overlayOpacity !== null && s.overlayOpacity !== ''
         ? Math.round(Math.min(100, Math.max(0, Number(s.overlayOpacity))))
         : DEFAULTS.overlayOpacity,
-      ytDock: typeof s.ytDock === 'boolean' ? s.ytDock : DEFAULTS.ytDock,
-      dockOther: bool('dockOther'),
+      dock: bool('dock'),
       siteDock,
       overlayPosition: POSITIONS.includes(s.overlayPosition) ? s.overlayPosition : DEFAULTS.overlayPosition,
       overlayReveal: REVEALS.includes(s.overlayReveal) ? s.overlayReveal : DEFAULTS.overlayReveal,
@@ -451,7 +449,7 @@
   /** Whether to try the player's own controls first on `hostname`: its own choice, else "Put it in other players' controls". */
   function dockOn(settings, hostname) {
     const key = matchRule(settings && settings.siteDock, hostname);
-    return key ? settings.siteDock[key] === 'on' : !!(settings && settings.dockOther);
+    return key ? settings.siteDock[key] === 'on' : !!(settings && settings.dock);
   }
 
   /** Whether `hostname` is in one of the { host: true } site lists (subdomains included). */

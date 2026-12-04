@@ -1601,6 +1601,8 @@
     let label = null;
     let backBtn = null;
     let aheadBtn = null;
+    let minusBtn = null;
+    let plusBtn = null;
     let note = null;
     let noteText = null;
     let noteBtn = null;
@@ -1756,8 +1758,10 @@
         clearTimeout(expandTimer);
         pill.classList.remove('expanded');
       });
-      root.querySelector('.minus').addEventListener('click', () => current && adjust('down', current));
-      root.querySelector('.plus').addEventListener('click', () => current && adjust('up', current));
+      minusBtn = root.querySelector('.minus');
+      plusBtn = root.querySelector('.plus');
+      minusBtn.addEventListener('click', () => current && adjust('down', current));
+      plusBtn.addEventListener('click', () => current && adjust('up', current));
       backBtn.addEventListener('click', () => current && skip(-1, current));
       label.addEventListener('dblclick', (e) => {
         e.preventDefault();
@@ -2139,6 +2143,21 @@
       return { left: limit, right: edge, side, cy, h, hidden, anchor: sample };
     }
 
+    /**
+     * The pill's width with − and + out, whether they're folded away, opening
+     * or out already: docked in a control row, the pill keeps that much room
+     * and sits in the middle of it, so they open out evenly on both sides
+     * rather than only to the right, over the next control.
+     */
+    function fullWidth(h) {
+      let now = 0; // what − and + (with their margins) take up at this moment
+      for (const b of [minusBtn, plusBtn]) {
+        const cs = getComputedStyle(b);
+        now += b.offsetWidth + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight);
+      }
+      return pill.offsetWidth - now + 2 * Math.round(h * 0.78); // each one out: .78 × --qs-h wide, no margin
+    }
+
     /** Sit in the player's control row; false when there isn't one (or no room), to float instead. */
     function placeInControls(fallbackParent) {
       const { box } = frameOf(current);
@@ -2163,12 +2182,13 @@
       const room = slot.right - slot.left - 2 * gap;
       let why = skipHiddenWhy(box.width);
       pill.classList.toggle('noskip', !!why);
-      if (!why && pill.offsetWidth > room) why = NO_ROOM;
+      if (!why && fullWidth(slot.h) > room) why = NO_ROOM;
       setSkipWhy(why);
       const pw = pill.offsetWidth;
+      const full = fullWidth(slot.h);
       const ph = pill.offsetHeight;
-      if (pw > room) {
-        dockWhy(`no room in the control row (${Math.round(room)}px free, pill is ${pw}px)`);
+      if (full > room) {
+        dockWhy(`no room in the control row (${Math.round(room)}px free, pill is ${Math.round(full)}px with − and + out)`);
         return false;
       }
       dockWhy(`docked ${slot.side} ${slot.side === 'after' ? 'the time/buttons' : 'the time'}${slot.hidden ? ' (controls hidden)' : ''}`);
@@ -2178,7 +2198,8 @@
       // reaches the pill, the pill goes with them, and the two bounce.
       const container = slot.anchor && slot.anchor.isConnected ? commonAncestor(current, slot.anchor) : null;
       moveHost(container && container !== document.documentElement ? container : host.parentNode || fallbackParent);
-      const x = slot.side === 'after' ? slot.left + gap : slot.right - gap - pw;
+      // In the middle of the room it takes with − and + out.
+      const x = (slot.side === 'after' ? slot.left + gap : slot.right - gap - full) + (full - pw) / 2;
       setBox(x, slot.cy - ph / 2, false);
       // Come and go with the player's controls, unless the pointer is on the pill.
       pill.classList.toggle('dim', slot.hidden && overlayMode !== 'always' && !overPill && performance.now() > flashUntil);
@@ -2188,7 +2209,7 @@
 
     /** The YouTube player to dock into, when docking applies to this video. */
     function dockPlayer(video) {
-      if (!settings.ytDock) return null;
+      if (!dockHere && pillPos !== 'dock') return null;
       const player = video.closest('.html5-video-player');
       if (!player || !player.querySelector('.ytp-chrome-controls')) return null;
       const btn = player.querySelector('.ytp-play-button');
@@ -2273,25 +2294,28 @@
       let why = skipHiddenWhy(pr.width);
       pill.classList.toggle('noskip', !!why);
       let lift = false;
-      if (pill.offsetWidth > space) {
+      if (fullWidth(h) > space) {
         if (why) lift = true;
         else {
           pill.classList.add('noskip'); // measure without them
-          lift = pill.offsetWidth > space;
+          lift = fullWidth(h) > space;
           if (!lift) why = NO_ROOM; // fits without them: drop them
         }
       }
       setSkipWhy(why);
       const pw = pill.offsetWidth;
+      const full = fullWidth(h);
       const ph = pill.offsetHeight;
+      // In the middle of the room it takes with − and + out, so they open out evenly.
       let x = right + gap - pr.left;
       let y = btn.top + (btn.height - ph) / 2 - pr.top;
       if (lift) {
         const bar = visibleRect(player.querySelector('.ytp-progress-bar-container'));
         const barTop = bar ? bar.top : btn.top - gap;
-        x = Math.max(0, Math.min(btn.left - pr.left, pr.width - pw));
+        x = Math.max(0, Math.min(btn.left - pr.left, pr.width - full));
         y = barTop - gap - ph - pr.top;
       }
+      x += (full - pw) / 2;
       setBox(x, y, true);
       // Hide with the controls, unless the pointer is on the pill itself.
       const controlsHidden = player.classList.contains('ytp-autohide') && overlayMode !== 'always' && !overPill && performance.now() > flashUntil;
@@ -2306,13 +2330,16 @@
       pill.classList.remove('dim');
       setSkipVisible(box.width);
       const pw = pill.offsetWidth;
+      const full = fullWidth(FLOAT_H);
       const ph = pill.offsetHeight;
       const m = 12;
       const [v, h] = pillPos;
+      // Placed by its width with − and + out, then centred in that room, so
+      // they open out evenly on both sides even in a left or right spot.
       let x;
       if (h === 'l') x = box.left + m;
-      else if (h === 'r') x = box.right - pw - m;
-      else x = box.left + (box.width - pw) / 2;
+      else if (h === 'r') x = box.right - full - m;
+      else x = box.left + (box.width - full) / 2;
       let y;
       if (v === 't') y = box.top + m;
       else if (v === 'm') y = box.top + (box.height - ph) / 2;
@@ -2322,7 +2349,7 @@
         y = floor - ph;
       }
       // Keep it on screen when the video is partly scrolled out of view.
-      x = Math.min(Math.max(x, 4), window.innerWidth - pw - 4);
+      x = Math.min(Math.max(x, 4), window.innerWidth - full - 4) + (full - pw) / 2;
       y = Math.min(Math.max(y, 4), window.innerHeight - ph - 4);
       setBox(x, y, false);
       if (DEBUG) {
@@ -2658,8 +2685,7 @@
    * where docking is on), where it comes and goes with those controls.
    */
   function showsWithoutPointer() {
-    return overlayMode === 'always' || pillPos === 'dock' || dockHere ||
-      (settings.ytDock && /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname));
+    return overlayMode === 'always' || pillPos === 'dock' || dockHere;
   }
 
   /** "Always": the video to show the pill on with no pointer over one, mostly on screen, playing first, then biggest. */
