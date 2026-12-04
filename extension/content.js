@@ -1594,6 +1594,7 @@
     const FLASH_MS = 1200;
     const NOTE_MS = 6000; // how long a notice ("Resumed at 12:34") stays up
     const FLOAT_H = 32; // pill height when floating over a video
+    const EXPAND_DELAY_MS = 250; // how long the pointer rests on the speed before − and + open out
     const NOTCH_PX = 100; // scroll distance of one wheel notch (touchpads send it in small pieces)
     let host = null;
     let pill = null;
@@ -1666,6 +1667,21 @@
             content: ""; display: inline-block; width: .38em; height: .38em; border-radius: 50%;
             background: #ff4e45; margin-right: .3em; vertical-align: .12em;
           }
+          /* − and + fold away beside the speed until the pointer rests on the
+             speed (see EXPAND_DELAY_MS), then stay out while it's on the pill.
+             Only with "Fold away − and +" on (the .fold class). */
+          .minus, .plus {
+            overflow: hidden;
+            transition: width 150ms ease, margin 150ms ease, opacity 150ms ease, visibility 0s;
+          }
+          .pill.fold:not(.expanded) .minus, .pill.fold:not(.expanded) .plus {
+            width: 0; opacity: 0; visibility: hidden;
+            margin: 0 calc(var(--qs-h) * -.02); /* and take their gap with them */
+            transition: width 150ms ease, margin 150ms ease, opacity 150ms ease, visibility 0s 150ms;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .minus, .plus, .pill.fold:not(.expanded) .minus, .pill.fold:not(.expanded) .plus { transition: none; }
+          }
           /* Scrolling to move through the video: the speed gives way to three
              arrows sweeping the way it's going, for a moment after each notch. */
           .cue {
@@ -1725,6 +1741,20 @@
         const action = noteAction;
         endNote();
         if (action) action();
+      });
+      // − and + open out only once the pointer has rested on the speed
+      // (passing over it on the way to a skip button doesn't count), and
+      // fold away again when it leaves the pill. A tap opens them at once.
+      let expandTimer = 0;
+      label.addEventListener('pointerenter', (e) => {
+        clearTimeout(expandTimer);
+        if (e.pointerType === 'mouse' || e.pointerType === 'pen') expandTimer = setTimeout(() => pill.classList.add('expanded'), EXPAND_DELAY_MS);
+      });
+      label.addEventListener('pointerleave', () => clearTimeout(expandTimer));
+      label.addEventListener('pointerdown', (e) => e.pointerType === 'touch' && pill.classList.add('expanded'));
+      pill.addEventListener('pointerleave', () => {
+        clearTimeout(expandTimer);
+        pill.classList.remove('expanded');
       });
       root.querySelector('.minus').addEventListener('click', () => current && adjust('down', current));
       root.querySelector('.plus').addEventListener('click', () => current && adjust('up', current));
@@ -1804,6 +1834,7 @@
     function applyStyleSettings() {
       if (!host) return;
       host.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
+      pill.classList.toggle('fold', settings.pillFold);
       const key = `${settings.skipBack}/${settings.skipAhead}`;
       if (key === iconKey) return;
       iconKey = key;
@@ -2380,7 +2411,7 @@
         visible = false;
         overPill = false;
         nearSince = 0;
-        if (pill) pill.classList.remove('show');
+        if (pill) pill.classList.remove('show', 'expanded');
         cancelAnimationFrame(raf);
         raf = 0;
       };

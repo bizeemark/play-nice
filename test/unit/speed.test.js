@@ -277,6 +277,9 @@ test('pill scroll: speed by default, seek or off when chosen', () => {
   assert.equal(S.normalizeSettings({ scrubStep: '10' }).scrubStep, 10);
   assert.equal(S.normalizeSettings({ scrubStep: 0 }).scrubStep, 5);
   assert.equal(S.normalizeSettings({ scrubStep: 9999 }).scrubStep, 600);
+  assert.equal(S.normalizeSettings(null).pillFold, true);
+  assert.equal(S.normalizeSettings({ pillFold: false }).pillFold, false);
+  assert.equal(S.normalizeSettings({ pillFold: 'no' }).pillFold, true);
   assert.equal(S.normalizeSettings(null).pillScrollReverse, false);
   assert.equal(S.normalizeSettings({ pillScrollReverse: true }).pillScrollReverse, true);
   assert.equal(S.normalizeSettings({ pillScrollReverse: 'yes' }).pillScrollReverse, false);

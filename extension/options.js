@@ -149,6 +149,10 @@
     save(0);
   });
 
+  $('pillFold').addEventListener('change', (e) => {
+    settings.pillFold = e.target.checked;
+    save(0);
+  });
   $('pillScroll').addEventListener('change', (e) => {
     settings.pillScroll = e.target.value;
     $('scrubStep').disabled = settings.pillScroll !== 'seek';
@@ -289,6 +293,7 @@
     $('ytDock').checked = settings.ytDock;
     $('dockOther').checked = settings.dockOther;
     $('overlayReveal').value = settings.overlayReveal;
+    $('pillFold').checked = settings.pillFold;
     $('pillScroll').value = settings.pillScroll;
     $('scrubStep').disabled = settings.pillScroll !== 'seek';
     $('pillScrollReverse').checked = settings.pillScrollReverse;

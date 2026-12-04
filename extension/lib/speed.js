@@ -20,6 +20,7 @@
     overlay: true, // the − 1.5x + pill shown while hovering a video
     overlayPosition: 'tr',
     overlayReveal: 'near', // 'near': only when the pointer is near the pill itself; 'video': anywhere over the video; 'always'
+    pillFold: true, // − and + fold away until the pointer rests on the speed
     pillScroll: 'speed', // scrolling over the pill: 'speed' changes the speed, 'seek' scrubs back/ahead, 'off' leaves the scroll to the page
     scrubStep: 5, // seconds per wheel notch when pillScroll is 'seek'
     pillScrollReverse: false, // scrolling over the pill: down for faster / ahead instead of up
@@ -283,6 +284,7 @@
       siteDock,
       overlayPosition: POSITIONS.includes(s.overlayPosition) ? s.overlayPosition : DEFAULTS.overlayPosition,
       overlayReveal: REVEALS.includes(s.overlayReveal) ? s.overlayReveal : DEFAULTS.overlayReveal,
+      pillFold: bool('pillFold'),
       pillScroll: PILL_SCROLLS.includes(s.pillScroll) ? s.pillScroll : DEFAULTS.pillScroll,
       pillScrollReverse: bool('pillScrollReverse'),
       skipButtons: bool('skipButtons'),
