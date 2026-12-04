@@ -84,6 +84,12 @@ Tools
 English
 ```
 
+### Other languages
+
+The package also carries Spanish, Portuguese (Brazil), French, German, Japanese, Chinese (China), Finnish and Romanian. Their store text is in `store/listings/` (`es.md`, `pt_BR.md`, `fr.md`, `de.md`, `ja.md`, `zh_CN.md`, `fi.md`, `ro.md`). For each one, pick the language from the menu at the top of **Store listing** and paste its description. The name and summary come from the package by themselves. The images above are shared by every language unless you upload others for one.
+
+These descriptions name no websites (an earlier listing was rejected for keyword spam). `npm test` checks that.
+
 ### Graphic assets
 
 | Field | File | Size |

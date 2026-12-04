@@ -1,0 +1,56 @@
+# Play Nice store listing: Romanian (Română)
+
+In the Developer Dashboard, open **Store listing**, pick **Romanian** from the language menu at the top, and paste the description below. The name and summary come from the package (`extension/_locales/ro/messages.json`), so there's nothing to type for those. Everything else (category, images, privacy) is shared with the English listing in `../LISTING.md`.
+
+### Name (from the package)
+
+```
+Play Nice
+```
+
+### Summary (from the package, 129 of 132 characters)
+
+```
+Face playerele video să se poarte frumos: viteză pe site, salturi, control pentru redare automată și sunet, fără bucle și altele.
+```
+
+### Description (2027 characters)
+
+```
+Play Nice face playerele media de pe site-uri să se poarte frumos.
+
+Fiecare videoclip pornește la viteza aleasă de tine pentru acel site, iar obiceiurile enervante dispar: redare automată nedorită, sunet pe neașteptate, bucle fără sfârșit, următorul videoclip care pornește singur și transmisiuni live care se blochează.
+
+VITEZA TA, PESTE TOT
+• Viteză pe site: un site video la 2x, un site de știri la 1.5x și restul la viteza ta implicită.
+• O mică bară de control pe videoclip schimbă viteza și sare înapoi sau înainte.
+• Îți păstrează viteza când un site încearcă s-o reseteze.
+
+O BARĂ DE CONTROL CARE NU ÎNCURCĂ
+• Afișeaz-o la trecerea mouse-ului, lângă cursor, mereu sau niciodată, pe fiecare site.
+• Pune-o în orice colț sau integreaz-o în bara de comenzi a playerului la multe playere populare.
+
+ÎMBLÂNZEȘTE PLAYERUL, SITE CU SITE
+• Redare automată: forțeaz-o sau blocheaz-o.
+• Sunet: forțează sunetul sau forțează fără sunet.
+• Blochează buclele și videoclipul următor.
+• Deschide videoclipurile în modul cinema sau standard.
+• Ascunde chatul live de lângă transmisiuni.
+• Opțional: Recapitulare la reluare. După o pauză lungă, redarea pornește cu câteva secunde mai devreme (reglabil din setări).
+• Opțional: ține minte unde ai rămas în videoclipurile mai lungi, timp de 24 de ore.
+
+ISTEȚ CU TRANSMISIUNILE LIVE ȘI ÎNCĂRCAREA
+• Transmisiunile live rulează automat la 1x.
+• Opțional: dacă un videoclip tot încarcă, Play Nice scade viteza și o crește la loc când merge fluent.
+
+TU DECIZI
+• Setează fiecare site din fereastra barei de instrumente sau pe toate odată din setări.
+• Poți dezactiva Play Nice peste tot sau pe fiecare site.
+• Lasă în pace site-urile de muzică, podcasturi, radio și cărți audio. Poți edita lista oricând.
+• Setările se sincronizează prin Chrome și le poți salva și restaura oricând.
+
+PRIVAT DIN CONSTRUCȚIE
+Play Nice funcționează în întregime în browserul tău. Nu colectează date, nu trimite nimic, nu cere cont și nu are niciodată reclame!
+
+Funcționează pe orice site cu video HTML5 standard.
+```

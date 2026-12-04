@@ -49,6 +49,21 @@ for (const lang of langs) {
   });
 }
 
+test('store listings: one per translation, summary as in the package, no site names', () => {
+  const dir = path.join(EXT, '../store/listings');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)).sort();
+  assert.deepEqual(files, langs.filter((l) => l !== 'en').sort());
+  for (const lang of files) {
+    const md = fs.readFileSync(path.join(dir, `${lang}.md`), 'utf8');
+    const blocks = [...md.matchAll(/```\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+    const [name, summary, description] = blocks;
+    assert.equal(name, 'Play Nice', lang);
+    assert.equal(summary, read(lang).ext_description.message, `${lang} summary`);
+    assert.ok(description.length > 400, `${lang} description`);
+    assert.doesNotMatch(description, /\.(com|tv|net|org|fm)\b|youtube|netflix|twitch|vimeo|facebook|instagram|tiktok|rumble|twitter/i, lang);
+  }
+});
+
 test('every message the code asks for is in English', () => {
   const wanted = new Set();
   const add = (re, text) => { for (const m of text.matchAll(re)) wanted.add(m[1]); };
