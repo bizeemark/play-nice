@@ -32,45 +32,42 @@ Makes web video players behave: per-site speed, skips, autoplay and sound contro
 ### Description
 
 ```
-Play Nice makes web video players play nice.
+Play Nice makes your website media players play nice!
 
-Every HTML5 video starts at the speed you choose for that site, so you stop reaching for the speed menu on every page. Beyond speed, Play Nice takes care of the habits that make web players annoying: videos that autoplay when you don't want them to (or won't when you do), start muted or blare out sound, loop forever or roll straight on to the next one, open in the wrong view or with live chat in the way, and live streams that stall above 1x.
+Every video starts at the speed you choose for that site, and the annoying habits are gone: unwanted autoplay, surprise sound, endless loops, auto-playing the next video, and live streams that stall.
 
 YOUR SPEED, EVERYWHERE
-• Set a speed per site: YouTube at 2x, a news site at 1.5x, everything else at your default.
-• A small − 1.5x + control on the video changes it. Scroll over it to change speed, double-click to jump between 1x and your speed.
-• Skip back 15 seconds or ahead 30 (both adjustable), on the video, in the toolbar popup or with keyboard shortcuts. A progress line shows where you are after each skip.
-• Keeps your speed when a site tries to reset it between videos or on a seek.
+• Set speeds per site: YouTube at 2x, a news site at 1.5x, everything else at your default.
+• A small on-video controller changes speed and skips back or ahead.
+• Keeps your speed when a site tries to reset it.
 
-A CONTROL THAT STAYS OUT OF THE WAY
-• Show it when the mouse is near it, over the video, all the time, or never, per site.
-• Put it in any corner or edge, or dock it right in the player's own control bar, next to the time, on YouTube and many other players.
-• Comes and goes with the player's controls when docked.
+A CONTROLLER THAT STAYS OUT OF THE WAY
+• Show it on hover, near the pointer, always, or never, per site.
+• Place it in any corner, or optionally dock it in the website player's own control bar on YouTube and many other players.
 
 TAME THE PLAYER, SITE BY SITE
-• Autoplay: force it (play the video that's on screen) or block it (videos wait for you to press play).
-• Sound: force unmute (feed videos start with sound) or force mute.
-• Block looping videos: a finished video stays finished.
-• Block playing up-next videos: no more being carried on to the next video in a playlist.
-• Viewing mode: open videos in theater view, or keep them in the standard view.
-• Hide live chat beside live streams.
-• Recap on resume: after a long pause, pressing play starts a few seconds back, further the longer you were away, with an Undo.
+• Autoplay: force it or block it.
+• Sound: force unmute or force mute.
+• Block looping and up-next videos.
+• Open videos in theater or standard view.
+• Hide live chat beside streams.
+• Optional: Recap on resume. After a long pause, play starts a few seconds back (adjustable in settings).
+• Optional: remember where you left off in longer videos for 24 hours.
 
 SMART ABOUT LIVE STREAMS AND BUFFERING
-• Live streams play at 1x automatically, since they can't run ahead of the broadcast. (Turn detection off for a site with one click if a site's videos are wrongly taken for live.)
-• Optional: if a video keeps buffering at your speed, Play Nice eases off one step and steps back up once it's playing smoothly.
-• Optional: remember where you left off in long videos for 24 hours, stored only on your computer.
+• Live streams play at 1x automatically.
+• Optional: if a video keeps buffering, Play Nice eases off the speed and steps back up once it's smooth again.
 
 YOURS TO CONTROL
-• Everything is set per site from the toolbar popup, with defaults and full lists in the settings page.
-• Turn Play Nice off everywhere, or just for one site, from the top of the popup.
-• Leaves music, podcast, radio and audiobook sites alone, so songs aren't sped up. Add your own or take sites off the list.
-• Settings follow you through Chrome sync, or stay on this computer. Export and import a backup any time.
+• Set things per site from the toolbar popup, or everywhere from settings.
+• You can disable Play Nice everywhere or per site.
+• Leaves music, podcast, radio and audiobook sites alone. Edit the list any time.
+• Settings sync through Chrome, and you can back them up and restore them any time.
 
 PRIVATE BY DESIGN
-Play Nice works entirely in your browser. It collects nothing, sends nothing anywhere, has no accounts, ads or tracking, and loads no code from the internet. Your settings are stored by Chrome, on your computer and, if you choose, in your Chrome sync.
+Play Nice works entirely in your browser. No data collected, nothing sent, no account required, and no ads ever!
 
-Works on any site that plays standard HTML5 video: video sites, social feeds, news sites, course platforms and blogs.
+Works on any site with standard HTML5 video.
 ```
 
 ### Category
