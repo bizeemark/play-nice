@@ -53,6 +53,7 @@
 
   // The tab's site, even inside an embedded player's iframe, so an embedded
   // YouTube video on reddit.com follows reddit.com's speed.
+  const onX = /(^|\.)(x|twitter)\.com$/.test(location.hostname);
   const pageHost = (() => {
     try {
       const a = location.ancestorOrigins;
@@ -2162,7 +2163,9 @@
       return e;
     }
     let lastSlot = null; // the last control-row spot found, for when the controls hide
-    let dockRest = null; // { video, key, cy }: where the control row sits when it's showing
+    let dockRest = null; // { video, key, dy }: where the control row sits when it's showing (dy below the frame's top)
+    const X_FLOOR = 78; // x.com: px from the frame's bottom to the bottom pill's underside (its progress bar sits ~72px up)
+    let floorRest = null; // { video, key, off }: how far above the frame's bottom a bottom pill stays (clear of the controls)
     let lastDockWhy = '';
     const dockWhy = (why) => {
       if (why !== lastDockWhy) debug(`dock: ${(lastDockWhy = why)}`);
@@ -2345,6 +2348,15 @@
       host.style.setProperty('width', `${full}px`, 'important');
     }
 
+    /** `slot` moved by (dx, dy), for a frame that has moved (scrolled) since it was found. */
+    function shiftSlot(slot, dx, dy) {
+      const out = { ...slot, cy: slot.cy + dy };
+      if (slot.gaps) out.gaps = slot.gaps.map((g) => ({ left: g.left + dx, right: g.right + dx }));
+      if (slot.left != null) out.left = slot.left + dx;
+      if (slot.right != null) out.right = slot.right + dx;
+      return out;
+    }
+
     /** Sit in the player's control row; false when there isn't one (or no room), to float instead. */
     function placeInControls(fallbackParent) {
       const { box } = frameOf(current);
@@ -2356,15 +2368,20 @@
         // Where the controls sit when they're up. Players that slide their
         // controls away (down, out of the video) are hiding them: fade out
         // with them, right where they were, rather than riding along.
-        const key = `${Math.round(box.left)},${Math.round(box.top)},${Math.round(box.width)},${Math.round(box.height)}`;
-        if (!dockRest || dockRest.video !== current || dockRest.key !== key) dockRest = { video: current, key, cy: slot.cy };
-        if (slot.cy < dockRest.cy) dockRest.cy = slot.cy;
-        if (slot.cy > dockRest.cy + 2) slot = { ...slot, cy: dockRest.cy, hidden: true };
+        // Kept relative to the frame (by its size, not where it is), so
+        // scrolling the page (a feed) doesn't forget it.
+        const key = `${Math.round(box.width)},${Math.round(box.height)}`;
+        const dy = slot.cy - box.top;
+        if (!dockRest || dockRest.video !== current || dockRest.key !== key) dockRest = { video: current, key, dy };
+        if (dy < dockRest.dy) dockRest.dy = dy;
+        if (dy > dockRest.dy + 2) slot = { ...slot, cy: box.top + dockRest.dy, hidden: true };
       }
       if (slot) lastSlot = { video: current, slot, box };
-      else if (lastSlot && lastSlot.video === current && Math.abs(lastSlot.box.top - box.top) < 2 && Math.abs(lastSlot.box.left - box.left) < 2) {
-        // The controls are gone (hidden with display: none, or slid away): keep the spot, faded out.
-        slot = { ...lastSlot.slot, hidden: true };
+      else if (lastSlot && lastSlot.video === current && Math.abs(lastSlot.box.width - box.width) < 2 && Math.abs(lastSlot.box.height - box.height) < 2) {
+        // The controls are gone (hidden with display: none, or slid away):
+        // keep the spot, moved along with the frame (scrolled), faded out.
+        // Floating instead, until they're back, would bounce between the two.
+        slot = { ...shiftSlot(lastSlot.slot, box.left - lastSlot.box.left, box.top - lastSlot.box.top), hidden: true };
       } else return false;
       const gap = Math.round(slot.h * 0.3);
       // Where it can go: every free gap along the row (with a bottom position),
@@ -2581,8 +2598,22 @@
         // and above its row of controls while they show (Reddit's progress
         // bar is in that row, between the play button and the time).
         let floor = barTop != null && barTop > box.top + box.height * 0.4 ? Math.min(barTop, box.bottom) - 8 : box.bottom - m;
+        // Measured whether the controls show or not (faded-out controls still
+        // take up their room), and held at the highest it's been for this
+        // video at this size: players that hide their controls (x.com's slide
+        // away, or go with display: none) would otherwise have the pill drop
+        // into their spot as they go, and rise as they come back, every time
+        // the pointer moves, or sit over them as they come back.
         const row = controlSlot(current, box, true);
-        if (row && !row.hidden && row.top > box.top + box.height * 0.4) floor = Math.min(floor, row.top - 8);
+        if (row && row.top > box.top + box.height * 0.4 && row.top < box.bottom) floor = Math.min(floor, row.top - 8);
+        const key = `${Math.round(box.width)},${Math.round(box.height)}`;
+        const off = box.bottom - floor;
+        if (!floorRest || floorRest.video !== current || floorRest.key !== key) floorRest = { video: current, key, off };
+        if (off > floorRest.off) floorRest.off = Math.min(off, box.height * 0.5);
+        // x.com: always just above its progress bar, from the start, whether
+        // its controls show or not (what's measured there can land too high).
+        if (onX) floorRest.off = Math.min(X_FLOOR, box.height * 0.4);
+        floor = box.bottom - floorRest.off;
         y = floor - ph;
       }
       // Keep it on screen when the video is partly scrolled out of view.
@@ -3058,6 +3089,12 @@
     overlayMode = S.overlayMode(settings, pageHost);
     pillPos = S.pillPosition(settings, pageHost);
     dockHere = S.dockOn(settings, pageHost);
+    // x.com: its controls slide in and out under the pointer and docking in
+    // them never sits right, so the pill floats at the bottom there instead.
+    if (onX) {
+      dockHere = false;
+      if (pillPos === 'dock') pillPos = 'bc';
+    }
     const wasUnmuting = unmuteHere;
     unmuteHere = active && S.unmuteOn(settings, pageHost);
     resumeHere = active && !incognito && settings.rememberPosition;
