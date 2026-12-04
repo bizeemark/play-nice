@@ -246,9 +246,10 @@
       // "Add into player dock": this site's own choice, else the setting for all sites.
       $('site-dock').checked = chosen === 'dock' || S.dockOn(settings, host);
       $('site-dock').disabled = chosen === 'dock'; // the progress-bar spot docks it already
-      $('site-position-label').textContent = chosen
-        ? S.POSITION_NAMES[chosen]
-        : `Default (${S.POSITION_NAMES[settings.overlayPosition].toLowerCase()})`;
+      // Just the position in use, to fit beside "Pill position:" on one line;
+      // the picker's highlighted Default cell shows when it's the default.
+      const shown = chosen || settings.overlayPosition;
+      $('site-position-label').textContent = shown === 'dock' ? 'Player dock' : S.POSITION_NAMES[shown];
       checkRadio('sound', S.unmuteOn(settings, host) ? 'unmute' : S.siteListed(settings, 'muteSites', host) ? 'mute' : '');
       $('site-autoplay-row').hidden = excluded;
       checkRadio('autoplay', S.autoplayOn(settings, host) ? 'autoplay' : S.siteListed(settings, 'blockAutoplaySites', host) ? 'block' : '');
