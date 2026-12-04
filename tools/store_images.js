@@ -172,16 +172,17 @@ const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:ima
     shot(raw('settings.png'), 'left:140px; top:170px; width:1000px; height:610px;')), 'screenshot-5-settings.png');
 
   // Promo tiles: warm cream, so the orange and yellow logo stands out.
-  const tile = (w, h, iconPx, title, sub, extra = '') => `<!doctype html><meta charset="utf-8"><style>
+  // `iconPx` sets the text sizes; the logo itself is drawn at `logoPx`.
+  const tile = (w, h, iconPx, title, sub, extra = '', logoPx = iconPx) => `<!doctype html><meta charset="utf-8"><style>
     body { margin: 0; width: ${w}px; height: ${h}px; overflow: hidden; font-family: system-ui, sans-serif;
       background: linear-gradient(150deg, #fffaf2 0%, #fdebd6 60%, #f9dcbc 100%); color: #3a2316;
       display: flex; align-items: center; justify-content: center; gap: ${Math.round(iconPx * 0.3)}px; }
-    img { width: ${iconPx}px; height: ${iconPx}px; filter: drop-shadow(0 8px 20px rgba(120, 60, 10, .2)); }
-    h1 { margin: 0; font-size: ${Math.round(iconPx * 0.55)}px; letter-spacing: -0.02em; }
+    img { width: ${logoPx}px; height: ${logoPx}px; filter: drop-shadow(0 8px 20px rgba(120, 60, 10, .2)); }
+    h1 { margin: 0; font-size: ${Math.round(iconPx * 0.55)}px; letter-spacing: -0.02em; white-space: nowrap; }
     p { margin: 6px 0 0; font-size: ${Math.round(iconPx * 0.17)}px; opacity: .92; max-width: ${Math.round(w * 0.5)}px; }
-  </style><img src="${icon(iconPx * 2)}"><div><h1>${title}</h1><p>${sub}</p>${extra}</div>`;
-  await render(tile(440, 280, 104, 'Play Nice', 'Makes web video players behave'), 'promo-small-440x280.png', 440, 280);
-  await render(tile(1400, 560, 220, 'Play Nice', 'Your speed on every site, and web video players that finally behave.'),
+  </style><img src="${icon(logoPx * 2)}"><div><h1>${title}</h1><p>${sub}</p>${extra}</div>`;
+  await render(tile(440, 280, 96, 'Play Nice', 'Makes web video players behave', '', 150), 'promo-small-440x280.png', 440, 280);
+  await render(tile(1400, 560, 220, 'Play Nice', 'Your speed on every site, and web video players that finally behave.', '', 380),
     'promo-marquee-1400x560.png', 1400, 560);
 
   await ctx.close();
