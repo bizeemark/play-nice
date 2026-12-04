@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generate the Chrome Web Store images in store/images/ from the real
-// extension: five 1280×800 screenshots, the 440×280 and 1400×560 promo
-// tiles, and the 128×128 store icon.
+// extension: five 1280×800 screenshots and the 440×280 and 1400×560 promo
+// tiles. (The 128×128 store icon comes from tools/make_icons.js.)
 //
 // Needs Playwright with its Chromium:
 //   npm i --no-save @playwright/test && npx playwright install chromium
@@ -16,7 +16,10 @@ const ROOT = path.join(__dirname, '..');
 const EXT = path.join(ROOT, 'extension');
 const OUT = path.join(ROOT, 'store', 'images');
 const ORANGE = '#e8590c';
-const icon = (size) => 'data:image/png;base64,' + fs.readFileSync(path.join(EXT, 'icons', `icon${size}.png`)).toString('base64');
+// The logo as an SVG data URL (tools/logo.js), so it stays sharp at any size
+// on the slides and promo tiles.
+const { logo } = require('./logo');
+const icon = (size) => 'data:image/svg+xml;utf8,' + encodeURIComponent(logo().replace('<svg ', `<svg width="${size}" height="${size}" `));
 
 // A silent 3-minute WAV: a seekable "video" with no picture, so the CSS
 // background (an illustrated landscape) shows through.
@@ -29,6 +32,7 @@ function wav(seconds) {
   return b;
 }
 const AUDIO = wav(180);
+const HEAD_ICON = icon(112); // the slides show it at 56 px
 
 // Illustrated "video" frames (no real footage).
 function scene(kind) {
@@ -86,7 +90,7 @@ function slide(caption, sub, imgs) {
     p { margin: 4px 0 0; font-size: 20px; color: #7a3d14; }
     .shot { position: absolute; border-radius: 16px; box-shadow: 0 18px 50px rgba(120, 50, 10, .25); overflow: hidden; background: #fff; }
     .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  </style><div class="head"><img src="${icon(128)}"><div><h1>${caption}</h1><p>${sub}</p></div></div>${imgs}`;
+  </style><div class="head"><img src="${HEAD_ICON}"><div><h1>${caption}</h1><p>${sub}</p></div></div>${imgs}`;
 }
 const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:image/png;base64,${fs.readFileSync(file).toString('base64')}"></div>`;
 
@@ -176,7 +180,7 @@ const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:ima
     img { width: ${iconPx}px; height: ${iconPx}px; filter: drop-shadow(0 8px 20px rgba(80, 20, 0, .35)); }
     h1 { margin: 0; font-size: ${Math.round(iconPx * 0.55)}px; letter-spacing: -0.02em; }
     p { margin: 6px 0 0; font-size: ${Math.round(iconPx * 0.17)}px; opacity: .92; max-width: ${Math.round(w * 0.5)}px; }
-  </style><img src="${icon(128)}"><div><h1>${title}</h1><p>${sub}</p>${extra}</div>`;
+  </style><img src="${icon(iconPx * 2)}"><div><h1>${title}</h1><p>${sub}</p>${extra}</div>`;
   await render(tile(440, 280, 104, 'Play Nice', 'Makes web video players behave'), 'promo-small-440x280.png', 440, 280);
   await render(tile(1400, 560, 220, 'Play Nice', 'Your speed on every site, and web video players that finally behave.'),
     'promo-marquee-1400x560.png', 1400, 560);

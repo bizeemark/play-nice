@@ -436,6 +436,65 @@
   const renderStandard = siteList('standardSites', 'standard', 'youtube.com', 'theaterSites');
   const renderHideChat = siteList('hideChatSites', 'hidechat', 'rumble.com');
 
+  // -------------------------------------------------------- audio-only sites
+
+  $('skipAudioSites').addEventListener('change', (e) => {
+    settings.skipAudioSites = e.target.checked;
+    renderAudio();
+    save(0);
+  });
+
+  function renderAudio() {
+    $('skipAudioSites').checked = settings.skipAudioSites;
+    $('audio-list').classList.toggle('off', !settings.skipAudioSites);
+    const list = $('audio-list');
+    list.replaceChildren();
+    const hosts = S.audioSiteList(settings);
+    list.hidden = hosts.length === 0;
+    $('audio-empty').hidden = hosts.length > 0;
+    for (const host of hosts) {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = host;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = '×';
+      remove.title = `Remove ${host}`;
+      remove.setAttribute('aria-label', remove.title);
+      remove.addEventListener('click', () => {
+        Object.assign(settings, S.withoutAudioSite(settings, host));
+        renderAudio();
+        save(0);
+      });
+      li.append(name, remove);
+      list.appendChild(li);
+    }
+    const removed = Object.keys(settings.audioSitesOff).length;
+    $('audio-restore-row').hidden = removed === 0;
+    $('audio-restore').textContent = `Restore ${removed} removed built-in site${removed === 1 ? '' : 's'}`;
+  }
+
+  $('audio-restore').addEventListener('click', () => {
+    settings.audioSitesOff = {};
+    renderAudio();
+    save(0);
+  });
+
+  $('add-audio').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const host = S.normalizeHost($('audio-host').value);
+    if (!host) {
+      $('audio-error').textContent = 'Enter a site like example.fm.';
+      return;
+    }
+    Object.assign(settings, S.withAudioSite(settings, host));
+    $('audio-error').textContent = '';
+    $('audio-host').value = '';
+    renderAudio();
+    save(0);
+  });
+
   // -------------------------------------------- block looping videos (stop replays)
 
   $('noReplayAll').addEventListener('change', (e) => {
@@ -500,6 +559,111 @@
     $('replay-error').textContent = '';
     $('replay-host').value = '';
     renderReplay();
+    save(0);
+  });
+
+  // ---------------------------------------------------------- recap on resume
+
+  const RECAP_FIELDS = ['after', 'first', 'add', 'every', 'max'];
+
+  $('recapAll').addEventListener('change', (e) => {
+    settings.recapAll = e.target.checked;
+    save(0);
+  });
+  $('recapLevel').addEventListener('change', (e) => {
+    settings.recapLevel = e.target.value;
+    renderRecap();
+    save(0);
+  });
+  for (const k of RECAP_FIELDS) {
+    $(`recap-${k}`).addEventListener('change', (e) => {
+      settings = S.normalizeSettings({ ...settings, recapCustom: { ...settings.recapCustom, [k]: e.target.value } });
+      renderRecap();
+      save(0);
+    });
+  }
+  $('recapShare').addEventListener('change', (e) => {
+    settings = S.normalizeSettings({ ...settings, recapShare: e.target.value });
+    renderRecap();
+    save(0);
+  });
+
+  /** "Paused 1 min: back 3 s · 10 min: 12 s · …" for the rule in use. */
+  function recapExamples() {
+    const rule = S.recapRule(settings);
+    const mins = [...new Set([0.5, rule.after, 5, 10, 30, 60, 120].filter((m) => m >= 0.5))].sort((a, b) => a - b);
+    const parts = mins.map((m) => {
+      const back = S.recapSeconds(m * 60000, rule, Infinity);
+      return `${S.formatPause(m)}: ${back ? `${back} s` : 'none'}`;
+    });
+    return `Paused for ${parts.join(' · ')} (in videos long enough for the share above not to matter).`;
+  }
+
+  function renderRecap() {
+    $('recapAll').checked = settings.recapAll;
+    $('recapLevel').value = settings.recapLevel;
+    const custom = settings.recapLevel === 'custom';
+    $('recap-custom').hidden = !custom;
+    // Custom fields show the custom rule; a preset's numbers are shown in the examples.
+    for (const k of RECAP_FIELDS) $(`recap-${k}`).value = String(settings.recapCustom[k]);
+    $('recapShare').value = String(settings.recapShare);
+    $('recap-examples').textContent = recapExamples();
+
+    const tbody = $('recap-sites').tBodies[0];
+    tbody.replaceChildren();
+    const hosts = Object.keys(settings.recapSites).sort();
+    $('recap-sites').hidden = hosts.length === 0;
+    $('recap-empty').hidden = hosts.length > 0;
+    for (const host of hosts) {
+      const tr = document.createElement('tr');
+      const site = document.createElement('td');
+      site.textContent = host;
+      const mode = document.createElement('td');
+      const sel = document.createElement('select');
+      for (const [v, label] of [['on', 'Recap on'], ['off', 'Recap off']]) {
+        const o = document.createElement('option');
+        o.value = v;
+        o.textContent = label;
+        sel.appendChild(o);
+      }
+      sel.value = settings.recapSites[host] ? 'on' : 'off';
+      sel.setAttribute('aria-label', `Recap on resume on ${host}`);
+      sel.addEventListener('change', () => {
+        settings.recapSites = { ...settings.recapSites, [host]: sel.value === 'on' };
+        save(0);
+      });
+      mode.appendChild(sel);
+      const actions = document.createElement('td');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = '×';
+      remove.title = `Remove ${host} (follow the switch above)`;
+      remove.setAttribute('aria-label', remove.title);
+      remove.addEventListener('click', () => {
+        const map = { ...settings.recapSites };
+        delete map[host];
+        settings.recapSites = map;
+        renderRecap();
+        save(0);
+      });
+      actions.appendChild(remove);
+      tr.append(site, mode, actions);
+      tbody.appendChild(tr);
+    }
+  }
+
+  $('add-recap').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const host = S.normalizeHost($('recap-host').value);
+    if (!host) {
+      $('recap-error').textContent = 'Enter a site like youtube.com.';
+      return;
+    }
+    settings.recapSites = { ...settings.recapSites, [host]: $('recap-mode').value === 'on' };
+    $('recap-error').textContent = '';
+    $('recap-host').value = '';
+    renderRecap();
     save(0);
   });
 
@@ -662,8 +826,10 @@
     renderStandard();
     renderHideChat();
     renderReplay();
+    renderRecap();
     renderRules();
     renderExcluded();
+    renderAudio();
     renderBehavior();
   }
 

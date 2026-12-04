@@ -43,7 +43,57 @@
     hideChatSites: Object.freeze({}), // sites whose live chat is closed on each video page: { "rumble.com": true }
     noReplayAll: false, // stop videos replaying when they finish, on every site
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
+    skipAudioSites: true, // leave music, podcast, radio and audiobook sites (AUDIO_SITES) alone
+    audioSites: Object.freeze({}), // the viewer's own additions to AUDIO_SITES: { "example.fm": true }
+    audioSitesOff: Object.freeze({}), // built-in AUDIO_SITES the viewer took off the list: { "bandcamp.com": true }
+    // Recap on resume: after a long pause, playing again starts a little
+    // earlier, further back the longer it was paused (see recapSeconds).
+    recapAll: false, // on every site
+    recapSites: Object.freeze({}), // per-site exceptions to the above: { "youtube.com": true, "x.com": false }
+    recapLevel: 'standard', // one of RECAP_LEVELS' keys, or 'custom'
+    recapCustom: Object.freeze({ after: 1, first: 3, add: 1, every: 2, max: 60 }), // minutes, s, s, minutes, s
+    recapShare: 15, // never rewind more than this % of the video's length
   });
+
+  // Recap on resume presets. after: paused at least this many minutes; first:
+  // seconds to go back then; add: seconds more for every `every` minutes after
+  // that; max: never more than this many seconds.
+  const RECAP_LEVELS = Object.freeze({
+    gentle: Object.freeze({ after: 2, first: 2, add: 1, every: 3, max: 30 }),
+    standard: Object.freeze({ after: 1, first: 3, add: 1, every: 1, max: 60 }),
+    generous: Object.freeze({ after: 0.5, first: 5, add: 2, every: 1, max: 90 }),
+  });
+  const RECAP_LEVEL_NAMES = Object.freeze({ gentle: 'Gentle', standard: 'Standard', generous: 'Generous', custom: 'Custom' });
+  // Limits for each custom field: [min, max].
+  const RECAP_LIMITS = Object.freeze({ after: [0.25, 600], first: [0, 300], add: [0, 60], every: [0.25, 600], max: [1, 600] });
+
+  // Audio-only sites: music, podcasts, radio and audiobooks. Their players are
+  // often <video> elements with no picture (Spotify's is), so Play Nice would
+  // otherwise speed up songs and show its pill on them. Subdomains match too.
+  const AUDIO_SITES = Object.freeze([
+    // Music
+    'spotify.com', 'music.apple.com', 'music.youtube.com', 'pandora.com', 'soundcloud.com',
+    'deezer.com', 'tidal.com', 'qobuz.com', 'napster.com', 'bandcamp.com', 'audiomack.com',
+    'mixcloud.com', 'last.fm', 'anghami.com', 'jiosaavn.com', 'gaana.com', 'boomplay.com',
+    'music.yandex.ru', 'music.yandex.com',
+    'music.amazon.com', 'music.amazon.co.uk', 'music.amazon.de', 'music.amazon.ca',
+    'music.amazon.com.au', 'music.amazon.fr', 'music.amazon.it', 'music.amazon.es',
+    'music.amazon.co.jp', 'music.amazon.in',
+    // Radio
+    'iheart.com', 'tunein.com', 'siriusxm.com', 'audacy.com', 'radio.garden', 'radio.net',
+    'accuradio.com', 'live365.com', 'somafm.com', 'nts.live', 'streema.com', 'onlineradiobox.com',
+    // Podcasts
+    'podcasts.apple.com', 'pocketcasts.com', 'overcast.fm', 'castbox.fm', 'castro.fm',
+    'podbean.com', 'player.fm', 'podchaser.com', 'listennotes.com', 'podcastaddict.com',
+    'goodpods.com', 'spreaker.com', 'acast.com', 'audioboom.com', 'buzzsprout.com',
+    'simplecast.com', 'libsyn.com', 'transistor.fm', 'omny.fm', 'megaphone.fm', 'art19.com',
+    // Audiobooks
+    'audible.com', 'audible.co.uk', 'audible.de', 'audible.ca', 'audible.com.au', 'audible.fr',
+    'audible.it', 'audible.es', 'audible.in', 'audible.co.jp', 'libro.fm', 'audiobooks.com',
+    'chirpbooks.com', 'storytel.com', 'everand.com', 'libbyapp.com', 'bookbeat.com',
+    'downpour.com', 'librivox.org',
+  ]);
+  const AUDIO_SET = Object.freeze(Object.fromEntries(AUDIO_SITES.map((h) => [h, true])));
 
   const PRESETS = Object.freeze([1, 1.25, 1.5, 1.75, 2, 2.5, 3]);
 
@@ -169,13 +219,29 @@
     const standardSites = siteSet(s.standardSites);
     const blockAutoplaySites = siteSet(s.blockAutoplaySites);
     const noNextSites = siteSet(s.noNextSites);
-    const noReplaySites = {};
-    if (s.noReplaySites && typeof s.noReplaySites === 'object') {
-      for (const [host, on] of Object.entries(s.noReplaySites)) {
-        const h = normalizeHost(host);
-        if (h && typeof on === 'boolean') noReplaySites[h] = on;
+    const audioSites = siteSet(s.audioSites);
+    const audioSitesOff = siteSet(s.audioSitesOff);
+    for (const h of Object.keys(audioSitesOff)) if (!AUDIO_SET[h]) delete audioSitesOff[h];
+    // { host: true|false } exceptions to an "every site" switch.
+    const siteChoice = (value) => {
+      const out = {};
+      if (value && typeof value === 'object') {
+        for (const [host, on] of Object.entries(value)) {
+          const h = normalizeHost(host);
+          if (h && typeof on === 'boolean') out[h] = on;
+        }
       }
+      return out;
+    };
+    const noReplaySites = siteChoice(s.noReplaySites);
+    const recapSites = siteChoice(s.recapSites);
+    const recapCustom = {};
+    const rc = s.recapCustom && typeof s.recapCustom === 'object' ? s.recapCustom : {};
+    for (const [k, [lo, hi]] of Object.entries(RECAP_LIMITS)) {
+      const n = Number(rc[k]);
+      recapCustom[k] = rc[k] !== null && rc[k] !== '' && Number.isFinite(n) ? round(Math.min(hi, Math.max(lo, n))) : DEFAULTS.recapCustom[k];
     }
+    const recapShare = Number(s.recapShare);
     const skip = (v, d) => {
       const n = Math.round(Number(v));
       return v !== null && v !== '' && Number.isFinite(n) && n >= 1 ? Math.min(n, MAX_SKIP) : d;
@@ -220,6 +286,16 @@
       noNextSites,
       noReplayAll: bool('noReplayAll'),
       noReplaySites,
+      skipAudioSites: bool('skipAudioSites'),
+      audioSites,
+      audioSitesOff,
+      recapAll: bool('recapAll'),
+      recapSites,
+      recapLevel: RECAP_LEVELS[s.recapLevel] || s.recapLevel === 'custom' ? s.recapLevel : DEFAULTS.recapLevel,
+      recapCustom,
+      recapShare: s.recapShare !== null && s.recapShare !== '' && Number.isFinite(recapShare)
+        ? Math.round(Math.min(100, Math.max(1, recapShare)))
+        : DEFAULTS.recapShare,
     };
   }
 
@@ -258,6 +334,47 @@
     return matchRule(siteRules, hostname) || siteKey(hostname);
   }
 
+  /** Every audio-only site in effect: the built-in ones still on the list, plus the viewer's own, sorted. */
+  function audioSiteList(settings) {
+    const off = (settings && settings.audioSitesOff) || {};
+    const own = Object.keys((settings && settings.audioSites) || {});
+    return [...new Set([...AUDIO_SITES.filter((h) => !off[h]), ...own])].sort();
+  }
+
+  /** The audio-only list entry `hostname` falls under (switch or no), or null. */
+  function audioSiteMatch(settings, hostname) {
+    const own = matchRule(settings && settings.audioSites, hostname);
+    if (own) return own;
+    const builtIn = matchRule(AUDIO_SET, hostname);
+    return builtIn && !(settings && settings.audioSitesOff && settings.audioSitesOff[builtIn]) ? builtIn : null;
+  }
+
+  /** Whether Play Nice leaves `hostname` alone for being an audio-only site. */
+  function audioOnly(settings, hostname) {
+    return !!(settings && settings.skipAudioSites) && !!audioSiteMatch(settings, hostname);
+  }
+
+  /**
+   * The audioSites / audioSitesOff fields with `host` taken off the audio-only
+   * list: a built-in entry is switched off, the viewer's own is deleted.
+   */
+  function withoutAudioSite(settings, host) {
+    const audioSites = { ...settings.audioSites };
+    const audioSitesOff = { ...settings.audioSitesOff };
+    delete audioSites[host];
+    if (AUDIO_SET[host]) audioSitesOff[host] = true;
+    return { audioSites, audioSitesOff };
+  }
+
+  /** The same fields with `host` put (back) on the audio-only list. */
+  function withAudioSite(settings, host) {
+    const audioSites = { ...settings.audioSites };
+    const audioSitesOff = { ...settings.audioSitesOff };
+    if (AUDIO_SET[host]) delete audioSitesOff[host];
+    else audioSites[host] = true;
+    return { audioSites, audioSitesOff };
+  }
+
   function isExcluded(settings, hostname) {
     const key = matchRule(settings && settings.siteRules, hostname);
     return !!key && settings.siteRules[key] === OFF;
@@ -265,7 +382,7 @@
 
   /** Speed to apply on `hostname`, or null when Play Nice should not touch it. */
   function resolveSpeed(settings, hostname) {
-    if (!settings || !settings.enabled) return null;
+    if (!settings || !settings.enabled || audioOnly(settings, hostname)) return null;
     const key = matchRule(settings.siteRules, hostname);
     if (key) {
       const rule = settings.siteRules[key];
@@ -285,7 +402,7 @@
   function siteState(settings, hostname) {
     const key = matchRule(settings && settings.siteRules, hostname);
     const rule = key ? settings.siteRules[key] : undefined;
-    const active = !!(settings && settings.enabled) && rule !== OFF;
+    const active = !!(settings && settings.enabled) && rule !== OFF && !audioOnly(settings, hostname);
     const own = typeof rule === 'number';
     const speed = own ? rule : settings ? settings.defaultSpeed : DEFAULTS.defaultSpeed;
     return { active, speed, own, enforce: active && (own || Math.abs(speed - 1) > 1e-6) };
@@ -328,6 +445,43 @@
   function noReplayOn(settings, hostname) {
     const key = matchRule(settings && settings.noReplaySites, hostname);
     return key ? settings.noReplaySites[key] : !!(settings && settings.noReplayAll);
+  }
+
+  /** Whether "Recap on resume" is on for `hostname`: its own choice, else the every-site switch. */
+  function recapOn(settings, hostname) {
+    const key = matchRule(settings && settings.recapSites, hostname);
+    return key ? settings.recapSites[key] : !!(settings && settings.recapAll);
+  }
+
+  /** The recap rule in use: a preset's, or the custom one. */
+  function recapRule(settings) {
+    const s = settings || DEFAULTS;
+    return s.recapLevel === 'custom' ? s.recapCustom || DEFAULTS.recapCustom : RECAP_LEVELS[s.recapLevel] || RECAP_LEVELS.standard;
+  }
+
+  /**
+   * How many whole seconds to go back when a video paused for `pausedMs`
+   * plays again: none for a short pause; `first` once it's been `after`
+   * minutes; `add` more for every further `every` minutes; never more than
+   * `max`, nor more than `share`% of a video `duration` seconds long.
+   */
+  function recapSeconds(pausedMs, rule, duration, share = DEFAULTS.recapShare) {
+    const r = rule || RECAP_LEVELS.standard;
+    const mins = pausedMs / 60000;
+    if (!(mins >= r.after)) return 0;
+    let back = r.first + r.add * Math.floor((mins - r.after) / r.every + 1e-9);
+    back = Math.min(back, r.max);
+    if (Number.isFinite(duration) && duration > 0 && !isLiveDuration(duration)) back = Math.min(back, (duration * share) / 100);
+    return Math.max(0, Math.floor(back));
+  }
+
+  /** "45 s", "2 min", "1 hr 30 min": a pause length for the settings' examples. */
+  function formatPause(minutes) {
+    if (minutes < 1) return `${Math.round(minutes * 60)} s`;
+    if (minutes < 60) return `${round(minutes, 1)} min`;
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    return m ? `${h} hr ${m} min` : `${h} hr`;
   }
 
   /** Whether videos on `hostname` should be unmuted when they start playing. */
@@ -524,6 +678,12 @@
     siteKey,
     ruleKeyFor,
     isExcluded,
+    AUDIO_SITES,
+    audioSiteList,
+    audioSiteMatch,
+    audioOnly,
+    withoutAudioSite,
+    withAudioSite,
     resolveSpeed,
     siteState,
     stepSpeed,
@@ -533,6 +693,13 @@
     pillPosition,
     unmuteOn,
     noReplayOn,
+    RECAP_LEVELS,
+    RECAP_LEVEL_NAMES,
+    RECAP_LIMITS,
+    recapOn,
+    recapRule,
+    recapSeconds,
+    formatPause,
     autoplayOn,
     siteListed,
     dockOn,

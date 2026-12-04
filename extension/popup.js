@@ -191,7 +191,9 @@
   }
 
   function render() {
-    const excluded = ruleValue() === S.OFF;
+    // Off here: disabled for this site, or an audio-only site left alone.
+    const audio = !!host && ruleValue() !== S.OFF && S.audioOnly(settings, host);
+    const excluded = ruleValue() === S.OFF || audio;
     const own = typeof ruleValue() === 'number';
     const speed = siteSpeed();
 
@@ -207,7 +209,8 @@
     if (host) {
       $('site-name').textContent = ruleKey() || saveKey();
       let note;
-      if (excluded) note = 'Disabled on this site: Play Nice leaves videos here alone. Choose Enabled above to turn it back on.';
+      if (audio) note = 'Audio-only site: Play Nice leaves music, podcast, radio and audiobook sites alone. Choose Enabled above to use it here.';
+      else if (excluded) note = 'Disabled on this site: Play Nice leaves videos here alone. Choose Enabled above to turn it back on.';
       else if (own) note = 'This site’s own speed. Overlay + and − change it too.';
       else if (Math.abs(settings.defaultSpeed - 1) < 0.001) note = 'No speed saved: videos keep the site’s own speed. Pick one to save it.';
       else note = `Using your default (${S.formatSpeed(settings.defaultSpeed)}). Pick a speed to save one for this site.`;
@@ -251,6 +254,8 @@
       $('site-hidechat').checked = S.siteListed(settings, 'hideChatSites', host);
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
+      $('site-recap-row').hidden = excluded || /(^|\.)netflix\.com$/.test(host);
+      $('site-recap').checked = S.recapOn(settings, host);
       $('site-overlay-default').textContent = `Default (${MODE_NAMES[S.defaultOverlayMode(settings)]})`;
       const overlayChoice = overlayKey() ? settings.siteOverlay[overlayKey()] : '';
       for (const r of document.querySelectorAll('input[name="site-overlay"]')) r.checked = r.value === overlayChoice;
@@ -309,6 +314,9 @@
         if (radio.value === 'site' && host) rules[saveKey()] = S.OFF;
         else if (radio.value === 'on' && ruleValue() === S.OFF) delete rules[ruleKey()];
         settings.siteRules = rules;
+        // Enabled on an audio-only site takes it off that list.
+        const audioKey = radio.value === 'on' && host && S.audioOnly(settings, host) && S.audioSiteMatch(settings, host);
+        if (audioKey) Object.assign(settings, S.withoutAudioSite(settings, audioKey));
       }
       render();
       save(true);
@@ -338,6 +346,17 @@
       save(true);
     });
   }
+
+  $('site-recap').addEventListener('change', (e) => {
+    const map = { ...settings.recapSites };
+    const key = S.matchRule(map, host);
+    if (key) delete map[key];
+    // Only keep a site entry when it differs from the "every site" setting.
+    if (e.target.checked !== settings.recapAll) map[S.siteKey(host)] = e.target.checked;
+    settings.recapSites = map;
+    render();
+    save(true);
+  });
 
   $('site-replay').addEventListener('change', (e) => {
     const map = { ...settings.noReplaySites };

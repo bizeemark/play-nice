@@ -42,6 +42,7 @@
   let target = null; // speed imposed on this page's media, or null to leave them alone
   let unmuteHere = false; // this site's videos should start with sound
   let noReplayHere = false; // this site's videos should stop at the end instead of replaying
+  let recapHere = false; // "Recap on resume": after a long pause, play again from a little earlier
   let overlayMode = 'near';
   let dockHere = false; // try the player's own control row first (see S.dockOn)
   let pillPos = 'tr'; // where the pill sits on this site (see S.pillPosition) // this site's overlay: 'off', 'video' (over the video) or 'near' (near the pill)
@@ -325,6 +326,7 @@
         st.stallAt = 0;
         st.noEase = false;
         st.playingSince = 0;
+        st.pauseAt = 0; // recap: when this video was paused (0: not paused, or not counting)
         // A new video the site started straight away (its play can arrive
         // before this loadstart): it needs the viewer's go-ahead too.
         if (!media.paused && !stopNext(media)) blockAutoplay(media, st);
@@ -340,6 +342,7 @@
         checkLive(media);
         apply(media);
         tryUnmute(media);
+        recapOnPlay(media, st);
         break;
       case 'ended':
         st.endedAt = performance.now();
@@ -348,11 +351,17 @@
         break;
       case 'pause':
         savePosition(media, st, true);
+        notePause(media, st);
         // Paused by the viewer: autoplay leaves this video alone from now on.
         if (viewerJustActedOn(media)) st.userPaused = true;
         break;
       case 'seeking':
         st.seekAt = performance.now();
+        // Moved while paused: the viewer picked where to carry on, so no recap.
+        if (st.pauseAt && media.paused && Math.abs(media.currentTime - st.pauseT) > RECAP_MOVED_S) {
+          st.pauseAt = 0;
+          debug('recap: moved while paused; no recap');
+        }
         siteReplaying(media, st);
         break;
       case 'timeupdate':
@@ -980,10 +989,14 @@
     st.posKey = key;
     if (S.linkHasTime(location.href)) return debug('resume: the link has a start time of its own');
     const got = await storeLocal('get', key);
-    const at = S.resumePoint(got && got[key], Date.now(), media.duration);
-    if (at == null || st.posKey !== key) return;
+    const entry = got && got[key];
+    const saved = S.resumePoint(entry, Date.now(), media.duration);
+    if (saved == null || st.posKey !== key) return;
     if (media.currentTime > RESUME_LATE_S) return debug('resume: the site already picked a start time');
-    resumeTo(media, st, key, at);
+    // With "Recap on resume" on, picking up after time away starts a little earlier too.
+    const back = recapHere && !skipBlocked ? S.recapSeconds(Date.now() - entry.at, S.recapRule(settings), media.duration, settings.recapShare) : 0;
+    const at = Math.max(0, saved - back);
+    resumeTo(media, st, key, at, saved - at);
     // Some players set their own start time once they're ready: insist once.
     setTimeout(() => {
       if (st.posKey === key && media.currentTime < RESUME_LATE_S && !viewerJustActedOn(media, 3000)) {
@@ -993,12 +1006,13 @@
     }, 1500);
   }
 
-  function resumeTo(media, st, key, at) {
-    debug(`resume: picking up at ${S.formatTime(at)}`, media);
+  function resumeTo(media, st, key, at, recapped = 0) {
+    debug(`resume: picking up at ${S.formatTime(at)}${recapped ? ` (recap: ${Math.round(recapped)} s back)` : ''}`, media);
     st.posSavedT = at;
     st.posPastStart = true;
     media.currentTime = at;
-    overlay.notify(media, `Resumed at ${S.formatTime(at)}`, 'Start over', () => {
+    const note = recapped >= 1 ? `Resumed at ${S.formatTime(at)} (${Math.round(recapped)} s recap)` : `Resumed at ${S.formatTime(at)}`;
+    overlay.notify(media, note, 'Start over', () => {
       media.currentTime = 0;
       st.posPastStart = false;
       st.posSavedT = null;
@@ -1039,6 +1053,51 @@
   };
   window.addEventListener('pagehide', saveAll, true);
   document.addEventListener('visibilitychange', () => document.hidden && saveAll(), true);
+
+  // ---------------------------------------------------- recap on resume
+
+  // With "Recap on resume" on, a video that's been paused a while plays again
+  // from a little earlier, further back the longer the pause (S.recapSeconds),
+  // with an Undo on the pill. Not for live streams, ads, a different video
+  // than the one paused, or when the viewer moved the playhead while paused.
+  const RECAP_MOVED_S = 1.5;
+
+  const srcOf = (media) => media.currentSrc || media.src || '';
+
+  function notePause(media, st) {
+    st.pauseAt = 0;
+    if (!recapHere || st.live || media.ended || isAdVideo(media)) return;
+    st.pauseAt = Date.now(); // wall clock, so time asleep counts too
+    st.pauseT = media.currentTime;
+    st.pauseSrc = srcOf(media);
+  }
+
+  function recapOnPlay(media, st) {
+    const pausedAt = st.pauseAt;
+    st.pauseAt = 0;
+    if (!pausedAt || !recapHere || st.live || !canSkip(media) || isAdVideo(media)) return;
+    if (srcOf(media) !== st.pauseSrc) return debug('recap: a different video; no recap');
+    const from = media.currentTime;
+    if (Math.abs(from - st.pauseT) > RECAP_MOVED_S) return debug('recap: moved while paused; no recap');
+    const away = Date.now() - pausedAt;
+    const back = S.recapSeconds(away, S.recapRule(settings), media.duration, settings.recapShare);
+    if (back < 1) return;
+    const ranges = media.seekable;
+    const start = ranges && ranges.length ? ranges.start(0) : 0;
+    const t = Math.max(start, from - back);
+    if (from - t < 1) return;
+    try {
+      media.currentTime = t;
+    } catch (_) {
+      return;
+    }
+    const went = Math.round(from - t);
+    debug(`recap: paused ${Math.round(away / 1000)} s; going back ${went} s to ${S.formatTime(t)}`, media);
+    overlay.notify(media, `Recap: back ${went} s`, 'Undo', () => {
+      media.currentTime = from;
+      debug('recap: undone');
+    });
+  }
 
   // ------------------------------------------------------ stop auto-next
 
@@ -2596,6 +2655,7 @@
     const wasUnmuting = unmuteHere;
     unmuteHere = active && S.unmuteOn(settings, pageHost);
     resumeHere = active && !incognito && settings.rememberPosition;
+    recapHere = active && !skipBlocked && S.recapOn(settings, pageHost);
     const wasMuting = muteHere;
     muteHere = active && !unmuteHere && S.siteListed(settings, 'muteSites', pageHost);
     noReplayHere = active && S.noReplayOn(settings, pageHost);

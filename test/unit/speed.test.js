@@ -130,6 +130,50 @@ test('siteState leaves a plain 1x default unenforced', () => {
   assert.equal(S.siteState({ ...s, enabled: false }, 'youtube.com').enforce, false);
 });
 
+test('audio-only sites are left alone by default', () => {
+  const s = S.normalizeSettings(null);
+  assert.equal(s.skipAudioSites, true);
+  assert.equal(S.audioOnly(s, 'open.spotify.com'), true);
+  assert.equal(S.audioOnly(s, 'www.audible.com'), true);
+  assert.equal(S.audioOnly(s, 'music.youtube.com'), true);
+  assert.equal(S.audioOnly(s, 'youtube.com'), false); // only YouTube Music
+  assert.equal(S.audioOnly(s, 'apple.com'), false); // only Apple's music and podcast sites
+  assert.deepEqual(S.siteState(s, 'open.spotify.com'), { active: false, speed: 1, own: false, enforce: false });
+  assert.equal(S.resolveSpeed(s, 'soundcloud.com'), null);
+  // A site speed doesn't override the list; the switch does.
+  const sped = S.normalizeSettings({ siteRules: { 'spotify.com': 2 } });
+  assert.equal(S.siteState(sped, 'open.spotify.com').active, false);
+  const off = S.normalizeSettings({ skipAudioSites: false, siteRules: { 'spotify.com': 2 } });
+  assert.deepEqual(S.siteState(off, 'open.spotify.com'), { active: true, speed: 2, own: true, enforce: true });
+});
+
+test('the audio-only list takes the viewer’s own sites and removals', () => {
+  let s = S.normalizeSettings(null);
+  assert.deepEqual(S.audioSiteList(s), [...S.AUDIO_SITES].sort());
+  // Add one of your own.
+  s = S.normalizeSettings({ ...s, ...S.withAudioSite(s, 'example.fm') });
+  assert.equal(S.audioOnly(s, 'play.example.fm'), true);
+  assert.ok(S.audioSiteList(s).includes('example.fm'));
+  // Take a built-in one off, then your own.
+  s = S.normalizeSettings({ ...s, ...S.withoutAudioSite(s, 'bandcamp.com') });
+  assert.equal(S.audioOnly(s, 'artist.bandcamp.com'), false);
+  assert.deepEqual(s.audioSitesOff, { 'bandcamp.com': true });
+  assert.ok(!S.audioSiteList(s).includes('bandcamp.com'));
+  s = S.normalizeSettings({ ...s, ...S.withoutAudioSite(s, 'example.fm') });
+  assert.equal(S.audioOnly(s, 'example.fm'), false);
+  assert.deepEqual(s.audioSites, {});
+  // Adding a built-in back restores it rather than duplicating it.
+  s = S.normalizeSettings({ ...s, ...S.withAudioSite(s, 'bandcamp.com') });
+  assert.deepEqual(s.audioSitesOff, {});
+  assert.deepEqual(s.audioSites, {});
+  assert.equal(S.audioOnly(s, 'bandcamp.com'), true);
+  // Removals that aren't built-in sites are dropped.
+  assert.deepEqual(S.normalizeSettings({ audioSitesOff: { 'example.com': true } }).audioSitesOff, {});
+  // Every built-in entry is a valid, normalised host, listed once.
+  for (const h of S.AUDIO_SITES) assert.equal(S.normalizeHost(h), h);
+  assert.equal(new Set(S.AUDIO_SITES).size, S.AUDIO_SITES.length);
+});
+
 test('skip and live settings normalise with sensible defaults', () => {
   const d = S.normalizeSettings(null);
   assert.equal(d.skipButtons, true);
@@ -328,4 +372,57 @@ test('per-site docking in player controls', () => {
 test('GIFs at normal speed is on by default', () => {
   assert.equal(S.normalizeSettings({}).gifNormal, true);
   assert.equal(S.normalizeSettings({ gifNormal: false }).gifNormal, false);
+});
+
+test('recap settings: defaults, cleaning and per-site choice', () => {
+  const d = S.normalizeSettings(null);
+  assert.equal(d.recapAll, false);
+  assert.equal(d.recapLevel, 'standard');
+  assert.deepEqual(d.recapCustom, { after: 1, first: 3, add: 1, every: 2, max: 60 });
+  assert.equal(d.recapShare, 15);
+  assert.equal(S.recapOn(d, 'youtube.com'), false);
+  const s = S.normalizeSettings({
+    recapAll: true,
+    recapSites: { 'www.X.com': false, 'youtube.com': true, 'bad.com': 'yes' },
+    recapLevel: 'nonsense',
+    recapCustom: { after: '0', first: -4, add: 'x', every: 9999, max: 30 },
+    recapShare: 0,
+  });
+  assert.deepEqual(s.recapSites, { 'x.com': false, 'youtube.com': true });
+  assert.equal(s.recapLevel, 'standard');
+  assert.deepEqual(s.recapCustom, { after: 0.25, first: 0, add: 1, every: 600, max: 30 });
+  assert.equal(s.recapShare, 1);
+  assert.equal(S.recapOn(s, 'reddit.com'), true);
+  assert.equal(S.recapOn(s, 'x.com'), false); // the site's own choice wins
+  assert.equal(S.recapOn({ ...s, recapAll: false }, 'm.youtube.com'), true);
+  assert.equal(S.normalizeSettings({ recapLevel: 'custom' }).recapLevel, 'custom');
+});
+
+test('recapSeconds: nothing for short pauses, growing with the pause, capped', () => {
+  const min = 60000;
+  const std = S.RECAP_LEVELS.standard; // 1 min -> 3 s, +1 s a minute, 60 s at most
+  assert.equal(S.recapSeconds(15000, std), 0);
+  assert.equal(S.recapSeconds(59000, std), 0);
+  assert.equal(S.recapSeconds(min, std), 3);
+  assert.equal(S.recapSeconds(10 * min, std), 12);
+  assert.equal(S.recapSeconds(60 * min, std), 60);
+  assert.equal(S.recapSeconds(24 * 60 * min, std), 60);
+  // The custom default: 1 min -> 3 s, +1 s every 2 minutes.
+  const own = S.normalizeSettings(null).recapCustom;
+  assert.equal(S.recapSeconds(2 * min, own), 3);
+  assert.equal(S.recapSeconds(3 * min, own), 4);
+  assert.equal(S.recapSeconds(61 * min, own), 33);
+  // Short videos: never more than the share of their length.
+  assert.equal(S.recapSeconds(60 * min, std, 100), 15);
+  assert.equal(S.recapSeconds(60 * min, std, 100, 5), 5);
+  assert.equal(S.recapSeconds(60 * min, std, Infinity), 60); // live length: no share cap
+  assert.equal(S.recapRule({ recapLevel: 'gentle' }), S.RECAP_LEVELS.gentle);
+  assert.equal(S.recapRule({ recapLevel: 'custom', recapCustom: own }), own);
+});
+
+test('formatPause', () => {
+  assert.equal(S.formatPause(0.5), '30 s');
+  assert.equal(S.formatPause(10), '10 min');
+  assert.equal(S.formatPause(60), '1 hr');
+  assert.equal(S.formatPause(90), '1 hr 30 min');
 });

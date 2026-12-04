@@ -5,7 +5,7 @@ Everything the Chrome Web Store Developer Dashboard asks for, in the order of it
 - Upload package: `play-nice.zip` (build it with `npm run package` from the project root).
 - Images: in `store/images/`.
 - Privacy policy: `store/PRIVACY.md`. It needs a public web address; see "Privacy policy URL" below.
-- To remake the images after changes: `python3 tools/make_icons.py` (icons, including the store icon) and `node tools/store_images.js` (screenshots and promo tiles; needs Playwright, see the top of that file).
+- To remake the images after changes: `node tools/make_icons.js` (icons, including the store icon) and `node tools/store_images.js` (screenshots and promo tiles; needs Playwright, see the top of that file).
 
 ---
 
@@ -54,6 +54,7 @@ TAME THE PLAYER, SITE BY SITE
 • Block playing up-next videos: no more being carried on to the next video in a playlist.
 • Viewing mode: open videos in theater view, or keep them in the standard view.
 • Hide live chat beside live streams.
+• Recap on resume: after a long pause, pressing play starts a few seconds back, further the longer you were away, with an Undo.
 
 SMART ABOUT LIVE STREAMS AND BUFFERING
 • Live streams play at 1x automatically, since they can't run ahead of the broadcast. (Turn detection off for a site with one click if a site's videos are wrongly taken for live.)
@@ -120,7 +121,7 @@ Play Nice controls how HTML5 video plays on web pages: the playback speed you ch
 storage
 
 ```
-Stores the user's settings: their default and per-site playback speeds, and per-site choices for the overlay, autoplay, sound, looping, up-next videos, viewing mode and live chat. Optionally also a list of video positions (for "Remember where you left off"), kept for 24 hours on the user's computer only. Settings use chrome.storage.sync (or chrome.storage.local if the user turns sync off).
+Stores the user's settings: their default and per-site playback speeds, and per-site choices for the overlay, autoplay, sound, looping, up-next videos, viewing mode, live chat and recap on resume. Optionally also a list of video positions (for "Remember where you left off"), kept for 24 hours on the user's computer only. Settings use chrome.storage.sync (or chrome.storage.local if the user turns sync off).
 ```
 
 scripting

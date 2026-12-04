@@ -131,6 +131,26 @@
     </section>
 
     <section class="card">
+      <div class="card-head">
+        <h2>Audio-only sites</h2>
+        <label class="switch" title="Leave audio-only sites alone">
+          <input type="checkbox" id="skipAudioSites" aria-label="Leave audio-only sites alone"><span></span>
+        </label>
+      </div>
+      <p class="muted">Music, podcast, radio and audiobook sites play sound, not video, so Play Nice leaves them alone: no speed changes, overlay or other options. Turn the switch off to treat them like any other site. Choosing Enabled in the toolbar popup on one of these sites takes it off the list.</p>
+      <form id="add-audio" class="add-rule" autocomplete="off">
+        <input type="text" id="audio-host" placeholder="example.fm or a link" aria-label="Audio-only site to add" required>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="audio-error" role="alert"></p>
+      <ul class="excluded" id="audio-list"></ul>
+      <p class="muted empty" id="audio-empty">No audio-only sites.</p>
+      <p class="audio-restore" id="audio-restore-row" hidden>
+        <button type="button" class="btn link" id="audio-restore"></button>
+      </p>
+    </section>
+
+    <section class="card">
       <h2>Sound</h2>
       <h3>Force unmute</h3>
       <p class="muted">Some sites, like x.com, start every video muted. On these sites Play Nice turns the sound on when a video starts playing. If you mute a video with the player’s own button, it stays muted. Chrome only allows sound after you’ve clicked or pressed a key on the page, so the first video may stay muted until you do.</p>
@@ -234,6 +254,65 @@
         <tbody></tbody>
       </table></div>
       <p class="muted empty" id="replay-empty">No sites set differently.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Recap on resume</h2>
+        <label class="switch" title="Recap on resume on every site">
+          <input type="checkbox" id="recapAll" aria-label="Recap on resume on every site"><span></span>
+        </label>
+      </div>
+      <p class="muted">After you’ve paused a video for a while, pressing play starts it a few seconds before where you stopped, so you can pick the thread back up. The longer the pause, the further back it goes. A short pause carries on exactly where it was. The overlay shows how far it went back, with an Undo button. It also applies when “Remember where you left off” picks a video back up. Not for live streams, ads, or if you move the playhead yourself while paused, and never on Netflix, where jumping in the video breaks the player.</p>
+      <label class="row">
+        <span><strong>How far back</strong></span>
+        <select id="recapLevel" aria-label="How far back Recap on resume goes">
+          <option value="gentle">Gentle</option>
+          <option value="standard">Standard</option>
+          <option value="generous">Generous</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <div class="sub-list" id="recap-custom">
+        <label class="row">
+          <span><strong>Start after a pause of</strong></span>
+          <span class="inline"><input type="number" id="recap-after" min="0.25" max="600" step="0.25"> min</span>
+        </label>
+        <label class="row">
+          <span><strong>Then go back</strong></span>
+          <span class="inline"><input type="number" id="recap-first" min="0" max="300" step="1"> s</span>
+        </label>
+        <label class="row">
+          <span><strong>Plus</strong></span>
+          <span class="inline"><input type="number" id="recap-add" min="0" max="60" step="1" aria-label="Seconds more"> s every
+            <input type="number" id="recap-every" min="0.25" max="600" step="0.25" aria-label="Minutes"> min more</span>
+        </label>
+        <label class="row">
+          <span><strong>Never more than</strong></span>
+          <span class="inline"><input type="number" id="recap-max" min="1" max="600" step="1"> s</span>
+        </label>
+      </div>
+      <label class="row">
+        <span><strong>Short videos: no more than</strong><br>
+          <span class="muted">A share of the video’s length, so a 1-minute clip doesn’t jump back to the start.</span></span>
+        <span class="inline"><input type="number" id="recapShare" min="1" max="100" step="1"> %</span>
+      </label>
+      <p class="muted" id="recap-examples"></p>
+      <p class="muted">The switch covers every site. The sites below are set differently, from the toolbar popup’s “Recap on resume” or here.</p>
+      <form id="add-recap" class="add-rule" autocomplete="off">
+        <input type="text" id="recap-host" placeholder="youtube.com or a link" aria-label="Site" required>
+        <select id="recap-mode" aria-label="Recap on this site">
+          <option value="on">Recap on</option>
+          <option value="off">Recap off</option>
+        </select>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+      <p class="error" id="recap-error" role="alert"></p>
+      <div class="list-scroll"><table class="rules" id="recap-sites">
+        <thead><tr><th>Site</th><th>Recap</th><th><span class="sr">Remove</span></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="muted empty" id="recap-empty">No sites set differently.</p>
     </section>
 
     <section class="card">
