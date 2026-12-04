@@ -1666,6 +1666,26 @@
             content: ""; display: inline-block; width: .38em; height: .38em; border-radius: 50%;
             background: #ff4e45; margin-right: .3em; vertical-align: .12em;
           }
+          /* Scrolling to move through the video: the speed gives way to three
+             arrows sweeping the way it's going, for a moment after each notch. */
+          .cue {
+            display: none; align-items: center; justify-content: center; gap: calc(var(--qs-h) * .03);
+            min-width: calc(var(--qs-h) * 1.3); height: calc(var(--qs-h) * .52);
+          }
+          .cue i {
+            width: calc(var(--qs-h) * .24); height: calc(var(--qs-h) * .32); background: currentColor;
+            clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: .35;
+            animation: cue 600ms linear infinite;
+          }
+          .cue i:nth-child(2) { animation-delay: 150ms; }
+          .cue i:nth-child(3) { animation-delay: 300ms; }
+          @keyframes cue { 0%, 100% { opacity: .35; } 30% { opacity: 1; } }
+          .pill.scrub-back .cue { transform: scaleX(-1); }
+          .pill.scrub-back .speed, .pill.scrub-ahead .speed { display: none; }
+          .pill.scrub-back .cue, .pill.scrub-ahead .cue { display: inline-flex; }
+          @media (prefers-reduced-motion: reduce) {
+            .cue i { animation: none; opacity: .9; }
+          }
           .skip svg { width: calc(var(--qs-h) * .7); height: calc(var(--qs-h) * .7); overflow: visible; }
           .skip text { font-weight: 700; font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; fill: currentColor; }
           .pill.noskip .skip { display: none; }
@@ -1689,6 +1709,7 @@
           <button type="button" class="skip back"></button>
           <button type="button" class="minus" aria-label="Slower" title="Slower">−</button>
           <span class="speed" aria-live="polite"></span>
+          <span class="cue" aria-hidden="true"><i></i><i></i><i></i></span>
           <button type="button" class="plus" aria-label="Faster" title="Faster">+</button>
           <button type="button" class="skip ahead"></button>
           <span class="note" role="status"><span class="note-text"></span><button type="button" class="note-btn"></button></span>
@@ -1718,6 +1739,14 @@
       // many small deltas add up to notches.
       let scrubDelta = 0;
       let scrubAt = 0;
+      let cueTimer = 0;
+      const CUE_MS = 700; // the arrows stay this long after the last notch
+      const cue = (dir) => {
+        pill.classList.toggle('scrub-back', dir < 0);
+        pill.classList.toggle('scrub-ahead', dir > 0);
+        clearTimeout(cueTimer);
+        cueTimer = setTimeout(() => pill.classList.remove('scrub-back', 'scrub-ahead'), CUE_MS);
+      };
       pill.addEventListener(
         'wheel',
         (e) => {
@@ -1728,7 +1757,10 @@
           if (!px) return;
           // Up: faster, or ahead; the other way round with "Reverse scroll direction".
           const dir = (px < 0 ? 1 : -1) * (settings.pillScrollReverse ? -1 : 1);
-          const step = () => (mode === 'speed' ? adjust(dir > 0 ? 'up' : 'down', current) : skip(dir, current, settings.scrubStep));
+          const step = () => {
+            if (mode === 'speed') return adjust(dir > 0 ? 'up' : 'down', current);
+            if (skip(dir, current, settings.scrubStep) != null) cue(dir);
+          };
           // A mouse wheel sends one big delta per notch (53 to 120 px, by
           // system): one step each. Touchpads send small ones: add them up.
           if (Math.abs(px) >= 50) {
