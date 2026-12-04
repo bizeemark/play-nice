@@ -10,6 +10,8 @@
   window.__playNiceLoaded = true;
 
   const S = globalThis.PlayNiceSpeed;
+  // Words sites' players show, in every language Play Nice speaks (see lib/sitetext.js).
+  const { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL } = globalThis.PlayNiceSiteText;
   const tr = globalThis.PlayNiceI18n.t; // translated text (see lib/i18n.js)
   // For a message placed in an attribute of markup built here.
   const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -189,9 +191,6 @@
     }
     return false;
   }
-
-  // "LIVE" or "• LIVE" as the whole text of something on or beside the video.
-  const LIVE_TEXT = /^\s*[•●·]?\s*live\s*$/i;
 
   /** A visible "LIVE" label in the player around the video (checked at most every 3 s). */
   function hasLiveLabel(media, st) {
@@ -894,10 +893,6 @@
     media.muted = true;
   }
 
-  // Labels of a player's sound control while the video is muted: "Unmute"
-  // (x.com, YouTube's "Unmute (m)"), "Audio is muted" (Instagram's icon), etc.
-  // Not "Mute", which is what it says while the sound is on.
-  const UNMUTE_LABEL = /\bunmute\b|\bis muted\b|\bmuted\b|\bsound (is )?off\b|\bturn on (the )?sound\b|\baudio off\b/i;
   const BUTTON_CLICK_GAP_MS = 2000; // don't toggle a site's button twice while its label catches up
 
   /** Whether rect `r` lies on, or within `pad` px of, box `vr`. */
@@ -1089,8 +1084,6 @@
   const AUTOPLAY_SHOWN = 0.6; // play once this much of the video is on screen
   const AUTOPLAY_GONE = 0.2; // pause ours once less than this is left
   const AUTOPLAY_CHECK_MS = 500;
-  // "Play", "Play video", YouTube's "Play (k)"; not "Playback speed" or "Playlist".
-  const PLAY_LABEL = /^play( video)?( \(k\))?$/i;
   // --------------------------------------------- remember where you left off
 
   // With "Remember where you left off" on, each video of 2 minutes or more
@@ -1253,9 +1246,7 @@
   const MIN_CONTENT_S = 31; // shorter videos that end are probably ads
   const AD_CLASS = /(^|[-_\s])(ad|ads|ima|googima|imasdk|vast|vpaid|preroll|midroll|postroll|sell|advert\w*)([-_\s]|$)/i;
   // An "up next" panel the player shows when a video ends (JW Player's "More
-  // Videos", "Up next" countdowns), and the button that dismisses it.
-  const UP_NEXT_TEXT = /^\s*(up next|next up|more videos|playing next|coming up( next)?|next video|autoplay(ing)? next|related videos)\b/i;
-  const CANCEL_NEXT = /(^|\| )(close|cancel|dismiss)\b|\bcancel (autoplay|up ?next)|\bstop autoplay/i;
+  // Videos", "Up next" countdowns): UP_NEXT_TEXT and CANCEL_NEXT in lib/sitetext.js.
   let noNextHere = false;
   let lastEnded = { at: -Infinity, src: '' };
 
@@ -1522,9 +1513,6 @@
   // alone, so you can switch back. Sites like YouTube change pages without
   // reloading; a new address counts as a new page.
   const TWEAK_TRIES_MS = 20000; // keep looking this long while the page builds its controls
-  const THEATER_LABEL = /\btheat(?:er|re)\b|\bcinema mode\b/i;
-  const THEATER_ON_LABEL = /\b(exit|leave|close)\b.*\btheat|\bdefault view\b/i; // says theater is already on
-  const HIDE_CHAT_LABEL = /^\s*(hide|close|collapse)( live)? chat\b/i;
   let theaterHere = false;
   let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
