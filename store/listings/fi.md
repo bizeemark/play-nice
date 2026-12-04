@@ -1,0 +1,56 @@
+# Play Nice store listing: Finnish (Suomi)
+
+In the Developer Dashboard, open **Store listing**, pick **Finnish** from the language menu at the top, and paste the description below. The name and summary come from the package (`extension/_locales/fi/messages.json`), so there's nothing to type for those. Everything else (category, images, privacy) is shared with the English listing in `../LISTING.md`.
+
+### Name (from the package)
+
+```
+Play Nice
+```
+
+### Summary (from the package, 126 of 132 characters)
+
+```
+Saa videosoittimet käyttäytymään: sivustokohtainen nopeus, hypyt, automaattitoiston ja äänen hallinta, ei silmukoita ja muuta.
+```
+
+### Description (1996 characters)
+
+```
+Play Nice saa sivustojen mediasoittimet käyttäytymään.
+
+Jokainen video alkaa nopeudella, jonka valitsit sille sivustolle, ja ärsyttävät tavat jäävät pois: ei-toivottu automaattitoisto, yllättävä ääni, loputtomat silmukat, itsestään alkava seuraava video ja pätkivät suorat lähetykset.
+
+OMA NOPEUTESI KAIKKIALLA
+• Nopeus sivustoittain: videosivusto 2x, uutissivusto 1.5x ja kaikki muut oletusnopeudellasi.
+• Pieni säädin videon päällä muuttaa nopeutta ja hyppää taakse tai eteen.
+• Pitää nopeutesi, vaikka sivusto yrittäisi palauttaa sen.
+
+SÄÄDIN, JOKA EI OLE TIELLÄ
+• Näytä se hiiren ollessa päällä, osoittimen lähellä, aina tai ei koskaan, sivustoittain.
+• Sijoita se mihin tahansa kulmaan tai upota se monien suosittujen soittimien omaan säätöpalkkiin.
+
+KESYTÄ SOITIN SIVUSTO KERRALLAAN
+• Automaattitoisto: pakota tai estä.
+• Ääni: pakota ääni tai pakota mykistys.
+• Estä silmukat ja seuraava video.
+• Avaa videot teatteri- tai tavallisessa näkymässä.
+• Piilota livechat lähetysten vierestä.
+• Valinnainen: Kertaus jatkettaessa. Pitkän tauon jälkeen toisto alkaa muutamaa sekuntia aiemmin (säädettävissä asetuksista).
+• Valinnainen: muista pidemmissä videoissa kohta, johon jäit, 24 tunnin ajan.
+
+FIKSU SUORIEN LÄHETYSTEN JA PUSKUROINNIN KANSSA
+• Suorat lähetykset toistetaan automaattisesti 1x-nopeudella.
+• Valinnainen: jos video puskuroi jatkuvasti, Play Nice laskee nopeutta ja nostaa sen takaisin, kun toisto sujuu.
+
+SINÄ PÄÄTÄT
+• Säädä yksittäisiä sivustoja työkalupalkin ponnahdusikkunasta tai kaikkia kerralla asetuksista.
+• Voit poistaa Play Nicen käytöstä kaikkialla tai sivustoittain.
+• Jättää musiikki-, podcast-, radio- ja äänikirjasivustot rauhaan. Voit muokata luetteloa milloin vain.
+• Asetukset synkronoituvat Chromen kautta, ja voit varmuuskopioida ja palauttaa ne milloin tahansa.
+
+YKSITYISYYS ENSIN
+Play Nice toimii kokonaan selaimessasi. Ei tiedonkeruuta, ei lähetettyä dataa, ei tiliä eikä koskaan mainoksia!
+
+Toimii kaikilla sivustoilla, joilla on tavallinen HTML5-video.
+```

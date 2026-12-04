@@ -1,0 +1,56 @@
+# Play Nice store listing: Portuguese (Brazil) (Português (Brasil))
+
+In the Developer Dashboard, open **Store listing**, pick **Portuguese (Brazil)** from the language menu at the top, and paste the description below. The name and summary come from the package (`extension/_locales/pt_BR/messages.json`), so there's nothing to type for those. Everything else (category, images, privacy) is shared with the English listing in `../LISTING.md`.
+
+### Name (from the package)
+
+```
+Play Nice
+```
+
+### Summary (from the package, 113 of 132 characters)
+
+```
+Faz os players de vídeo se comportarem: velocidade por site, pular, controle de autoplay e som, sem loops e mais.
+```
+
+### Description (2016 characters)
+
+```
+O Play Nice faz os players de mídia dos sites se comportarem.
+
+Cada vídeo começa na velocidade que você escolheu para aquele site, e os hábitos irritantes acabam: reprodução automática indesejada, som de surpresa, loops sem fim, o próximo vídeo começando sozinho e transmissões ao vivo travando.
+
+SUA VELOCIDADE, EM TODO LUGAR
+• Velocidade por site: um site de vídeos a 2x, um site de notícias a 1.5x e todo o resto na sua velocidade padrão.
+• Um pequeno controle sobre o vídeo muda a velocidade e pula para trás ou para frente.
+• Mantém sua velocidade quando um site tenta redefini-la.
+
+UM CONTROLE QUE NÃO ATRAPALHA
+• Mostre ao passar o mouse, perto do ponteiro, sempre ou nunca, por site.
+• Coloque em qualquer canto, ou encaixe na barra de controles do próprio player em muitos players populares.
+
+DOME O PLAYER, SITE POR SITE
+• Reprodução automática: forçar ou bloquear.
+• Som: forçar som ou forçar mudo.
+• Bloquear loops e o próximo vídeo.
+• Abrir vídeos no modo cinema ou padrão.
+• Ocultar o chat ao vivo ao lado das transmissões.
+• Opcional: Recapitular ao retomar. Depois de uma pausa longa, a reprodução começa alguns segundos antes (ajustável nas configurações).
+• Opcional: lembrar onde você parou em vídeos longos por 24 horas.
+
+ESPERTO COM AO VIVO E CARREGAMENTO
+• Transmissões ao vivo tocam a 1x automaticamente.
+• Opcional: se um vídeo fica carregando sem parar, o Play Nice reduz a velocidade e volta a subir quando fica estável.
+
+VOCÊ NO CONTROLE
+• Ajuste cada site pela janela da barra de ferramentas, ou todos de uma vez nas configurações.
+• Você pode desativar o Play Nice em todo lugar ou por site.
+• Não mexe em sites de música, podcast, rádio e audiolivro. Edite a lista quando quiser.
+• As configurações sincronizam pelo Chrome, e você pode fazer backup e restaurar quando quiser.
+
+PRIVADO DESDE A ORIGEM
+O Play Nice funciona inteiramente no seu navegador. Nenhum dado coletado, nada enviado, nenhuma conta necessária e nunca terá anúncios!
+
+Funciona em qualquer site com vídeo HTML5 padrão.
+```

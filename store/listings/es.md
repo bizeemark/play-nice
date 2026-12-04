@@ -1,0 +1,56 @@
+# Play Nice store listing: Spanish (Español)
+
+In the Developer Dashboard, open **Store listing**, pick **Spanish** from the language menu at the top, and paste the description below. The name and summary come from the package (`extension/_locales/es/messages.json`), so there's nothing to type for those. Everything else (category, images, privacy) is shared with the English listing in `../LISTING.md`.
+
+### Name (from the package)
+
+```
+Play Nice
+```
+
+### Summary (from the package, 127 of 132 characters)
+
+```
+Haz que los reproductores de vídeo se porten bien: velocidad por sitio, saltos, control de autoplay y sonido, sin bucles y más.
+```
+
+### Description (2116 characters)
+
+```
+Play Nice hace que los reproductores multimedia de las webs se porten bien.
+
+Cada vídeo empieza a la velocidad que eliges para ese sitio, y se acaban las manías molestas: reproducción automática no deseada, sonido por sorpresa, bucles infinitos, el siguiente vídeo que empieza solo y directos que se atascan.
+
+TU VELOCIDAD, EN TODAS PARTES
+• Velocidad por sitio: un sitio de vídeos a 2x, uno de noticias a 1.5x y todo lo demás a tu velocidad predeterminada.
+• Un pequeño control sobre el vídeo cambia la velocidad y salta hacia atrás o adelante.
+• Mantiene tu velocidad cuando un sitio intenta restablecerla.
+
+UN CONTROL QUE NO ESTORBA
+• Muéstralo al pasar el ratón, cerca del puntero, siempre o nunca, por sitio.
+• Colócalo en cualquier esquina, o intégralo en la barra de controles del propio reproductor en muchos reproductores populares.
+
+DOMA EL REPRODUCTOR, SITIO A SITIO
+• Reproducción automática: forzarla o bloquearla.
+• Sonido: forzar sonido o forzar silencio.
+• Bloquear bucles y el siguiente vídeo.
+• Abrir los vídeos en modo cine o estándar.
+• Ocultar el chat en directo junto a las emisiones.
+• Opcional: Repaso al reanudar. Tras una pausa larga, la reproducción empieza unos segundos antes (ajustable en los ajustes).
+• Opcional: recordar dónde lo dejaste en vídeos largos durante 24 horas.
+
+LISTO PARA DIRECTOS Y CORTES DE CARGA
+• Los directos se reproducen a 1x automáticamente.
+• Opcional: si un vídeo se queda cargando una y otra vez, Play Nice baja la velocidad y la vuelve a subir cuando va fluido.
+
+TÚ TIENES EL CONTROL
+• Ajusta cada sitio desde la ventana de la barra de herramientas, o todos a la vez desde los ajustes.
+• Puedes desactivar Play Nice en todas partes o sitio a sitio.
+• No toca los sitios de música, pódcast, radio y audiolibros. Puedes editar la lista cuando quieras.
+• Los ajustes se sincronizan con Chrome, y puedes hacer una copia de seguridad y restaurarla cuando quieras.
+
+PRIVADO POR DISEÑO
+Play Nice funciona por completo en tu navegador. No recoge datos, no envía nada, no necesita cuenta y nunca tendrá anuncios.
+
+Funciona en cualquier sitio con vídeo HTML5 estándar.
+```
