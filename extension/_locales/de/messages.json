@@ -8,6 +8,179 @@
   "enabled": {
     "message": "Aktiv"
   },
+  "pop_out_player": {
+    "message": "Player auslagern"
+  },
+  "pop_out_player_title": {
+    "message": "Dieses Video in einem eigenen Fenster abspielen, das im Vordergrund bleibt und sich in der Größe ändern lässt. Ausschalten holt es zurück in die Seite."
+  },
+  "menu_play_at_1x": {
+    "message": "Mit 1x abspielen"
+  },
+  "menu_back_to_speed": {
+    "message": "Zurück zu $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_site_speed": {
+    "message": "Tempo der Website ($SPEED$)",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_mute": {
+    "message": "Stummschalten"
+  },
+  "menu_unmute": {
+    "message": "Ton an"
+  },
+  "menu_start_over": {
+    "message": "Von vorn"
+  },
+  "menu_theater_view": {
+    "message": "Kinoansicht"
+  },
+  "menu_default_view": {
+    "message": "Standardansicht"
+  },
+  "menu_dark_on": {
+    "message": "Dunkles Design an"
+  },
+  "menu_dark_off": {
+    "message": "Dunkles Design aus"
+  },
+  "action_normal": {
+    "message": "1x und zurück"
+  },
+  "action_default": {
+    "message": "Zurück zum Tempo der Website"
+  },
+  "action_mute": {
+    "message": "Stumm und Ton an"
+  },
+  "hold_menu": {
+    "message": "Haltemenü"
+  },
+  "hold_menu_note": {
+    "message": "Lass den Mauszeiger auf dem Tempo in der Leiste ruhen, und darüber öffnet sich ein kleines Menü mit bis zu fünf Schnellaktionen. Wähle sie hier aus und bring sie in eine Reihenfolge; eine Aktion, die bei einem Video nicht geht (etwa ohne Kino-Taste), fehlt dort im Menü. Jede kann auch ein Tastenkürzel bekommen: „Tastenkürzel ändern“ unter Tastenkürzel."
+  },
+  "hold_delay": {
+    "message": "Haltezeit"
+  },
+  "hold_delay_note": {
+    "message": "Wie lange der Mauszeiger auf dem Tempo ruht, bevor sich das Menü öffnet."
+  },
+  "n_seconds_short": {
+    "message": "$N$ s",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "1.5"
+      }
+    }
+  },
+  "n_of_m_chosen": {
+    "message": "$N$ von $M$ gewählt",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "3"
+      },
+      "m": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "move_up": {
+    "message": "Nach oben"
+  },
+  "move_down": {
+    "message": "Nach unten"
+  },
+  "cmd_toggle_mute": {
+    "message": "Video stummschalten oder Ton an",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_restart": {
+    "message": "Video von vorn abspielen",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_theater": {
+    "message": "Kinoansicht ein oder aus",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_dark_theme": {
+    "message": "Dunkles Design der Website ein oder aus",
+    "description": "Keyboard shortcut name"
+  },
+  "menu_autoplay_on": {
+    "message": "Autoplay an"
+  },
+  "menu_autoplay_off": {
+    "message": "Autoplay aus"
+  },
+  "menu_block_next": {
+    "message": "Nächstes Video blockieren"
+  },
+  "menu_allow_next": {
+    "message": "Nächstes Video erlauben"
+  },
+  "menu_block_loop": {
+    "message": "Schleife blockieren"
+  },
+  "menu_allow_loop": {
+    "message": "Schleife erlauben"
+  },
+  "menu_recap_on": {
+    "message": "Rückblick an"
+  },
+  "menu_recap_off": {
+    "message": "Rückblick aus"
+  },
+  "menu_show_chat": {
+    "message": "Live-Chat wieder zeigen"
+  },
+  "action_autoplay": {
+    "message": "Autoplay an und aus"
+  },
+  "cmd_autoplay": {
+    "message": "Autoplay für die Website ein oder aus",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_up_next": {
+    "message": "„Nächstes Video blockieren“ für die Website ein oder aus",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_looping": {
+    "message": "„Video-Schleifen blockieren“ für die Website ein oder aus",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_recap": {
+    "message": "„Rückblick beim Fortsetzen“ für die Website ein oder aus",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_live_chat": {
+    "message": "„Live-Chat ausblenden“ für die Website ein oder aus",
+    "description": "Keyboard shortcut name"
+  },
+  "back_to_page": {
+    "message": "Zurück zur Seite"
+  },
+  "no_video_to_pop_out": {
+    "message": "Kein Video zum Auslagern"
+  },
+  "cmd_pop_out": {
+    "message": "Player auslagern: das Video im eigenen Fenster im Vordergrund (nochmal drücken holt es zurück)",
+    "description": "Keyboard shortcut name"
+  },
   "reset_speed": {
     "message": "Tempo zurücksetzen"
   },
@@ -1074,13 +1247,13 @@
     }
   },
   "force_dark_theme": {
-    "message": "Dunkles Design erzwingen"
+    "message": "Dunkles Design der Website"
   },
   "give_this_site_a_dark_theme": {
     "message": "Dieser Website ein dunkles Design geben: ihr eigenes, wenn sie einen Schalter dafür hat, sonst durch Umkehren der Farben (Bilder, Videos, der Player und bereits dunkle Bereiche behalten ihre)."
   },
   "dark_mode_sites_note": {
-    "message": "Diese Websites bekommen ein dunkles Design. Play Nice drückt den eigenen Dunkel-Schalter der Website, wenn es einen gibt, und kehrt sonst die Farben der Seite um; Bilder, Videos, der Player und bereits dunkle Bereiche bleiben, wie sie sind (nicht im Vollbild). Ausgeschaltet wird eine von Play Nice umgeschaltete Website wieder hell. Auch mit dem Schalter „Dunkles Design erzwingen“ im Popup einstellbar."
+    "message": "Diese Websites bekommen ein dunkles Design. Play Nice drückt den eigenen Dunkel-Schalter der Website, wenn es einen gibt, und kehrt sonst die Farben der Seite um; Bilder, Videos, der Player und bereits dunkle Bereiche bleiben, wie sie sind (nicht im Vollbild). Ausgeschaltet wird eine von Play Nice umgeschaltete Website wieder hell. Auch mit dem Schalter „Dunkles Design der Website“ im Popup einstellbar."
   },
   "site_to_turn_dark": {
     "message": "Website, die dunkel werden soll"

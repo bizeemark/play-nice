@@ -8,6 +8,179 @@
   "enabled": {
     "message": "已启用"
   },
+  "pop_out_player": {
+    "message": "弹出式播放器"
+  },
+  "pop_out_player_title": {
+    "message": "在单独的窗口中播放此视频，窗口始终置顶并可调整大小。关闭后视频回到页面中。"
+  },
+  "menu_play_at_1x": {
+    "message": "以 1x 播放"
+  },
+  "menu_back_to_speed": {
+    "message": "恢复 $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_site_speed": {
+    "message": "网站速度（$SPEED$）",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_mute": {
+    "message": "静音"
+  },
+  "menu_unmute": {
+    "message": "取消静音"
+  },
+  "menu_start_over": {
+    "message": "从头播放"
+  },
+  "menu_theater_view": {
+    "message": "影院模式"
+  },
+  "menu_default_view": {
+    "message": "标准模式"
+  },
+  "menu_dark_on": {
+    "message": "开启深色主题"
+  },
+  "menu_dark_off": {
+    "message": "关闭深色主题"
+  },
+  "action_normal": {
+    "message": "1x 和恢复"
+  },
+  "action_default": {
+    "message": "恢复网站速度"
+  },
+  "action_mute": {
+    "message": "静音和取消静音"
+  },
+  "hold_menu": {
+    "message": "悬停菜单"
+  },
+  "hold_menu_note": {
+    "message": "把鼠标指针停在控制条的速度上，上方会打开一个小菜单，最多包含五个快捷操作。在这里选择它们并排序；某个视频上无法执行的操作（例如没有影院按钮）不会出现在该视频的菜单中。每个操作也可以设置键盘快捷键：在“键盘快捷键”下点“更改快捷键”。"
+  },
+  "hold_delay": {
+    "message": "悬停延迟"
+  },
+  "hold_delay_note": {
+    "message": "鼠标指针在速度上停留多久后打开菜单。"
+  },
+  "n_seconds_short": {
+    "message": "$N$ 秒",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "1.5"
+      }
+    }
+  },
+  "n_of_m_chosen": {
+    "message": "已选 $N$ 个，共 $M$ 个",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "3"
+      },
+      "m": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "move_up": {
+    "message": "上移"
+  },
+  "move_down": {
+    "message": "下移"
+  },
+  "cmd_toggle_mute": {
+    "message": "将视频静音或取消静音",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_restart": {
+    "message": "从头播放视频",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_theater": {
+    "message": "开启或关闭影院模式",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_dark_theme": {
+    "message": "开启或关闭网站深色主题",
+    "description": "Keyboard shortcut name"
+  },
+  "menu_autoplay_on": {
+    "message": "开启自动播放"
+  },
+  "menu_autoplay_off": {
+    "message": "关闭自动播放"
+  },
+  "menu_block_next": {
+    "message": "阻止下一个视频"
+  },
+  "menu_allow_next": {
+    "message": "允许下一个视频"
+  },
+  "menu_block_loop": {
+    "message": "阻止循环"
+  },
+  "menu_allow_loop": {
+    "message": "允许循环"
+  },
+  "menu_recap_on": {
+    "message": "开启回退"
+  },
+  "menu_recap_off": {
+    "message": "关闭回退"
+  },
+  "menu_show_chat": {
+    "message": "不再隐藏直播聊天"
+  },
+  "action_autoplay": {
+    "message": "自动播放开关"
+  },
+  "cmd_autoplay": {
+    "message": "为网站开启或关闭自动播放",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_up_next": {
+    "message": "为网站开启或关闭“阻止自动播放下一个视频”",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_looping": {
+    "message": "为网站开启或关闭“阻止循环播放”",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_recap": {
+    "message": "为网站开启或关闭“继续播放时回退”",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_live_chat": {
+    "message": "为网站开启或关闭“隐藏直播聊天”",
+    "description": "Keyboard shortcut name"
+  },
+  "back_to_page": {
+    "message": "回到页面"
+  },
+  "no_video_to_pop_out": {
+    "message": "没有可弹出的视频"
+  },
+  "cmd_pop_out": {
+    "message": "弹出式播放器：视频在单独的置顶窗口中播放（再按一次恢复）",
+    "description": "Keyboard shortcut name"
+  },
   "reset_speed": {
     "message": "重置速度"
   },
@@ -1074,13 +1247,13 @@
     }
   },
   "force_dark_theme": {
-    "message": "强制深色主题"
+    "message": "网站深色主题"
   },
   "give_this_site_a_dark_theme": {
     "message": "让此网站使用深色主题：网站有切换开关时用它自己的，否则反转颜色（图片、视频、播放器和原本就是深色的部分保持原色）。"
   },
   "dark_mode_sites_note": {
-    "message": "这些网站会使用深色主题。网站有深色主题开关时，Play Nice 会按下它；否则反转页面颜色，图片、视频、播放器和原本就是深色的部分保持不变（视频全屏时除外）。关闭后，Play Nice 切换过的网站会恢复浅色。也可以在弹出窗口的“强制深色主题”开关中设置。"
+    "message": "这些网站会使用深色主题。网站有深色主题开关时，Play Nice 会按下它；否则反转页面颜色，图片、视频、播放器和原本就是深色的部分保持不变（视频全屏时除外）。关闭后，Play Nice 切换过的网站会恢复浅色。也可以在弹出窗口的“网站深色主题”开关中设置。"
   },
   "site_to_turn_dark": {
     "message": "要变暗的网站"

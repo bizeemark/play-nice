@@ -8,6 +8,179 @@
   "enabled": {
     "message": "Päällä"
   },
+  "pop_out_player": {
+    "message": "Irrotettava soitin"
+  },
+  "pop_out_player_title": {
+    "message": "Toista tämä video omassa ikkunassaan, joka pysyy päällimmäisenä ja jonka kokoa voi muuttaa. Pois päältä se palaa sivulle."
+  },
+  "menu_play_at_1x": {
+    "message": "Toista 1x-nopeudella"
+  },
+  "menu_back_to_speed": {
+    "message": "Takaisin $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_site_speed": {
+    "message": "Sivuston nopeus ($SPEED$)",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_mute": {
+    "message": "Mykistä"
+  },
+  "menu_unmute": {
+    "message": "Ääni päälle"
+  },
+  "menu_start_over": {
+    "message": "Alusta"
+  },
+  "menu_theater_view": {
+    "message": "Teatteritila"
+  },
+  "menu_default_view": {
+    "message": "Tavallinen näkymä"
+  },
+  "menu_dark_on": {
+    "message": "Tumma teema päälle"
+  },
+  "menu_dark_off": {
+    "message": "Tumma teema pois"
+  },
+  "action_normal": {
+    "message": "1x ja takaisin"
+  },
+  "action_default": {
+    "message": "Takaisin sivuston nopeuteen"
+  },
+  "action_mute": {
+    "message": "Mykistys ja ääni"
+  },
+  "hold_menu": {
+    "message": "Pitovalikko"
+  },
+  "hold_menu_note": {
+    "message": "Pidä osoitinta palkin nopeuden päällä, niin sen yläpuolelle avautuu pieni valikko, jossa on enintään viisi pikatoimintoa. Valitse ne tässä ja järjestä ne; toiminto, jota ei voi tehdä videolle (esimerkiksi ei teatteripainiketta), jätetään siellä pois valikosta. Kullekin voi antaa myös pikanäppäimen: ”Muuta pikanäppäimiä” kohdassa Pikanäppäimet."
+  },
+  "hold_delay": {
+    "message": "Pitoviive"
+  },
+  "hold_delay_note": {
+    "message": "Kuinka kauan osoitin on nopeuden päällä, ennen kuin valikko avautuu."
+  },
+  "n_seconds_short": {
+    "message": "$N$ s",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "1.5"
+      }
+    }
+  },
+  "n_of_m_chosen": {
+    "message": "$N$/$M$ valittu",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "3"
+      },
+      "m": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "move_up": {
+    "message": "Siirrä ylös"
+  },
+  "move_down": {
+    "message": "Siirrä alas"
+  },
+  "cmd_toggle_mute": {
+    "message": "Mykistä video tai palauta ääni",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_restart": {
+    "message": "Toista video alusta",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_theater": {
+    "message": "Teatteritila päälle tai pois",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_dark_theme": {
+    "message": "Sivuston tumma teema päälle tai pois",
+    "description": "Keyboard shortcut name"
+  },
+  "menu_autoplay_on": {
+    "message": "Automaattitoisto päälle"
+  },
+  "menu_autoplay_off": {
+    "message": "Automaattitoisto pois"
+  },
+  "menu_block_next": {
+    "message": "Estä seuraava video"
+  },
+  "menu_allow_next": {
+    "message": "Salli seuraava video"
+  },
+  "menu_block_loop": {
+    "message": "Estä silmukka"
+  },
+  "menu_allow_loop": {
+    "message": "Salli silmukka"
+  },
+  "menu_recap_on": {
+    "message": "Kertaus päälle"
+  },
+  "menu_recap_off": {
+    "message": "Kertaus pois"
+  },
+  "menu_show_chat": {
+    "message": "Lopeta livechatin piilotus"
+  },
+  "action_autoplay": {
+    "message": "Automaattitoisto päälle ja pois"
+  },
+  "cmd_autoplay": {
+    "message": "Automaattitoisto sivustolle päälle tai pois",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_up_next": {
+    "message": "”Estä seuraavan videon toisto” sivustolle päälle tai pois",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_looping": {
+    "message": "”Estä videoiden silmukka” sivustolle päälle tai pois",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_recap": {
+    "message": "”Kertaus jatkettaessa” sivustolle päälle tai pois",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_live_chat": {
+    "message": "”Piilota livechat” sivustolle päälle tai pois",
+    "description": "Keyboard shortcut name"
+  },
+  "back_to_page": {
+    "message": "Takaisin sivulle"
+  },
+  "no_video_to_pop_out": {
+    "message": "Ei irrotettavaa videota"
+  },
+  "cmd_pop_out": {
+    "message": "Irrotettava soitin: video omassa ikkunassaan päällimmäisenä (paina uudelleen palauttaaksesi)",
+    "description": "Keyboard shortcut name"
+  },
   "reset_speed": {
     "message": "Nollaa nopeus"
   },
@@ -1074,13 +1247,13 @@
     }
   },
   "force_dark_theme": {
-    "message": "Pakota tumma teema"
+    "message": "Sivuston tumma teema"
   },
   "give_this_site_a_dark_theme": {
     "message": "Anna tälle sivustolle tumma teema: sen oma, jos sillä on siihen kytkin, tai muuten kääntämällä sen värit (kuvat, videot, soitin ja jo tummat osat pitävät omansa)."
   },
   "dark_mode_sites_note": {
-    "message": "Nämä sivustot saavat tumman teeman. Play Nice painaa sivuston omaa tumman teeman kytkintä, jos sellainen on, ja muuten kääntää sivun värit; kuvat, videot, soitin ja jo tummat osat pysyvät ennallaan (ei, kun video on koko näytöllä). Pois päältä Play Nicen vaihtama sivusto palaa vaaleaksi. Aseta se myös ponnahdusikkunan ”Pakota tumma teema” -kytkimellä."
+    "message": "Nämä sivustot saavat tumman teeman. Play Nice painaa sivuston omaa tumman teeman kytkintä, jos sellainen on, ja muuten kääntää sivun värit; kuvat, videot, soitin ja jo tummat osat pysyvät ennallaan (ei, kun video on koko näytöllä). Pois päältä Play Nicen vaihtama sivusto palaa vaaleaksi. Aseta se myös ponnahdusikkunan ”Sivuston tumma teema” -kytkimellä."
   },
   "site_to_turn_dark": {
     "message": "Tummennettava sivusto"
