@@ -1551,10 +1551,12 @@
   // Only the outermost of these: inside one flipped back, all is as it was.
   const DARK_FLIP = 'invert(1) hue-rotate(180deg)';
   const darkFlipped = new Set();
+  let darkPlayers = new Set(); // of those, the players (kept for being one, not for being dark)
   let darkObserver = null;
   let darkScanTimer = 0;
   let darkScanAt = 0;
   let flipping = false;
+  const DARK_MEDIA_EVENTS = ['loadedmetadata', 'playing', 'resize'];
   const DARK_SCAN_MS = 800; // at most this often, as the page changes
   const THEME_WAIT_MS = 4000; // how long to look for a site's theme switch while the page builds
   const THEME_TAKE_MS = 1200; // after pressing it, how long before checking it took
@@ -2149,7 +2151,16 @@
       });
       darkObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
       addEventListener('resize', darkSoon);
-    } else removeEventListener('resize', darkSoon);
+      // Videos that load, start or change size don't change the page's parts,
+      // so the observer never hears of them: Snapchat's cards were sized and
+      // playing only after the first look, and their words stayed flipped.
+      for (const type of DARK_MEDIA_EVENTS) document.addEventListener(type, darkSoon, true);
+      addEventListener('scroll', darkSoon, { capture: true, passive: true });
+    } else {
+      removeEventListener('resize', darkSoon);
+      for (const type of DARK_MEDIA_EVENTS) document.removeEventListener(type, darkSoon, true);
+      removeEventListener('scroll', darkSoon, { capture: true });
+    }
     darkScan();
   }
   function darkSoon() {
@@ -2169,6 +2180,34 @@
       player = n;
     }
     return player;
+  }
+  /** Pictures, canvases and videos big enough to be a player's backdrop, with their boxes. */
+  function bigMedia() {
+    const list = [];
+    for (const el of document.querySelectorAll('img, canvas, video, [style*="background-image"]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width >= MIN_OVERLAY_W && r.height >= MIN_OVERLAY_H) list.push({ el, area: r.width * r.height });
+    }
+    return list;
+  }
+  /**
+   * The player and everything laid over its picture: up from `player`, the
+   * outermost part (below <body>) that a picture or video fills almost all
+   * of. TikTok shows each video on a blurred copy of itself, with the
+   * caption, the account and the controls over that: all of it stays as the
+   * site made it, like the video, rather than the words turning dark.
+   */
+  function mediaArea(player, video, backdrops) {
+    const vr = video.getBoundingClientRect();
+    let best = player;
+    for (let n = player.parentElement, i = 0; n && n !== document.body && i < 12; n = n.parentElement, i++) {
+      const r = n.getBoundingClientRect();
+      const area = r.width * r.height;
+      if (!area) continue; // a wrapper with no height of its own (TikTok's)
+      if (area > vr.width * vr.height * 4) break;
+      if (backdrops.some((b) => b.area >= area * 0.9 && n.contains(b.el))) best = n;
+    }
+    return best;
   }
   // Colors as the page gives them, any format (Udemy's are oklch(…)), read
   // through a 1×1 canvas as sRGB [r, g, b, alpha], once each.
@@ -2225,7 +2264,9 @@
     if (pageDarkAlready() !== darkFlipped.has(document.body)) return darkScan();
     if (darkFlipped.has(document.body)) return;
     // Parts kept dark that aren't any more, or are gone: let go now too.
+    // Not players: they're kept for what they are, whatever their background.
     for (const el of darkFlipped) {
+      if (darkPlayers.has(el) && el.isConnected) continue;
       const rgba = el.isConnected && colorRGBA(getComputedStyle(el).backgroundColor);
       if (rgba && rgba[3] > 0 && luminance(rgba) < 0.08) continue;
       if (el.style.getPropertyValue('filter') === DARK_FLIP) el.style.removeProperty('filter');
@@ -2242,11 +2283,20 @@
     for (const r of records) {
       if (budget <= 0) break;
       if (r.type === 'attributes') {
+        // A part kept dark whose style the page just rewrote, taking our filter with it: back on now.
+        const t = r.target;
+        if (r.attributeName === 'style' && darkFlipped.has(t) && t.style.getPropertyValue('filter') !== DARK_FLIP && t.isConnected) {
+          t.style.setProperty('filter', DARK_FLIP, 'important');
+          continue;
+        }
         // Style changes come many a second (animations): only what's above for those.
         if (r.attributeName === 'class' && r.target.nodeType === 1 && r.target.isConnected) (budget--, check(r.target));
         continue;
       }
       for (const n of r.addedNodes) {
+        // A new video (TikTok's next one, as you scroll): its player and what's
+        // laid over it, sorted out now rather than shown flipped for a moment.
+        if (n.nodeType === 1 && n.isConnected && (n.localName === 'video' || n.querySelector('video'))) return darkScan();
         if (n.nodeType !== 1 || !n.isConnected || budget <= 0) continue;
         budget--;
         check(n);
@@ -2263,12 +2313,14 @@
     const want = new Set();
     if (flipping && document.body) {
       const players = new Set();
+      const backdrops = bigMedia();
       for (const v of document.querySelectorAll('video')) {
         const r = v.getBoundingClientRect();
         if (r.width < MIN_OVERLAY_W || r.height < MIN_OVERLAY_H) continue;
-        const p = playerAround(v);
+        const p = mediaArea(playerAround(v), v, backdrops);
         if (p !== v) players.add(p); // a bare video is flipped back by the stylesheet itself
       }
+      darkPlayers = players;
       const under = (el) => {
         for (let n = el.parentElement; n; n = n.parentElement) if (want.has(n)) return true;
         return false;
@@ -2303,8 +2355,14 @@
       darkFlipped.delete(el);
     }
     for (const el of want) {
-      if (darkFlipped.has(el)) continue;
-      if (el.style.getPropertyValue('filter')) continue; // the page's own filter: leave it
+      const f = el.style.getPropertyValue('filter');
+      if (f === DARK_FLIP) {
+        darkFlipped.add(el);
+        continue;
+      }
+      // The page's own filter: leave it. Unless it wiped ours: Snapchat's cards
+      // have their style rewritten as the carousel moves, taking ours with it.
+      if (f && !darkFlipped.has(el)) continue;
       el.style.setProperty('filter', DARK_FLIP, 'important');
       darkFlipped.add(el);
     }
