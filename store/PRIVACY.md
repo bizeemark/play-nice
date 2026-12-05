@@ -19,7 +19,7 @@ With "Sync with Chrome" turned on (the default), Chrome keeps these settings in 
 
 If you turn on the optional "Remember where you left off" feature, Play Nice also stores, on this computer only, a fingerprint (hash) of the address of each video page you were partway through, the video's length, and the time you reached. The addresses themselves are not stored, but the fingerprint is not secret: someone with access to your computer who already suspects a particular video could check whether it is in the list. Each entry is deleted after 24 hours, when the video is finished, or as soon as you turn the feature off. These are never synced.
 
-For sites where you turn on "Force dark theme", Play Nice also notes, on this computer only, whether that site had its own dark theme switch or needed its colors flipped, so it can do the same next time and switch the site back to light if you turn the setting off. It names the site (for example "theme:udemy.com"), is never synced, and is removed when you turn the setting off for a site Play Nice had switched.
+For sites where you turn on "Site dark theme", Play Nice also notes, on this computer only, whether that site had its own dark theme switch or needed its colors flipped, so it can do the same next time and switch the site back to light if you turn the setting off. It names the site (for example "theme:udemy.com"), is never synced, and is removed when you turn the setting off for a site Play Nice had switched.
 
 The optional "Recap on resume" feature notes when a video was paused and where, only in the open page's memory, so it can start a little earlier when you press play again. Nothing about it is saved or sent, and it is gone when you close the page.
 

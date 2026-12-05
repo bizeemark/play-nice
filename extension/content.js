@@ -1522,14 +1522,14 @@
   let theaterHere = false;
   let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
-  let darkHere = false; // "Force dark theme" on this site (the top frame only)
+  let darkHere = false; // "Site dark theme" on this site (the top frame only)
   // original: the view before Play Nice first switched it on this page (true
   // for theater), so "Site default" can put it back; undo: that, to do now.
   const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0, chatPressedAt: 0, chatPresses: 0, original: null, undo: null };
   const VIEW_RETRY_MS = 1500; // after pressing a view button, check it took this long after
   const VIEW_MAX_PRESSES = 4;
 
-  // Force dark theme. First the site's own: a theme switch on the page
+  // Site dark theme. First the site's own: a theme switch on the page
   // (Odysee's ☀ button), pressed until the page says or looks dark; the
   // site keeps it from then on. YouTube's is in its account (or ⋮) menu,
   // Appearance: picking a theme there reloads the page. Which way worked is
