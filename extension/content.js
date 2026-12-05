@@ -2316,6 +2316,8 @@
   const darkInline = new Map(); // el → Map(prop → { was: [value, priority] in its own style, site: the site's color, value: ours, set: ours as read back })
   const darkReflipped = new Set(); // light parts inside a flipped-back one, flipped again
   let darkBackdrops = [];
+  let darkSplit = new Set(); // parts split round a position:fixed one: their children kept one by one
+  let darkHoldsFixed = new Set(); // parts holding a position:fixed one, as darkScan last found them
   const NOT_CARDS = 'img, video, canvas, iframe, embed, object, svg, picture, input[type="checkbox"], input[type="radio"]';
   /** The color the site gives `el` for `prop` (not the one Play Nice gave it), from `now` (computed). */
   function siteValue(el, prop, now) {
@@ -2456,6 +2458,9 @@
     // Not players: they're kept for what they are, whatever their background.
     for (const el of darkFlipped) {
       if (darkPlayers.has(el) && el.isConnected) continue;
+      // Kept for being inside a split part, whatever its own background (Amazon's
+      // header row is a see-through wrapper): darkScan decides those.
+      if (el.isConnected && darkSplit.has(el.parentElement)) continue;
       if (el.isConnected) {
         const cs = getComputedStyle(el);
         if (keepFor(el, cs, siteValue(el, 'background-color', cs.backgroundColor), true)) continue;
@@ -2464,19 +2469,27 @@
       darkFlipped.delete(el);
     }
     let budget = DARK_QUICK_MAX;
+    let rescan = false;
     const check = (el) => {
       if (darkFlipped.has(el) || darkReflipped.has(el) || el.localName.startsWith('playnice-')) return;
       const cs = getComputedStyle(el);
+      // A fixed part inside one with a filter (or one holding such a part):
+      // darkScan sorts it out, splitting the part round it.
+      if (cs.position === 'fixed') {
+        for (let n = el.parentElement; n; n = n.parentElement) if (darkFlipped.has(n) || darkReflipped.has(n)) { rescan = true; break; }
+        return;
+      }
       const bg = siteValue(el, 'background-color', cs.backgroundColor);
       if (oddFlips(el.parentElement)) {
         // Inside a flipped-back part: a big light one is flipped again.
-        if (!el.style.getPropertyValue('filter') && isLightColor(colorRGBA(bg)) && !el.matches(NOT_CARDS) && reflipSize(el.getBoundingClientRect())) {
+        if (!el.style.getPropertyValue('filter') && isLightColor(colorRGBA(bg)) && !el.matches(NOT_CARDS) && reflipSize(el.getBoundingClientRect()) && !holdsFixedChild(el)) {
           el.style.setProperty('filter', DARK_PAGE, 'important');
           darkReflipped.add(el);
         }
         return;
       }
       if (!el.style.getPropertyValue('filter') && keepFor(el, cs, bg, false)) {
+        if (holdsFixedChild(el)) { rescan = true; return; }
         releaseAll(el);
         el.style.setProperty('filter', DARK_FLIP, 'important');
         darkFlipped.add(el);
@@ -2528,6 +2541,18 @@
         }
       }
     }
+    if (rescan) darkScan();
+  }
+  /**
+   * Holds a position:fixed part. Asked only of parts about to be kept (few),
+   * so every one inside is looked at: Amazon's cart panel comes well over a
+   * thousand parts into its header, and a header given its filter on a
+   * partial look moved the panel until darkScan took it off again.
+   */
+  function holdsFixedChild(el) {
+    if (darkHoldsFixed.has(el)) return true;
+    for (const d of el.querySelectorAll('*')) if (getComputedStyle(d).position === 'fixed') return true;
+    return false;
   }
   /** A white part on a backdrop: to be a card. */
   const cardOnBackdrop = (el, cs) =>
@@ -2539,6 +2564,7 @@
     const inlineWant = new Map(); // el → Map(prop → { value, site })
     const pageBackdrops = [];
     darkBackdrops = pageBackdrops;
+    darkSplit = new Set();
     // While something's fullscreen the page isn't flipped (background.js): the colors given for it come off too.
     if (flipping && document.body && !document.fullscreenElement) {
       const players = new Set();
@@ -2567,36 +2593,68 @@
       const bodyCs = getComputedStyle(document.body);
       pageColors(document.body, bodyCs, null);
       const styles = new Map([[document.body, bodyCs]]);
+      const all = [...document.body.querySelectorAll('*')].filter((el) => !el.localName.startsWith('playnice-'));
+      for (const el of all) styles.set(el, getComputedStyle(el));
+      // A filter on a part makes it the box its position:fixed children are
+      // placed in, rather than the window (Amazon's cart panel, fixed inside
+      // its header, landed in the wrong place). Parts holding one aren't
+      // given a filter: their other children are, one by one (split).
+      const holdsFixed = new Set();
+      for (const el of all) {
+        if (styles.get(el).position !== 'fixed') continue;
+        for (let n = el.parentElement; n && n !== document.body && !holdsFixed.has(n); n = n.parentElement) holdsFixed.add(n);
+      }
+      darkHoldsFixed = holdsFixed;
+      const split = new Set();
+      darkSplit = split;
       // In document order, so an outer part comes before what's inside it.
-      for (const el of document.body.querySelectorAll('*')) {
-        if (el.localName.startsWith('playnice-')) continue;
+      for (const el of all) {
         const parent = el.parentElement;
         const parentOdd = odd.get(parent) || false;
-        const cs = getComputedStyle(el);
-        styles.set(el, cs);
+        const cs = styles.get(el);
         const bg = siteValue(el, 'background-color', cs.backgroundColor);
         let flip = false;
+        let splitting = false;
         if (parentOdd) {
           // Inside a flipped-back part: a big light one (a white bar, a search box) flipped again.
           const rgba = colorRGBA(bg);
-          flip = isLightColor(rgba) && !el.matches(NOT_CARDS) && (darkReflipped.has(el) || reflipSize(el.getBoundingClientRect()));
+          flip = !holdsFixed.has(el) && isLightColor(rgba) && !el.matches(NOT_CARDS) && (darkReflipped.has(el) || reflipSize(el.getBoundingClientRect()));
           if (flip) reflip.add(el);
+        } else if (split.has(parent) && cs.position !== 'fixed') {
+          // A child of a split part: kept as the site made it in its place, or split in turn.
+          if (holdsFixed.has(el)) splitting = true;
+          else flip = true;
         } else {
           flip = players.has(el) || keepFor(el, cs, bg, darkFlipped.has(el));
-          if (flip) want.add(el);
+          if (flip && holdsFixed.has(el)) {
+            flip = false;
+            splitting = true;
+          }
         }
+        if (flip) want.add(el);
+        if (splitting) split.add(el);
         const isOdd = parentOdd !== flip;
         odd.set(el, isOdd);
         // Showing flipped with the page: its colors. Where the parent shows
         // as the site made it (just flipped again), its text isn't inherited
         // from a recolored parent: looked at whatever it is.
         if (!isOdd) pageColors(el, cs, parentOdd ? null : styles.get(parent) || null);
+        // A split part's own background shown as the site made it, behind its children.
+        if (splitting) {
+          const rgba = colorRGBA(bg);
+          const wants = inlineWant.get(el) || new Map();
+          if (rgba && rgba[3] > 0) wants.set('background-color', { value: asItIs(rgba), site: bg });
+          else wants.delete('background-color');
+          if (wants.size) inlineWant.set(el, wants);
+          else inlineWant.delete(el);
+        }
       }
       // The whole page dark already (body or html): leave it as the site made it.
       if (pageDarkAlready()) {
         want.clear();
         want.add(document.body);
         reflip.clear();
+        split.clear();
         inlineWant.clear();
         pageBackdrops.length = 0;
       }
