@@ -8,7 +8,7 @@ module.exports = {
     slides: [
       ['Your speed on every site', 'Every video starts at the speed you set for that site, with a − 2x + control right on it.'],
       ['Make each site play nice', 'Autoplay, sound, looping, up-next videos, viewing mode and live chat, set per site.'],
-      ['Right in the player’s controls', 'Dock the control next to the player’s time display; it comes and goes with the controls.'],
+      ['Right in the player’s controls', 'Dock the control in the player’s controls, just above the progress bar; it comes and goes with them.'],
       ['Skip and see where you are', 'Jump back 15 s or ahead 30 s, with a progress line showing how far along you are.'],
       ['Defaults for everything', 'Fine-tune the control, speeds and site lists, and keep them in Chrome sync or back them up.'],
     ],
@@ -18,7 +18,7 @@ module.exports = {
     slides: [
       ['Tu velocidad en cada sitio', 'Cada vídeo empieza a la velocidad que elegiste para ese sitio, con un control − 2x + encima.'],
       ['Que cada sitio se porte bien', 'Reproducción automática, sonido, bucles, siguiente vídeo, modo de vista y chat, por sitio.'],
-      ['En los controles del reproductor', 'Integra el control junto al tiempo del reproductor; aparece y desaparece con los controles.'],
+      ['En los controles del reproductor', 'Integra el control en el reproductor, justo encima de la barra de progreso; va y viene con sus controles.'],
       ['Salta y mira por dónde vas', 'Retrocede 15 s o avanza 30 s, con una línea de progreso que muestra por dónde vas.'],
       ['Valores predeterminados para todo', 'Ajusta el control, las velocidades y las listas de sitios, sincronízalos con Chrome o haz una copia.'],
     ],
@@ -28,7 +28,7 @@ module.exports = {
     slides: [
       ['Sua velocidade em todo site', 'Cada vídeo começa na velocidade que você definiu para o site, com um controle − 2x + nele.'],
       ['Cada site se comportando', 'Reprodução automática, som, loops, próximo vídeo, modo de exibição e chat, por site.'],
-      ['Direto nos controles do player', 'Encaixe o controle ao lado do tempo do player; ele aparece e some junto com os controles.'],
+      ['Direto nos controles do player', 'Encaixe o controle no player, logo acima da barra de progresso; ele aparece e some junto com os controles.'],
       ['Pule e veja onde você está', 'Volte 15 s ou avance 30 s, com uma linha de progresso mostrando onde você está.'],
       ['Padrões para tudo', 'Ajuste o controle, as velocidades e as listas de sites, sincronize com o Chrome ou faça backup.'],
     ],
@@ -38,7 +38,7 @@ module.exports = {
     slides: [
       ['Votre vitesse sur chaque site', 'Chaque vidéo démarre à la vitesse choisie pour ce site, avec une commande − 2x + dessus.'],
       ['Chaque site enfin obéissant', 'Lecture auto, son, boucles, vidéo suivante, mode d’affichage et chat, site par site.'],
-      ['Dans les commandes du lecteur', 'Intégrez la commande à côté de la durée ; elle apparaît et disparaît avec les commandes.'],
+      ['Dans les commandes du lecteur', 'Intégrez la commande au lecteur, juste au-dessus de la barre de progression ; elle suit ses commandes.'],
       ['Sautez et voyez où vous en êtes', 'Reculez de 15 s ou avancez de 30 s, avec une barre qui montre où vous en êtes.'],
       ['Des réglages pour tout', 'Réglez la commande, les vitesses et les listes de sites, synchronisés avec Chrome ou sauvegardés.'],
     ],
@@ -48,7 +48,7 @@ module.exports = {
     slides: [
       ['Dein Tempo auf jeder Website', 'Jedes Video startet im Tempo, das du für die Website gewählt hast, mit − 2x + direkt darauf.'],
       ['Jede Website im Griff', 'Autoplay, Ton, Schleifen, nächstes Video, Ansicht und Live-Chat, pro Website.'],
-      ['Direkt in der Player-Steuerung', 'Die Leiste sitzt neben der Zeitanzeige des Players und kommt und geht mit dessen Steuerung.'],
+      ['Direkt in der Player-Steuerung', 'Die Leiste sitzt in der Player-Steuerung direkt über dem Fortschrittsbalken und kommt und geht mit ihr.'],
       ['Springen und sehen, wo du bist', '15 s zurück oder 30 s vor, mit einer Fortschrittslinie, die zeigt, wo du gerade bist.'],
       ['Standards für alles', 'Steuerung, Tempo und Website-Listen anpassen, mit Chrome synchronisieren oder sichern.'],
     ],
@@ -58,7 +58,7 @@ module.exports = {
     slides: [
       ['どのサイトも好きな速度で', 'サイトごとに決めた速度で動画が始まり、動画の上に − 2x + の操作パネルが出ます。'],
       ['サイトごとに思いどおりに', '自動再生、音声、ループ、次の動画、表示モード、ライブチャットをサイトごとに設定。'],
-      ['プレーヤーの操作バーに組み込み', '操作パネルを時間表示の横に置けば、プレーヤーの操作バーと一緒に表示・非表示に。'],
+      ['プレーヤーの操作バーに組み込み', '操作パネルをプレーヤーの操作バー内、プログレスバーのすぐ上に配置。操作バーと一緒に表示・非表示に。'],
       ['スキップして、今どこかを確認', '15 秒戻る・30 秒進むと、どこまで見たかを進行状況バーで表示します。'],
       ['すべての既定値を一か所で', '操作パネル、速度、サイトのリストを調整し、Chrome で同期またはバックアップ。'],
     ],
@@ -68,7 +68,7 @@ module.exports = {
     slides: [
       ['每个网站都用你的速度', '每个视频都以你为该网站设置的速度开始，视频上就有 − 2x + 控制条。'],
       ['让每个网站都听话', '自动播放、声音、循环、下一个视频、观看模式和直播聊天，按网站设置。'],
-      ['嵌入播放器控制栏', '把控制条放在播放器时间显示旁边，随播放器控件一起出现和隐藏。'],
+      ['嵌入播放器控制栏', '把控制条放进播放器控件中、进度条正上方，随播放器控件一起出现和隐藏。'],
       ['跳转并看清进度', '后退 15 秒或前进 30 秒，进度条显示你看到了哪里。'],
       ['一切默认设置', '调整控制条、速度和网站列表，通过 Chrome 同步或备份。'],
     ],
@@ -78,7 +78,7 @@ module.exports = {
     slides: [
       ['Oma nopeutesi joka sivustolla', 'Jokainen video alkaa sivustolle valitsemallasi nopeudella, ja − 2x + -säädin on videon päällä.'],
       ['Jokainen sivusto ojennukseen', 'Automaattitoisto, ääni, silmukat, seuraava video, näkymä ja livechat sivustoittain.'],
-      ['Suoraan soittimen säätimissä', 'Upota säädin soittimen aikanäytön viereen; se tulee ja menee säätimien mukana.'],
+      ['Suoraan soittimen säätimissä', 'Upota säädin soittimen säätimiin aivan edistymispalkin yläpuolelle; se tulee ja menee säätimien mukana.'],
       ['Hyppää ja näe, missä olet', '15 s taakse tai 30 s eteen, ja edistymispalkki näyttää, missä kohtaa olet.'],
       ['Oletukset kaikelle', 'Säädä säädintä, nopeuksia ja sivustoluetteloita, synkronoi Chromen kanssa tai varmuuskopioi.'],
     ],
@@ -88,7 +88,7 @@ module.exports = {
     slides: [
       ['Viteza ta pe fiecare site', 'Fiecare videoclip pornește la viteza aleasă pentru site, cu o bară − 2x + chiar pe el.'],
       ['Fiecare site se poartă frumos', 'Redare automată, sunet, bucle, videoclipul următor, mod de vizualizare și chat, pe site.'],
-      ['Direct în comenzile playerului', 'Integrează bara lângă afișajul timpului; apare și dispare odată cu comenzile playerului.'],
+      ['Direct în comenzile playerului', 'Integrează bara în comenzile playerului, chiar deasupra barei de progres; apare și dispare odată cu ele.'],
       ['Sari și vezi unde ești', 'Înapoi 15 s sau înainte 30 s, cu o linie de progres care arată unde ai ajuns.'],
       ['Valori implicite pentru tot', 'Reglează bara, vitezele și listele de site-uri, sincronizate cu Chrome sau salvate.'],
     ],
