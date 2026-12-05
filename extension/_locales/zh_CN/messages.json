@@ -1260,5 +1260,51 @@
   },
   "udemy_com_or_a_link": {
     "message": "udemy.com 或链接"
+  },
+  "dark_shade": {
+    "message": "Shade"
+  },
+  "dark_shade_note": {
+    "message": "How dark the page goes where Play Nice flips its colors. Gray and Gray darker are easier on the eyes. Pictures and videos stay as they are in all three."
+  },
+  "dark_shade_gray": {
+    "message": "Gray"
+  },
+  "dark_shade_darker": {
+    "message": "Gray darker"
+  },
+  "dark_shade_black": {
+    "message": "Blackout"
+  },
+  "site_shade_title": {
+    "message": "This site has no dark theme of its own, so Play Nice darkens it: how dark. Pictures and videos stay as they are."
+  },
+  "shade_for_host": {
+    "message": "Shade for $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_settings": {
+    "message": "Search settings"
+  },
+  "search_settings_placeholder": {
+    "message": "Search settings (press /)"
+  },
+  "matching_settings": {
+    "message": "Matching settings"
+  },
+  "search_no_match": {
+    "message": "Nothing matches “$QUERY$”",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "dark_theme_caution": {
+    "message": "Use with caution: a forced dark theme can make some sites look wrong or misbehave (missing or unreadable parts, menus that don’t work). If a site acts up, turn Site dark theme off for it."
   }
 }

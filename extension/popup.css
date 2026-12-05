@@ -80,6 +80,7 @@ label.row { cursor: pointer; }
 .live-note .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e5332a; margin-right: 6px; vertical-align: 1px; }
 
 .row select { max-width: 62%; min-width: 0; }
+#site-shade { max-width: none; flex: 1; margin: -2px 8px -2px 0; padding: 0 4px; font-size: 12px; line-height: 18px; } /* in place of the "Site dark theme" words */
 
 /* Per-site menus side by side, then the switches in two columns. */
 .selects {

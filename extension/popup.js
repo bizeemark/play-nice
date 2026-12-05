@@ -29,6 +29,8 @@
   // Whether the page is dark now (its own theme, or Play Nice's): what "Site
   // dark theme" shows, so it's on for a site that's dark of its own accord.
   let pageDark = status && typeof status.dark === 'boolean' ? status.dark : null;
+  // Play Nice darkens this site itself: while it's on, a shade menu in place of the switch's words.
+  const flips = !!(status && status.flips);
 
   const ruleKey = () => S.matchRule(settings.siteRules, host); // existing rule, if any
   const saveKey = () => S.ruleKeyFor(settings.siteRules, host); // where a new speed goes
@@ -267,6 +269,10 @@
       $('site-hidechat').checked = S.siteListed(settings, 'hideChatSites', host);
       $('site-dark-row').hidden = excluded;
       $('site-dark').checked = pageDark ?? S.siteListed(settings, 'darkSites', host);
+      const shadeMenu = flips && $('site-dark').checked;
+      $('site-shade').hidden = !shadeMenu;
+      $('site-dark-label').hidden = shadeMenu;
+      $('site-shade').value = S.siteDarkShade(settings, host);
       $('pop-out-row').hidden = !host;
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
@@ -464,6 +470,17 @@
       save(true);
     }
     render();
+  });
+
+  // The shade menu: this site's own shade.
+  $('site-shade').addEventListener('change', (e) => {
+    const shades = { ...settings.darkShadeSites };
+    const key = S.matchRule(shades, host);
+    if (key) delete shades[key];
+    shades[S.siteKey(host)] = e.target.value;
+    settings.darkShadeSites = shades;
+    render();
+    save(true);
   });
 
   $('default-up').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, 1, settings.step, settings.maxSpeed)));

@@ -88,19 +88,32 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   }
 });
 
-// Site dark theme, when the site has no theme switch of its own (per site): the page's colors flipped, and flipped back on
-// pictures, videos, frames, players and parts already dark (content.js gives those the same
-// filter inline), so they look as they should. A user stylesheet: the page's
-// own styles can't undo it, and it adds nothing to the page's DOM. Off while
-// anything is fullscreen, so the video plays as it is.
+// Site dark theme, when the site has no theme switch of its own (per site): the page's colors
+// flipped, and flipped back on pictures, videos, frames, players and parts
+// kept as the site made them (content.js gives those the same filter inline,
+// and parts flipped again inside them the page's), so they look as they
+// should. A user stylesheet: the page's own styles can't undo it, and it adds
+// nothing to the page's DOM. Off while anything is fullscreen, so the video
+// plays as it is. Popovers and modal dialogs are drawn above the page, out of
+// reach of its filter (Amazon's cart panel stayed white): they get their own.
 const MEDIA = 'img, video, canvas, iframe, embed, object, svg image, [style*="background-image"], playnice-overlay, playnice-progress';
-const FLIP = 'invert(1) hue-rotate(180deg)';
-const DARK_CSS = `
-:root:not(:has(:fullscreen)) { filter: ${FLIP} !important; background-color: #fff !important; }
-:root:not(:has(:fullscreen)) :is(${MEDIA}) { filter: ${FLIP} !important; }
-:root:not(:has(:fullscreen)) :is(${MEDIA}, [style*="hue-rotate(180deg)"]) :is(${MEDIA}) { filter: none !important; }
-:root:has(:fullscreen) [style*="hue-rotate(180deg)"] { filter: none !important; }
+const FLIPPED = '[style*="invert(1)"]'; // a part content.js flipped back, or flipped again
+const TOP = ':popover-open, dialog:modal';
+// The shade (gray, gray darker, blackout) sets the page's own background
+// (content.js gives its parts theirs; see DARK_SHADES in lib/speed.js).
+const darkCSS = (shade) => {
+  const { page, back, dim } = globalThis.PlayNiceSpeed.darkShade(shade);
+  const gray = Math.round(dim * 255); // white, dimmed for the shade: inverted, the page's gray
+  return `
+:root:not(:has(:fullscreen)) { filter: ${page} !important; background-color: rgb(${gray}, ${gray}, ${gray}) !important; }
+:root:not(:has(:fullscreen)) :is(${TOP}) { filter: ${page} !important; }
+:root:not(:has(:fullscreen)) :is(${MEDIA}) { filter: ${back} !important; }
+:root:not(:has(:fullscreen)) :is(${MEDIA}, ${FLIPPED}) :is(${MEDIA}) { filter: none !important; }
+:root:not(:has(:fullscreen)) ${FLIPPED} ${FLIPPED} :is(${MEDIA}) { filter: ${back} !important; }
+:root:not(:has(:fullscreen)) ${FLIPPED} ${FLIPPED} ${FLIPPED} :is(${MEDIA}) { filter: none !important; }
+:root:has(:fullscreen) ${FLIPPED} { filter: none !important; }
 `;
+};
 // The pill's hold menu shows each action's shortcut (content scripts can't read them).
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (!msg || msg.type !== 'playnice-shortcuts') return;
@@ -112,7 +125,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 });
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!msg || msg.type !== 'playnice-dark' || !sender.tab || sender.frameId !== 0) return;
-  const details = { target: { tabId: sender.tab.id, frameIds: [0] }, css: DARK_CSS, origin: 'USER' };
+  // Removing takes the same stylesheet as was added: the content script says which shade that was.
+  const details = { target: { tabId: sender.tab.id, frameIds: [0] }, css: darkCSS(msg.shade), origin: 'USER' };
   (msg.on ? chrome.scripting.insertCSS(details) : chrome.scripting.removeCSS(details)).catch(() => {});
 });
 

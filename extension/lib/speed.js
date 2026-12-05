@@ -49,6 +49,8 @@
     liveOffSites: Object.freeze({}), // sites where nothing is treated as a live stream: { "abcnews.com": true }
     hideChatSites: Object.freeze({}), // sites whose live chat is closed on each video page: { "rumble.com": true }
     darkSites: Object.freeze({}), // sites turned dark (colors flipped, pictures and players kept): { "udemy.com": true }
+    darkShade: 'black', // how dark a flipped page gets: 'gray', 'darker' (gray darker) or 'black' (blackout)
+    darkShadeSites: Object.freeze({}), // per-site shade, overriding darkShade: { "udemy.com": "gray" }
     noReplayAll: false, // stop videos replaying when they finish, on every site
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
     skipAudioSites: true, // leave music, podcast, radio and audiobook sites (AUDIO_SITES) alone
@@ -137,6 +139,23 @@
   const MAX_PILL_ACTIONS = 5;
   const PILL_MENU_DELAYS = Object.freeze([0.5, 1, 1.5, 2]);
   const THEMES = Object.freeze(['auto', 'light', 'dark']);
+  // Site dark theme, flipped colors: how dark the page's white goes. The page
+  // is plainly inverted (no hue-rotate: that one can't give back strong bright
+  // colors, Amazon's yellow came out pale gold), and what's flipped back
+  // (pictures, videos, players, parts already dark) gets the same, so it
+  // looks just as it was. The gray shades are made by content.js giving the
+  // page's backgrounds and outlines a gray that comes out lighter once
+  // inverted, not by dimming the whole page: that put a gray haze over
+  // videos (nothing under the dimmed page could be darker than its gray).
+  // `dim`: how much the page's light backgrounds are dimmed before inverting
+  // (white → 1 − dim). Literal strings: content.js compares them with what
+  // the page's style reads back.
+  const DARK_SHADES = Object.freeze({
+    gray: Object.freeze({ dim: 0.82, page: 'invert(1)', back: 'invert(1)' }), // white → #2e2e2e
+    darker: Object.freeze({ dim: 0.9, page: 'invert(1)', back: 'invert(1)' }), // white → #1a1a1a
+    black: Object.freeze({ dim: 1, page: 'invert(1)', back: 'invert(1)' }), // white → black
+  });
+  const darkShade = (shade) => DARK_SHADES[shade] || DARK_SHADES[DEFAULTS.darkShade];
 
   const MAX_SKIP = 600; // seconds
 
@@ -229,6 +248,13 @@
         if (h && SITE_POSITIONS.includes(pos)) sitePosition[h] = pos;
       }
     }
+    const darkShadeSites = {};
+    if (s.darkShadeSites && typeof s.darkShadeSites === 'object') {
+      for (const [host, shade] of Object.entries(s.darkShadeSites)) {
+        const h = normalizeHost(host);
+        if (h && Object.hasOwn(DARK_SHADES, shade)) darkShadeSites[h] = shade;
+      }
+    }
     // { host: true } site lists (an array of hosts is accepted too).
     const siteSet = (value) => {
       const out = {};
@@ -288,6 +314,8 @@
       defaultSpeed: clampSpeed(s.defaultSpeed, DEFAULTS.defaultSpeed, maxSpeed),
       maxSpeed,
       theme: THEMES.includes(s.theme) ? s.theme : DEFAULTS.theme,
+      darkShade: Object.hasOwn(DARK_SHADES, s.darkShade) ? s.darkShade : DEFAULTS.darkShade,
+      darkShadeSites,
       step: Number.isFinite(step) && step >= 0.05 && step <= 4 ? round(step) : DEFAULTS.step,
       includeAudio: typeof s.includeAudio === 'boolean' ? s.includeAudio : DEFAULTS.includeAudio,
       respectManual: typeof s.respectManual === 'boolean' ? s.respectManual : DEFAULTS.respectManual,
@@ -476,6 +504,13 @@
   }
 
   /** Whether `hostname` is in one of the { host: true } site lists (subdomains included). */
+  /** How dark Play Nice makes `hostname` when it flips its colors: its own shade, else the setting for all sites. */
+  function siteDarkShade(settings, hostname) {
+    const key = matchRule(settings && settings.darkShadeSites, hostname);
+    const shade = key ? settings.darkShadeSites[key] : settings && settings.darkShade;
+    return Object.hasOwn(DARK_SHADES, shade) ? shade : DEFAULTS.darkShade;
+  }
+
   function siteListed(settings, field, hostname) {
     return !!matchRule(settings && settings[field], hostname);
   }
@@ -802,6 +837,9 @@
     linkHasTime,
     formatTime,
     stalePositions,
+    DARK_SHADES,
+    darkShade,
+    siteDarkShade,
   };
 
   root.PlayNiceSpeed = api;

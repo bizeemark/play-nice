@@ -1548,8 +1548,16 @@
   // - big parts the site already made dark (Udemy's header, the dark band
   //   around its player): flipped, they'd turn light. Small dark things
   //   (a black button on a white page) do flip, so they stand out as before.
+  // - pictures a stylesheet puts behind a part (CSS sprites: Amazon's star
+  //   ratings and Prime badges), which would otherwise come out in negative;
+  // - buttons in a bright, strong color (Amazon's yellow "Add to cart" and
+  //   orange "Buy Now"), which flipped turn a muddy brown.
   // Only the outermost of these: inside one flipped back, all is as it was.
-  const DARK_FLIP = 'invert(1) hue-rotate(180deg)';
+  // How dark the page goes is the "darkShade" setting: gray, gray darker or
+  // blackout. The flip back is that shade's (lib/speed.js DARK_SHADES).
+  let darkShade = S.normalizeSettings(null).darkShade;
+  let DARK_FLIP = S.darkShade(darkShade).back;
+  let DARK_PAGE = S.darkShade(darkShade).page; // the page's own filter, for parts flipped again inside a flipped-back one
   const darkFlipped = new Set();
   let darkPlayers = new Set(); // of those, the players (kept for being one, not for being dark)
   let darkObserver = null;
@@ -2138,7 +2146,7 @@
     if (on === flipping) return;
     flipping = on;
     try {
-      chrome.runtime.sendMessage({ type: 'playnice-dark', on }).catch(() => {});
+      chrome.runtime.sendMessage({ type: 'playnice-dark', on, shade: darkShade }).catch(() => {});
     } catch (_) { /* the extension was reloaded: this copy of the script is orphaned */ }
     if (darkObserver) darkObserver.disconnect();
     darkObserver = null;
@@ -2156,12 +2164,30 @@
       // playing only after the first look, and their words stayed flipped.
       for (const type of DARK_MEDIA_EVENTS) document.addEventListener(type, darkSoon, true);
       addEventListener('scroll', darkSoon, { capture: true, passive: true });
+      document.addEventListener('fullscreenchange', darkScan);
     } else {
+      document.removeEventListener('fullscreenchange', darkScan);
       removeEventListener('resize', darkSoon);
       for (const type of DARK_MEDIA_EVENTS) document.removeEventListener(type, darkSoon, true);
       removeEventListener('scroll', darkSoon, { capture: true });
     }
     darkScan();
+  }
+  /** The "darkShade" setting changed: a flipped page takes the new shade now. */
+  function setDarkShade(shade) {
+    if (shade === darkShade) return;
+    const was = darkShade;
+    darkShade = shade;
+    DARK_FLIP = S.darkShade(shade).back;
+    DARK_PAGE = S.darkShade(shade).page;
+    if (!flipping) return;
+    try {
+      chrome.runtime.sendMessage({ type: 'playnice-dark', on: true, shade }).catch(() => {});
+      chrome.runtime.sendMessage({ type: 'playnice-dark', on: false, shade: was }).catch(() => {});
+    } catch (_) { /* the extension was reloaded: this copy of the script is orphaned */ }
+    for (const el of darkFlipped) el.style.setProperty('filter', DARK_FLIP, 'important');
+    for (const el of darkReflipped) el.style.setProperty('filter', DARK_PAGE, 'important');
+    darkScan(); // colors given for the old shade: worked out again
   }
   function darkSoon() {
     if (darkScanTimer) return;
@@ -2246,51 +2272,246 @@
     const clear = /transparent|rgba\([^)]*[,/]\s*0\)/.test(bodyBg);
     return isDarkColor(bodyBg) || (clear && isDarkColor(getComputedStyle(document.documentElement).backgroundColor));
   }
+  /**
+   * A picture the site's stylesheet puts behind a part (CSS sprites: icons,
+   * star ratings, badges). Pictures given in the part's own style attribute
+   * are flipped back by background.js's stylesheet already.
+   */
+  const stylePicture = (el, cs) => cs.backgroundImage !== 'none' && cs.backgroundImage.includes('url(') && !el.style.backgroundImage && el !== document.body;
+  /** Small enough to be a picture on the page, not its backdrop (a texture behind it all). */
+  const pictureSize = (r) => r.width > 0 && r.height > 0 && r.width * r.height < innerWidth * innerHeight * 0.4;
+  // Colors. The page is flipped with a plain invert, which loses no color: whatever is flipped back (pictures,
+  // videos, players, parts already dark, buttons in a strong color) comes
+  // out just as the site made it. Plainly inverted, though, a color turns to
+  // its opposite (blue links orange), so each part with a color of its own
+  // (text, background, outline, an icon's fill) is given, in its style, the
+  // one that comes out as the site's with its lightness turned round and its
+  // hue kept: blue links a lighter blue, a dark red price a light red.
+  //
+  // Gray shades: backgrounds and outlines are given a gray that comes out
+  // lighter once inverted (white → the shade's gray), so the page is gray
+  // while pictures and videos, which only get the invert and its undoing,
+  // stay exactly as they are.
+  //
+  // Cards on a backdrop. Many pages lay white cards on a light gray backdrop
+  // (Amazon: #e3e6e6 behind its white boxes). Flipped as they are, that's
+  // black cards on dark gray: the wrong way round for a dark theme, where
+  // what's in front is the lighter. So the backdrop is given white (flipped,
+  // the darkest: the shade itself) and white parts on it a light gray
+  // (flipped, a little lighter than the backdrop).
+  //
+  // Inside a part flipped back (a dark header), big light parts (Amazon's
+  // white department bar and search box) are flipped again, so they're dark
+  // like the rest of the page. Whether a part shows flipped or as the site
+  // made it goes by how many flips are round it: even, it's the page's.
+  //
+  // All of it is put back as the site had it when the page goes light again.
+  /** A gray (0–255) that comes out, inverted, as the shade dims it (white → the shade's gray). */
+  const shadeGray = (v) => {
+    const g = Math.round(v * S.darkShade(darkShade).dim);
+    return `rgb(${g}, ${g}, ${g})`;
+  };
+  const backdropBg = () => shadeGray(255); // the darkest: the shade itself
+  const cardBg = () => shadeGray(235); // a step lighter
+  const darkInline = new Map(); // el → Map(prop → { was: [value, priority] in its own style, site: the site's color, value: ours, set: ours as read back })
+  const darkReflipped = new Set(); // light parts inside a flipped-back one, flipped again
+  let darkBackdrops = [];
+  const NOT_CARDS = 'img, video, canvas, iframe, embed, object, svg, picture, input[type="checkbox"], input[type="radio"]';
+  /** The color the site gives `el` for `prop` (not the one Play Nice gave it), from `now` (computed). */
+  function siteValue(el, prop, now) {
+    const r = darkInline.has(el) && darkInline.get(el).get(prop);
+    return r && el.style.getPropertyValue(prop) === r.set ? r.site : now;
+  }
+  function setInline(el, prop, value, site) {
+    let m = darkInline.get(el);
+    if (!m) darkInline.set(el, (m = new Map()));
+    let r = m.get(prop);
+    const ours = r && el.style.getPropertyValue(prop) === r.set;
+    if (ours && r.value === value) {
+      r.site = site;
+      return;
+    }
+    if (!ours) r = { was: [el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)] };
+    el.style.setProperty(prop, value, 'important');
+    Object.assign(r, { site, value, set: el.style.getPropertyValue(prop) });
+    m.set(prop, r);
+  }
+  function releaseInline(el, prop, restore = true) {
+    const m = darkInline.get(el);
+    const r = m && m.get(prop);
+    if (!r) return;
+    m.delete(prop);
+    if (!m.size) darkInline.delete(el);
+    if (!restore || !el.isConnected || el.style.getPropertyValue(prop) !== r.set) return; // the site has set its own since
+    if (r.was[0]) el.style.setProperty(prop, r.was[0], r.was[1]);
+    else el.style.removeProperty(prop);
+  }
+  const releaseAll = (el, restore = true) => {
+    if (darkInline.has(el)) for (const prop of [...darkInline.get(el).keys()]) releaseInline(el, prop, restore);
+  };
+  /** A light gray behind the page's parts (not white, and lighter than the gray around a product picture's box). */
+  const isBackdropColor = (rgba) => !!rgba && rgba[3] >= 0.95 && luminance(rgba) >= 0.5 && luminance(rgba) <= 0.9;
+  const isWhiteColor = (rgba) => !!rgba && rgba[3] >= 0.95 && luminance(rgba) >= 0.97;
+  const isLightColor = (rgba) => !!rgba && rgba[3] >= 0.9 && luminance(rgba) >= 0.5;
+  /** Most of the page: what a backdrop is. */
+  const backdropSize = (r) => r.width >= innerWidth * 0.6 && r.height >= innerHeight * 0.5;
+  /** Big enough, inside a flipped-back part, to flip again (a bar, a search box; not a small white pill). */
+  const reflipSize = (r) => r.width >= Math.min(300, innerWidth * 0.2) && r.height >= 24;
+  const chroma = (rgba) => Math.max(rgba[0], rgba[1], rgba[2]) - Math.min(rgba[0], rgba[1], rgba[2]);
+  /** A color, not a gray (grays come out right from the invert alone). */
+  const isChromatic = (rgba) => !!rgba && rgba[3] > 0.05 && chroma(rgba) >= 24;
+  /** A strong color (Amazon's yellow, orange and blue buttons): kept as it is. */
+  const isVividColor = (rgba) => !!rgba && rgba[3] >= 0.9 && chroma(rgba) >= 115;
+  /** About a button's size (not a banner in that color). */
+  const buttonSize = (r) => r.height >= 14 && r.height <= 90 && r.width <= 700 && r.width * r.height <= innerWidth * innerHeight * 0.08;
+  // hue-rotate(180deg) as CSS has it: turns a color's lightness round keeping its hue, roughly.
+  const HUE180 = [[-0.574, 1.43, 0.144], [0.426, 0.43, 0.144], [0.426, 1.43, -0.856]];
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  /** The color to give so that, through the page's filter (inverted), it shows as `target` (0–1 each). */
+  function preFilter(target, alpha) {
+    const c = target.map((t) => Math.round(clamp01(1 - t) * 255));
+    return alpha >= 1 ? `rgb(${c[0]}, ${c[1]}, ${c[2]})` : `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${Math.round(alpha * 1000) / 1000})`;
+  }
+  /** `rgba` with its lightness turned round (light dimmed to the shade's gray) and its hue kept, given so it shows that way. */
+  function darkVersion(rgba) {
+    const dim = S.darkShade(darkShade).dim;
+    const x = rgba.slice(0, 3).map((v) => 1 - (dim * v) / 255);
+    return preFilter(HUE180.map((row) => clamp01(row[0] * x[0] + row[1] * x[1] + row[2] * x[2])), rgba[3]);
+  }
+  /** `rgba` given so it shows just as it is. */
+  const asItIs = (rgba) => preFilter(rgba.slice(0, 3).map((v) => v / 255), rgba[3]);
+  /**
+   * The colors to give a part that shows flipped with the page: { prop: { value, site } }.
+   * `pcs`: its parent's computed style (text and fill it only inherits are left
+   * to the parent), or null where the parent shows as the site made it.
+   */
+  function colorWants(el, cs, pcs, out = new Map()) {
+    const bg = siteValue(el, 'background-color', cs.backgroundColor);
+    const bga = colorRGBA(bg);
+    const gray = S.darkShade(darkShade).dim < 1; // grays too, for the gray shades
+    if (bga && bga[3] > 0.05 && (gray || isChromatic(bga))) out.set('background-color', { value: darkVersion(bga), site: bg });
+    if (!pcs || cs.color !== pcs.color) {
+      const c = siteValue(el, 'color', cs.color);
+      const ca = colorRGBA(c);
+      if (isChromatic(ca)) out.set('color', { value: darkVersion(ca), site: c });
+    }
+    if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none') {
+      const b = siteValue(el, 'border-color', cs.borderTopColor);
+      const same = darkInline.has(el) && darkInline.get(el).has('border-color') ? true
+        : cs.borderRightColor === b && cs.borderBottomColor === b && cs.borderLeftColor === b;
+      const ba = same && colorRGBA(b);
+      if (ba && ba[3] > 0.05 && (gray || isChromatic(ba))) {
+        // A strong outline round a button (Amazon's yellow-ringed quantity box): its own color.
+        const exact = isVividColor(ba) && buttonSize(el.getBoundingClientRect());
+        out.set('border-color', { value: exact ? asItIs(ba) : darkVersion(ba), site: b });
+      }
+    }
+    if (el instanceof SVGElement) {
+      for (const [prop, key] of [['fill', 'fill'], ['stroke', 'stroke']]) {
+        if (pcs && cs[key] === pcs[key]) continue;
+        const v = siteValue(el, prop, cs[key]);
+        const a = v.startsWith('rgb') && colorRGBA(v);
+        if (isChromatic(a)) out.set(prop, { value: darkVersion(a), site: v });
+      }
+    }
+    return out;
+  }
   /** Wide and tall enough to count as a dark part of the page (not a button or a badge). */
   const darkPartSize = (r) => r.width >= Math.min(400, innerWidth * 0.3) && r.height >= 40;
+  /** Kept as the site made it (its background): dark, a picture, a strong-colored button. */
+  function keepFor(el, cs, bg, kept) {
+    const rgba = colorRGBA(bg);
+    // Kept already: stays so while its background is dark at all, whatever
+    // its size now. Instagram's reel view fades its backdrop out and shrinks
+    // as it closes, and hides its feed while it's open; let go then, they'd
+    // show white for the rest of it.
+    if (kept) return (!!rgba && rgba[3] > 0 && luminance(rgba) < 0.08) || stylePicture(el, cs) || isVividColor(rgba);
+    if (isDarkColor(bg)) return darkPartSize(el.getBoundingClientRect());
+    if (stylePicture(el, cs)) return pictureSize(el.getBoundingClientRect());
+    if (isVividColor(rgba)) return buttonSize(el.getBoundingClientRect());
+    return false;
+  }
+  /** Flipped an odd number of times round it (not counting the page's own): showing as the site made it. */
+  function oddFlips(el) {
+    let odd = false;
+    for (let n = el; n; n = n.parentElement) if (darkFlipped.has(n) || darkReflipped.has(n)) odd = !odd;
+    return odd;
+  }
   /**
-   * Parts just added (or just given a class) that are dark already: kept as
-   * they are right away, in the observer's callback, which runs before the
-   * page is drawn again. Left for darkScan, they'd show flipped (a dark
-   * panel turned white) until it next ran: Instagram's reel view flashed
-   * white as it opened. darkScan still checks the lot a moment later.
+   * Parts just added (or just given a class) sorted out right away, in the
+   * observer's callback, which runs before the page is drawn again. Left
+   * for darkScan, they'd show wrong until it next ran: Instagram's reel view
+   * flashed white as it opened, and new links showed in their opposite color.
+   * darkScan still checks the lot a moment later.
    */
   const DARK_QUICK_MAX = 400; // elements looked at per callback, so a big change doesn't hold up the page
   function darkQuick(records) {
-    if (!flipping || !document.body) return;
+    if (!flipping || !document.body || document.fullscreenElement) return;
     // The page's own background turned dark or back (Instagram's goes dark
     // while a reel is open, and white again as it closes): sort it all out now,
     // not up to DARK_SCAN_MS later, with the whole page the wrong way round.
     if (pageDarkAlready() !== darkFlipped.has(document.body)) return darkScan();
     if (darkFlipped.has(document.body)) return;
-    // Parts kept dark that aren't any more, or are gone: let go now too.
+    // Parts kept that aren't any more, or are gone: let go now too.
     // Not players: they're kept for what they are, whatever their background.
     for (const el of darkFlipped) {
       if (darkPlayers.has(el) && el.isConnected) continue;
-      const rgba = el.isConnected && colorRGBA(getComputedStyle(el).backgroundColor);
-      if (rgba && rgba[3] > 0 && luminance(rgba) < 0.08) continue;
+      if (el.isConnected) {
+        const cs = getComputedStyle(el);
+        if (keepFor(el, cs, siteValue(el, 'background-color', cs.backgroundColor), true)) continue;
+      }
       if (el.style.getPropertyValue('filter') === DARK_FLIP) el.style.removeProperty('filter');
       darkFlipped.delete(el);
     }
     let budget = DARK_QUICK_MAX;
     const check = (el) => {
-      if (darkFlipped.has(el) || el.localName.startsWith('playnice-') || el.style.getPropertyValue('filter')) return;
-      if (!isDarkColor(getComputedStyle(el).backgroundColor) || !darkPartSize(el.getBoundingClientRect())) return;
-      for (let n = el.parentElement; n; n = n.parentElement) if (darkFlipped.has(n)) return; // flipped back with it
-      el.style.setProperty('filter', DARK_FLIP, 'important');
-      darkFlipped.add(el);
+      if (darkFlipped.has(el) || darkReflipped.has(el) || el.localName.startsWith('playnice-')) return;
+      const cs = getComputedStyle(el);
+      const bg = siteValue(el, 'background-color', cs.backgroundColor);
+      if (oddFlips(el.parentElement)) {
+        // Inside a flipped-back part: a big light one is flipped again.
+        if (!el.style.getPropertyValue('filter') && isLightColor(colorRGBA(bg)) && !el.matches(NOT_CARDS) && reflipSize(el.getBoundingClientRect())) {
+          el.style.setProperty('filter', DARK_PAGE, 'important');
+          darkReflipped.add(el);
+        }
+        return;
+      }
+      if (!el.style.getPropertyValue('filter') && keepFor(el, cs, bg, false)) {
+        releaseAll(el);
+        el.style.setProperty('filter', DARK_FLIP, 'important');
+        darkFlipped.add(el);
+        return;
+      }
+      const reflipParent = darkReflipped.has(el.parentElement);
+      const wants = colorWants(el, cs, el.parentElement && !reflipParent ? getComputedStyle(el.parentElement) : null);
+      // A new white part on the backdrop: a card now, not black until the next look.
+      if (darkBackdrops.length && cardOnBackdrop(el, cs)) wants.set('background-color', { value: cardBg(), site: bg });
+      for (const [prop, { value, site }] of wants) setInline(el, prop, value, site);
     };
     for (const r of records) {
       if (budget <= 0) break;
       if (r.type === 'attributes') {
-        // A part kept dark whose style the page just rewrote, taking our filter with it: back on now.
         const t = r.target;
-        if (r.attributeName === 'style' && darkFlipped.has(t) && t.style.getPropertyValue('filter') !== DARK_FLIP && t.isConnected) {
-          t.style.setProperty('filter', DARK_FLIP, 'important');
-          continue;
+        if (t.nodeType !== 1 || !t.isConnected) continue;
+        if (r.attributeName === 'style') {
+          // A part kept whose style the page just rewrote, taking our filter with it: back on now.
+          if (darkFlipped.has(t) && t.style.getPropertyValue('filter') !== DARK_FLIP) t.style.setProperty('filter', DARK_FLIP, 'important');
+          if (darkReflipped.has(t) && t.style.getPropertyValue('filter') !== DARK_PAGE) t.style.setProperty('filter', DARK_PAGE, 'important');
+          // Colors of ours the page wrote over: the site's new ones, given their dark version.
+          const m = darkInline.get(t);
+          if (m && [...m].some(([prop, rc]) => t.style.getPropertyValue(prop) !== rc.set)) {
+            for (const [prop, rc] of [...m]) if (t.style.getPropertyValue(prop) !== rc.set) releaseInline(t, prop, false);
+            budget--;
+            check(t);
+          }
+          continue; // style changes come many a second (animations): only the above for those
         }
-        // Style changes come many a second (animations): only what's above for those.
-        if (r.attributeName === 'class' && r.target.nodeType === 1 && r.target.isConnected) (budget--, check(r.target));
+        if (r.attributeName === 'class') {
+          // A new class may bring new colors: ours off, and looked at afresh.
+          releaseAll(t);
+          budget--;
+          check(t);
+        }
         continue;
       }
       for (const n of r.addedNodes) {
@@ -2308,10 +2529,18 @@
       }
     }
   }
+  /** A white part on a backdrop: to be a card. */
+  const cardOnBackdrop = (el, cs) =>
+    isWhiteColor(colorRGBA(siteValue(el, 'background-color', cs.backgroundColor))) && !el.style.backgroundImage && !el.matches(NOT_CARDS) && darkBackdrops.some((b) => b !== el && b.contains(el));
   function darkScan() {
     darkScanAt = performance.now();
-    const want = new Set();
-    if (flipping && document.body) {
+    const want = new Set(); // kept as the site made them
+    const reflip = new Set(); // flipped again, inside those
+    const inlineWant = new Map(); // el → Map(prop → { value, site })
+    const pageBackdrops = [];
+    darkBackdrops = pageBackdrops;
+    // While something's fullscreen the page isn't flipped (background.js): the colors given for it come off too.
+    if (flipping && document.body && !document.fullscreenElement) {
       const players = new Set();
       const backdrops = bigMedia();
       for (const v of document.querySelectorAll('video')) {
@@ -2321,50 +2550,80 @@
         if (p !== v) players.add(p); // a bare video is flipped back by the stylesheet itself
       }
       darkPlayers = players;
-      const under = (el) => {
-        for (let n = el.parentElement; n; n = n.parentElement) if (want.has(n)) return true;
-        return false;
+      const odd = new Map(); // el → shows as the site made it (an odd number of flips round it)
+      const pageColors = (el, cs, pcs) => {
+        const wants = colorWants(el, cs, pcs);
+        // The backdrop and its cards: found as they come, in document order, a backdrop always before what's on it.
+        if (!el.matches(NOT_CARDS) && !el.style.backgroundImage) {
+          const bg = siteValue(el, 'background-color', cs.backgroundColor);
+          const rgba = colorRGBA(bg);
+          if (isBackdropColor(rgba) && backdropSize(el.getBoundingClientRect())) {
+            pageBackdrops.push(el);
+            wants.set('background-color', { value: backdropBg(), site: bg });
+          } else if (pageBackdrops.length && cardOnBackdrop(el, cs)) wants.set('background-color', { value: cardBg(), site: bg });
+        }
+        if (wants.size) inlineWant.set(el, wants);
       };
+      const bodyCs = getComputedStyle(document.body);
+      pageColors(document.body, bodyCs, null);
+      const styles = new Map([[document.body, bodyCs]]);
       // In document order, so an outer part comes before what's inside it.
       for (const el of document.body.querySelectorAll('*')) {
         if (el.localName.startsWith('playnice-')) continue;
-        let take = players.has(el);
-        if (!take && darkFlipped.has(el)) {
-          // Kept dark already: stays so while its background is dark at all,
-          // whatever its size now. Instagram's reel view fades its backdrop
-          // out and shrinks as it closes, and hides its feed while it's open;
-          // let go then, they'd show white for the rest of it.
-          const rgba = colorRGBA(getComputedStyle(el).backgroundColor);
-          take = !!rgba && rgba[3] > 0 && luminance(rgba) < 0.08;
-        } else if (!take) {
-          const bg = getComputedStyle(el).backgroundColor;
-          if (!isDarkColor(bg)) continue;
-          take = darkPartSize(el.getBoundingClientRect());
+        const parent = el.parentElement;
+        const parentOdd = odd.get(parent) || false;
+        const cs = getComputedStyle(el);
+        styles.set(el, cs);
+        const bg = siteValue(el, 'background-color', cs.backgroundColor);
+        let flip = false;
+        if (parentOdd) {
+          // Inside a flipped-back part: a big light one (a white bar, a search box) flipped again.
+          const rgba = colorRGBA(bg);
+          flip = isLightColor(rgba) && !el.matches(NOT_CARDS) && (darkReflipped.has(el) || reflipSize(el.getBoundingClientRect()));
+          if (flip) reflip.add(el);
+        } else {
+          flip = players.has(el) || keepFor(el, cs, bg, darkFlipped.has(el));
+          if (flip) want.add(el);
         }
-        if (take && !under(el)) want.add(el);
+        const isOdd = parentOdd !== flip;
+        odd.set(el, isOdd);
+        // Showing flipped with the page: its colors. Where the parent shows
+        // as the site made it (just flipped again), its text isn't inherited
+        // from a recolored parent: looked at whatever it is.
+        if (!isOdd) pageColors(el, cs, parentOdd ? null : styles.get(parent) || null);
       }
       // The whole page dark already (body or html): leave it as the site made it.
       if (pageDarkAlready()) {
         want.clear();
         want.add(document.body);
+        reflip.clear();
+        inlineWant.clear();
+        pageBackdrops.length = 0;
       }
     }
-    for (const el of darkFlipped) {
-      if (want.has(el)) continue;
-      if (el.style.getPropertyValue('filter') === DARK_FLIP) el.style.removeProperty('filter');
-      darkFlipped.delete(el);
+    for (const [el, m] of [...darkInline]) {
+      const w = inlineWant.get(el);
+      for (const prop of [...m.keys()]) if (!w || !w.has(prop)) releaseInline(el, prop);
     }
-    for (const el of want) {
-      const f = el.style.getPropertyValue('filter');
-      if (f === DARK_FLIP) {
-        darkFlipped.add(el);
-        continue;
+    for (const [el, w] of inlineWant) for (const [prop, { value, site }] of w) setInline(el, prop, value, site);
+    for (const [set, wanted, filter] of [[darkFlipped, want, DARK_FLIP], [darkReflipped, reflip, DARK_PAGE]]) {
+      for (const el of set) {
+        if (wanted.has(el)) continue;
+        if (el.style.getPropertyValue('filter') === filter) el.style.removeProperty('filter');
+        set.delete(el);
       }
-      // The page's own filter: leave it. Unless it wiped ours: Snapchat's cards
-      // have their style rewritten as the carousel moves, taking ours with it.
-      if (f && !darkFlipped.has(el)) continue;
-      el.style.setProperty('filter', DARK_FLIP, 'important');
-      darkFlipped.add(el);
+      for (const el of wanted) {
+        const f = el.style.getPropertyValue('filter');
+        if (f === filter) {
+          set.add(el);
+          continue;
+        }
+        // The page's own filter: leave it. Unless it wiped ours: Snapchat's cards
+        // have their style rewritten as the carousel moves, taking ours with it.
+        if (f && !set.has(el)) continue;
+        el.style.setProperty('filter', filter, 'important');
+        set.add(el);
+      }
     }
   }
 
@@ -4412,6 +4671,8 @@
         rate: playing ? playing.playbackRate : null,
         live: !!playing && liveHeld(playing),
         dark: pageDarkNow(), // the page's own theme too, not just Play Nice's setting
+        // Play Nice darkens this site itself (no theme switch of its own): the popup offers a shade for it.
+        flips: flipping || theme.known === 'flip',
       });
     } else if (msg.type === 'qs-adjust') {
       const rate = adjust(msg.action);
@@ -4479,6 +4740,7 @@
       tweaks.undo = nowView ? null : tweaks.original;
     }
     hideChatHere = active && S.siteListed(settings, 'hideChatSites', pageHost);
+    setDarkShade(S.siteDarkShade(settings, pageHost));
     setDark(active && window === window.top && S.siteListed(settings, 'darkSites', pageHost));
     // Tells shadow-hook.js (page world) whether to ignore the site's own re-mutes.
     if (unmuteHere !== wasUnmuting) {

@@ -502,7 +502,8 @@
   // ------------------------------------------- unmute and autoplay sites
 
   /** A { host: true } list in settings[field], shown in #<prefix>-list with an add form. */
-  function siteList(field, prefix, example, opposite) {
+  /** A site list; `extra(host)` gives a control to show beside a site, `onRemove(host)` tidies up after one goes. */
+  function siteList(field, prefix, example, opposite, extra, onRemove) {
     function render() {
       const list = $(`${prefix}-list`);
       list.replaceChildren();
@@ -523,10 +524,13 @@
           const map = { ...settings[field] };
           delete map[host];
           settings[field] = map;
+          if (onRemove) onRemove(host);
           render();
           save(0);
         });
-        li.append(name, remove);
+        li.append(name);
+        if (extra) li.append(extra(host));
+        li.append(remove);
         list.appendChild(li);
       }
     }
@@ -560,7 +564,28 @@
   const renderTheater = siteList('theaterSites', 'theater', 'youtube.com', 'standardSites');
   const renderStandard = siteList('standardSites', 'standard', 'youtube.com', 'theaterSites');
   const renderHideChat = siteList('hideChatSites', 'hidechat', 'rumble.com');
-  const renderDark = siteList('darkSites', 'dark', 'udemy.com');
+  // Each dark site's shade (for sites Play Nice darkens itself): its own, or the one above.
+  const SHADE_NAMES = { gray: 'dark_shade_gray', darker: 'dark_shade_darker', black: 'dark_shade_black' };
+  const renderDark = siteList('darkSites', 'dark', 'udemy.com', null, (host) => {
+    const sel = document.createElement('select');
+    sel.className = 'site-shade';
+    sel.setAttribute('aria-label', t('shade_for_host', host));
+    const def = new Option(t('default_with', t(SHADE_NAMES[settings.darkShade])), '');
+    sel.append(def, ...Object.entries(SHADE_NAMES).map(([v, k]) => new Option(t(k), v)));
+    sel.value = settings.darkShadeSites[host] || '';
+    sel.addEventListener('change', () => {
+      const map = { ...settings.darkShadeSites };
+      if (sel.value) map[host] = sel.value;
+      else delete map[host];
+      settings.darkShadeSites = map;
+      save(0);
+    });
+    return sel;
+  }, (host) => {
+    const map = { ...settings.darkShadeSites };
+    delete map[host];
+    settings.darkShadeSites = map;
+  });
 
   // -------------------------------------------------------- audio-only sites
 
@@ -940,6 +965,12 @@
     backupStatus(t('imported_from', file.name));
   });
 
+  $('dark-shade').addEventListener('change', (e) => {
+    settings.darkShade = e.target.value;
+    renderDark(); // the sites' "Default (…)" names it
+    save(0);
+  });
+
   $('theme').addEventListener('change', (e) => {
     settings.theme = e.target.value;
     PlayNiceTheme.apply(settings.theme);
@@ -949,6 +980,7 @@
   function renderAll() {
     PlayNiceTheme.apply(settings.theme);
     $('theme').value = settings.theme;
+    $('dark-shade').value = settings.darkShade;
     renderDefault();
     renderOverlay();
     renderSiteOverlays();

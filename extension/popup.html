@@ -116,8 +116,13 @@
           <span class="switch"><input type="checkbox" id="site-hidechat"><span></span></span>
         </label>
 
-        <label class="row" id="site-dark-row" title="Give this site a dark theme: its own, when it has a switch for it, or else by flipping its colors (pictures, videos, the player and parts already dark keep theirs)." data-i18n-title="give_this_site_a_dark_theme">
-          <span data-i18n="force_dark_theme">Site dark theme</span>
+        <label class="row" id="site-dark-row" for="site-dark" title="Give this site a dark theme: its own, when it has a switch for it, or else by flipping its colors (pictures, videos, the player and parts already dark keep theirs)." data-i18n-title="give_this_site_a_dark_theme">
+          <span id="site-dark-label" data-i18n="force_dark_theme">Site dark theme</span>
+          <select id="site-shade" hidden aria-label="Site dark theme" data-i18n-aria="force_dark_theme" title="This site has no dark theme of its own, so Play Nice darkens it: how dark. Pictures and videos stay as they are." data-i18n-title="site_shade_title">
+            <option value="gray" data-i18n="dark_shade_gray">Gray</option>
+            <option value="darker" data-i18n="dark_shade_darker">Gray darker</option>
+            <option value="black" data-i18n="dark_shade_black">Blackout</option>
+          </select>
           <span class="switch"><input type="checkbox" id="site-dark"><span></span></span>
         </label>
 
