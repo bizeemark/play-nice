@@ -14,7 +14,7 @@ Play Nice
 Face playerele video să se poarte frumos: viteză pe site, salturi, control pentru redare automată și sunet, fără bucle și altele.
 ```
 
-### Description (2457 characters)
+### Description (2661 characters)
 
 ```
 Play Nice face playerele media de pe site-uri să se poarte frumos.

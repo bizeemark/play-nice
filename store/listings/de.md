@@ -14,7 +14,7 @@ Play Nice
 Bringt Videoplayer zur Vernunft: Tempo pro Website, Sprungtasten, Autoplay und Ton im Griff, keine Schleifen und mehr.
 ```
 
-### Description (2534 characters)
+### Description (2714 characters)
 
 ```
 Play Nice bringt die Mediaplayer auf Websites zur Vernunft.

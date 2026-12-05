@@ -14,7 +14,7 @@ Play Nice
 Saa videosoittimet käyttäytymään: sivustokohtainen nopeus, hypyt, automaattitoiston ja äänen hallinta, ei silmukoita ja muuta.
 ```
 
-### Description (2412 characters)
+### Description (2624 characters)
 
 ```
 Play Nice saa sivustojen mediasoittimet käyttäytymään.

@@ -14,7 +14,7 @@ Play Nice
 Web の動画プレーヤーを思いどおりに。サイト別の再生速度、スキップ、自動再生と音声の制御、ループや次の動画の停止、シアター表示など。
 ```
 
-### Description (1160 characters)
+### Description (1252 characters)
 
 ```
 Play Nice は、Web サイトの動画プレーヤーを思いどおりに動かします。

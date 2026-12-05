@@ -14,7 +14,7 @@ Play Nice
 让网页视频播放器听你的：按网站设置速度、快进快退、控制自动播放和声音、阻止循环和下一个视频、影院模式等。
 ```
 
-### Description (831 characters)
+### Description (901 characters)
 
 ```
 Play Nice 让网站上的媒体播放器乖乖听话。

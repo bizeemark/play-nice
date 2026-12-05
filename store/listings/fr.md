@@ -14,7 +14,7 @@ Play Nice
 Fait obéir les lecteurs vidéo : vitesse par site, sauts, lecture auto et son maîtrisés, sans boucles ni vidéo suivante, et plus.
 ```
 
-### Description (2599 characters)
+### Description (2814 characters)
 
 ```
 Play Nice fait obéir les lecteurs multimédias des sites web.

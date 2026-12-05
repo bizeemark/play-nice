@@ -14,7 +14,7 @@ Play Nice
 Haz que los reproductores de vídeo se porten bien: velocidad por sitio, saltos, control de autoplay y sonido, sin bucles y más.
 ```
 
-### Description (2528 characters)
+### Description (2734 characters)
 
 ```
 Play Nice hace que los reproductores multimedia de las webs se porten bien.

@@ -14,7 +14,7 @@ Play Nice
 Faz os players de vídeo se comportarem: velocidade por site, pular, controle de autoplay e som, sem loops e mais.
 ```
 
-### Description (2418 characters)
+### Description (2591 characters)
 
 ```
 O Play Nice faz os players de mídia dos sites se comportarem.
