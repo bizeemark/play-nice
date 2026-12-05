@@ -1799,8 +1799,11 @@
     if (on) {
       // Pages change what's dark by adding parts and switching classes (a
       // menu opening, a player growing): look again after those.
-      darkObserver = new MutationObserver(darkSoon);
-      darkObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      darkObserver = new MutationObserver((records) => {
+        darkQuick(records);
+        darkSoon();
+      });
+      darkObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
       addEventListener('resize', darkSoon);
     } else removeEventListener('resize', darkSoon);
     darkScan();
@@ -1854,6 +1857,63 @@
     const rgba = colorRGBA(c);
     return !!rgba && rgba[3] >= 0.6 && luminance(rgba) < 0.08;
   }
+  /** The page's own background (body, or html behind a see-through body) dark already. */
+  function pageDarkAlready() {
+    const bodyBg = getComputedStyle(document.body).backgroundColor;
+    const clear = /transparent|rgba\([^)]*[,/]\s*0\)/.test(bodyBg);
+    return isDarkColor(bodyBg) || (clear && isDarkColor(getComputedStyle(document.documentElement).backgroundColor));
+  }
+  /** Wide and tall enough to count as a dark part of the page (not a button or a badge). */
+  const darkPartSize = (r) => r.width >= Math.min(400, innerWidth * 0.3) && r.height >= 40;
+  /**
+   * Parts just added (or just given a class) that are dark already: kept as
+   * they are right away, in the observer's callback, which runs before the
+   * page is drawn again. Left for darkScan, they'd show flipped (a dark
+   * panel turned white) until it next ran: Instagram's reel view flashed
+   * white as it opened. darkScan still checks the lot a moment later.
+   */
+  const DARK_QUICK_MAX = 400; // elements looked at per callback, so a big change doesn't hold up the page
+  function darkQuick(records) {
+    if (!flipping || !document.body) return;
+    // The page's own background turned dark or back (Instagram's goes dark
+    // while a reel is open, and white again as it closes): sort it all out now,
+    // not up to DARK_SCAN_MS later, with the whole page the wrong way round.
+    if (pageDarkAlready() !== darkFlipped.has(document.body)) return darkScan();
+    if (darkFlipped.has(document.body)) return;
+    // Parts kept dark that aren't any more, or are gone: let go now too.
+    for (const el of darkFlipped) {
+      const rgba = el.isConnected && colorRGBA(getComputedStyle(el).backgroundColor);
+      if (rgba && rgba[3] > 0 && luminance(rgba) < 0.08) continue;
+      if (el.style.getPropertyValue('filter') === DARK_FLIP) el.style.removeProperty('filter');
+      darkFlipped.delete(el);
+    }
+    let budget = DARK_QUICK_MAX;
+    const check = (el) => {
+      if (darkFlipped.has(el) || el.localName.startsWith('playnice-') || el.style.getPropertyValue('filter')) return;
+      if (!isDarkColor(getComputedStyle(el).backgroundColor) || !darkPartSize(el.getBoundingClientRect())) return;
+      for (let n = el.parentElement; n; n = n.parentElement) if (darkFlipped.has(n)) return; // flipped back with it
+      el.style.setProperty('filter', DARK_FLIP, 'important');
+      darkFlipped.add(el);
+    };
+    for (const r of records) {
+      if (budget <= 0) break;
+      if (r.type === 'attributes') {
+        // Style changes come many a second (animations): only what's above for those.
+        if (r.attributeName === 'class' && r.target.nodeType === 1 && r.target.isConnected) (budget--, check(r.target));
+        continue;
+      }
+      for (const n of r.addedNodes) {
+        if (n.nodeType !== 1 || !n.isConnected || budget <= 0) continue;
+        budget--;
+        check(n);
+        // In document order, so an outer part is kept before what's inside it.
+        for (const d of n.querySelectorAll('*')) {
+          if (--budget < 0) break;
+          check(d);
+        }
+      }
+    }
+  }
   function darkScan() {
     darkScanAt = performance.now();
     const want = new Set();
@@ -1865,7 +1925,6 @@
         const p = playerAround(v);
         if (p !== v) players.add(p); // a bare video is flipped back by the stylesheet itself
       }
-      const minW = Math.min(400, innerWidth * 0.3);
       const under = (el) => {
         for (let n = el.parentElement; n; n = n.parentElement) if (want.has(n)) return true;
         return false;
@@ -1874,18 +1933,22 @@
       for (const el of document.body.querySelectorAll('*')) {
         if (el.localName.startsWith('playnice-')) continue;
         let take = players.has(el);
-        if (!take) {
+        if (!take && darkFlipped.has(el)) {
+          // Kept dark already: stays so while its background is dark at all,
+          // whatever its size now. Instagram's reel view fades its backdrop
+          // out and shrinks as it closes, and hides its feed while it's open;
+          // let go then, they'd show white for the rest of it.
+          const rgba = colorRGBA(getComputedStyle(el).backgroundColor);
+          take = !!rgba && rgba[3] > 0 && luminance(rgba) < 0.08;
+        } else if (!take) {
           const bg = getComputedStyle(el).backgroundColor;
           if (!isDarkColor(bg)) continue;
-          const r = el.getBoundingClientRect();
-          take = r.width >= minW && r.height >= 40;
+          take = darkPartSize(el.getBoundingClientRect());
         }
         if (take && !under(el)) want.add(el);
       }
       // The whole page dark already (body or html): leave it as the site made it.
-      const bodyBg = getComputedStyle(document.body).backgroundColor;
-      const clear = /transparent|rgba\([^)]*[,/]\s*0\)/.test(bodyBg);
-      if (isDarkColor(bodyBg) || (clear && isDarkColor(getComputedStyle(document.documentElement).backgroundColor))) {
+      if (pageDarkAlready()) {
         want.clear();
         want.add(document.body);
       }
