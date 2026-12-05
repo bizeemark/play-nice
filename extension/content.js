@@ -1562,14 +1562,38 @@
   const themeKey = `theme:${S.siteKey(pageHost)}`;
   const theme = { task: null, known: null, presses: 0, pressedAt: 0, since: 0, found: false, timer: 0, busy: false, ytTried: false };
   const onYouTubeSite = /(^|\.)youtube\.com$/.test(location.hostname);
+  const onTikTokSite = /(^|\.)tiktok\.com$/.test(location.hostname);
+  const onXSite = /(^|\.)(x|twitter)\.com$/.test(location.hostname);
+  const onRedditSite = /(^|\.)reddit\.com$/.test(location.hostname);
+  const onVimeoSite = /(^|\.)vimeo\.com$/.test(location.hostname);
+  const onTwitchSite = /(^|\.)twitch\.tv$/.test(location.hostname);
+  const onRumbleSite = /(^|\.)rumble\.com$/.test(location.hostname);
+  const onOdyseeSite = /(^|\.)odysee\.com$/.test(location.hostname);
+  const onFacebookSite = /(^|\.)facebook\.com$/.test(location.hostname);
+  /** The page dark now, however it got so (its own theme, or Play Nice's): what the switch shows. */
+  const pageDarkNow = () => flipping || (!!document.body && pageIsDark());
+  /** "Site dark theme" switched by the viewer (popup, pill menu, shortcut): dark, or light even where the site made itself dark. */
+  function switchSiteDark(on) {
+    if (window !== window.top || !pageHost) return;
+    const listed = S.siteListed(settings, 'darkSites', pageHost);
+    if (on !== listed) flipSite((st) => setListed(st, 'darkSites', on)); // the page follows from the setting
+    else if (on !== pageDarkNow()) setDark(on, true); // not as the setting says (the site switched itself, say): again
+  }
   const switchedTheme = () => typeof theme.known === 'string' && theme.known.startsWith('site');
 
   let themeChecked = false;
-  function setDark(on) {
+  /**
+   * `force` (with on false): the viewer switched it off on a page that's dark
+   * of its own accord (the switch shows the page's theme): light all the same.
+   */
+  function setDark(on, force = false) {
     if (window !== window.top) return; // the page's theme is the top frame's
     // The first time on each page, even when off: a site Play Nice switched
     // dark before (and the setting was turned off elsewhere since) goes back.
-    if (on === darkHere && themeChecked) return;
+    if (on === darkHere && themeChecked && !force) return;
+    // Switched off just now, on this page (not off already as it loaded): the
+    // viewer wants it light, even where they made it dark themselves.
+    const turnedOff = force || (themeChecked && darkHere && !on);
     themeChecked = true;
     darkHere = on;
     clearInterval(theme.timer);
@@ -1580,7 +1604,9 @@
       if (on) theme.task = 'dark';
       else {
         setFlip(false);
-        if (switchedTheme()) theme.task = 'light'; // Play Nice switched it: switch it back
+        // Play Nice switched it: switch it back. Or the switch was just turned
+        // off: light, with the site's own setting where it has one.
+        if (switchedTheme() || (turnedOff && (ownTheme() || pageIsDark()))) theme.task = 'light';
       }
       if (theme.task) {
         themeTick();
@@ -1613,18 +1639,20 @@
     // A site that needed flipping before: straight to that. Not YouTube,
     // whose own Appearance setting is always tried (a 'flip' noted by an
     // earlier version, before Play Nice knew it, is ignored).
-    if (toDark && theme.known === 'flip' && !onYouTubeSite) {
+    if (toDark && theme.known === 'flip' && !ownTheme()) {
       setFlip(true);
       return themeDone();
     }
-    if (onYouTubeSite) {
+    const own = ownTheme();
+    if (own) {
+      const { opener, apply: siteTheme } = own;
       if (!theme.ytTried) {
-        if (!ytMenuOpener() && now - theme.since < THEME_WAIT_MS) return; // the header is still being built
+        if (!opener() && now - theme.since < THEME_WAIT_MS) return; // the header is still being built
         theme.ytTried = true;
         theme.busy = true;
         // Back to the choice it had (device theme or light), or to dark.
         const pick = toDark ? YT_DARK : theme.known === 'site:device' ? YT_DEVICE : YT_LIGHT;
-        youTubeTheme(pick, (before) =>
+        siteTheme(pick, (before) =>
           toDark ? storeLocal('set', { [themeKey]: (theme.known = before === YT_DEVICE ? 'site:device' : 'site:light') }) : storeLocal('remove', themeKey),
         ).then((ok) => {
           theme.busy = false;
@@ -1636,7 +1664,7 @@
         return;
       }
       if (!toDark) return themeDone(null);
-      debug('theme: YouTube’s Appearance menu didn’t make it dark; flipping its colors');
+      debug('theme: the site’s own theme setting didn’t make it dark; flipping its colors');
       setFlip(true);
       return themeDone();
     }
@@ -1711,6 +1739,319 @@
     }
   }
 
+  // TikTok's "Dark mode" in its More panel: three buttons, "Device", "Dark"
+  // and "Light" in that order, as on YouTube. It switches without a reload.
+  function tikTokMenuOpener() {
+    const el = document.querySelector('[data-e2e="nav-more-menu"]');
+    return shown(el) ? el : null;
+  }
+  async function tikTokTheme(pick, beforePick) {
+    const opener = tikTokMenuOpener();
+    if (!opener) return false;
+    const items = () => [...document.querySelectorAll('button[data-testid="tux-segment-item"]')].filter(shown);
+    const wasOpen = items().length === 3;
+    const close = () => !wasOpen && items().length && opener.click();
+    try {
+      if (!wasOpen) opener.click();
+      let list = [];
+      for (let i = 0; i < 15 && list.length !== 3; i++) {
+        await sleep(200);
+        list = items();
+      }
+      if (list.length !== 3) return close(), false;
+      // Which one is chosen: TikTok keeps it in a cookie ("auto" = the device's).
+      const cookie = (name) => (document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`)) || [])[1];
+      const before = cookie('tiktok_webapp_theme_source') === 'auto' ? YT_DEVICE : cookie('tiktok_webapp_theme') === 'dark' ? YT_DARK : YT_LIGHT;
+      if (before === pick) return close(), false;
+      await beforePick(before);
+      debug(`theme: picking ${['device', 'dark', 'light'][pick]} in TikTok’s Dark mode setting`);
+      list[pick].click();
+      await sleep(300);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  // x.com: Settings › Accessibility, display and languages › Display ›
+  // Background: "Default" or "Lights out", and "Use system setting". Its own
+  // address, /i/display, opens it as a dialog over the page: opened that way
+  // (no reload), picked, and closed again with Back.
+  const xAppReady = () => (shown(document.querySelector('header[role="banner"]')) ? document.body : null);
+  async function xTheme(pick, beforePick) {
+    if (!xAppReady()) return false;
+    const pushed = location.pathname !== '/i/display';
+    const close = () => pushed && location.pathname === '/i/display' && history.back();
+    try {
+      if (pushed) {
+        history.pushState(history.state, '', '/i/display');
+        dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
+      }
+      let radios = [];
+      for (let i = 0; i < 20 && radios.length < 2; i++) {
+        await sleep(200);
+        radios = [...document.querySelectorAll('input[name="background-picker"]')];
+      }
+      if (radios.length < 2) return close(), false;
+      const dialog = radios[0].closest('[role="dialog"]') || document;
+      const system = [...dialog.querySelectorAll('input[type="checkbox"]')].pop() || null;
+      // First is the light one ("Default"), last the darkest ("Lights out"), whatever the language.
+      const light = radios[0];
+      const dark = radios[radios.length - 1];
+      const before = system && system.checked ? YT_DEVICE : dark.checked ? YT_DARK : YT_LIGHT;
+      if (before === pick) return close(), false;
+      await beforePick(before);
+      debug(`theme: picking ${['the system setting', 'Lights out', 'Default'][pick]} in x.com’s Display settings`);
+      if (pick === YT_DARK) dark.click(); // turns "Use system setting" off by itself
+      else {
+        light.click();
+        await sleep(300);
+        if (pick === YT_DEVICE && system && !system.checked) system.click();
+      }
+      await sleep(400);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  /** Sites whose own theme setting Play Nice uses (it's hidden in a menu there): how to reach it and pick in it. */
+  function ownTheme() {
+    if (onYouTubeSite) return { opener: ytMenuOpener, apply: youTubeTheme };
+    if (onTikTokSite) return { opener: tikTokMenuOpener, apply: tikTokTheme };
+    if (onXSite) return { opener: xAppReady, apply: xTheme };
+    if (onRedditSite) return { opener: redditReady, apply: redditTheme };
+    if (onVimeoSite) return { opener: vimeoMenuOpener, apply: vimeoTheme };
+    if (onTwitchSite) return { opener: twitchMenuOpener, apply: twitchTheme };
+    if (onRumbleSite) return { opener: rumbleOption, apply: rumbleTheme };
+    if (onOdyseeSite) return { opener: odyseeButton, apply: odyseeTheme };
+    if (onFacebookSite) return { opener: facebookMenuOpener, apply: facebookTheme };
+    return null;
+  }
+
+  // Vimeo: a "Dark mode" switch in the menu under the round account button
+  // at the top right (signed in or not). It switches at once, keeping the
+  // choice as "dark" or "light" in theme-preference (local storage).
+  function vimeoMenuOpener() {
+    const list = [...document.querySelectorAll('header button[aria-haspopup="menu"]')].filter(shown);
+    // The account button: the topmost one, with a picture rather than words.
+    return list.filter((b) => !b.textContent.trim()).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0] || null;
+  }
+  async function vimeoTheme(pick, beforePick) {
+    const opener = vimeoMenuOpener();
+    if (!opener) return false;
+    const darkSwitch = () => [...document.querySelectorAll('input[type="checkbox"]')].find((el) => {
+      if (!shown(el.closest('label') || el)) return false;
+      let row = el;
+      for (let i = 0; i < 5 && row; i++) {
+        row = row.parentElement;
+        if (row && /\S/.test(row.textContent)) break;
+      }
+      return !!row && THEME_DARK_LABEL.test(row.textContent.trim());
+    });
+    const wasOpen = !!darkSwitch();
+    const close = () => {
+      if (wasOpen || !darkSwitch()) return;
+      for (const t of [document.activeElement, document]) t && t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+    };
+    try {
+      if (!wasOpen) opener.click();
+      let sw = null;
+      for (let i = 0; i < 15 && !sw; i++) {
+        await sleep(200);
+        sw = darkSwitch();
+      }
+      if (!sw) return close(), false;
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem('theme-preference'));
+      } catch (_) { /* not set, or not as expected */ }
+      const before = saved === 'dark' ? YT_DARK : saved === 'light' ? YT_LIGHT : YT_DEVICE;
+      if (before === pick || sw.checked === (pick === YT_DARK)) return close(), false;
+      await beforePick(before);
+      debug(`theme: switching Vimeo’s Dark mode ${pick === YT_DARK ? 'on' : 'off'}`);
+      sw.click();
+      // Back to how it was before Play Nice: no choice saved, so the device's again from the next page.
+      if (pick === YT_DEVICE) {
+        await sleep(300);
+        try {
+          localStorage.removeItem('theme-preference');
+        } catch (_) { /* leave it */ }
+      }
+      await sleep(300);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  // Facebook: account menu (your picture, top right) › "Display &
+  // accessibility" › Dark mode: Off, On, Automatic (radio buttons named
+  // dark-mode, in that order). It switches at once; the page says which is
+  // on with __fb-dark-mode or __fb-light-mode on <html>.
+  const FB_DISPLAY = /display|anzeige|affichage|pantalla|visualiza|exibi|tela|näyttö|afișa|表示|显示|顯示/i;
+  function facebookMenuOpener() {
+    // The account button: the one in the top bar with your picture in it.
+    const list = [...document.querySelectorAll('[role="banner"] [role="button"]')].filter((b) => shown(b) && b.querySelector('svg image'));
+    return list[list.length - 1] || null;
+  }
+  async function facebookTheme(pick, beforePick) {
+    const opener = facebookMenuOpener();
+    if (!opener) return false;
+    const radios = () => [...document.querySelectorAll('input[type="radio"][name="dark-mode"]')].filter((r) => shown(r.closest('[role="dialog"]') || r));
+    const escape = () => {
+      for (const t of [document.activeElement, document]) t && t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+    };
+    let opened = false;
+    const menuOpen = () => [...document.querySelectorAll('[role="dialog"]')].some((d) => shown(d) && (d.querySelector('input[name="dark-mode"], [role="menuitem"]')));
+    // Closed the way it was opened: the picture again (an Escape from a
+    // script doesn't always reach it); Escape only if it's still open after.
+    const close = async () => {
+      if (!opened || !menuOpen()) return;
+      opener.click();
+      await sleep(300);
+      if (menuOpen()) escape();
+    };
+    try {
+      if (radios().length !== 3) {
+        opened = true;
+        opener.click();
+        let item = null;
+        for (let i = 0; i < 15 && !item; i++) {
+          await sleep(200);
+          item = [...document.querySelectorAll('[role="dialog"] [role="menuitem"]')].find((m) => shown(m) && FB_DISPLAY.test(m.textContent));
+        }
+        if (!item) return close(), false;
+        item.click();
+      }
+      let list = [];
+      for (let i = 0; i < 15 && list.length !== 3; i++) {
+        await sleep(200);
+        list = radios();
+      }
+      if (list.length !== 3) return close(), false;
+      // Off, On, Automatic.
+      const at = { [YT_LIGHT]: 0, [YT_DARK]: 1, [YT_DEVICE]: 2 };
+      const now = list.findIndex((r) => r.checked);
+      const before = now === 1 ? YT_DARK : now === 2 ? YT_DEVICE : YT_LIGHT;
+      if (before === pick) return close(), false;
+      await beforePick(before);
+      debug(`theme: picking ${['Automatic', 'On', 'Off'][pick]} in Facebook’s Dark mode`);
+      list[at[pick]].click();
+      await sleep(400);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  // Odysee: a moon/sun button in the header, named for the theme it gives
+  // ("Dark" while light). The page says which is on: <html theme="dark">.
+  function odyseeButton() {
+    const el = [...document.querySelectorAll('header button')].find((b) => {
+      const name = b.getAttribute('aria-label') || b.getAttribute('title') || '';
+      return THEME_DARK_LABEL.test(name) || THEME_LIGHT_LABEL.test(name);
+    });
+    return shown(el) ? el : null;
+  }
+  async function odyseeTheme(pick, beforePick) {
+    const btn = odyseeButton();
+    if (!btn) return false;
+    const before = document.documentElement.getAttribute('theme') === 'dark' ? YT_DARK : YT_LIGHT;
+    if (before === (pick === YT_DARK ? YT_DARK : YT_LIGHT)) return false;
+    await beforePick(before);
+    debug(`theme: pressing Odysee’s “${btn.getAttribute('aria-label') || btn.title}”`);
+    btn.click();
+    return true;
+  }
+
+  // Rumble: Appearance (account menu): "System Default", "Light Theme",
+  // "Dark Theme". The three buttons are in the page even with the menu shut,
+  // and a click on one switches at once: no menu to open.
+  const RUMBLE_OPTIONS = { [YT_DEVICE]: 'system', [YT_DARK]: 'dark', [YT_LIGHT]: 'light' };
+  const rumbleOption = (name) =>
+    document.querySelector(name ? `button.theme-option[data-theme-option="${name}"]` : 'button.theme-option[data-theme-option]');
+  async function rumbleTheme(pick, beforePick) {
+    const btn = rumbleOption(RUMBLE_OPTIONS[pick]);
+    if (!btn) return false;
+    const chosen = [...document.querySelectorAll('button.theme-option[data-theme-option]')].find((b) => b.classList.contains('is-selected'));
+    const now = chosen && chosen.getAttribute('data-theme-option');
+    const before = now === 'dark' ? YT_DARK : now === 'light' ? YT_LIGHT : YT_DEVICE;
+    if (before === pick) return false;
+    await beforePick(before);
+    debug(`theme: picking Rumble’s ${RUMBLE_OPTIONS[pick]} theme`);
+    btn.click();
+    return true;
+  }
+
+  // Twitch: "Dark Theme" in the menu under the account button (top right,
+  // signed in or not). It switches at once, keeping it as twilight.theme
+  // (1 dark, 0 light) in local storage and tw-root--theme-dark on <html>.
+  // There's no "the device's" choice: light is what it goes back to.
+  function twitchMenuOpener() {
+    const el = document.querySelector('[data-a-target="user-menu-toggle"]');
+    return shown(el) ? el : null;
+  }
+  async function twitchTheme(pick, beforePick) {
+    const opener = twitchMenuOpener();
+    if (!opener) return false;
+    const input = () => {
+      const el = document.querySelector('[data-a-target="dark-mode-toggle"] input[type="checkbox"]');
+      return el && shown(el.closest('[data-a-target="dark-mode-toggle"]')) ? el : null;
+    };
+    const wasOpen = !!input();
+    const close = () => !wasOpen && input() && opener.click();
+    try {
+      if (!wasOpen) opener.click();
+      let sw = null;
+      for (let i = 0; i < 15 && !sw; i++) {
+        await sleep(200);
+        sw = input();
+      }
+      if (!sw) return close(), false;
+      const want = pick === YT_DARK;
+      if (sw.checked === want) return close(), false;
+      await beforePick(sw.checked ? YT_DARK : YT_LIGHT);
+      debug(`theme: switching Twitch’s Dark Theme ${want ? 'on' : 'off'}`);
+      sw.click(); // the switch's own checkbox: the box around it doesn't answer clicks
+      await sleep(300);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  // Reddit's Display Mode (avatar menu): Auto, Light or Dark. It keeps the
+  // choice in its "theme" cookie (2 dark, 1 light, 0 Auto) and shows it as
+  // theme-dark / theme-light on <html> (neither for Auto): Play Nice does the same two
+  // things, so it switches at once, without the menu or a reload.
+  const REDDIT_THEME = { [YT_DEVICE]: '0', [YT_DARK]: '2', [YT_LIGHT]: '1' };
+  const redditReady = () => document.documentElement;
+  async function redditTheme(pick, beforePick) {
+    const now = (document.cookie.match(/(?:^|;\s*)theme=([^;]*)/) || [])[1];
+    const before = now === '2' ? YT_DARK : now === '1' ? YT_LIGHT : YT_DEVICE;
+    if (before === pick) return false;
+    await beforePick(before);
+    const year = 365 * 24 * 3600;
+    const domain = location.hostname.replace(/^.*?(reddit\.com)$/, '.$1');
+    document.cookie = `theme=${REDDIT_THEME[pick]}; domain=${domain}; path=/; max-age=${year}; samesite=lax`;
+    const cl = document.documentElement.classList;
+    cl.toggle('theme-dark', pick === YT_DARK);
+    cl.toggle('theme-light', pick === YT_LIGHT);
+    debug(`theme: Reddit set to ${['Auto', 'Dark', 'Light'][pick]}`);
+    return true;
+  }
+
   // Signs of the theme the page is in: attributes and classes on <html> and
   // <body> (Odysee's <html theme="dark">, YouTube's <html dark>), else the
   // colors showing behind what's on screen.
@@ -1721,6 +2062,9 @@
     // YouTube: <html dark> in its dark theme, nothing in its light one (the
     // page itself is no guide: a video in theater view fills most of it).
     if (onYouTubeSite) return document.documentElement.hasAttribute('dark');
+    // Twitch: tw-root--theme-dark or -light on <html>; Facebook: __fb-dark-mode or __fb-light-mode.
+    const own = /(?:^|\s)(?:tw-root--theme-|__fb-)(dark|light)(?:-mode)?(?=\s|$)/.exec(document.documentElement.className);
+    if (own) return own[1] === 'dark';
     for (const el of [document.documentElement, document.body]) {
       if (!el) continue;
       for (const a of THEME_ATTRS) {
@@ -3825,7 +4169,7 @@
       }
       case 'dark':
         if (!siteSwitchHere()) return '';
-        return S.siteListed(settings, 'darkSites', pageHost) ? tr('menu_dark_off') : tr('menu_dark_on');
+        return pageDarkNow() ? tr('menu_dark_off') : tr('menu_dark_on');
       case 'autoplay':
         if (!siteSwitchHere()) return '';
         return S.siteListed(settings, 'blockAutoplaySites', pageHost) ? tr('menu_autoplay_on') : tr('menu_autoplay_off');
@@ -3887,7 +4231,7 @@
         break;
       }
       case 'dark':
-        flipSite((s) => flipList(s, 'darkSites'));
+        switchSiteDark(!pageDarkNow());
         break;
       case 'autoplay':
         // On: "Force autoplay" for this site; off: "Block autoplay" (the popup's other two choices).
@@ -4009,10 +4353,13 @@
         count: media.length,
         rate: playing ? playing.playbackRate : null,
         live: !!playing && liveHeld(playing),
+        dark: pageDarkNow(), // the page's own theme too, not just Play Nice's setting
       });
     } else if (msg.type === 'qs-adjust') {
       const rate = adjust(msg.action);
       if (rate != null) sendResponse({ rate });
+    } else if (msg.type === 'qs-dark') {
+      switchSiteDark(!!msg.on);
     } else if (msg.type === 'qs-action') {
       // A quick action's keyboard shortcut: the frame with the main video does it
       // (the top frame, for the site's dark theme).

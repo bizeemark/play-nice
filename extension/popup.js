@@ -26,6 +26,9 @@
   if (status && status.host) host = S.normalizeHost(status.host);
   playingRate = status ? status.rate : null;
   playingLive = !!(status && status.live);
+  // Whether the page is dark now (its own theme, or Play Nice's): what "Site
+  // dark theme" shows, so it's on for a site that's dark of its own accord.
+  let pageDark = status && typeof status.dark === 'boolean' ? status.dark : null;
 
   const ruleKey = () => S.matchRule(settings.siteRules, host); // existing rule, if any
   const saveKey = () => S.ruleKeyFor(settings.siteRules, host); // where a new speed goes
@@ -263,7 +266,7 @@
       $('site-hidechat-row').hidden = excluded;
       $('site-hidechat').checked = S.siteListed(settings, 'hideChatSites', host);
       $('site-dark-row').hidden = excluded;
-      $('site-dark').checked = S.siteListed(settings, 'darkSites', host);
+      $('site-dark').checked = pageDark ?? S.siteListed(settings, 'darkSites', host);
       $('pop-out-row').hidden = !host;
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
@@ -433,7 +436,6 @@
   for (const [id, field] of [
     ['site-nonext', 'noNextSites'],
     ['site-hidechat', 'hideChatSites'],
-    ['site-dark', 'darkSites'],
   ]) {
     $(id).addEventListener('change', (e) => {
       const map = { ...settings[field] };
@@ -445,6 +447,24 @@
       save(true);
     });
   }
+
+  // Site dark theme: the page does it (the setting, and, switched off on a page
+  // that's dark of its own accord, the site's own theme back to light).
+  $('site-dark').addEventListener('change', async (e) => {
+    pageDark = e.target.checked;
+    try {
+      await chrome.tabs.sendMessage(tab.id, { type: 'qs-dark', on: pageDark }, { frameId: 0 });
+    } catch (_) {
+      // No Play Nice on the page (yet): just the setting, for when there is.
+      const map = { ...settings.darkSites };
+      const key = S.matchRule(map, host);
+      if (key) delete map[key];
+      if (pageDark) map[S.siteKey(host)] = true;
+      settings.darkSites = map;
+      save(true);
+    }
+    render();
+  });
 
   $('default-up').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, 1, settings.step, settings.maxSpeed)));
   $('default-down').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, -1, settings.step, settings.maxSpeed)));
