@@ -2298,6 +2298,8 @@
     }
     let lastSlot = null; // the last control-row spot found, for when the controls hide
     let dockRest = null; // { video, key, dy }: where the control row sits when it's showing (dy below the frame's top)
+    let dockX = null; // { video, key, dx }: where the docked pill sits along the row (dx from the frame's left), held against small shifts
+    const DOCK_SLACK = 6; // px of room kept beside a ticking time display, so its changing width doesn't nudge the pill
     const X_FLOOR = 78; // x.com: px from the frame's bottom to the bottom pill's underside (its progress bar sits ~72px up)
     let floorRest = null; // { video, key, off }: how far above the frame's bottom a bottom pill stays (clear of the controls)
     let lastDockWhy = '';
@@ -2576,7 +2578,21 @@
       // The room it takes with − and + out; the pill sits in the middle of it.
       const lo = spot.left + gap;
       const hi = Math.max(lo, spot.right - gap - full);
-      const x = side === 'l' ? lo : side === 'r' ? hi : Math.min(Math.max(cx - full / 2, lo), hi);
+      let x = side === 'l' ? lo : side === 'r' ? hi : Math.min(Math.max(cx - full / 2, lo), hi);
+      // Held still while a time display beside it ticks: its digits aren't
+      // all the same width ("1" is narrower than "8"), so its edge moves a
+      // pixel or two every second. Snug against something, keep a little
+      // slack from it, and stay put while that slack still covers the change.
+      if (hi > lo) {
+        if (x <= lo) x = Math.min(lo + DOCK_SLACK, hi);
+        else if (x >= hi) x = Math.max(hi - DOCK_SLACK, lo);
+      }
+      const key = `${Math.round(box.width)},${Math.round(box.height)}`;
+      if (dockX && dockX.video === current && dockX.key === key) {
+        const held = box.left + dockX.dx; // kept relative to the frame, so scrolling carries it along
+        if (Math.abs(held - x) <= DOCK_SLACK * 2 && held >= lo && held <= hi) x = held;
+      }
+      dockX = { video: current, key, dx: x - box.left };
       setRoom(full);
       setBox(x, slot.cy - ph / 2, false);
       // Come and go with the player's controls, unless the pointer is on the pill.
