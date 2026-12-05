@@ -53,6 +53,11 @@ const ACTIONS = {
   'speed-normal': 'normal',
 };
 const SKIPS = { 'skip-back': -1, 'skip-ahead': 1 };
+// Quick actions from the pill's hold menu that have a shortcut of their own.
+const QUICK = {
+  'toggle-mute': 'mute', restart: 'restart', theater: 'theater', 'dark-theme': 'dark',
+  autoplay: 'autoplay', 'up-next': 'nonext', looping: 'replay', recap: 'recap', 'live-chat': 'chat',
+};
 
 // Pop-out player: content.js does it in each frame. Called straight from the
 // key press (no await first), so Chrome still counts it as one and lets the
@@ -71,12 +76,13 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   }
   const action = ACTIONS[command];
   const dir = SKIPS[command];
-  if (!action && !dir) return;
+  const quick = QUICK[command];
+  if (!action && !dir && !quick) return;
   const target = tab && tab.id != null ? tab : (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
   if (!target || target.id == null) return;
   try {
     // Every frame with media acts on its own videos (embedded players included).
-    await chrome.tabs.sendMessage(target.id, action ? { type: 'qs-adjust', action } : { type: 'qs-skip', dir });
+    await chrome.tabs.sendMessage(target.id, quick ? { type: 'qs-action', action: quick } : action ? { type: 'qs-adjust', action } : { type: 'qs-skip', dir });
   } catch (_) {
     // No content script here (chrome:// pages, the Web Store, PDFs…).
   }
@@ -95,6 +101,15 @@ const DARK_CSS = `
 :root:not(:has(:fullscreen)) :is(${MEDIA}, [style*="hue-rotate(180deg)"]) :is(${MEDIA}) { filter: none !important; }
 :root:has(:fullscreen) [style*="hue-rotate(180deg)"] { filter: none !important; }
 `;
+// The pill's hold menu shows each action's shortcut (content scripts can't read them).
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (!msg || msg.type !== 'playnice-shortcuts') return;
+  chrome.commands.getAll().then(
+    (all) => sendResponse(Object.fromEntries(all.filter((c) => c.shortcut).map((c) => [c.name, c.shortcut]))),
+    () => sendResponse({})
+  );
+  return true;
+});
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!msg || msg.type !== 'playnice-dark' || !sender.tab || sender.frameId !== 0) return;
   const details = { target: { tabId: sender.tab.id, frameIds: [0] }, css: DARK_CSS, origin: 'USER' };

@@ -155,3 +155,15 @@ ul.excluded { max-height: 320px; overflow-y: auto; overscroll-behavior: contain;
 #scrubStep-row:has(input:disabled),
 #pillScrollReverse-row:has(input:disabled) { opacity: .5; cursor: default; }
 .row.max-speed { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* Hold menu: the quick actions, chosen ones first in their order. */
+.pill-actions { list-style: none; margin: 4px 0 0; padding: 0; }
+.pill-actions li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); }
+.pill-actions li:first-child { border-top: 0; }
+.pill-actions label { display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer; }
+.pill-actions li.off label { cursor: default; opacity: .5; }
+.pill-actions svg { width: 18px; height: 18px; flex: none; }
+.pill-actions .keys { font-size: 12px; }
+.pill-actions .move { display: flex; gap: 4px; min-width: 64px; justify-content: flex-end; }
+.pill-actions .move .btn { padding: 2px 8px; }
+.pill-actions-count { margin: 8px 0 0; }

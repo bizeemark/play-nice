@@ -162,6 +162,96 @@
     save(0);
   });
 
+  // Hold menu: up to MAX_PILL_ACTIONS quick actions, in order.
+  for (const d of S.PILL_MENU_DELAYS) {
+    const o = document.createElement('option');
+    o.value = String(d);
+    o.textContent = t('n_seconds_short', String(d));
+    $('pillMenuDelay').appendChild(o);
+  }
+  $('pillMenuDelay').addEventListener('change', (e) => {
+    settings.pillMenuDelay = Number(e.target.value);
+    save(0);
+  });
+  const ACTION_NAMES = {
+    popout: t('pop_out_player'),
+    normal: t('action_normal'),
+    default: t('action_default'),
+    mute: t('action_mute'),
+    restart: t('menu_start_over'),
+    theater: t('menu_theater_view'),
+    dark: t('force_dark_theme'),
+    autoplay: t('action_autoplay'),
+    nonext: t('block_playing_up_next_videos'),
+    replay: t('block_looping_videos'),
+    recap: t('recap_on_resume'),
+    chat: t('hide_live_chat'),
+    hide: t('hide_on_this_video'),
+  };
+  let commandKeys = {}; // command name -> its shortcut, from Chrome
+  function renderPillMenu() {
+    $('pillMenuDelay').value = String(settings.pillMenuDelay);
+    const chosen = settings.pillMenu;
+    const full = chosen.length >= S.MAX_PILL_ACTIONS;
+    $('pill-actions-count').textContent = t('n_of_m_chosen', [String(chosen.length), String(S.MAX_PILL_ACTIONS)]);
+    const order = [...chosen, ...S.PILL_ACTIONS.filter((a) => !chosen.includes(a))];
+    const list = $('pill-actions');
+    list.replaceChildren();
+    for (const action of order) {
+      const i = chosen.indexOf(action);
+      const li = document.createElement('li');
+      li.classList.toggle('off', i < 0 && full);
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = i >= 0;
+      box.disabled = i < 0 && full;
+      box.addEventListener('change', () => {
+        settings.pillMenu = box.checked ? [...settings.pillMenu, action] : settings.pillMenu.filter((a) => a !== action);
+        renderPillMenu();
+        save(0);
+      });
+      const icon = document.createElement('span');
+      icon.innerHTML = S.actionIcon(action);
+      const name = document.createElement('span');
+      name.textContent = ACTION_NAMES[action];
+      label.append(box, icon.firstChild, name);
+      const keys = document.createElement('span');
+      keys.className = 'keys';
+      const cmd = S.PILL_ACTION_COMMANDS[action];
+      if (cmd && commandKeys[cmd]) {
+        const kbd = document.createElement('kbd');
+        kbd.textContent = commandKeys[cmd];
+        keys.appendChild(kbd);
+      } else {
+        keys.classList.add('muted');
+        keys.textContent = cmd ? t('not_set') : '';
+      }
+      const move = document.createElement('span');
+      move.className = 'move';
+      const arrow = (text, aria, to) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn';
+        b.textContent = text;
+        b.setAttribute('aria-label', aria);
+        b.title = aria;
+        b.addEventListener('click', () => {
+          const next = [...settings.pillMenu];
+          [next[i], next[to]] = [next[to], next[i]];
+          settings.pillMenu = next;
+          renderPillMenu();
+          save(0);
+        });
+        return b;
+      };
+      if (i > 0) move.appendChild(arrow('↑', t('move_up'), i - 1));
+      if (i >= 0 && i < chosen.length - 1) move.appendChild(arrow('↓', t('move_down'), i + 1));
+      li.append(label, keys, move);
+      list.appendChild(li);
+    }
+  }
+
   $('overlayReveal').addEventListener('change', (e) => {
     settings.overlayReveal = e.target.value;
     renderSiteOverlays();
@@ -295,6 +385,7 @@
     $('scrubStep').disabled = settings.pillScroll !== 'seek';
     $('pillScrollReverse').checked = settings.pillScrollReverse;
     $('pillScrollReverse').disabled = settings.pillScroll === 'off';
+    renderPillMenu();
     $('overlay-setup').classList.toggle('off', !settings.overlay);
     for (const b of picker.querySelectorAll('.pos')) {
       const on = b.dataset.pos === settings.overlayPosition;
@@ -731,6 +822,8 @@
     const list = $('shortcuts');
     list.replaceChildren();
     const commands = await chrome.commands.getAll();
+    commandKeys = Object.fromEntries(commands.filter((c) => c.shortcut).map((c) => [c.name, c.shortcut]));
+    renderPillMenu();
     for (const c of commands) {
       if (!c.description) continue;
       const li = document.createElement('li');

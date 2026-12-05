@@ -488,3 +488,18 @@ test('formatPause', () => {
   assert.equal(S.formatPause(60), '1 hr');
   assert.equal(S.formatPause(90), '1 hr 30 min');
 });
+
+test('pill hold menu: known actions, no repeats, at most five, in order', () => {
+  assert.deepEqual(S.normalizeSettings(null).pillMenu, ['popout']);
+  assert.deepEqual(S.normalizeSettings({ pillMenu: [] }).pillMenu, []);
+  assert.deepEqual(S.normalizeSettings({ pillMenu: ['mute', 'zoom', 'popout', 'mute'] }).pillMenu, ['mute', 'popout']);
+  assert.deepEqual(
+    S.normalizeSettings({ pillMenu: ['popout', 'normal', 'default', 'mute', 'restart', 'theater'] }).pillMenu,
+    ['popout', 'normal', 'default', 'mute', 'restart']
+  );
+  assert.deepEqual(S.normalizeSettings({ pillMenu: 'popout' }).pillMenu, ['popout']);
+  assert.equal(S.normalizeSettings(null).pillMenuDelay, 1);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: 2 }).pillMenuDelay, 2);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: 7 }).pillMenuDelay, 1);
+  for (const a of S.PILL_ACTIONS) assert.match(S.actionIcon(a), /<path|<rect/, a);
+});

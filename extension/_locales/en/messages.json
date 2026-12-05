@@ -14,6 +14,166 @@
   "pop_out_player_title": {
     "message": "Play this video in its own window that stays on top and can be resized. Turn off to put it back in the page."
   },
+  "menu_play_at_1x": {
+    "message": "Play at 1x"
+  },
+  "menu_back_to_speed": {
+    "message": "Back to $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_site_speed": {
+    "message": "Site speed ($SPEED$)",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_mute": {
+    "message": "Mute"
+  },
+  "menu_unmute": {
+    "message": "Unmute"
+  },
+  "menu_start_over": {
+    "message": "Start over"
+  },
+  "menu_theater_view": {
+    "message": "Theater view"
+  },
+  "menu_default_view": {
+    "message": "Default view"
+  },
+  "menu_dark_on": {
+    "message": "Turn dark theme on"
+  },
+  "menu_dark_off": {
+    "message": "Turn dark theme off"
+  },
+  "action_normal": {
+    "message": "1x and back"
+  },
+  "action_default": {
+    "message": "Back to the site’s speed"
+  },
+  "action_mute": {
+    "message": "Mute and unmute"
+  },
+  "hold_menu": {
+    "message": "Hold menu"
+  },
+  "hold_menu_note": {
+    "message": "Rest your pointer on the pill’s speed and a small menu opens above it with up to five quick actions. Choose them here and put them in order; an action that can’t be done on a video (no theater button, say) is left out of the menu there. Each one can also have a keyboard shortcut: “Change shortcuts” under Keyboard shortcuts."
+  },
+  "hold_delay": {
+    "message": "Hold delay"
+  },
+  "hold_delay_note": {
+    "message": "How long your pointer rests on the speed before the menu opens."
+  },
+  "n_seconds_short": {
+    "message": "$N$ s",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "1.5"
+      }
+    }
+  },
+  "n_of_m_chosen": {
+    "message": "$N$ of $M$ chosen",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "3"
+      },
+      "m": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "move_up": {
+    "message": "Move up"
+  },
+  "move_down": {
+    "message": "Move down"
+  },
+  "cmd_toggle_mute": {
+    "message": "Mute or unmute the video",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_restart": {
+    "message": "Start the video over",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_theater": {
+    "message": "Theater view on or off",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_dark_theme": {
+    "message": "Site dark theme on or off",
+    "description": "Keyboard shortcut name"
+  },
+  "menu_autoplay_on": {
+    "message": "Turn autoplay on"
+  },
+  "menu_autoplay_off": {
+    "message": "Turn autoplay off"
+  },
+  "menu_block_next": {
+    "message": "Block up-next videos"
+  },
+  "menu_allow_next": {
+    "message": "Allow up-next videos"
+  },
+  "menu_block_loop": {
+    "message": "Block looping"
+  },
+  "menu_allow_loop": {
+    "message": "Allow looping"
+  },
+  "menu_recap_on": {
+    "message": "Turn recap on"
+  },
+  "menu_recap_off": {
+    "message": "Turn recap off"
+  },
+  "menu_show_chat": {
+    "message": "Stop hiding live chat"
+  },
+  "action_autoplay": {
+    "message": "Autoplay on and off"
+  },
+  "cmd_autoplay": {
+    "message": "Autoplay on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_up_next": {
+    "message": "Block playing up-next videos on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_looping": {
+    "message": "Block looping videos on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_recap": {
+    "message": "Recap on resume on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_live_chat": {
+    "message": "Hide live chat on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "back_to_page": {
+    "message": "Back to page"
+  },
   "no_video_to_pop_out": {
     "message": "No video to pop out"
   },

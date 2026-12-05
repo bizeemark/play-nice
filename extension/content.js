@@ -2356,6 +2356,29 @@
             font: 600 calc(var(--qs-h) * .34)/1 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
             text-decoration: underline; text-underline-offset: 2px;
           }
+          /* The small menu: opens above the pill (below it, when the pill is at
+             the top) once the pointer has rested on the speed a second. Its
+             padding bridges the gap, so the pointer can go straight up into it. */
+          .menu {
+            display: none; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+            padding-bottom: 6px; pointer-events: auto; text-align: left;
+          }
+          .menu.down { bottom: auto; top: 100%; padding-bottom: 0; padding-top: 6px; }
+          .menu.open { display: block; }
+          .pill:not(.show) ~ .menu, .pill.dim ~ .menu, .pill.far ~ .menu { display: none; }
+          .menu-box {
+            min-width: 180px; padding: 4px; border-radius: 10px;
+            background: rgba(20, 20, 20, .92); border: 1px solid rgba(255, 255, 255, .18);
+            color: #fff; font: 500 13px/1.2 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+          }
+          .menu button {
+            width: 100%; height: auto; border-radius: 6px; justify-content: start;
+            display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+            font: inherit; white-space: nowrap;
+          }
+          .menu button svg { width: 16px; height: 16px; flex: none; }
+          .menu kbd { margin-left: auto; padding-left: 16px; font: 400 11px/1 ui-monospace, Menlo, Consolas, monospace; opacity: .65; }
+          .menu kbd:empty { display: none; }
         </style>
         <div class="pill" role="group" aria-label="${attr(tr('playback_speed'))}">
           <button type="button" class="skip back"></button>
@@ -2366,7 +2389,8 @@
           <button type="button" class="plus" aria-label="${attr(tr('faster'))}" title="${attr(tr('faster'))}">+</button>
           <button type="button" class="skip ahead"></button>
           <span class="note" role="status"><span class="note-text"></span><button type="button" class="note-btn"></button></span>
-        </div>`;
+        </div>
+        <div class="menu" role="menu"><div class="menu-box"></div></div>`;
       pill = root.querySelector('.pill');
       label = root.querySelector('.speed');
       backBtn = root.querySelector('.back');
@@ -2391,7 +2415,38 @@
       label.addEventListener('pointerdown', (e) => e.pointerType === 'touch' && pill.classList.add('expanded'));
       pill.addEventListener('pointerleave', () => {
         clearTimeout(expandTimer);
-        pill.classList.remove('expanded');
+        if (!menu.classList.contains('open')) pill.classList.remove('expanded');
+      });
+      // The hold menu: opens once the pointer has rested on the speed for
+      // "Hold delay" (settings), stays open while the pointer is on the pill
+      // or the menu, and closes a moment after it leaves both.
+      menu = root.querySelector('.menu');
+      menuBox = root.querySelector('.menu-box');
+      let menuTimer = 0;
+      label.addEventListener('pointerenter', (e) => {
+        clearTimeout(menuTimer);
+        if ((e.pointerType === 'mouse' || e.pointerType === 'pen') && settings.pillMenu.length) {
+          menuTimer = setTimeout(openMenu, settings.pillMenuDelay * 1000);
+        }
+      });
+      label.addEventListener('pointerleave', () => clearTimeout(menuTimer));
+      const leaveSoon = () => {
+        clearTimeout(menuTimer);
+        menuTimer = setTimeout(() => {
+          if (!pill.matches(':hover') && !menu.matches(':hover')) closeMenu();
+        }, 300);
+      };
+      pill.addEventListener('pointerleave', leaveSoon);
+      menu.addEventListener('pointerleave', leaveSoon);
+      menu.addEventListener('pointerenter', () => {
+        clearTimeout(menuTimer);
+        overPill = true;
+      });
+      menuBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        const video = current;
+        closeMenu();
+        if (btn && video) runAction(btn.dataset.action, video);
       });
       minusBtn = root.querySelector('.minus');
       plusBtn = root.querySelector('.plus');
@@ -2469,6 +2524,57 @@
       }
       host.addEventListener('mousedown', (e) => e.preventDefault()); // don't steal focus from the player
       applyStyleSettings();
+    }
+
+    let menu = null;
+    let menuBox = null;
+    let shortcuts = null; // { command: keys } from Chrome, once asked for
+    function openMenu() {
+      if (!current || !pill.classList.contains('show')) return;
+      // Chrome keeps the shortcuts; the service worker can read them, this can't.
+      if (shortcuts == null) {
+        shortcuts = {};
+        chrome.runtime.sendMessage({ type: 'playnice-shortcuts' }).then((all) => {
+          if (!all || typeof all !== 'object') return;
+          shortcuts = all;
+          if (menu.classList.contains('open')) fillMenu();
+        }, () => {});
+      }
+      if (!fillMenu()) return;
+      menu.classList.remove('down');
+      menu.classList.add('open');
+      pill.classList.add('expanded');
+      // No room above (a pill at the top of the video, or the page): below.
+      if (menu.getBoundingClientRect().top < 0 || pillPos[0] === 't') menu.classList.add('down');
+    }
+    /** The chosen quick actions that work here, for the current video; false if none do. */
+    function fillMenu() {
+      const items = [];
+      for (const action of settings.pillMenu) {
+        const text = actionLabel(action, current);
+        if (!text) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'menuitem');
+        btn.dataset.action = action;
+        btn.innerHTML = S.actionIcon(action);
+        const span = document.createElement('span');
+        span.textContent = text;
+        const kbd = document.createElement('kbd');
+        kbd.textContent = shortcuts[S.PILL_ACTION_COMMANDS[action]] || '';
+        btn.append(span, kbd);
+        items.push(btn);
+      }
+      menuBox.replaceChildren(...items);
+      return items.length > 0;
+    }
+    function closeMenu() {
+      if (!menu || !menu.classList.contains('open')) return;
+      menu.classList.remove('open');
+      if (!pill.matches(':hover')) {
+        pill.classList.remove('expanded');
+        overPill = false;
+      }
     }
 
 
@@ -3277,6 +3383,7 @@
         overPill = false;
         nearSince = 0;
         if (pill) pill.classList.remove('show', 'expanded');
+        if (menu) menu.classList.remove('open');
         cancelAnimationFrame(raf);
         raf = 0;
       };
@@ -3624,6 +3731,165 @@
     passive: true,
   });
 
+  // --------------------------------------------------- pill quick actions
+
+  // What the pill's hold menu can do (chosen in settings: "Hold menu"), and
+  // the keyboard shortcuts for the same. Each takes the video it's for.
+
+  /** The menu wording for `action` on `video` now, or '' when it can't be done here. */
+  function actionLabel(action, video) {
+    const st = stateOf(video);
+    switch (action) {
+      case 'popout':
+        return document.pictureInPictureEnabled ? (document.pictureInPictureElement === video ? tr('back_to_page') : tr('pop_out_player')) : '';
+      case 'normal': {
+        if (liveHeld(video)) return '';
+        if (Math.abs(video.playbackRate - 1) > EPS) return tr('menu_play_at_1x');
+        const back = st.toggleFrom || targetFor(st) || siteSpeed;
+        return Math.abs(back - 1) > EPS ? tr('menu_back_to_speed', S.formatSpeed(back)) : '';
+      }
+      case 'default': {
+        const want = targetFor(st) ?? siteSpeed;
+        return !liveHeld(video) && Math.abs(video.playbackRate - want) > EPS ? tr('menu_site_speed', S.formatSpeed(want)) : '';
+      }
+      case 'mute':
+        return video.muted ? tr('menu_unmute') : tr('menu_mute');
+      case 'restart':
+        return canSkip(video) && video.currentTime > 1 ? tr('menu_start_over') : '';
+      case 'theater': {
+        const on = theaterOn();
+        return on == null ? '' : on ? tr('menu_default_view') : tr('menu_theater_view');
+      }
+      case 'dark':
+        if (!siteSwitchHere()) return '';
+        return S.siteListed(settings, 'darkSites', pageHost) ? tr('menu_dark_off') : tr('menu_dark_on');
+      case 'autoplay':
+        if (!siteSwitchHere()) return '';
+        return S.siteListed(settings, 'blockAutoplaySites', pageHost) ? tr('menu_autoplay_on') : tr('menu_autoplay_off');
+      case 'nonext':
+        if (!siteSwitchHere()) return '';
+        return S.siteListed(settings, 'noNextSites', pageHost) ? tr('menu_allow_next') : tr('menu_block_next');
+      case 'replay':
+        if (!siteSwitchHere()) return '';
+        return S.noReplayOn(settings, pageHost) ? tr('menu_allow_loop') : tr('menu_block_loop');
+      case 'recap':
+        if (!siteSwitchHere() || /(^|\.)netflix\.com$/.test(pageHost)) return '';
+        return S.recapOn(settings, pageHost) ? tr('menu_recap_off') : tr('menu_recap_on');
+      case 'chat':
+        if (!siteSwitchHere()) return '';
+        return S.siteListed(settings, 'hideChatSites', pageHost) ? tr('menu_show_chat') : tr('hide_live_chat');
+      case 'hide':
+        return tr('hide_on_this_video');
+    }
+    return '';
+  }
+
+  function runAction(action, video) {
+    debug(`quick action: ${action}`);
+    switch (action) {
+      case 'popout':
+        if (document.pictureInPictureElement === video) {
+          document.exitPictureInPicture().catch(() => {});
+        } else {
+          // From a click on the pill, or a shortcut: Chrome lets it open the window.
+          video.disablePictureInPicture = false;
+          video.requestPictureInPicture().catch((e) => debug('pop-out failed', e));
+        }
+        break;
+      case 'normal':
+        toggleNormal(video);
+        break;
+      case 'default':
+        adjust('default', video);
+        break;
+      case 'mute':
+        video.muted = !video.muted;
+        if (!video.muted && video.volume === 0) video.volume = 1;
+        overlay.flash(video);
+        break;
+      case 'restart':
+        if (canSkip(video)) video.currentTime = 0;
+        break;
+      case 'theater': {
+        const on = theaterOn();
+        if (on == null) break;
+        const flexy = document.querySelector('ytd-watch-flexy');
+        if (flexy) {
+          applyViewMode(!on);
+          break;
+        }
+        const controls = pageControls().filter((c) => THEATER_LABEL.test(c.label));
+        const c = controls.find((x) => THEATER_ON_LABEL.test(x.label)) || controls.find((x) => /\btoggle\b/i.test(x.label)) || controls[0];
+        if (c) c.el.click();
+        break;
+      }
+      case 'dark':
+        flipSite((s) => flipList(s, 'darkSites'));
+        break;
+      case 'autoplay':
+        // On: "Force autoplay" for this site; off: "Block autoplay" (the popup's other two choices).
+        flipSite((s) => {
+          const blocked = !!S.matchRule(s.blockAutoplaySites, pageHost);
+          setListed(s, 'blockAutoplaySites', !blocked);
+          setListed(s, 'autoplaySites', blocked);
+        });
+        break;
+      case 'nonext':
+        flipSite((s) => flipList(s, 'noNextSites'));
+        break;
+      case 'replay':
+        flipSite((s) => flipEverySite(s, 'noReplaySites', 'noReplayAll', !S.noReplayOn(s, pageHost)));
+        break;
+      case 'recap':
+        flipSite((s) => flipEverySite(s, 'recapSites', 'recapAll', !S.recapOn(s, pageHost)));
+        break;
+      case 'chat':
+        flipSite((s) => flipList(s, 'hideChatSites'));
+        break;
+      case 'hide':
+        stateOf(video).noPill = true;
+        pillWantChanged(video);
+        break;
+    }
+  }
+
+  // This site's switches (as in the popup), from the page itself: the top
+  // frame's only, since the popup's are the tab's site's, not an embed's.
+  const siteSwitchHere = () => window === window.top && !!pageHost;
+  function flipSite(change) {
+    if (!siteSwitchHere()) return;
+    Store.update((stored) => {
+      change(stored);
+      return stored;
+    }).catch(() => {});
+  }
+  /** Puts this site on a { host: true } list, or takes it off. */
+  function setListed(stored, field, on) {
+    const map = { ...(stored[field] || {}) };
+    const key = S.matchRule(map, pageHost);
+    if (key) delete map[key];
+    if (on) map[S.siteKey(pageHost)] = true;
+    stored[field] = map;
+  }
+  const flipList = (stored, field) => setListed(stored, field, !S.matchRule(stored[field], pageHost));
+  /** A per-site exception to an every-site switch, kept only while it differs from that switch. */
+  function flipEverySite(stored, field, allField, on) {
+    const map = { ...(stored[field] || {}) };
+    const key = S.matchRule(map, pageHost);
+    if (key) delete map[key];
+    if (on !== !!stored[allField]) map[S.siteKey(pageHost)] = on;
+    stored[field] = map;
+  }
+
+  /** Theater view: true or false where the page shows which, false where it has a button but doesn't say, null with no button. */
+  function theaterOn() {
+    const flexy = document.querySelector('ytd-watch-flexy');
+    if (flexy) return document.querySelector('.ytp-size-button') ? flexy.hasAttribute('theater') : null;
+    const controls = pageControls().filter((c) => THEATER_LABEL.test(c.label));
+    if (!controls.length) return null;
+    return controls.some((c) => THEATER_ON_LABEL.test(c.label));
+  }
+
   // ------------------------------------------------------ pop-out player
 
   // "Pop-out player" (popup button, keyboard shortcut): the video in Chrome's
@@ -3684,6 +3950,15 @@
     } else if (msg.type === 'qs-adjust') {
       const rate = adjust(msg.action);
       if (rate != null) sendResponse({ rate });
+    } else if (msg.type === 'qs-action') {
+      // A quick action's keyboard shortcut: the frame with the main video does it
+      // (the top frame, for the site's dark theme).
+      if (['dark', 'autoplay', 'nonext', 'replay', 'recap', 'chat'].includes(msg.action)) {
+        if (actionLabel(msg.action, null)) runAction(msg.action, null);
+        return;
+      }
+      const video = mainVideo();
+      if (video && actionLabel(msg.action, video)) runAction(msg.action, video);
     } else if (msg.type === 'qs-skip') {
       const t = skip(msg.dir < 0 ? -1 : 1);
       if (t != null) sendResponse({ time: t });

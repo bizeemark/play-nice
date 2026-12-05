@@ -24,6 +24,8 @@
     pillScroll: 'speed', // scrolling over the pill: 'speed' changes the speed, 'seek' scrubs back/ahead, 'off' leaves the scroll to the page
     scrubStep: 5, // seconds per wheel notch when pillScroll is 'seek'
     pillScrollReverse: false, // scrolling over the pill: down for faster / ahead instead of up
+    pillMenu: Object.freeze(['popout']), // the hold menu's quick actions, in order (PILL_ACTIONS, up to MAX_PILL_ACTIONS); [] for no menu
+    pillMenuDelay: 1, // seconds the pointer rests on the speed before the hold menu opens (PILL_MENU_DELAYS)
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     dock: true, // try the player's own control row first (falling back to the site's position); YouTube's included
     siteDock: Object.freeze({}), // per-site exception to dock, set from the popup: { "cbsnews.com": "off" } ('on' or 'off')
@@ -121,6 +123,19 @@
   const OVERLAY_MODES = Object.freeze(['off', 'video', 'near', 'always']);
   const REVEALS = Object.freeze(['video', 'near', 'always']);
   const PILL_SCROLLS = Object.freeze(['speed', 'seek', 'off']);
+  // Quick actions the pill's hold menu can offer, and the keyboard shortcut
+  // (manifest command) that does the same, if there is one.
+  const PILL_ACTIONS = Object.freeze([
+    'popout', 'normal', 'default', 'mute', 'restart', 'theater', 'dark',
+    'autoplay', 'nonext', 'replay', 'recap', 'chat', 'hide',
+  ]);
+  const PILL_ACTION_COMMANDS = Object.freeze({
+    popout: 'pop-out', normal: 'speed-normal', default: 'speed-default',
+    mute: 'toggle-mute', restart: 'restart', theater: 'theater', dark: 'dark-theme',
+    autoplay: 'autoplay', nonext: 'up-next', replay: 'looping', recap: 'recap', chat: 'live-chat',
+  });
+  const MAX_PILL_ACTIONS = 5;
+  const PILL_MENU_DELAYS = Object.freeze([0.5, 1, 1.5, 2]);
   const THEMES = Object.freeze(['auto', 'light', 'dark']);
 
   const MAX_SKIP = 600; // seconds
@@ -288,6 +303,10 @@
       pillFold: bool('pillFold'),
       pillScroll: PILL_SCROLLS.includes(s.pillScroll) ? s.pillScroll : DEFAULTS.pillScroll,
       pillScrollReverse: bool('pillScrollReverse'),
+      pillMenu: Array.isArray(s.pillMenu)
+        ? [...new Set(s.pillMenu.filter((a) => PILL_ACTIONS.includes(a)))].slice(0, MAX_PILL_ACTIONS)
+        : [...DEFAULTS.pillMenu],
+      pillMenuDelay: PILL_MENU_DELAYS.includes(Number(s.pillMenuDelay)) ? Number(s.pillMenuDelay) : DEFAULTS.pillMenuDelay,
       skipButtons: bool('skipButtons'),
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),
       scrubStep: skip(s.scrubStep, DEFAULTS.scrubStep),
@@ -593,6 +612,27 @@
       `<text x="12" y="12.9" text-anchor="middle" dominant-baseline="central" font-size="${size}">${n}</text></svg>`;
   }
 
+  // Icons for the hold menu's quick actions (stroke drawings on a 24 grid).
+  const ACTION_PATHS = {
+    popout: '<rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor"/>',
+    normal: '<path d="M3.3 19a9 9 0 1 1 17.4 0"/><path d="m12 14 4-4"/>',
+    default: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    mute: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+    restart: '<path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/>',
+    theater: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10v4M18 10v4"/>',
+    dark: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+    autoplay: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+    nonext: '<path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/><path d="m3 3 18 18"/>',
+    replay: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    recap: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+    chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    hide: '<path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7"/><path d="M6.6 6.6A13 13 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="m2 2 20 20"/>',
+  };
+  function actionIcon(action) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (ACTION_PATHS[action] || '') + '</svg>';
+  }
+
   // ------------------------------------------------ remembered positions
 
   // "Remember where you left off": per video, kept in storage.local (this
@@ -747,6 +787,11 @@
     parseBackup,
     makeBackup,
     skipIcon,
+    PILL_ACTIONS,
+    PILL_ACTION_COMMANDS,
+    MAX_PILL_ACTIONS,
+    PILL_MENU_DELAYS,
+    actionIcon,
     POSITION_PREFIX,
     POSITION_TTL_MS,
     MAX_POSITIONS,

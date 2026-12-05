@@ -91,6 +91,16 @@
         <span class="switch"><input type="checkbox" id="dock"><span></span></span>
       </label>
 
+      <h3 data-i18n="hold_menu">Hold menu</h3>
+      <p class="muted" data-i18n="hold_menu_note">Rest your pointer on the pill’s speed and a small menu opens above it with up to five quick actions. Choose them here and put them in order; an action that can’t be done on a video (no theater button, say) is left out of the menu there. Each one can also have a keyboard shortcut: “Change shortcuts” under Keyboard shortcuts.</p>
+      <label class="row">
+        <span><strong data-i18n="hold_delay">Hold delay</strong><br>
+          <span class="muted" data-i18n="hold_delay_note">How long your pointer rests on the speed before the menu opens.</span></span>
+        <select id="pillMenuDelay" aria-label="Hold delay" data-i18n-aria="hold_delay"></select>
+      </label>
+      <p class="muted pill-actions-count" id="pill-actions-count"></p>
+      <ul class="pill-actions" id="pill-actions"></ul>
+
       <h3 data-i18n="per_site_overlay">Per-site overlay</h3>
       <p class="muted" data-i18n="show_hide_or_change_when_the">Show, hide or change when the overlay appears on particular sites, where the pill sits on them, and whether it docks in the site’s player controls (for sites where that doesn’t work, turn it Off). Anything left on Default follows the settings above. You can also set these from the toolbar popup.</p>
       <form id="add-site-overlay" class="add-rule" autocomplete="off">
