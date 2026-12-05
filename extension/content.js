@@ -2836,14 +2836,18 @@
       raf = requestAnimationFrame(place);
     }
 
-    // YouTube's hover previews on the home page, search results and
-    // sidebars play in their own small player: no pill on those.
+    // Hover previews on video tiles (home page, search results, sidebars)
+    // play in their own small player: no pill on those.
     const onYouTube = /(^|\.)youtube\.com$/.test(location.hostname);
-    const YT_PREVIEW = '#inline-preview-player, ytd-video-preview, #video-preview';
+    const HOVER_PREVIEW = onYouTube
+      ? '#inline-preview-player, ytd-video-preview, #video-preview'
+      : /(^|\.)odysee\.com$/.test(location.hostname)
+        ? '.media__thumb-video-preview, .media__thumb-video-wrap'
+        : null;
 
-    /** Not a GIF held at 1x, not a YouTube hover preview, and not hidden with "Hide on this video". */
+    /** Not a GIF held at 1x, not a hover preview on a video tile, and not hidden with "Hide on this video". */
     function wants(video) {
-      if (onYouTube && video.closest(YT_PREVIEW)) return false;
+      if (HOVER_PREVIEW && video.closest(HOVER_PREVIEW)) return false;
       const st = tracked.get(video);
       return !(st && (st.noPill || (st.gif && settings.gifNormal)));
     }
