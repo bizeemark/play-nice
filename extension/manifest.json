@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_ext_name__",
   "short_name": "__MSG_ext_name__",
-  "version": "0.26.3",
+  "version": "0.27.0",
   "default_locale": "en",
   "description": "__MSG_ext_description__",
   "minimum_chrome_version": "116",
@@ -76,6 +76,12 @@
         "default": "Alt+Shift+0"
       },
       "description": "__MSG_cmd_speed_default__"
+    },
+    "pop-out": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "__MSG_cmd_pop_out__"
     },
     "speed-normal": {
       "description": "__MSG_cmd_speed_normal__"

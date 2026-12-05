@@ -8,6 +8,19 @@
   "enabled": {
     "message": "Enabled"
   },
+  "pop_out_player": {
+    "message": "Pop-out player"
+  },
+  "pop_out_player_title": {
+    "message": "Play this video in its own window that stays on top and can be resized. Turn off to put it back in the page."
+  },
+  "no_video_to_pop_out": {
+    "message": "No video to pop out"
+  },
+  "cmd_pop_out": {
+    "message": "Pop-out player: the video in its own window on top (press again to bring it back)",
+    "description": "Keyboard shortcut name"
+  },
   "reset_speed": {
     "message": "Reset Speed"
   },

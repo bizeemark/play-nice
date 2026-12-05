@@ -3624,6 +3624,48 @@
     passive: true,
   });
 
+  // ------------------------------------------------------ pop-out player
+
+  // "Pop-out player" (popup button, keyboard shortcut): the video in Chrome's
+  // own picture-in-picture window, which stays on top and can be resized.
+  // Chrome only opens one straight after a click or key press, so popup.js
+  // and background.js call this through scripting.executeScript, which
+  // carries that press along; tabs.sendMessage doesn't. Every frame is asked.
+  // on true: pop out a video worth popping out (one already out stays out);
+  // false: bring back the one this frame popped out; left out (the shortcut):
+  // whichever of those fits. Returns what it did, or null.
+  function popOut(on) {
+    if (document.pictureInPictureElement) {
+      if (on === true) return 'out';
+      document.exitPictureInPicture().catch(() => {});
+      return 'back';
+    }
+    if (on === false || !document.pictureInPictureEnabled) return null;
+    let video = mainVideo();
+    if (!video) {
+      // Not one the pill would show on (a site's GIF-style clip, say): the
+      // biggest one on screen, playing first, all the same.
+      let rank = -1;
+      for (const m of liveMedia()) {
+        if (!(m instanceof HTMLVideoElement) || m.readyState < 1 || onScreen(m) < 0.5 || !isShown(m)) continue;
+        const r = m.getBoundingClientRect();
+        const n = (m.paused ? 0 : 1e9) + r.width * r.height;
+        if (n > rank) (video = m), (rank = n);
+      }
+    }
+    if (!video) return null;
+    if (window !== window.top && video.paused) {
+      // A paused video in a frame is more often an ad than the one you mean.
+      const r = video.getBoundingClientRect();
+      if (r.width < 320 || r.height < 180) return null;
+    }
+    // Sites can say no to picture-in-picture; the viewer asked for it.
+    video.disablePictureInPicture = false;
+    video.requestPictureInPicture().catch((e) => DEBUG && console.log('[Play Nice] pop-out failed', e));
+    return 'out';
+  }
+  Object.defineProperty(globalThis, '__playNicePopOut', { value: popOut, configurable: true });
+
   // -------------------------------------------------------------- messages
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {

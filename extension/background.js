@@ -54,7 +54,21 @@ const ACTIONS = {
 };
 const SKIPS = { 'skip-back': -1, 'skip-ahead': 1 };
 
+// Pop-out player: content.js does it in each frame. Called straight from the
+// key press (no await first), so Chrome still counts it as one and lets the
+// picture-in-picture window open.
+const popOut = (tabId) =>
+  chrome.scripting
+    .executeScript({ target: { tabId, allFrames: true }, func: () => (globalThis.__playNicePopOut ? globalThis.__playNicePopOut() : null) })
+    .catch(() => []); // chrome:// pages, the Web Store, PDFs…
+
 chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command === 'pop-out') {
+    if (tab && tab.id != null) return void popOut(tab.id);
+    const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (active && active.id != null) popOut(active.id);
+    return;
+  }
   const action = ACTIONS[command];
   const dir = SKIPS[command];
   if (!action && !dir) return;

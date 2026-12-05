@@ -264,6 +264,7 @@
       $('site-hidechat').checked = S.siteListed(settings, 'hideChatSites', host);
       $('site-dark-row').hidden = excluded;
       $('site-dark').checked = S.siteListed(settings, 'darkSites', host);
+      $('pop-out-row').hidden = !host;
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
       $('site-recap-row').hidden = excluded || /(^|\.)netflix\.com$/.test(host);
@@ -314,6 +315,31 @@
     render();
     save(true);
   });
+  // Pop-out player: on puts the video in Chrome's floating window, off puts
+  // it back. executeScript straight from the click (no await first), so
+  // Chrome counts it as the click and lets the window open.
+  const popOutIn = (want) =>
+    chrome.scripting
+      .executeScript({
+        target: { tabId: tab.id, allFrames: true },
+        func: (on) => (globalThis.__playNicePopOut ? globalThis.__playNicePopOut(on) : null),
+        args: [want],
+      })
+      .then((results) => results.some((r) => r && r.result), () => false);
+  $('pop-out').addEventListener('change', async () => {
+    const on = $('pop-out').checked;
+    const done = await popOutIn(on);
+    if (on && !done) {
+      $('pop-out').checked = false;
+      $('pop-out-label').textContent = t('no_video_to_pop_out');
+    }
+  });
+  // Already popped out (from here, the shortcut or the page)? Show it on.
+  if (host) {
+    chrome.scripting
+      .executeScript({ target: { tabId: tab.id, allFrames: true }, func: () => !!document.pictureInPictureElement })
+      .then((results) => ($('pop-out').checked = results.some((r) => r && r.result)), () => {});
+  }
   $('skip-back').addEventListener('click', () => sendSkip(-1));
   $('skip-ahead').addEventListener('click', () => sendSkip(1));
 
