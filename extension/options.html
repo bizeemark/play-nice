@@ -263,6 +263,18 @@
     </section>
 
     <section class="card">
+      <h2 data-i18n="dark_mode">Dark mode</h2>
+      <p class="muted" data-i18n="dark_mode_sites_note">Pages on these sites are turned dark by flipping their colors; pictures, videos and the player keep theirs. It’s off while a video is fullscreen. Set it from the popup’s “Dark mode” switch too.</p>
+      <form id="add-dark" class="add-rule" autocomplete="off">
+        <input type="text" id="dark-host" placeholder="udemy.com or a link" aria-label="Site to turn dark" required data-i18n-aria="site_to_turn_dark" data-i18n-placeholder="udemy_com_or_a_link">
+        <button class="btn primary" type="submit" data-i18n="add">Add</button>
+      </form>
+      <p class="error" id="dark-error" role="alert"></p>
+      <ul class="excluded" id="dark-list"></ul>
+      <p class="muted empty" id="dark-empty" data-i18n="no_sites_yet">No sites yet.</p>
+    </section>
+
+    <section class="card">
       <div class="card-head">
         <h2 data-i18n="block_looping_videos">Block looping videos</h2>
         <label class="switch" title="Block looping videos on every site" data-i18n-title="block_looping_videos_on_every_site">

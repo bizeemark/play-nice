@@ -1072,5 +1072,20 @@
         "content": "$1"
       }
     }
+  },
+  "dark_mode": {
+    "message": "Modo escuro"
+  },
+  "turn_pages_here_dark": {
+    "message": "Escurece as páginas daqui invertendo suas cores. Imagens, vídeos e o player mantêm as deles."
+  },
+  "dark_mode_sites_note": {
+    "message": "As páginas destes sites ficam escuras com as cores invertidas; imagens, vídeos e o player mantêm as deles. Fica desligado enquanto um vídeo está em tela cheia. Também dá para ativar pelo botão “Modo escuro” do pop-up."
+  },
+  "site_to_turn_dark": {
+    "message": "Site a escurecer"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com ou um link"
   }
 }

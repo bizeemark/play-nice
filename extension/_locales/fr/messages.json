@@ -1072,5 +1072,20 @@
         "content": "$1"
       }
     }
+  },
+  "dark_mode": {
+    "message": "Mode sombre"
+  },
+  "turn_pages_here_dark": {
+    "message": "Assombrit les pages d’ici en inversant leurs couleurs. Les images, les vidéos et le lecteur gardent les leurs."
+  },
+  "dark_mode_sites_note": {
+    "message": "Les pages de ces sites sont assombries en inversant leurs couleurs ; les images, les vidéos et le lecteur gardent les leurs. Désactivé pendant qu’une vidéo est en plein écran. Réglable aussi avec l’interrupteur « Mode sombre » de la fenêtre contextuelle."
+  },
+  "site_to_turn_dark": {
+    "message": "Site à assombrir"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com ou un lien"
   }
 }

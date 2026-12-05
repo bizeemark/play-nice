@@ -262,6 +262,8 @@
       $('site-nonext').checked = S.siteListed(settings, 'noNextSites', host);
       $('site-hidechat-row').hidden = excluded;
       $('site-hidechat').checked = S.siteListed(settings, 'hideChatSites', host);
+      $('site-dark-row').hidden = excluded;
+      $('site-dark').checked = S.siteListed(settings, 'darkSites', host);
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
       $('site-recap-row').hidden = excluded || /(^|\.)netflix\.com$/.test(host);
@@ -405,6 +407,7 @@
   for (const [id, field] of [
     ['site-nonext', 'noNextSites'],
     ['site-hidechat', 'hideChatSites'],
+    ['site-dark', 'darkSites'],
   ]) {
     $(id).addEventListener('change', (e) => {
       const map = { ...settings[field] };

@@ -1072,5 +1072,20 @@
         "content": "$1"
       }
     }
+  },
+  "dark_mode": {
+    "message": "Tumma tila"
+  },
+  "turn_pages_here_dark": {
+    "message": "Tummenna sivut täällä kääntämällä niiden värit. Kuvat, videot ja soitin pitävät omansa."
+  },
+  "dark_mode_sites_note": {
+    "message": "Näiden sivustojen sivut tummennetaan kääntämällä niiden värit; kuvat, videot ja soitin pitävät omansa. Se on pois päältä, kun video on koko näytöllä. Aseta se myös ponnahdusikkunan ”Tumma tila” -kytkimellä."
+  },
+  "site_to_turn_dark": {
+    "message": "Tummennettava sivusto"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com tai linkki"
   }
 }

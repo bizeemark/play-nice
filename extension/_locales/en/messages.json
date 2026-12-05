@@ -1118,5 +1118,20 @@
       }
     },
     "description": "Bottom of the settings page, e.g. “Version 0.25.1”"
+  },
+  "dark_mode": {
+    "message": "Dark mode"
+  },
+  "turn_pages_here_dark": {
+    "message": "Turn pages here dark by flipping their colors. Pictures, videos and the player keep theirs."
+  },
+  "dark_mode_sites_note": {
+    "message": "Pages on these sites are turned dark by flipping their colors; pictures, videos and the player keep theirs. It’s off while a video is fullscreen. Set it from the popup’s “Dark mode” switch too."
+  },
+  "site_to_turn_dark": {
+    "message": "Site to turn dark"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com or a link"
   }
 }

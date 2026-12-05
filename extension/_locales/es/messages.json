@@ -1072,5 +1072,20 @@
         "content": "$1"
       }
     }
+  },
+  "dark_mode": {
+    "message": "Modo oscuro"
+  },
+  "turn_pages_here_dark": {
+    "message": "Oscurece las páginas de aquí invirtiendo sus colores. Las imágenes, los vídeos y el reproductor conservan los suyos."
+  },
+  "dark_mode_sites_note": {
+    "message": "Las páginas de estos sitios se oscurecen invirtiendo sus colores; las imágenes, los vídeos y el reproductor conservan los suyos. Se desactiva mientras un vídeo está en pantalla completa. También se activa con el interruptor «Modo oscuro» de la ventana emergente."
+  },
+  "site_to_turn_dark": {
+    "message": "Sitio que oscurecer"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com o un enlace"
   }
 }

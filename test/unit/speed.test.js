@@ -340,6 +340,14 @@ test('theater and hide-chat site lists', () => {
   assert.deepEqual(S.normalizeSettings(null).theaterSites, {});
 });
 
+test('dark mode site list', () => {
+  const s = S.normalizeSettings({ darkSites: { 'www.udemy.com': true } });
+  assert.deepEqual(s.darkSites, { 'udemy.com': true });
+  assert.equal(S.siteListed(s, 'darkSites', 'udemy.com'), true);
+  assert.equal(S.siteListed(s, 'darkSites', 'youtube.com'), false);
+  assert.deepEqual(S.normalizeSettings(null).darkSites, {});
+});
+
 test('block-autoplay site list', () => {
   const s = S.normalizeSettings({ blockAutoplaySites: { 'www.news.example': true, bad: 'yes' } });
   assert.equal(S.siteListed(s, 'blockAutoplaySites', 'news.example'), true);

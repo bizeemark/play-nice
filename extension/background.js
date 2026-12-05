@@ -68,6 +68,25 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   }
 });
 
+// Dark mode (per site): the page's colors flipped, and flipped back on
+// pictures, videos, frames and players (content.js marks those with the same
+// filter inline), so they look as they should. A user stylesheet: the page's
+// own styles can't undo it, and it adds nothing to the page's DOM. Off while
+// anything is fullscreen, so the video plays as it is.
+const MEDIA = 'img, video, canvas, iframe, embed, object, svg image, [style*="background-image"], playnice-overlay, playnice-progress';
+const FLIP = 'invert(1) hue-rotate(180deg)';
+const DARK_CSS = `
+:root:not(:has(:fullscreen)) { filter: ${FLIP} !important; background-color: #fff !important; }
+:root:not(:has(:fullscreen)) :is(${MEDIA}) { filter: ${FLIP} !important; }
+:root:not(:has(:fullscreen)) :is(${MEDIA}, [style*="hue-rotate(180deg)"]) :is(${MEDIA}) { filter: none !important; }
+:root:has(:fullscreen) [style*="hue-rotate(180deg)"] { filter: none !important; }
+`;
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (!msg || msg.type !== 'playnice-dark' || !sender.tab || sender.frameId !== 0) return;
+  const details = { target: { tabId: sender.tab.id, frameIds: [0] }, css: DARK_CSS, origin: 'USER' };
+  (msg.on ? chrome.scripting.insertCSS(details) : chrome.scripting.removeCSS(details)).catch(() => {});
+});
+
 // Content scripts only reach pages loaded after install; cover tabs that were
 // already open so nobody has to reload them.
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {

@@ -1072,5 +1072,20 @@
         "content": "$1"
       }
     }
+  },
+  "dark_mode": {
+    "message": "ダークモード"
+  },
+  "turn_pages_here_dark": {
+    "message": "色を反転して、このサイトのページを暗くします。画像、動画、プレーヤーは元の色のままです。"
+  },
+  "dark_mode_sites_note": {
+    "message": "これらのサイトのページは色を反転して暗くなります。画像、動画、プレーヤーは元の色のままです。動画が全画面のあいだはオフになります。ポップアップの「ダークモード」スイッチでも設定できます。"
+  },
+  "site_to_turn_dark": {
+    "message": "暗くするサイト"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com またはリンク"
   }
 }

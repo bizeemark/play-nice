@@ -469,6 +469,7 @@
   const renderTheater = siteList('theaterSites', 'theater', 'youtube.com', 'standardSites');
   const renderStandard = siteList('standardSites', 'standard', 'youtube.com', 'theaterSites');
   const renderHideChat = siteList('hideChatSites', 'hidechat', 'rumble.com');
+  const renderDark = siteList('darkSites', 'dark', 'udemy.com');
 
   // -------------------------------------------------------- audio-only sites
 
@@ -867,6 +868,7 @@
     renderTheater();
     renderStandard();
     renderHideChat();
+    renderDark();
     renderReplay();
     renderRecap();
     renderRules();

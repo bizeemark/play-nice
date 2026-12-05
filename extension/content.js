@@ -1522,9 +1522,65 @@
   let theaterHere = false;
   let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
+  let darkHere = false; // "Dark mode" on this site (the top frame only)
   const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0, chatPressedAt: 0, chatPresses: 0 };
   const VIEW_RETRY_MS = 1500; // after pressing a view button, check it took this long after
   const VIEW_MAX_PRESSES = 4;
+
+  // Dark mode: background.js flips the page's colors with a user stylesheet,
+  // and flips back pictures, videos and frames. A player's own controls,
+  // captions and the pill sit over its video, so they need flipping back too:
+  // the player (the video's wrapper, about its size) gets the same filter
+  // inline, which the stylesheet knows to leave the video inside alone for.
+  const DARK_FLIP = 'invert(1) hue-rotate(180deg)';
+  const darkFlipped = new Set();
+  let darkTimer = 0;
+  function setDark(on) {
+    if (on === darkHere) return;
+    darkHere = on;
+    try {
+      chrome.runtime.sendMessage({ type: 'playnice-dark', on }).catch(() => {});
+    } catch (_) { /* the extension was reloaded: this copy of the script is orphaned */ }
+    clearInterval(darkTimer);
+    darkTimer = 0;
+    if (on) {
+      darkPlayers();
+      darkTimer = setInterval(darkPlayers, 1000);
+    } else darkPlayers();
+  }
+  /** The element around `video` that holds its controls: its highest ancestor about its size. */
+  function playerAround(video) {
+    const vr = video.getBoundingClientRect();
+    let player = video;
+    for (let n = video.parentElement, i = 0; n && n !== document.body && i < 8; n = n.parentElement, i++) {
+      const r = n.getBoundingClientRect();
+      if (r.width > vr.width + 80 || r.height > vr.height + 140) break;
+      player = n;
+    }
+    return player;
+  }
+  function darkPlayers() {
+    const want = new Set();
+    if (darkHere) {
+      for (const v of document.querySelectorAll('video')) {
+        const r = v.getBoundingClientRect();
+        if (r.width < MIN_OVERLAY_W || r.height < MIN_OVERLAY_H) continue;
+        const p = playerAround(v);
+        if (p !== v) want.add(p); // a bare video is flipped back by the stylesheet itself
+      }
+    }
+    for (const el of darkFlipped) {
+      if (want.has(el)) continue;
+      if (el.style.getPropertyValue('filter') === DARK_FLIP) el.style.removeProperty('filter');
+      darkFlipped.delete(el);
+    }
+    for (const el of want) {
+      if (darkFlipped.has(el)) continue;
+      if (el.style.getPropertyValue('filter')) continue; // the page's own filter: leave it
+      el.style.setProperty('filter', DARK_FLIP, 'important');
+      darkFlipped.add(el);
+    }
+  }
 
   /** An element's text with its parts kept apart ("T" icon + "Theater mode" → "T Theater mode"). */
   function textOf(el) {
@@ -3295,6 +3351,7 @@
     theaterHere = active && S.siteListed(settings, 'theaterSites', pageHost);
     standardHere = active && !theaterHere && S.siteListed(settings, 'standardSites', pageHost);
     hideChatHere = active && S.siteListed(settings, 'hideChatSites', pageHost);
+    setDark(active && window === window.top && S.siteListed(settings, 'darkSites', pageHost));
     // Tells shadow-hook.js (page world) whether to ignore the site's own re-mutes.
     if (unmuteHere !== wasUnmuting) {
       try {

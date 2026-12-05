@@ -46,6 +46,7 @@
     standardSites: Object.freeze({}), // sites switched out of theater view on each video page: { "youtube.com": true }
     liveOffSites: Object.freeze({}), // sites where nothing is treated as a live stream: { "abcnews.com": true }
     hideChatSites: Object.freeze({}), // sites whose live chat is closed on each video page: { "rumble.com": true }
+    darkSites: Object.freeze({}), // sites turned dark (colors flipped, pictures and players kept): { "udemy.com": true }
     noReplayAll: false, // stop videos replaying when they finish, on every site
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
     skipAudioSites: true, // leave music, podcast, radio and audiobook sites (AUDIO_SITES) alone
@@ -232,6 +233,7 @@
     const autoplaySites = siteSet(s.autoplaySites);
     const theaterSites = siteSet(s.theaterSites);
     const hideChatSites = siteSet(s.hideChatSites);
+    const darkSites = siteSet(s.darkSites);
     const liveOffSites = siteSet(s.liveOffSites);
     const standardSites = siteSet(s.standardSites);
     const blockAutoplaySites = siteSet(s.blockAutoplaySites);
@@ -302,6 +304,7 @@
       autoplaySites,
       theaterSites,
       hideChatSites,
+      darkSites,
       liveOffSites,
       standardSites,
       blockAutoplaySites,

@@ -1072,5 +1072,20 @@
         "content": "$1"
       }
     }
+  },
+  "dark_mode": {
+    "message": "Dunkelmodus"
+  },
+  "turn_pages_here_dark": {
+    "message": "Seiten hier dunkel machen, indem ihre Farben umgekehrt werden. Bilder, Videos und der Player behalten ihre."
+  },
+  "dark_mode_sites_note": {
+    "message": "Seiten auf diesen Websites werden dunkel, indem ihre Farben umgekehrt werden; Bilder, Videos und der Player behalten ihre. Im Vollbild ist er aus. Auch mit dem Schalter „Dunkelmodus“ im Popup einstellbar."
+  },
+  "site_to_turn_dark": {
+    "message": "Website, die dunkel werden soll"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com oder ein Link"
   }
 }
