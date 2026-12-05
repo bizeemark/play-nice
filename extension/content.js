@@ -2398,7 +2398,10 @@
       const bars = [];
       for (const el of parts.bars) {
         const r = el.isConnected && el.getBoundingClientRect();
-        if (r && r.width > 0 && r.height > 0 && Math.abs(r.top + r.height / 2 - cy) < h) bars.push({ el, r });
+        // In the row itself (a volume slider, or a progress bar between the
+        // buttons), not just above it: Odysee's full-width progress bar sits
+        // ~30px over the row's middle, and counting it would fill every gap.
+        if (r && r.width > 0 && r.height > 0 && Math.abs(r.top + r.height / 2 - cy) < h * 0.6) bars.push({ el, r });
       }
       taken.push(...bars);
       if (align) {
