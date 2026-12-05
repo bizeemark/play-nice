@@ -89,13 +89,14 @@
   );
 
   // Theater view buttons (on sites other than YouTube, whose page says it plainly).
+  // Udemy calls it "Expanded view".
   const THEATER_LABEL = either(
-    /\btheat(?:er|re)\b|\bcinema mode\b/i,
+    /\btheat(?:er|re)\b|\bcinema mode\b|\bexpanded view\b/i,
     intl(`${words(['modo cine', 'modo teatro', 'modo cinema', 'mode cinéma', 'kinomodus', 'teatteritila(?:sta)?', 'modul (?:cinema|cinematograf|teatru)'])}|シアター ?モード|影院模式|剧场模式`),
   );
-  // ...and the label that says theater view is already on ("Exit theater mode", "Default view").
+  // ...and the label that says theater view is already on ("Exit theater mode", "Default view", "Exit expanded view").
   const THEATER_ON_LABEL = either(
-    /\b(exit|leave|close)\b.*\btheat|\bdefault view\b/i,
+    /\b(exit|leave|close)\b.*\b(theat|expanded view\b)|\bdefault view\b/i,
     intl(`${words([
       'salir del modo (?:cine|teatro)', 'sair do modo (?:cinema|teatro)', 'quitter le mode cinéma', 'kinomodus (?:beenden|verlassen)',
       'poistu teatteritilasta', 'ie[șş]i(?:re)? din modul (?:cinema|cinematograf|teatru)',

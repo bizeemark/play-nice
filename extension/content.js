@@ -1660,11 +1660,15 @@
     return [...el.childNodes].map((n) => (n.textContent || '').trim()).filter(Boolean).join(' ').slice(0, 60);
   }
 
-  /** Buttons anywhere on the page, with what they say (labels and visible text). */
+  /**
+   * Buttons anywhere on the page, with what they say (labels and visible
+   * text), and what they're for where the page names it in English whatever
+   * its language (Udemy's data-purpose="theatre-mode-toggle-button").
+   */
   function pageControls(selector = 'button, [role="button"], [title]') {
     return [...document.querySelectorAll(selector)]
       .filter((el) => el.getBoundingClientRect().width > 0 || el.hasAttribute('title'))
-      .map((el) => ({ el, label: `${describe(el)} | ${textOf(el)}` }));
+      .map((el) => ({ el, label: [describe(el), textOf(el), el.getAttribute('data-purpose')].filter(Boolean).join(' | ') }));
   }
 
   /**
