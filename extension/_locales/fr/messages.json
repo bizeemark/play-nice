@@ -8,6 +8,179 @@
   "enabled": {
     "message": "Activé"
   },
+  "pop_out_player": {
+    "message": "Lecteur détaché"
+  },
+  "pop_out_player_title": {
+    "message": "Lire cette vidéo dans sa propre fenêtre, toujours au premier plan et redimensionnable. Désactivez pour la remettre dans la page."
+  },
+  "menu_play_at_1x": {
+    "message": "Lire à 1x"
+  },
+  "menu_back_to_speed": {
+    "message": "Revenir à $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_site_speed": {
+    "message": "Vitesse du site ($SPEED$)",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_mute": {
+    "message": "Couper le son"
+  },
+  "menu_unmute": {
+    "message": "Remettre le son"
+  },
+  "menu_start_over": {
+    "message": "Depuis le début"
+  },
+  "menu_theater_view": {
+    "message": "Mode cinéma"
+  },
+  "menu_default_view": {
+    "message": "Mode standard"
+  },
+  "menu_dark_on": {
+    "message": "Activer le thème sombre"
+  },
+  "menu_dark_off": {
+    "message": "Désactiver le thème sombre"
+  },
+  "action_normal": {
+    "message": "1x et retour"
+  },
+  "action_default": {
+    "message": "Revenir à la vitesse du site"
+  },
+  "action_mute": {
+    "message": "Couper et remettre le son"
+  },
+  "hold_menu": {
+    "message": "Menu d’attente"
+  },
+  "hold_menu_note": {
+    "message": "Laissez le pointeur sur la vitesse de la pastille et un petit menu s’ouvre au-dessus avec jusqu’à cinq actions rapides. Choisissez-les ici et mettez-les dans l’ordre ; une action impossible sur une vidéo (pas de bouton cinéma, par exemple) n’apparaît pas dans son menu. Chacune peut aussi avoir un raccourci clavier : « Modifier les raccourcis » sous Raccourcis clavier."
+  },
+  "hold_delay": {
+    "message": "Délai d’attente"
+  },
+  "hold_delay_note": {
+    "message": "Combien de temps le pointeur reste sur la vitesse avant que le menu s’ouvre."
+  },
+  "n_seconds_short": {
+    "message": "$N$ s",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "1.5"
+      }
+    }
+  },
+  "n_of_m_chosen": {
+    "message": "$N$ sur $M$ choisies",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "3"
+      },
+      "m": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "move_up": {
+    "message": "Monter"
+  },
+  "move_down": {
+    "message": "Descendre"
+  },
+  "cmd_toggle_mute": {
+    "message": "Couper ou remettre le son de la vidéo",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_restart": {
+    "message": "Relancer la vidéo depuis le début",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_theater": {
+    "message": "Activer ou désactiver le mode cinéma",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_dark_theme": {
+    "message": "Activer ou désactiver le thème sombre du site",
+    "description": "Keyboard shortcut name"
+  },
+  "menu_autoplay_on": {
+    "message": "Activer la lecture auto"
+  },
+  "menu_autoplay_off": {
+    "message": "Désactiver la lecture auto"
+  },
+  "menu_block_next": {
+    "message": "Bloquer la vidéo suivante"
+  },
+  "menu_allow_next": {
+    "message": "Autoriser la vidéo suivante"
+  },
+  "menu_block_loop": {
+    "message": "Bloquer la boucle"
+  },
+  "menu_allow_loop": {
+    "message": "Autoriser la boucle"
+  },
+  "menu_recap_on": {
+    "message": "Activer le rappel"
+  },
+  "menu_recap_off": {
+    "message": "Désactiver le rappel"
+  },
+  "menu_show_chat": {
+    "message": "Ne plus masquer le chat en direct"
+  },
+  "action_autoplay": {
+    "message": "Lecture auto oui et non"
+  },
+  "cmd_autoplay": {
+    "message": "Activer ou désactiver la lecture auto sur le site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_up_next": {
+    "message": "Activer ou désactiver « Bloquer la vidéo suivante » sur le site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_looping": {
+    "message": "Activer ou désactiver « Bloquer les vidéos en boucle » sur le site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_recap": {
+    "message": "Activer ou désactiver « Rappel à la reprise » sur le site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_live_chat": {
+    "message": "Activer ou désactiver « Masquer le chat en direct » sur le site",
+    "description": "Keyboard shortcut name"
+  },
+  "back_to_page": {
+    "message": "Retour à la page"
+  },
+  "no_video_to_pop_out": {
+    "message": "Aucune vidéo à détacher"
+  },
+  "cmd_pop_out": {
+    "message": "Lecteur détaché : la vidéo dans sa propre fenêtre au premier plan (appuyez à nouveau pour la remettre)",
+    "description": "Keyboard shortcut name"
+  },
   "reset_speed": {
     "message": "Réinitialiser la vitesse"
   },
@@ -1072,5 +1245,69 @@
         "content": "$1"
       }
     }
+  },
+  "force_dark_theme": {
+    "message": "Thème sombre du site"
+  },
+  "give_this_site_a_dark_theme": {
+    "message": "Donne à ce site un thème sombre : le sien, s’il a un interrupteur pour cela, sinon en inversant ses couleurs (les images, les vidéos, le lecteur et les parties déjà sombres gardent les leurs)."
+  },
+  "dark_mode_sites_note": {
+    "message": "Ces sites ont un thème sombre. Play Nice appuie sur l’interrupteur de thème sombre du site s’il en a un, et sinon inverse les couleurs de la page, en laissant les images, les vidéos, le lecteur et les parties déjà sombres tels quels (pas pendant une vidéo en plein écran). Désactivé, un site que Play Nice a basculé revient au thème clair. Réglable aussi avec l’interrupteur « Thème sombre du site » de la fenêtre contextuelle."
+  },
+  "site_to_turn_dark": {
+    "message": "Site à assombrir"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com ou un lien"
+  },
+  "dark_shade": {
+    "message": "Teinte"
+  },
+  "dark_shade_note": {
+    "message": "L’obscurité de la page là où Play Nice inverse ses couleurs, pour les sites sans teinte propre (choisissez-en une à côté d’un site ci-dessous, ou dans la fenêtre contextuelle). Gris et Gris plus foncé reposent les yeux. Les images et les vidéos restent telles quelles dans les trois cas."
+  },
+  "dark_shade_gray": {
+    "message": "Gris"
+  },
+  "dark_shade_darker": {
+    "message": "Gris plus foncé"
+  },
+  "dark_shade_black": {
+    "message": "Noir"
+  },
+  "site_shade_title": {
+    "message": "Ce site n’a pas de thème sombre à lui, alors Play Nice l’assombrit : à quel point. Les images et les vidéos restent telles quelles."
+  },
+  "shade_for_host": {
+    "message": "Teinte pour $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_settings": {
+    "message": "Rechercher dans les paramètres"
+  },
+  "search_settings_placeholder": {
+    "message": "Rechercher dans les paramètres (appuyez sur /)"
+  },
+  "matching_settings": {
+    "message": "Paramètres correspondants"
+  },
+  "search_no_match": {
+    "message": "Aucun résultat pour « $QUERY$ »",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "dark_theme_caution": {
+    "message": "À utiliser avec prudence : un thème sombre forcé peut faire mal s’afficher ou dysfonctionner certains sites (parties manquantes ou illisibles, menus qui ne marchent pas). Si un site pose problème, désactivez Thème sombre du site pour lui."
+  },
+  "got_it": {
+    "message": "Compris"
   }
 }

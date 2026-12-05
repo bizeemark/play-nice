@@ -11,7 +11,7 @@
 
   const S = globalThis.PlayNiceSpeed;
   // Words sites' players show, in every language Play Nice speaks (see lib/sitetext.js).
-  const { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL } = globalThis.PlayNiceSiteText;
+  const { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL, THEME_DARK_LABEL, THEME_LIGHT_LABEL, THEME_TOGGLE_LABEL } = globalThis.PlayNiceSiteText;
   const tr = globalThis.PlayNiceI18n.t; // translated text (see lib/i18n.js)
   // For a message placed in an attribute of markup built here.
   const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -356,6 +356,7 @@
         overlay.refresh(media);
         break;
       case 'play':
+        st.playPauseAt = performance.now();
         if (siteReplaying(media, st)) break;
         if (stopNext(media)) break;
         if (blockAutoplay(media, st)) break;
@@ -371,6 +372,7 @@
         savePosition(media, st, true);
         break;
       case 'pause':
+        st.playPauseAt = performance.now();
         savePosition(media, st, true);
         notePause(media, st);
         // Paused by the viewer: autoplay leaves this video alone from now on.
@@ -465,6 +467,10 @@
     if (Math.abs(rate - want) < EPS) return;
 
     const sinceLoad = performance.now() - st.loadAt;
+    // Players reset the speed around a seek (Facebook goes to 1x when you
+    // click its progress bar) and around play and pause (Udemy goes back to
+    // its own speed ~10ms after it starts playing): those are the site's.
+    const playerMoved = (at) => Math.max(st.seekAt || -Infinity, st.playPauseAt || -Infinity) >= at - SEEK_RESET_MS;
     const userDriven =
       settings.respectManual &&
       sinceLoad > SITE_RESET_GRACE_MS &&
@@ -472,26 +478,26 @@
       navigator.userActivation.isActive;
 
     if (userDriven) {
-      // Right after a click, but players reset the speed around a seek too
-      // (Facebook goes to 1x when you click its progress bar). A change that
-      // comes with a seek is the site's; otherwise, it's the viewer's choice.
+      // Right after a click: the viewer's choice, unless it comes with a seek
+      // or a play or pause (the click was on those, not on a speed).
       const at = performance.now();
-      if (at - (st.seekAt || -Infinity) < SEEK_RESET_MS) return siteReset(media, st, want, true);
+      if (playerMoved(at)) return siteReset(media, st, want, true);
       clearTimeout(st.rateTimer);
       st.rateTimer = setTimeout(() => {
         if (Math.abs(media.playbackRate - rate) > EPS) return; // changed again since
-        if ((st.seekAt || -Infinity) >= at - SEEK_RESET_MS) siteReset(media, st, targetFor(st), true);
+        if (playerMoved(at)) siteReset(media, st, targetFor(st), true);
         else st.userRate = rate; // the viewer chose this speed in the site's own player
       }, SEEK_RESET_MS);
       return;
     }
-    siteReset(media, st, want);
+    // Resets with every play or seek don't count towards giving up either.
+    siteReset(media, st, want, playerMoved(performance.now()));
   }
 
-  /** The site reset the speed on its own (YouTube between videos, Facebook on a seek): put it back. */
+  /** The site reset the speed on its own (YouTube between videos, Facebook on a seek, Udemy on play): put it back. */
   function siteReset(media, st, want, bySeek = false) {
     if (want == null) return;
-    // Resets around the viewer's seeks don't count towards giving up.
+    // Resets around seeks, plays and pauses don't count towards giving up.
     if (bySeek || st.fights++ < MAX_FIGHTS) setRate(media, want);
   }
 
@@ -1516,20 +1522,1183 @@
   let theaterHere = false;
   let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
-  const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0, chatPressedAt: 0, chatPresses: 0 };
+  let darkHere = false; // "Site dark theme" on this site (the top frame only)
+  // original: the view before Play Nice first switched it on this page (true
+  // for theater), so "Site default" can put it back; undo: that, to do now.
+  const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0, chatPressedAt: 0, chatPresses: 0, original: null, undo: null };
   const VIEW_RETRY_MS = 1500; // after pressing a view button, check it took this long after
   const VIEW_MAX_PRESSES = 4;
+
+  // Site dark theme. First the site's own: a theme switch on the page
+  // (Odysee's ☀ button), pressed until the page says or looks dark; the
+  // site keeps it from then on. YouTube's is in its account (or ⋮) menu,
+  // Appearance: picking a theme there reloads the page. Which way worked is
+  // remembered per site ("theme:<site>" in storage.local: 'site', or on
+  // YouTube 'site:device' / 'site:light' for the choice it had before, or
+  // 'flip'), so a site without a switch goes straight to flipping, and
+  // turning the setting off switches a site back only when Play Nice
+  // switched it. It's noted before pressing, as the page may reload.
+  //
+  // Otherwise, flipping: background.js flips the page's colors with a user
+  // stylesheet, and flips back pictures, videos and frames. Some parts need
+  // flipping back as a whole, with the same filter inline (which the
+  // stylesheet knows to leave what's inside alone for):
+  // - a player (the video's wrapper, about its size): its own controls,
+  //   captions and the pill sit over the video;
+  // - big parts the site already made dark (Udemy's header, the dark band
+  //   around its player): flipped, they'd turn light. Small dark things
+  //   (a black button on a white page) do flip, so they stand out as before.
+  // - pictures a stylesheet puts behind a part (CSS sprites: Amazon's star
+  //   ratings and Prime badges), which would otherwise come out in negative;
+  // - buttons in a bright, strong color (Amazon's yellow "Add to cart" and
+  //   orange "Buy Now"), which flipped turn a muddy brown.
+  // Only the outermost of these: inside one flipped back, all is as it was.
+  // How dark the page goes is the "darkShade" setting: gray, gray darker or
+  // blackout. The flip back is that shade's (lib/speed.js DARK_SHADES).
+  let darkShade = S.normalizeSettings(null).darkShade;
+  let DARK_FLIP = S.darkShade(darkShade).back;
+  let DARK_PAGE = S.darkShade(darkShade).page; // the page's own filter, for parts flipped again inside a flipped-back one
+  const darkFlipped = new Set();
+  let darkPlayers = new Set(); // of those, the players (kept for being one, not for being dark)
+  let darkObserver = null;
+  let darkScanTimer = 0;
+  let darkScanAt = 0;
+  let flipping = false;
+  const DARK_MEDIA_EVENTS = ['loadedmetadata', 'playing', 'resize'];
+  const DARK_SCAN_MS = 800; // at most this often, as the page changes
+  const THEME_WAIT_MS = 4000; // how long to look for a site's theme switch while the page builds
+  const THEME_TAKE_MS = 1200; // after pressing it, how long before checking it took
+  const THEME_PRESSES = 3; // a switch that cycles (light → dark → system) may need more than one
+  const themeKey = `theme:${S.siteKey(pageHost)}`;
+  const theme = { task: null, known: null, presses: 0, pressedAt: 0, since: 0, found: false, timer: 0, busy: false, ytTried: false };
+  const onYouTubeSite = /(^|\.)youtube\.com$/.test(location.hostname);
+  const onTikTokSite = /(^|\.)tiktok\.com$/.test(location.hostname);
+  const onXSite = /(^|\.)(x|twitter)\.com$/.test(location.hostname);
+  const onRedditSite = /(^|\.)reddit\.com$/.test(location.hostname);
+  const onVimeoSite = /(^|\.)vimeo\.com$/.test(location.hostname);
+  const onTwitchSite = /(^|\.)twitch\.tv$/.test(location.hostname);
+  const onRumbleSite = /(^|\.)rumble\.com$/.test(location.hostname);
+  const onOdyseeSite = /(^|\.)odysee\.com$/.test(location.hostname);
+  const onFacebookSite = /(^|\.)facebook\.com$/.test(location.hostname);
+  /** The page dark now, however it got so (its own theme, or Play Nice's): what the switch shows. */
+  const pageDarkNow = () => flipping || (!!document.body && pageIsDark());
+  /** "Site dark theme" switched by the viewer (popup, pill menu, shortcut): dark, or light even where the site made itself dark. */
+  function switchSiteDark(on) {
+    if (window !== window.top || !pageHost) return;
+    const listed = S.siteListed(settings, 'darkSites', pageHost);
+    if (on !== listed) flipSite((st) => setListed(st, 'darkSites', on)); // the page follows from the setting
+    else if (on !== pageDarkNow()) setDark(on, true); // not as the setting says (the site switched itself, say): again
+  }
+  const switchedTheme = () => typeof theme.known === 'string' && theme.known.startsWith('site');
+
+  let themeChecked = false;
+  /**
+   * `force` (with on false): the viewer switched it off on a page that's dark
+   * of its own accord (the switch shows the page's theme): light all the same.
+   */
+  function setDark(on, force = false) {
+    if (window !== window.top) return; // the page's theme is the top frame's
+    // The first time on each page, even when off: a site Play Nice switched
+    // dark before (and the setting was turned off elsewhere since) goes back.
+    if (on === darkHere && themeChecked && !force) return;
+    // Switched off just now, on this page (not off already as it loaded): the
+    // viewer wants it light, even where they made it dark themselves.
+    const turnedOff = force || (themeChecked && darkHere && !on);
+    themeChecked = true;
+    darkHere = on;
+    clearInterval(theme.timer);
+    Object.assign(theme, { task: null, presses: 0, pressedAt: 0, since: performance.now(), found: false, timer: 0, busy: false, ytTried: false });
+    storeLocal('get', themeKey).then((r) => {
+      if (darkHere !== on) return; // switched again meanwhile
+      theme.known = (r && r[themeKey]) || null;
+      if (on) theme.task = 'dark';
+      else {
+        setFlip(false);
+        // Play Nice switched it: switch it back. Or the switch was just turned
+        // off: light, with the site's own setting where it has one.
+        if (switchedTheme() || (turnedOff && (ownTheme() || pageIsDark()))) theme.task = 'light';
+      }
+      if (theme.task) {
+        themeTick();
+        theme.timer = setInterval(themeTick, 400);
+      }
+    });
+  }
+  function themeDone(remember) {
+    if (remember !== undefined) themeDone.note(remember);
+    theme.task = null;
+    clearInterval(theme.timer);
+    theme.timer = 0;
+  }
+  /** Remember how this site was made dark (or forget, with null). */
+  themeDone.note = (remember) => {
+    theme.known = remember;
+    return storeLocal(remember ? 'set' : 'remove', remember ? { [themeKey]: remember } : themeKey);
+  };
+  function themeTick() {
+    const now = performance.now();
+    if (!theme.task || theme.busy || (theme.pressedAt && now - theme.pressedAt < THEME_TAKE_MS)) return;
+    const toDark = theme.task === 'dark';
+    const dark = pageIsDark();
+    if (dark === toDark) {
+      debug(`theme: ${toDark ? 'dark' : 'light'}${theme.presses ? ' with the site’s own switch' : ' already'}`);
+      // Switched by pressing: remembered (already, before the press), to
+      // switch back later. Back to light: forgotten.
+      return themeDone(toDark ? (theme.presses && !switchedTheme() ? 'site' : undefined) : null);
+    }
+    // A site that needed flipping before: straight to that. Not YouTube,
+    // whose own Appearance setting is always tried (a 'flip' noted by an
+    // earlier version, before Play Nice knew it, is ignored).
+    if (toDark && theme.known === 'flip' && !ownTheme()) {
+      setFlip(true);
+      return themeDone();
+    }
+    const own = ownTheme();
+    if (own) {
+      const { opener, apply: siteTheme } = own;
+      if (!theme.ytTried) {
+        if (!opener() && now - theme.since < THEME_WAIT_MS) return; // the header is still being built
+        theme.ytTried = true;
+        theme.busy = true;
+        // Back to the choice it had (device theme or light), or to dark.
+        const pick = toDark ? YT_DARK : theme.known === 'site:device' ? YT_DEVICE : YT_LIGHT;
+        siteTheme(pick, (before) =>
+          toDark ? storeLocal('set', { [themeKey]: (theme.known = before === YT_DEVICE ? 'site:device' : 'site:light') }) : storeLocal('remove', themeKey),
+        ).then((ok) => {
+          theme.busy = false;
+          if (ok) {
+            theme.presses++;
+            theme.pressedAt = performance.now(); // YouTube reloads the page; if it doesn't, checked next time round
+          }
+        });
+        return;
+      }
+      if (!toDark) return themeDone(null);
+      debug('theme: the site’s own theme setting didn’t make it dark; flipping its colors');
+      setFlip(true);
+      return themeDone();
+    }
+    const btn = themeButton(toDark);
+    if (btn && theme.presses < THEME_PRESSES) {
+      debug(`theme: pressing the site’s “${btn.label}”`);
+      if (toDark && !theme.presses && !switchedTheme()) themeDone.note('site'); // before the press, in case it reloads the page
+      theme.found = true;
+      theme.presses++;
+      theme.pressedAt = now;
+      btn.el.click();
+      return;
+    }
+    if (!theme.found && now - theme.since < THEME_WAIT_MS) return; // the page may still be adding it
+    if (!toDark) return themeDone(null); // nothing that switches it back: leave it
+    debug(theme.found ? 'theme: the site’s switch didn’t make it dark; flipping its colors' : 'theme: no theme switch here; flipping its colors');
+    setFlip(true);
+    themeDone('flip'); // no switch, or one that didn't take: flip straight away next time
+  }
+
+  // YouTube's Appearance menu: "Use device theme", "Dark theme", "Light
+  // theme", in that order whatever the language, the current one ticked.
+  const YT_DEVICE = 0;
+  const YT_DARK = 1;
+  const YT_LIGHT = 2;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const shown = (el) => !!el && el.getBoundingClientRect().width > 0;
+  /**
+   * Picks `pick` in YouTube's Appearance menu (which reloads the page),
+   * calling `beforePick(current)` with the one ticked before and waiting for
+   * it. Resolves true once picked, false when the menu couldn't be used (or
+   * `pick` was ticked already).
+   */
+  /** The button that opens YouTube's menu with Appearance in it. Signed in: the account menu; signed out: ⋮ beside "Sign in". */
+  function ytMenuOpener() {
+    const el = document.querySelector('ytd-masthead #avatar-btn') ||
+      [...document.querySelectorAll('ytd-masthead #end ytd-topbar-menu-button-renderer button')].filter(shown).pop();
+    return shown(el) ? el : null;
+  }
+  async function youTubeTheme(pick, beforePick) {
+    const opener = ytMenuOpener();
+    if (!opener) return false;
+    const popup = () => document.querySelector('ytd-popup-container');
+    const close = () => {
+      if (popup() && [...popup().querySelectorAll('ytd-compact-link-renderer')].some(shown)) opener.click();
+    };
+    try {
+      opener.click();
+      let app = null;
+      for (let i = 0; i < 15 && !shown(app); i++) {
+        await sleep(200);
+        app = popup() && popup().querySelector('ytd-toggle-theme-compact-link-renderer');
+      }
+      if (!shown(app)) return close(), false;
+      (app.querySelector('tp-yt-paper-item, a') || app).click();
+      let items = [];
+      for (let i = 0; i < 15 && items.length !== 3; i++) {
+        await sleep(200);
+        items = [...popup().querySelectorAll('ytd-compact-link-renderer')].filter(shown);
+      }
+      if (items.length !== 3) return close(), false;
+      const ticked = (el) => [...el.querySelectorAll('yt-icon')].some((ic) => !ic.hidden && shown(ic));
+      const before = items.findIndex(ticked);
+      if (before === pick) return close(), false;
+      await beforePick(before);
+      debug(`theme: picking “${items[pick].textContent.trim()}” in YouTube’s Appearance menu`);
+      (items[pick].querySelector('tp-yt-paper-item, a') || items[pick]).click();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  // TikTok's "Dark mode" in its More panel: three buttons, "Device", "Dark"
+  // and "Light" in that order, as on YouTube. It switches without a reload.
+  function tikTokMenuOpener() {
+    const el = document.querySelector('[data-e2e="nav-more-menu"]');
+    return shown(el) ? el : null;
+  }
+  async function tikTokTheme(pick, beforePick) {
+    const opener = tikTokMenuOpener();
+    if (!opener) return false;
+    const items = () => [...document.querySelectorAll('button[data-testid="tux-segment-item"]')].filter(shown);
+    const wasOpen = items().length === 3;
+    const close = () => !wasOpen && items().length && opener.click();
+    try {
+      if (!wasOpen) opener.click();
+      let list = [];
+      for (let i = 0; i < 15 && list.length !== 3; i++) {
+        await sleep(200);
+        list = items();
+      }
+      if (list.length !== 3) return close(), false;
+      // Which one is chosen: TikTok keeps it in a cookie ("auto" = the device's).
+      const cookie = (name) => (document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`)) || [])[1];
+      const before = cookie('tiktok_webapp_theme_source') === 'auto' ? YT_DEVICE : cookie('tiktok_webapp_theme') === 'dark' ? YT_DARK : YT_LIGHT;
+      if (before === pick) return close(), false;
+      await beforePick(before);
+      debug(`theme: picking ${['device', 'dark', 'light'][pick]} in TikTok’s Dark mode setting`);
+      list[pick].click();
+      await sleep(300);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  // x.com: Settings › Accessibility, display and languages › Display ›
+  // Background: "Default" or "Lights out", and "Use system setting". Its own
+  // address, /i/display, opens it as a dialog over the page: opened that way
+  // (no reload), picked, and closed again with Back.
+  const xAppReady = () => (shown(document.querySelector('header[role="banner"]')) ? document.body : null);
+  async function xTheme(pick, beforePick) {
+    if (!xAppReady()) return false;
+    const pushed = location.pathname !== '/i/display';
+    const close = () => pushed && location.pathname === '/i/display' && history.back();
+    try {
+      if (pushed) {
+        history.pushState(history.state, '', '/i/display');
+        dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
+      }
+      let radios = [];
+      for (let i = 0; i < 20 && radios.length < 2; i++) {
+        await sleep(200);
+        radios = [...document.querySelectorAll('input[name="background-picker"]')];
+      }
+      if (radios.length < 2) return close(), false;
+      const dialog = radios[0].closest('[role="dialog"]') || document;
+      const system = [...dialog.querySelectorAll('input[type="checkbox"]')].pop() || null;
+      // First is the light one ("Default"), last the darkest ("Lights out"), whatever the language.
+      const light = radios[0];
+      const dark = radios[radios.length - 1];
+      const before = system && system.checked ? YT_DEVICE : dark.checked ? YT_DARK : YT_LIGHT;
+      if (before === pick) return close(), false;
+      await beforePick(before);
+      debug(`theme: picking ${['the system setting', 'Lights out', 'Default'][pick]} in x.com’s Display settings`);
+      if (pick === YT_DARK) dark.click(); // turns "Use system setting" off by itself
+      else {
+        light.click();
+        await sleep(300);
+        if (pick === YT_DEVICE && system && !system.checked) system.click();
+      }
+      await sleep(400);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  /** Sites whose own theme setting Play Nice uses (it's hidden in a menu there): how to reach it and pick in it. */
+  function ownTheme() {
+    if (onYouTubeSite) return { opener: ytMenuOpener, apply: youTubeTheme };
+    if (onTikTokSite) return { opener: tikTokMenuOpener, apply: tikTokTheme };
+    if (onXSite) return { opener: xAppReady, apply: xTheme };
+    if (onRedditSite) return { opener: redditReady, apply: redditTheme };
+    if (onVimeoSite) return { opener: vimeoMenuOpener, apply: vimeoTheme };
+    if (onTwitchSite) return { opener: twitchMenuOpener, apply: twitchTheme };
+    if (onRumbleSite) return { opener: rumbleOption, apply: rumbleTheme };
+    if (onOdyseeSite) return { opener: odyseeButton, apply: odyseeTheme };
+    if (onFacebookSite) return { opener: facebookMenuOpener, apply: facebookTheme };
+    return null;
+  }
+
+  // Vimeo: a "Dark mode" switch in the menu under the round account button
+  // at the top right (signed in or not). It switches at once, keeping the
+  // choice as "dark" or "light" in theme-preference (local storage).
+  function vimeoMenuOpener() {
+    const list = [...document.querySelectorAll('header button[aria-haspopup="menu"]')].filter(shown);
+    // The account button: the topmost one, with a picture rather than words.
+    return list.filter((b) => !b.textContent.trim()).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0] || null;
+  }
+  async function vimeoTheme(pick, beforePick) {
+    const opener = vimeoMenuOpener();
+    if (!opener) return false;
+    const darkSwitch = () => [...document.querySelectorAll('input[type="checkbox"]')].find((el) => {
+      if (!shown(el.closest('label') || el)) return false;
+      let row = el;
+      for (let i = 0; i < 5 && row; i++) {
+        row = row.parentElement;
+        if (row && /\S/.test(row.textContent)) break;
+      }
+      return !!row && THEME_DARK_LABEL.test(row.textContent.trim());
+    });
+    const wasOpen = !!darkSwitch();
+    const close = () => {
+      if (wasOpen || !darkSwitch()) return;
+      for (const t of [document.activeElement, document]) t && t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+    };
+    try {
+      if (!wasOpen) opener.click();
+      let sw = null;
+      for (let i = 0; i < 15 && !sw; i++) {
+        await sleep(200);
+        sw = darkSwitch();
+      }
+      if (!sw) return close(), false;
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem('theme-preference'));
+      } catch (_) { /* not set, or not as expected */ }
+      const before = saved === 'dark' ? YT_DARK : saved === 'light' ? YT_LIGHT : YT_DEVICE;
+      if (before === pick || sw.checked === (pick === YT_DARK)) return close(), false;
+      await beforePick(before);
+      debug(`theme: switching Vimeo’s Dark mode ${pick === YT_DARK ? 'on' : 'off'}`);
+      sw.click();
+      // Back to how it was before Play Nice: no choice saved, so the device's again from the next page.
+      if (pick === YT_DEVICE) {
+        await sleep(300);
+        try {
+          localStorage.removeItem('theme-preference');
+        } catch (_) { /* leave it */ }
+      }
+      await sleep(300);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  // Facebook: account menu (your picture, top right) › "Display &
+  // accessibility" › Dark mode: Off, On, Automatic (radio buttons named
+  // dark-mode, in that order). It switches at once; the page says which is
+  // on with __fb-dark-mode or __fb-light-mode on <html>.
+  const FB_DISPLAY = /display|anzeige|affichage|pantalla|visualiza|exibi|tela|näyttö|afișa|表示|显示|顯示/i;
+  function facebookMenuOpener() {
+    // The account button: the one in the top bar with your picture in it.
+    const list = [...document.querySelectorAll('[role="banner"] [role="button"]')].filter((b) => shown(b) && b.querySelector('svg image'));
+    return list[list.length - 1] || null;
+  }
+  async function facebookTheme(pick, beforePick) {
+    const opener = facebookMenuOpener();
+    if (!opener) return false;
+    const radios = () => [...document.querySelectorAll('input[type="radio"][name="dark-mode"]')].filter((r) => shown(r.closest('[role="dialog"]') || r));
+    const escape = () => {
+      for (const t of [document.activeElement, document]) t && t.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+    };
+    let opened = false;
+    const menuOpen = () => [...document.querySelectorAll('[role="dialog"]')].some((d) => shown(d) && (d.querySelector('input[name="dark-mode"], [role="menuitem"]')));
+    // Closed the way it was opened: the picture again (an Escape from a
+    // script doesn't always reach it); Escape only if it's still open after.
+    const close = async () => {
+      if (!opened || !menuOpen()) return;
+      opener.click();
+      await sleep(300);
+      if (menuOpen()) escape();
+    };
+    try {
+      if (radios().length !== 3) {
+        opened = true;
+        opener.click();
+        let item = null;
+        for (let i = 0; i < 15 && !item; i++) {
+          await sleep(200);
+          item = [...document.querySelectorAll('[role="dialog"] [role="menuitem"]')].find((m) => shown(m) && FB_DISPLAY.test(m.textContent));
+        }
+        if (!item) return close(), false;
+        item.click();
+      }
+      let list = [];
+      for (let i = 0; i < 15 && list.length !== 3; i++) {
+        await sleep(200);
+        list = radios();
+      }
+      if (list.length !== 3) return close(), false;
+      // Off, On, Automatic.
+      const at = { [YT_LIGHT]: 0, [YT_DARK]: 1, [YT_DEVICE]: 2 };
+      const now = list.findIndex((r) => r.checked);
+      const before = now === 1 ? YT_DARK : now === 2 ? YT_DEVICE : YT_LIGHT;
+      if (before === pick) return close(), false;
+      await beforePick(before);
+      debug(`theme: picking ${['Automatic', 'On', 'Off'][pick]} in Facebook’s Dark mode`);
+      list[at[pick]].click();
+      await sleep(400);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  // Odysee: a moon/sun button in the header, named for the theme it gives
+  // ("Dark" while light). The page says which is on: <html theme="dark">.
+  function odyseeButton() {
+    const el = [...document.querySelectorAll('header button')].find((b) => {
+      const name = b.getAttribute('aria-label') || b.getAttribute('title') || '';
+      return THEME_DARK_LABEL.test(name) || THEME_LIGHT_LABEL.test(name);
+    });
+    return shown(el) ? el : null;
+  }
+  async function odyseeTheme(pick, beforePick) {
+    const btn = odyseeButton();
+    if (!btn) return false;
+    const before = document.documentElement.getAttribute('theme') === 'dark' ? YT_DARK : YT_LIGHT;
+    if (before === (pick === YT_DARK ? YT_DARK : YT_LIGHT)) return false;
+    await beforePick(before);
+    debug(`theme: pressing Odysee’s “${btn.getAttribute('aria-label') || btn.title}”`);
+    btn.click();
+    return true;
+  }
+
+  // Rumble: Appearance (account menu): "System Default", "Light Theme",
+  // "Dark Theme". The three buttons are in the page even with the menu shut,
+  // and a click on one switches at once: no menu to open.
+  const RUMBLE_OPTIONS = { [YT_DEVICE]: 'system', [YT_DARK]: 'dark', [YT_LIGHT]: 'light' };
+  const rumbleOption = (name) =>
+    document.querySelector(name ? `button.theme-option[data-theme-option="${name}"]` : 'button.theme-option[data-theme-option]');
+  async function rumbleTheme(pick, beforePick) {
+    const btn = rumbleOption(RUMBLE_OPTIONS[pick]);
+    if (!btn) return false;
+    const chosen = [...document.querySelectorAll('button.theme-option[data-theme-option]')].find((b) => b.classList.contains('is-selected'));
+    const now = chosen && chosen.getAttribute('data-theme-option');
+    const before = now === 'dark' ? YT_DARK : now === 'light' ? YT_LIGHT : YT_DEVICE;
+    if (before === pick) return false;
+    await beforePick(before);
+    debug(`theme: picking Rumble’s ${RUMBLE_OPTIONS[pick]} theme`);
+    btn.click();
+    return true;
+  }
+
+  // Twitch: "Dark Theme" in the menu under the account button (top right,
+  // signed in or not). It switches at once, keeping it as twilight.theme
+  // (1 dark, 0 light) in local storage and tw-root--theme-dark on <html>.
+  // There's no "the device's" choice: light is what it goes back to.
+  function twitchMenuOpener() {
+    const el = document.querySelector('[data-a-target="user-menu-toggle"]');
+    return shown(el) ? el : null;
+  }
+  async function twitchTheme(pick, beforePick) {
+    const opener = twitchMenuOpener();
+    if (!opener) return false;
+    const input = () => {
+      const el = document.querySelector('[data-a-target="dark-mode-toggle"] input[type="checkbox"]');
+      return el && shown(el.closest('[data-a-target="dark-mode-toggle"]')) ? el : null;
+    };
+    const wasOpen = !!input();
+    const close = () => !wasOpen && input() && opener.click();
+    try {
+      if (!wasOpen) opener.click();
+      let sw = null;
+      for (let i = 0; i < 15 && !sw; i++) {
+        await sleep(200);
+        sw = input();
+      }
+      if (!sw) return close(), false;
+      const want = pick === YT_DARK;
+      if (sw.checked === want) return close(), false;
+      await beforePick(sw.checked ? YT_DARK : YT_LIGHT);
+      debug(`theme: switching Twitch’s Dark Theme ${want ? 'on' : 'off'}`);
+      sw.click(); // the switch's own checkbox: the box around it doesn't answer clicks
+      await sleep(300);
+      close();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
+  }
+
+  // Reddit's Display Mode (avatar menu): Auto, Light or Dark. It keeps the
+  // choice in its "theme" cookie (2 dark, 1 light, 0 Auto) and shows it as
+  // theme-dark / theme-light on <html> (neither for Auto): Play Nice does the same two
+  // things, so it switches at once, without the menu or a reload.
+  const REDDIT_THEME = { [YT_DEVICE]: '0', [YT_DARK]: '2', [YT_LIGHT]: '1' };
+  const redditReady = () => document.documentElement;
+  async function redditTheme(pick, beforePick) {
+    const now = (document.cookie.match(/(?:^|;\s*)theme=([^;]*)/) || [])[1];
+    const before = now === '2' ? YT_DARK : now === '1' ? YT_LIGHT : YT_DEVICE;
+    if (before === pick) return false;
+    await beforePick(before);
+    const year = 365 * 24 * 3600;
+    const domain = location.hostname.replace(/^.*?(reddit\.com)$/, '.$1');
+    document.cookie = `theme=${REDDIT_THEME[pick]}; domain=${domain}; path=/; max-age=${year}; samesite=lax`;
+    const cl = document.documentElement.classList;
+    cl.toggle('theme-dark', pick === YT_DARK);
+    cl.toggle('theme-light', pick === YT_LIGHT);
+    debug(`theme: Reddit set to ${['Auto', 'Dark', 'Light'][pick]}`);
+    return true;
+  }
+
+  // Signs of the theme the page is in: attributes and classes on <html> and
+  // <body> (Odysee's <html theme="dark">, YouTube's <html dark>), else the
+  // colors showing behind what's on screen.
+  const THEME_ATTRS = ['theme', 'data-theme', 'data-mode', 'data-color-mode', 'data-color-scheme', 'data-bs-theme', 'data-appearance', 'data-scheme'];
+  const DARK_CLASS = /^(?:dark|night|dark-?mode|dark-?theme|theme-?dark|mode-?dark|is-?dark|darkmode)$/i;
+  const LIGHT_CLASS = /^(?:light|day|light-?mode|light-?theme|theme-?light|mode-?light|is-?light|lightmode)$/i;
+  function themeMarker() {
+    // YouTube: <html dark> in its dark theme, nothing in its light one (the
+    // page itself is no guide: a video in theater view fills most of it).
+    if (onYouTubeSite) return document.documentElement.hasAttribute('dark');
+    // Twitch: tw-root--theme-dark or -light on <html>; Facebook: __fb-dark-mode or __fb-light-mode.
+    const own = /(?:^|\s)(?:tw-root--theme-|__fb-)(dark|light)(?:-mode)?(?=\s|$)/.exec(document.documentElement.className);
+    if (own) return own[1] === 'dark';
+    for (const el of [document.documentElement, document.body]) {
+      if (!el) continue;
+      for (const a of THEME_ATTRS) {
+        const v = el.getAttribute(a);
+        if (!v) continue;
+        if (/dark|night/i.test(v)) return true;
+        if (/light|day/i.test(v)) return false;
+      }
+      if (el.hasAttribute('dark')) return true;
+      for (const c of el.classList) {
+        if (DARK_CLASS.test(c)) return true;
+        if (LIGHT_CLASS.test(c)) return false;
+      }
+    }
+    return null;
+  }
+  function pageIsDark() {
+    const m = themeMarker();
+    if (m != null) return m;
+    // What's behind a few spots on screen: the first solid background up
+    // from each. Not spots on a video, its player or a picture: those are
+    // dark or bright whatever the page's theme.
+    const players = new Set();
+    for (const v of document.querySelectorAll('video')) {
+      const r = v.getBoundingClientRect();
+      if (r.width >= MIN_OVERLAY_W && r.height >= MIN_OVERLAY_H) players.add(playerAround(v));
+    }
+    let dark = 0;
+    let seen = 0;
+    spots: for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.3], [0.85, 0.3], [0.5, 0.85], [0.5, 0.08], [0.15, 0.7], [0.85, 0.7]]) {
+      let el = document.elementFromPoint(innerWidth * fx, innerHeight * fy);
+      if (el && el.closest('video, img, picture, canvas, iframe, svg')) continue;
+      for (let n = el; n; n = n.parentElement) if (players.has(n)) continue spots;
+      let c = null;
+      for (; el; el = el.parentElement) {
+        if (el.localName.startsWith('playnice-')) continue;
+        const rgba = colorRGBA(getComputedStyle(el).backgroundColor);
+        if (rgba && rgba[3] >= 0.6) {
+          c = rgba;
+          break;
+        }
+      }
+      seen++;
+      if (c ? luminance(c) < 0.08 : false) dark++; // nothing solid: the browser's white
+    }
+    return seen > 0 && dark * 2 > seen;
+  }
+  /** The site's own theme switch for going dark (or light), as { el, label }, or null. */
+  function themeButton(toDark) {
+    const on = (el) => el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-checked') === 'true' || el.checked === true;
+    const list = pageControls('button, [role="button"], [role="switch"], [role="menuitemradio"], [role="menuitemcheckbox"], input[type="checkbox"]')
+      .filter((c) => !c.el.closest('playnice-overlay') && c.el.getBoundingClientRect().width > 0)
+      .map((c) => ({ el: c.el, parts: c.label.split(' | '), label: c.label.split(' | ').find(Boolean) || '' }));
+    const has = (c, re) => c.parts.some((p) => re.test(p));
+    const gives = toDark ? THEME_DARK_LABEL : THEME_LIGHT_LABEL;
+    const other = toDark ? THEME_LIGHT_LABEL : THEME_DARK_LABEL;
+    return (
+      // Says it gives that theme (and isn't a switch for it that's on already).
+      list.find((c) => has(c, gives) && !has(c, other) && !(toDark && on(c.el))) ||
+      list.find((c) => has(c, THEME_TOGGLE_LABEL)) ||
+      // Going light: a "Dark mode" switch that's on.
+      (!toDark && list.find((c) => has(c, THEME_DARK_LABEL) && on(c.el))) ||
+      null
+    );
+  }
+
+  /** The colors flipped (or not), with what goes with it. */
+  function setFlip(on) {
+    if (on === flipping) return;
+    flipping = on;
+    try {
+      chrome.runtime.sendMessage({ type: 'playnice-dark', on, shade: darkShade }).catch(() => {});
+    } catch (_) { /* the extension was reloaded: this copy of the script is orphaned */ }
+    if (darkObserver) darkObserver.disconnect();
+    darkObserver = null;
+    if (on) {
+      // Pages change what's dark by adding parts and switching classes (a
+      // menu opening, a player growing): look again after those.
+      darkObserver = new MutationObserver((records) => {
+        darkQuick(records);
+        darkSoon();
+      });
+      darkObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+      addEventListener('resize', darkSoon);
+      // Videos that load, start or change size don't change the page's parts,
+      // so the observer never hears of them: Snapchat's cards were sized and
+      // playing only after the first look, and their words stayed flipped.
+      for (const type of DARK_MEDIA_EVENTS) document.addEventListener(type, darkSoon, true);
+      addEventListener('scroll', darkSoon, { capture: true, passive: true });
+      document.addEventListener('fullscreenchange', darkScan);
+    } else {
+      document.removeEventListener('fullscreenchange', darkScan);
+      removeEventListener('resize', darkSoon);
+      for (const type of DARK_MEDIA_EVENTS) document.removeEventListener(type, darkSoon, true);
+      removeEventListener('scroll', darkSoon, { capture: true });
+    }
+    darkScan();
+  }
+  /** The "darkShade" setting changed: a flipped page takes the new shade now. */
+  function setDarkShade(shade) {
+    if (shade === darkShade) return;
+    const was = darkShade;
+    darkShade = shade;
+    DARK_FLIP = S.darkShade(shade).back;
+    DARK_PAGE = S.darkShade(shade).page;
+    if (!flipping) return;
+    try {
+      chrome.runtime.sendMessage({ type: 'playnice-dark', on: true, shade }).catch(() => {});
+      chrome.runtime.sendMessage({ type: 'playnice-dark', on: false, shade: was }).catch(() => {});
+    } catch (_) { /* the extension was reloaded: this copy of the script is orphaned */ }
+    for (const el of darkFlipped) el.style.setProperty('filter', DARK_FLIP, 'important');
+    for (const el of darkReflipped) el.style.setProperty('filter', DARK_PAGE, 'important');
+    darkScan(); // colors given for the old shade: worked out again
+  }
+  function darkSoon() {
+    if (darkScanTimer) return;
+    darkScanTimer = setTimeout(() => {
+      darkScanTimer = 0;
+      darkScan();
+    }, Math.max(0, darkScanAt + DARK_SCAN_MS - performance.now()));
+  }
+  /** The element around `video` that holds its controls: its highest ancestor about its size. */
+  function playerAround(video) {
+    const vr = video.getBoundingClientRect();
+    let player = video;
+    for (let n = video.parentElement, i = 0; n && n !== document.body && i < 8; n = n.parentElement, i++) {
+      const r = n.getBoundingClientRect();
+      if (r.width > vr.width + 80 || r.height > vr.height + 140) break;
+      player = n;
+    }
+    return player;
+  }
+  /** Pictures, canvases and videos big enough to be a player's backdrop, with their boxes. */
+  function bigMedia() {
+    const list = [];
+    for (const el of document.querySelectorAll('img, canvas, video, [style*="background-image"]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width >= MIN_OVERLAY_W && r.height >= MIN_OVERLAY_H) list.push({ el, area: r.width * r.height });
+    }
+    return list;
+  }
+  /**
+   * The player and everything laid over its picture: up from `player`, the
+   * outermost part (below <body>) that a picture or video fills almost all
+   * of. TikTok shows each video on a blurred copy of itself, with the
+   * caption, the account and the controls over that: all of it stays as the
+   * site made it, like the video, rather than the words turning dark.
+   */
+  function mediaArea(player, video, backdrops) {
+    const vr = video.getBoundingClientRect();
+    let best = player;
+    for (let n = player.parentElement, i = 0; n && n !== document.body && i < 12; n = n.parentElement, i++) {
+      const r = n.getBoundingClientRect();
+      const area = r.width * r.height;
+      if (!area) continue; // a wrapper with no height of its own (TikTok's)
+      if (area > vr.width * vr.height * 4) break;
+      if (backdrops.some((b) => b.area >= area * 0.9 && n.contains(b.el))) best = n;
+    }
+    return best;
+  }
+  // Colors as the page gives them, any format (Udemy's are oklch(…)), read
+  // through a 1×1 canvas as sRGB [r, g, b, alpha], once each.
+  const colorCache = new Map();
+  let colorCtx = null;
+  function colorRGBA(c) {
+    if (!c || c === 'transparent') return null;
+    if (colorCache.has(c)) return colorCache.get(c);
+    let rgba = null;
+    const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/.exec(c);
+    if (m) rgba = [+m[1], +m[2], +m[3], m[4] == null ? 1 : m[5] ? m[4] / 100 : +m[4]];
+    else {
+      try {
+        if (!colorCtx) colorCtx = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+        colorCtx.clearRect(0, 0, 1, 1);
+        colorCtx.fillStyle = '#0000';
+        colorCtx.fillStyle = c;
+        colorCtx.fillRect(0, 0, 1, 1);
+        const d = colorCtx.getImageData(0, 0, 1, 1).data;
+        rgba = [d[0], d[1], d[2], d[3] / 255];
+      } catch (_) { /* no canvas here: unknown, then */ }
+    }
+    if (colorCache.size < 500) colorCache.set(c, rgba);
+    return rgba;
+  }
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const luminance = (rgba) => 0.2126 * lin(rgba[0]) + 0.7152 * lin(rgba[1]) + 0.0722 * lin(rgba[2]);
+  /** A color the site chose dark: mostly opaque and dim ("rgb(28, 29, 31)", "oklch(0.2 0.01 285)"): about #4d4d4d and darker. */
+  function isDarkColor(c) {
+    const rgba = colorRGBA(c);
+    return !!rgba && rgba[3] >= 0.6 && luminance(rgba) < 0.08;
+  }
+  /** The page's own background (body, or html behind a see-through body) dark already. */
+  function pageDarkAlready() {
+    const bodyBg = getComputedStyle(document.body).backgroundColor;
+    const clear = /transparent|rgba\([^)]*[,/]\s*0\)/.test(bodyBg);
+    return isDarkColor(bodyBg) || (clear && isDarkColor(getComputedStyle(document.documentElement).backgroundColor));
+  }
+  /**
+   * A picture the site's stylesheet puts behind a part (CSS sprites: icons,
+   * star ratings, badges). Pictures given in the part's own style attribute
+   * are flipped back by background.js's stylesheet already.
+   */
+  const stylePicture = (el, cs) => cs.backgroundImage !== 'none' && cs.backgroundImage.includes('url(') && !el.style.backgroundImage && el !== document.body;
+  /** Small enough to be a picture on the page, not its backdrop (a texture behind it all). */
+  const pictureSize = (r) => r.width > 0 && r.height > 0 && r.width * r.height < innerWidth * innerHeight * 0.4;
+  // Colors. The page is flipped with a plain invert, which loses no color: whatever is flipped back (pictures,
+  // videos, players, parts already dark, buttons in a strong color) comes
+  // out just as the site made it. Plainly inverted, though, a color turns to
+  // its opposite (blue links orange), so each part with a color of its own
+  // (text, background, outline, an icon's fill) is given, in its style, the
+  // one that comes out as the site's with its lightness turned round and its
+  // hue kept: blue links a lighter blue, a dark red price a light red.
+  //
+  // Gray shades: backgrounds and outlines are given a gray that comes out
+  // lighter once inverted (white → the shade's gray), so the page is gray
+  // while pictures and videos, which only get the invert and its undoing,
+  // stay exactly as they are.
+  //
+  // Cards on a backdrop. Many pages lay white cards on a light gray backdrop
+  // (Amazon: #e3e6e6 behind its white boxes). Flipped as they are, that's
+  // black cards on dark gray: the wrong way round for a dark theme, where
+  // what's in front is the lighter. So the backdrop is given white (flipped,
+  // the darkest: the shade itself) and white parts on it a light gray
+  // (flipped, a little lighter than the backdrop).
+  //
+  // Inside a part flipped back (a dark header), big light parts (Amazon's
+  // white department bar and search box) are flipped again, so they're dark
+  // like the rest of the page. Whether a part shows flipped or as the site
+  // made it goes by how many flips are round it: even, it's the page's.
+  //
+  // All of it is put back as the site had it when the page goes light again.
+  /** A gray (0–255) that comes out, inverted, as the shade dims it (white → the shade's gray). */
+  const shadeGray = (v) => {
+    const g = Math.round(v * S.darkShade(darkShade).dim);
+    return `rgb(${g}, ${g}, ${g})`;
+  };
+  const backdropBg = () => shadeGray(255); // the darkest: the shade itself
+  const cardBg = () => shadeGray(235); // a step lighter
+  const darkInline = new Map(); // el → Map(prop → { was: [value, priority] in its own style, site: the site's color, value: ours, set: ours as read back })
+  const darkReflipped = new Set(); // light parts inside a flipped-back one, flipped again
+  let darkBackdrops = [];
+  let darkSplit = new Set(); // parts split round a position:fixed one: their children kept one by one
+  let darkHoldsFixed = new Set(); // parts holding a position:fixed one, as darkScan last found them
+  const NOT_CARDS = 'img, video, canvas, iframe, embed, object, svg, picture, input[type="checkbox"], input[type="radio"]';
+  /** The color the site gives `el` for `prop` (not the one Play Nice gave it), from `now` (computed). */
+  function siteValue(el, prop, now) {
+    const r = darkInline.has(el) && darkInline.get(el).get(prop);
+    return r && el.style.getPropertyValue(prop) === r.set ? r.site : now;
+  }
+  function setInline(el, prop, value, site) {
+    let m = darkInline.get(el);
+    if (!m) darkInline.set(el, (m = new Map()));
+    let r = m.get(prop);
+    const ours = r && el.style.getPropertyValue(prop) === r.set;
+    if (ours && r.value === value) {
+      r.site = site;
+      return;
+    }
+    if (!ours) r = { was: [el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)] };
+    el.style.setProperty(prop, value, 'important');
+    Object.assign(r, { site, value, set: el.style.getPropertyValue(prop) });
+    m.set(prop, r);
+  }
+  function releaseInline(el, prop, restore = true) {
+    const m = darkInline.get(el);
+    const r = m && m.get(prop);
+    if (!r) return;
+    m.delete(prop);
+    if (!m.size) darkInline.delete(el);
+    if (!restore || !el.isConnected || el.style.getPropertyValue(prop) !== r.set) return; // the site has set its own since
+    if (r.was[0]) el.style.setProperty(prop, r.was[0], r.was[1]);
+    else el.style.removeProperty(prop);
+  }
+  const releaseAll = (el, restore = true) => {
+    if (darkInline.has(el)) for (const prop of [...darkInline.get(el).keys()]) releaseInline(el, prop, restore);
+  };
+  /** A light gray behind the page's parts (not white, and lighter than the gray around a product picture's box). */
+  const isBackdropColor = (rgba) => !!rgba && rgba[3] >= 0.95 && luminance(rgba) >= 0.5 && luminance(rgba) <= 0.9;
+  const isWhiteColor = (rgba) => !!rgba && rgba[3] >= 0.95 && luminance(rgba) >= 0.97;
+  const isLightColor = (rgba) => !!rgba && rgba[3] >= 0.9 && luminance(rgba) >= 0.5;
+  /** Most of the page: what a backdrop is. */
+  const backdropSize = (r) => r.width >= innerWidth * 0.6 && r.height >= innerHeight * 0.5;
+  /** Big enough, inside a flipped-back part, to flip again (a bar, a search box; not a small white pill). */
+  const reflipSize = (r) => r.width >= Math.min(300, innerWidth * 0.2) && r.height >= 24;
+  const chroma = (rgba) => Math.max(rgba[0], rgba[1], rgba[2]) - Math.min(rgba[0], rgba[1], rgba[2]);
+  /** A color, not a gray (grays come out right from the invert alone). */
+  const isChromatic = (rgba) => !!rgba && rgba[3] > 0.05 && chroma(rgba) >= 24;
+  /** A strong color (Amazon's yellow, orange and blue buttons): kept as it is. */
+  const isVividColor = (rgba) => !!rgba && rgba[3] >= 0.9 && chroma(rgba) >= 115;
+  /** About a button's size (not a banner in that color). */
+  const buttonSize = (r) => r.height >= 14 && r.height <= 90 && r.width <= 700 && r.width * r.height <= innerWidth * innerHeight * 0.08;
+  // hue-rotate(180deg) as CSS has it: turns a color's lightness round keeping its hue, roughly.
+  const HUE180 = [[-0.574, 1.43, 0.144], [0.426, 0.43, 0.144], [0.426, 1.43, -0.856]];
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  /** The color to give so that, through the page's filter (inverted), it shows as `target` (0–1 each). */
+  function preFilter(target, alpha) {
+    const c = target.map((t) => Math.round(clamp01(1 - t) * 255));
+    return alpha >= 1 ? `rgb(${c[0]}, ${c[1]}, ${c[2]})` : `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${Math.round(alpha * 1000) / 1000})`;
+  }
+  /** `rgba` with its lightness turned round (light dimmed to the shade's gray) and its hue kept, given so it shows that way. */
+  function darkVersion(rgba) {
+    const dim = S.darkShade(darkShade).dim;
+    const x = rgba.slice(0, 3).map((v) => 1 - (dim * v) / 255);
+    return preFilter(HUE180.map((row) => clamp01(row[0] * x[0] + row[1] * x[1] + row[2] * x[2])), rgba[3]);
+  }
+  /** `rgba` given so it shows just as it is. */
+  const asItIs = (rgba) => preFilter(rgba.slice(0, 3).map((v) => v / 255), rgba[3]);
+  /**
+   * The colors to give a part that shows flipped with the page: { prop: { value, site } }.
+   * `pcs`: its parent's computed style (text and fill it only inherits are left
+   * to the parent), or null where the parent shows as the site made it.
+   */
+  function colorWants(el, cs, pcs, out = new Map()) {
+    const bg = siteValue(el, 'background-color', cs.backgroundColor);
+    const bga = colorRGBA(bg);
+    const gray = S.darkShade(darkShade).dim < 1; // grays too, for the gray shades
+    if (bga && bga[3] > 0.05 && (gray || isChromatic(bga))) out.set('background-color', { value: darkVersion(bga), site: bg });
+    if (!pcs || cs.color !== pcs.color) {
+      const c = siteValue(el, 'color', cs.color);
+      const ca = colorRGBA(c);
+      if (isChromatic(ca)) out.set('color', { value: darkVersion(ca), site: c });
+    }
+    if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none') {
+      const b = siteValue(el, 'border-color', cs.borderTopColor);
+      const same = darkInline.has(el) && darkInline.get(el).has('border-color') ? true
+        : cs.borderRightColor === b && cs.borderBottomColor === b && cs.borderLeftColor === b;
+      const ba = same && colorRGBA(b);
+      if (ba && ba[3] > 0.05 && (gray || isChromatic(ba))) {
+        // A strong outline round a button (Amazon's yellow-ringed quantity box): its own color.
+        const exact = isVividColor(ba) && buttonSize(el.getBoundingClientRect());
+        out.set('border-color', { value: exact ? asItIs(ba) : darkVersion(ba), site: b });
+      }
+    }
+    if (el instanceof SVGElement) {
+      for (const [prop, key] of [['fill', 'fill'], ['stroke', 'stroke']]) {
+        if (pcs && cs[key] === pcs[key]) continue;
+        const v = siteValue(el, prop, cs[key]);
+        const a = v.startsWith('rgb') && colorRGBA(v);
+        if (isChromatic(a)) out.set(prop, { value: darkVersion(a), site: v });
+      }
+    }
+    return out;
+  }
+  /** Wide and tall enough to count as a dark part of the page (not a button or a badge). */
+  const darkPartSize = (r) => r.width >= Math.min(400, innerWidth * 0.3) && r.height >= 40;
+  /** Kept as the site made it (its background): dark, a picture, a strong-colored button. */
+  function keepFor(el, cs, bg, kept) {
+    const rgba = colorRGBA(bg);
+    // Kept already: stays so while its background is dark at all, whatever
+    // its size now. Instagram's reel view fades its backdrop out and shrinks
+    // as it closes, and hides its feed while it's open; let go then, they'd
+    // show white for the rest of it.
+    if (kept) return (!!rgba && rgba[3] > 0 && luminance(rgba) < 0.08) || stylePicture(el, cs) || isVividColor(rgba);
+    if (isDarkColor(bg)) return darkPartSize(el.getBoundingClientRect());
+    if (stylePicture(el, cs)) return pictureSize(el.getBoundingClientRect());
+    if (isVividColor(rgba)) return buttonSize(el.getBoundingClientRect());
+    return false;
+  }
+  /** Flipped an odd number of times round it (not counting the page's own): showing as the site made it. */
+  function oddFlips(el) {
+    let odd = false;
+    for (let n = el; n; n = n.parentElement) if (darkFlipped.has(n) || darkReflipped.has(n)) odd = !odd;
+    return odd;
+  }
+  /**
+   * Parts just added (or just given a class) sorted out right away, in the
+   * observer's callback, which runs before the page is drawn again. Left
+   * for darkScan, they'd show wrong until it next ran: Instagram's reel view
+   * flashed white as it opened, and new links showed in their opposite color.
+   * darkScan still checks the lot a moment later.
+   */
+  const DARK_QUICK_MAX = 400; // elements looked at per callback, so a big change doesn't hold up the page
+  function darkQuick(records) {
+    if (!flipping || !document.body || document.fullscreenElement) return;
+    // The page's own background turned dark or back (Instagram's goes dark
+    // while a reel is open, and white again as it closes): sort it all out now,
+    // not up to DARK_SCAN_MS later, with the whole page the wrong way round.
+    if (pageDarkAlready() !== darkFlipped.has(document.body)) return darkScan();
+    if (darkFlipped.has(document.body)) return;
+    // Parts kept that aren't any more, or are gone: let go now too.
+    // Not players: they're kept for what they are, whatever their background.
+    for (const el of darkFlipped) {
+      if (darkPlayers.has(el) && el.isConnected) continue;
+      // Kept for being inside a split part, whatever its own background (Amazon's
+      // header row is a see-through wrapper): darkScan decides those.
+      if (el.isConnected && darkSplit.has(el.parentElement)) continue;
+      if (el.isConnected) {
+        const cs = getComputedStyle(el);
+        if (keepFor(el, cs, siteValue(el, 'background-color', cs.backgroundColor), true)) continue;
+      }
+      if (el.style.getPropertyValue('filter') === DARK_FLIP) el.style.removeProperty('filter');
+      darkFlipped.delete(el);
+    }
+    let budget = DARK_QUICK_MAX;
+    let rescan = false;
+    const check = (el) => {
+      if (darkFlipped.has(el) || darkReflipped.has(el) || el.localName.startsWith('playnice-')) return;
+      const cs = getComputedStyle(el);
+      // A fixed part inside one with a filter (or one holding such a part):
+      // darkScan sorts it out, splitting the part round it.
+      if (cs.position === 'fixed') {
+        for (let n = el.parentElement; n; n = n.parentElement) if (darkFlipped.has(n) || darkReflipped.has(n)) { rescan = true; break; }
+        return;
+      }
+      const bg = siteValue(el, 'background-color', cs.backgroundColor);
+      if (oddFlips(el.parentElement)) {
+        // Inside a flipped-back part: a big light one is flipped again.
+        if (!el.style.getPropertyValue('filter') && isLightColor(colorRGBA(bg)) && !el.matches(NOT_CARDS) && reflipSize(el.getBoundingClientRect()) && !holdsFixedChild(el)) {
+          el.style.setProperty('filter', DARK_PAGE, 'important');
+          darkReflipped.add(el);
+        }
+        return;
+      }
+      if (!el.style.getPropertyValue('filter') && keepFor(el, cs, bg, false)) {
+        if (holdsFixedChild(el)) { rescan = true; return; }
+        releaseAll(el);
+        el.style.setProperty('filter', DARK_FLIP, 'important');
+        darkFlipped.add(el);
+        return;
+      }
+      const reflipParent = darkReflipped.has(el.parentElement);
+      const wants = colorWants(el, cs, el.parentElement && !reflipParent ? getComputedStyle(el.parentElement) : null);
+      // A new white part on the backdrop: a card now, not black until the next look.
+      if (darkBackdrops.length && cardOnBackdrop(el, cs)) wants.set('background-color', { value: cardBg(), site: bg });
+      for (const [prop, { value, site }] of wants) setInline(el, prop, value, site);
+    };
+    for (const r of records) {
+      if (budget <= 0) break;
+      if (r.type === 'attributes') {
+        const t = r.target;
+        if (t.nodeType !== 1 || !t.isConnected) continue;
+        if (r.attributeName === 'style') {
+          // A part kept whose style the page just rewrote, taking our filter with it: back on now.
+          if (darkFlipped.has(t) && t.style.getPropertyValue('filter') !== DARK_FLIP) t.style.setProperty('filter', DARK_FLIP, 'important');
+          if (darkReflipped.has(t) && t.style.getPropertyValue('filter') !== DARK_PAGE) t.style.setProperty('filter', DARK_PAGE, 'important');
+          // Colors of ours the page wrote over: the site's new ones, given their dark version.
+          const m = darkInline.get(t);
+          if (m && [...m].some(([prop, rc]) => t.style.getPropertyValue(prop) !== rc.set)) {
+            for (const [prop, rc] of [...m]) if (t.style.getPropertyValue(prop) !== rc.set) releaseInline(t, prop, false);
+            budget--;
+            check(t);
+          }
+          continue; // style changes come many a second (animations): only the above for those
+        }
+        if (r.attributeName === 'class') {
+          // A new class may bring new colors: ours off, and looked at afresh.
+          releaseAll(t);
+          budget--;
+          check(t);
+        }
+        continue;
+      }
+      for (const n of r.addedNodes) {
+        // A new video (TikTok's next one, as you scroll): its player and what's
+        // laid over it, sorted out now rather than shown flipped for a moment.
+        if (n.nodeType === 1 && n.isConnected && (n.localName === 'video' || n.querySelector('video'))) return darkScan();
+        if (n.nodeType !== 1 || !n.isConnected || budget <= 0) continue;
+        budget--;
+        check(n);
+        // In document order, so an outer part is kept before what's inside it.
+        for (const d of n.querySelectorAll('*')) {
+          if (--budget < 0) break;
+          check(d);
+        }
+      }
+    }
+    if (rescan) darkScan();
+  }
+  /**
+   * Holds a position:fixed part. Asked only of parts about to be kept (few),
+   * so every one inside is looked at: Amazon's cart panel comes well over a
+   * thousand parts into its header, and a header given its filter on a
+   * partial look moved the panel until darkScan took it off again.
+   */
+  function holdsFixedChild(el) {
+    if (darkHoldsFixed.has(el)) return true;
+    for (const d of el.querySelectorAll('*')) if (getComputedStyle(d).position === 'fixed') return true;
+    return false;
+  }
+  /** A white part on a backdrop: to be a card. */
+  const cardOnBackdrop = (el, cs) =>
+    isWhiteColor(colorRGBA(siteValue(el, 'background-color', cs.backgroundColor))) && !el.style.backgroundImage && !el.matches(NOT_CARDS) && darkBackdrops.some((b) => b !== el && b.contains(el));
+  function darkScan() {
+    darkScanAt = performance.now();
+    const want = new Set(); // kept as the site made them
+    const reflip = new Set(); // flipped again, inside those
+    const inlineWant = new Map(); // el → Map(prop → { value, site })
+    const pageBackdrops = [];
+    darkBackdrops = pageBackdrops;
+    darkSplit = new Set();
+    // While something's fullscreen the page isn't flipped (background.js): the colors given for it come off too.
+    if (flipping && document.body && !document.fullscreenElement) {
+      const players = new Set();
+      const backdrops = bigMedia();
+      for (const v of document.querySelectorAll('video')) {
+        const r = v.getBoundingClientRect();
+        if (r.width < MIN_OVERLAY_W || r.height < MIN_OVERLAY_H) continue;
+        const p = mediaArea(playerAround(v), v, backdrops);
+        if (p !== v) players.add(p); // a bare video is flipped back by the stylesheet itself
+      }
+      darkPlayers = players;
+      const odd = new Map(); // el → shows as the site made it (an odd number of flips round it)
+      const pageColors = (el, cs, pcs) => {
+        const wants = colorWants(el, cs, pcs);
+        // The backdrop and its cards: found as they come, in document order, a backdrop always before what's on it.
+        if (!el.matches(NOT_CARDS) && !el.style.backgroundImage) {
+          const bg = siteValue(el, 'background-color', cs.backgroundColor);
+          const rgba = colorRGBA(bg);
+          if (isBackdropColor(rgba) && backdropSize(el.getBoundingClientRect())) {
+            pageBackdrops.push(el);
+            wants.set('background-color', { value: backdropBg(), site: bg });
+          } else if (pageBackdrops.length && cardOnBackdrop(el, cs)) wants.set('background-color', { value: cardBg(), site: bg });
+        }
+        if (wants.size) inlineWant.set(el, wants);
+      };
+      const bodyCs = getComputedStyle(document.body);
+      pageColors(document.body, bodyCs, null);
+      const styles = new Map([[document.body, bodyCs]]);
+      const all = [...document.body.querySelectorAll('*')].filter((el) => !el.localName.startsWith('playnice-'));
+      for (const el of all) styles.set(el, getComputedStyle(el));
+      // A filter on a part makes it the box its position:fixed children are
+      // placed in, rather than the window (Amazon's cart panel, fixed inside
+      // its header, landed in the wrong place). Parts holding one aren't
+      // given a filter: their other children are, one by one (split).
+      const holdsFixed = new Set();
+      for (const el of all) {
+        if (styles.get(el).position !== 'fixed') continue;
+        for (let n = el.parentElement; n && n !== document.body && !holdsFixed.has(n); n = n.parentElement) holdsFixed.add(n);
+      }
+      darkHoldsFixed = holdsFixed;
+      const split = new Set();
+      darkSplit = split;
+      // In document order, so an outer part comes before what's inside it.
+      for (const el of all) {
+        const parent = el.parentElement;
+        const parentOdd = odd.get(parent) || false;
+        const cs = styles.get(el);
+        const bg = siteValue(el, 'background-color', cs.backgroundColor);
+        let flip = false;
+        let splitting = false;
+        if (parentOdd) {
+          // Inside a flipped-back part: a big light one (a white bar, a search box) flipped again.
+          const rgba = colorRGBA(bg);
+          flip = !holdsFixed.has(el) && isLightColor(rgba) && !el.matches(NOT_CARDS) && (darkReflipped.has(el) || reflipSize(el.getBoundingClientRect()));
+          if (flip) reflip.add(el);
+        } else if (split.has(parent) && cs.position !== 'fixed') {
+          // A child of a split part: kept as the site made it in its place, or split in turn.
+          if (holdsFixed.has(el)) splitting = true;
+          else flip = true;
+        } else {
+          flip = players.has(el) || keepFor(el, cs, bg, darkFlipped.has(el));
+          if (flip && holdsFixed.has(el)) {
+            flip = false;
+            splitting = true;
+          }
+        }
+        if (flip) want.add(el);
+        if (splitting) split.add(el);
+        const isOdd = parentOdd !== flip;
+        odd.set(el, isOdd);
+        // Showing flipped with the page: its colors. Where the parent shows
+        // as the site made it (just flipped again), its text isn't inherited
+        // from a recolored parent: looked at whatever it is.
+        if (!isOdd) pageColors(el, cs, parentOdd ? null : styles.get(parent) || null);
+        // A split part's own background shown as the site made it, behind its children.
+        if (splitting) {
+          const rgba = colorRGBA(bg);
+          const wants = inlineWant.get(el) || new Map();
+          if (rgba && rgba[3] > 0) wants.set('background-color', { value: asItIs(rgba), site: bg });
+          else wants.delete('background-color');
+          if (wants.size) inlineWant.set(el, wants);
+          else inlineWant.delete(el);
+        }
+      }
+      // The whole page dark already (body or html): leave it as the site made it.
+      if (pageDarkAlready()) {
+        want.clear();
+        want.add(document.body);
+        reflip.clear();
+        split.clear();
+        inlineWant.clear();
+        pageBackdrops.length = 0;
+      }
+    }
+    for (const [el, m] of [...darkInline]) {
+      const w = inlineWant.get(el);
+      for (const prop of [...m.keys()]) if (!w || !w.has(prop)) releaseInline(el, prop);
+    }
+    for (const [el, w] of inlineWant) for (const [prop, { value, site }] of w) setInline(el, prop, value, site);
+    for (const [set, wanted, filter] of [[darkFlipped, want, DARK_FLIP], [darkReflipped, reflip, DARK_PAGE]]) {
+      for (const el of set) {
+        if (wanted.has(el)) continue;
+        if (el.style.getPropertyValue('filter') === filter) el.style.removeProperty('filter');
+        set.delete(el);
+      }
+      for (const el of wanted) {
+        const f = el.style.getPropertyValue('filter');
+        if (f === filter) {
+          set.add(el);
+          continue;
+        }
+        // The page's own filter: leave it. Unless it wiped ours: Snapchat's cards
+        // have their style rewritten as the carousel moves, taking ours with it.
+        if (f && !set.has(el)) continue;
+        el.style.setProperty('filter', filter, 'important');
+        set.add(el);
+      }
+    }
+  }
 
   /** An element's text with its parts kept apart ("T" icon + "Theater mode" → "T Theater mode"). */
   function textOf(el) {
     return [...el.childNodes].map((n) => (n.textContent || '').trim()).filter(Boolean).join(' ').slice(0, 60);
   }
 
-  /** Buttons anywhere on the page, with what they say (labels and visible text). */
+  /**
+   * Buttons anywhere on the page, with what they say (labels and visible
+   * text), and what they're for where the page names it in English whatever
+   * its language (Udemy's data-purpose="theatre-mode-toggle-button").
+   */
   function pageControls(selector = 'button, [role="button"], [title]') {
     return [...document.querySelectorAll(selector)]
       .filter((el) => el.getBoundingClientRect().width > 0 || el.hasAttribute('title'))
-      .map((el) => ({ el, label: `${describe(el)} | ${textOf(el)}` }));
+      .map((el) => ({ el, label: [describe(el), textOf(el), el.getAttribute('data-purpose')].filter(Boolean).join(' | ') }));
   }
 
   /**
@@ -1625,9 +2794,6 @@
 
   function checkTweaks() {
     const top = window === window.top;
-    // Viewing mode also works in a frame holding the player (BitChute's
-    // player, theater button and all, is in a frame); live chat is the page's.
-    if (!ready || (!theaterHere && !standardHere && !(top && hideChatHere))) return;
     if (tweaks.url !== location.href) {
       tweaks.url = location.href; // a new page: do each once more
       tweaks.since = performance.now();
@@ -1636,22 +2802,31 @@
       tweaks.presses = 0;
       tweaks.chatPressedAt = 0;
       tweaks.chatPresses = 0;
+      tweaks.original = tweaks.undo = null;
     }
+    // Theater (true), standard (false), or back to how the site had it.
+    const view = theaterHere ? true : standardHere ? false : tweaks.undo;
+    // Viewing mode also works in a frame holding the player (BitChute's
+    // player, theater button and all, is in a frame); live chat is the page's.
+    if (!ready || (view == null && !(top && hideChatHere))) return;
     if (performance.now() - tweaks.since > TWEAK_TRIES_MS) return;
     // Only on pages with a video, once the player is there.
     if (!liveMedia().some((m) => m instanceof HTMLVideoElement)) return;
     try {
-      if ((theaterHere || standardHere) && tweaks.theater !== true) {
+      if (view != null && tweaks.theater !== true) {
         // Pressed last time round: give the player a moment, then check it
         // took (a player still starting up can miss the first press).
         const now = performance.now();
         if (!tweaks.pressedAt || now - tweaks.pressedAt > VIEW_RETRY_MS) {
-          const r = applyViewMode(theaterHere);
+          const r = applyViewMode(view);
+          // The first switch on this page: remember how the site had it.
+          if ((r === 'pressed' || r === 'done') && tweaks.undo == null && tweaks.original == null) tweaks.original = !view;
           if (r === 'ok' || r === 'done') tweaks.theater = true;
           else if (r === 'pressed') {
             tweaks.pressedAt = now;
             if (++tweaks.presses >= VIEW_MAX_PRESSES) tweaks.theater = true;
           }
+          if (tweaks.theater && tweaks.undo != null) tweaks.original = tweaks.undo = null; // put back: the site's own again
         }
       }
       if (top && hideChatHere && !tweaks.chat) tweaks.chat = applyHideChat();
@@ -1963,6 +3138,29 @@
             font: 600 calc(var(--qs-h) * .34)/1 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
             text-decoration: underline; text-underline-offset: 2px;
           }
+          /* The small menu: opens above the pill (below it, when the pill is at
+             the top) once the pointer has rested on the speed a second. Its
+             padding bridges the gap, so the pointer can go straight up into it. */
+          .menu {
+            display: none; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+            padding-bottom: 6px; pointer-events: auto; text-align: left;
+          }
+          .menu.down { bottom: auto; top: 100%; padding-bottom: 0; padding-top: 6px; }
+          .menu.open { display: block; }
+          .pill:not(.show) ~ .menu, .pill.dim ~ .menu, .pill.far ~ .menu { display: none; }
+          .menu-box {
+            min-width: 180px; padding: 4px; border-radius: 10px;
+            background: rgba(20, 20, 20, .92); border: 1px solid rgba(255, 255, 255, .18);
+            color: #fff; font: 500 13px/1.2 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+          }
+          .menu button {
+            width: 100%; height: auto; border-radius: 6px; justify-content: start;
+            display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+            font: inherit; white-space: nowrap;
+          }
+          .menu button svg { width: 16px; height: 16px; flex: none; }
+          .menu kbd { margin-left: auto; padding-left: 16px; font: 400 11px/1 ui-monospace, Menlo, Consolas, monospace; opacity: .65; }
+          .menu kbd:empty { display: none; }
         </style>
         <div class="pill" role="group" aria-label="${attr(tr('playback_speed'))}">
           <button type="button" class="skip back"></button>
@@ -1973,7 +3171,8 @@
           <button type="button" class="plus" aria-label="${attr(tr('faster'))}" title="${attr(tr('faster'))}">+</button>
           <button type="button" class="skip ahead"></button>
           <span class="note" role="status"><span class="note-text"></span><button type="button" class="note-btn"></button></span>
-        </div>`;
+        </div>
+        <div class="menu" role="menu"><div class="menu-box"></div></div>`;
       pill = root.querySelector('.pill');
       label = root.querySelector('.speed');
       backBtn = root.querySelector('.back');
@@ -1998,7 +3197,38 @@
       label.addEventListener('pointerdown', (e) => e.pointerType === 'touch' && pill.classList.add('expanded'));
       pill.addEventListener('pointerleave', () => {
         clearTimeout(expandTimer);
-        pill.classList.remove('expanded');
+        if (!menu.classList.contains('open')) pill.classList.remove('expanded');
+      });
+      // The hold menu: opens once the pointer has rested on the speed for
+      // "Hold delay" (settings), stays open while the pointer is on the pill
+      // or the menu, and closes a moment after it leaves both.
+      menu = root.querySelector('.menu');
+      menuBox = root.querySelector('.menu-box');
+      let menuTimer = 0;
+      label.addEventListener('pointerenter', (e) => {
+        clearTimeout(menuTimer);
+        if ((e.pointerType === 'mouse' || e.pointerType === 'pen') && settings.pillMenu.length) {
+          menuTimer = setTimeout(openMenu, settings.pillMenuDelay * 1000);
+        }
+      });
+      label.addEventListener('pointerleave', () => clearTimeout(menuTimer));
+      const leaveSoon = () => {
+        clearTimeout(menuTimer);
+        menuTimer = setTimeout(() => {
+          if (!pill.matches(':hover') && !menu.matches(':hover')) closeMenu();
+        }, 300);
+      };
+      pill.addEventListener('pointerleave', leaveSoon);
+      menu.addEventListener('pointerleave', leaveSoon);
+      menu.addEventListener('pointerenter', () => {
+        clearTimeout(menuTimer);
+        overPill = true;
+      });
+      menuBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        const video = current;
+        closeMenu();
+        if (btn && video) runAction(btn.dataset.action, video);
       });
       minusBtn = root.querySelector('.minus');
       plusBtn = root.querySelector('.plus');
@@ -2076,6 +3306,57 @@
       }
       host.addEventListener('mousedown', (e) => e.preventDefault()); // don't steal focus from the player
       applyStyleSettings();
+    }
+
+    let menu = null;
+    let menuBox = null;
+    let shortcuts = null; // { command: keys } from Chrome, once asked for
+    function openMenu() {
+      if (!current || !pill.classList.contains('show')) return;
+      // Chrome keeps the shortcuts; the service worker can read them, this can't.
+      if (shortcuts == null) {
+        shortcuts = {};
+        chrome.runtime.sendMessage({ type: 'playnice-shortcuts' }).then((all) => {
+          if (!all || typeof all !== 'object') return;
+          shortcuts = all;
+          if (menu.classList.contains('open')) fillMenu();
+        }, () => {});
+      }
+      if (!fillMenu()) return;
+      menu.classList.remove('down');
+      menu.classList.add('open');
+      pill.classList.add('expanded');
+      // No room above (a pill at the top of the video, or the page): below.
+      if (menu.getBoundingClientRect().top < 0 || pillPos[0] === 't') menu.classList.add('down');
+    }
+    /** The chosen quick actions that work here, for the current video; false if none do. */
+    function fillMenu() {
+      const items = [];
+      for (const action of settings.pillMenu) {
+        const text = actionLabel(action, current);
+        if (!text) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'menuitem');
+        btn.dataset.action = action;
+        btn.innerHTML = S.actionIcon(action);
+        const span = document.createElement('span');
+        span.textContent = text;
+        const kbd = document.createElement('kbd');
+        kbd.textContent = shortcuts[S.PILL_ACTION_COMMANDS[action]] || '';
+        btn.append(span, kbd);
+        items.push(btn);
+      }
+      menuBox.replaceChildren(...items);
+      return items.length > 0;
+    }
+    function closeMenu() {
+      if (!menu || !menu.classList.contains('open')) return;
+      menu.classList.remove('open');
+      if (!pill.matches(':hover')) {
+        pill.classList.remove('expanded');
+        overPill = false;
+      }
     }
 
 
@@ -2298,6 +3579,8 @@
     }
     let lastSlot = null; // the last control-row spot found, for when the controls hide
     let dockRest = null; // { video, key, dy }: where the control row sits when it's showing (dy below the frame's top)
+    let dockX = null; // { video, key, dx }: where the docked pill sits along the row (dx from the frame's left), held against small shifts
+    const DOCK_SLACK = 6; // px of room kept beside a ticking time display, so its changing width doesn't nudge the pill
     const X_FLOOR = 78; // x.com: px from the frame's bottom to the bottom pill's underside (its progress bar sits ~72px up)
     let floorRest = null; // { video, key, off }: how far above the frame's bottom a bottom pill stays (clear of the controls)
     let lastDockWhy = '';
@@ -2398,7 +3681,10 @@
       const bars = [];
       for (const el of parts.bars) {
         const r = el.isConnected && el.getBoundingClientRect();
-        if (r && r.width > 0 && r.height > 0 && Math.abs(r.top + r.height / 2 - cy) < h) bars.push({ el, r });
+        // In the row itself (a volume slider, or a progress bar between the
+        // buttons), not just above it: Odysee's full-width progress bar sits
+        // ~30px over the row's middle, and counting it would fill every gap.
+        if (r && r.width > 0 && r.height > 0 && Math.abs(r.top + r.height / 2 - cy) < h * 0.6) bars.push({ el, r });
       }
       taken.push(...bars);
       if (align) {
@@ -2573,7 +3859,21 @@
       // The room it takes with − and + out; the pill sits in the middle of it.
       const lo = spot.left + gap;
       const hi = Math.max(lo, spot.right - gap - full);
-      const x = side === 'l' ? lo : side === 'r' ? hi : Math.min(Math.max(cx - full / 2, lo), hi);
+      let x = side === 'l' ? lo : side === 'r' ? hi : Math.min(Math.max(cx - full / 2, lo), hi);
+      // Held still while a time display beside it ticks: its digits aren't
+      // all the same width ("1" is narrower than "8"), so its edge moves a
+      // pixel or two every second. Snug against something, keep a little
+      // slack from it, and stay put while that slack still covers the change.
+      if (hi > lo) {
+        if (x <= lo) x = Math.min(lo + DOCK_SLACK, hi);
+        else if (x >= hi) x = Math.max(hi - DOCK_SLACK, lo);
+      }
+      const key = `${Math.round(box.width)},${Math.round(box.height)}`;
+      if (dockX && dockX.video === current && dockX.key === key) {
+        const held = box.left + dockX.dx; // kept relative to the frame, so scrolling carries it along
+        if (Math.abs(held - x) <= DOCK_SLACK * 2 && held >= lo && held <= hi) x = held;
+      }
+      dockX = { video: current, key, dx: x - box.left };
       setRoom(full);
       setBox(x, slot.cy - ph / 2, false);
       // Come and go with the player's controls, unless the pointer is on the pill.
@@ -2817,14 +4117,18 @@
       raf = requestAnimationFrame(place);
     }
 
-    // YouTube's hover previews on the home page, search results and
-    // sidebars play in their own small player: no pill on those.
+    // Hover previews on video tiles (home page, search results, sidebars)
+    // play in their own small player: no pill on those.
     const onYouTube = /(^|\.)youtube\.com$/.test(location.hostname);
-    const YT_PREVIEW = '#inline-preview-player, ytd-video-preview, #video-preview';
+    const HOVER_PREVIEW = onYouTube
+      ? '#inline-preview-player, ytd-video-preview, #video-preview'
+      : /(^|\.)odysee\.com$/.test(location.hostname)
+        ? '.media__thumb-video-preview, .media__thumb-video-wrap'
+        : null;
 
-    /** Not a GIF held at 1x, not a YouTube hover preview, and not hidden with "Hide on this video". */
+    /** Not a GIF held at 1x, not a hover preview on a video tile, and not hidden with "Hide on this video". */
     function wants(video) {
-      if (onYouTube && video.closest(YT_PREVIEW)) return false;
+      if (HOVER_PREVIEW && video.closest(HOVER_PREVIEW)) return false;
       const st = tracked.get(video);
       return !(st && (st.noPill || (st.gif && settings.gifNormal)));
     }
@@ -2861,6 +4165,7 @@
         overPill = false;
         nearSince = 0;
         if (pill) pill.classList.remove('show', 'expanded');
+        if (menu) menu.classList.remove('open');
         cancelAnimationFrame(raf);
         raf = 0;
       };
@@ -3208,6 +4513,207 @@
     passive: true,
   });
 
+  // --------------------------------------------------- pill quick actions
+
+  // What the pill's hold menu can do (chosen in settings: "Hold menu"), and
+  // the keyboard shortcuts for the same. Each takes the video it's for.
+
+  /** The menu wording for `action` on `video` now, or '' when it can't be done here. */
+  function actionLabel(action, video) {
+    const st = stateOf(video);
+    switch (action) {
+      case 'popout':
+        return document.pictureInPictureEnabled ? (document.pictureInPictureElement === video ? tr('back_to_page') : tr('pop_out_player')) : '';
+      case 'normal': {
+        if (liveHeld(video)) return '';
+        if (Math.abs(video.playbackRate - 1) > EPS) return tr('menu_play_at_1x');
+        const back = st.toggleFrom || targetFor(st) || siteSpeed;
+        return Math.abs(back - 1) > EPS ? tr('menu_back_to_speed', S.formatSpeed(back)) : '';
+      }
+      case 'default': {
+        const want = targetFor(st) ?? siteSpeed;
+        return !liveHeld(video) && Math.abs(video.playbackRate - want) > EPS ? tr('menu_site_speed', S.formatSpeed(want)) : '';
+      }
+      case 'mute':
+        return video.muted ? tr('menu_unmute') : tr('menu_mute');
+      case 'restart':
+        return canSkip(video) && video.currentTime > 1 ? tr('menu_start_over') : '';
+      case 'theater': {
+        const on = theaterOn();
+        return on == null ? '' : on ? tr('menu_default_view') : tr('menu_theater_view');
+      }
+      case 'dark':
+        if (!siteSwitchHere()) return '';
+        return pageDarkNow() ? tr('menu_dark_off') : tr('menu_dark_on');
+      case 'autoplay':
+        if (!siteSwitchHere()) return '';
+        return S.siteListed(settings, 'blockAutoplaySites', pageHost) ? tr('menu_autoplay_on') : tr('menu_autoplay_off');
+      case 'nonext':
+        if (!siteSwitchHere()) return '';
+        return S.siteListed(settings, 'noNextSites', pageHost) ? tr('menu_allow_next') : tr('menu_block_next');
+      case 'replay':
+        if (!siteSwitchHere()) return '';
+        return S.noReplayOn(settings, pageHost) ? tr('menu_allow_loop') : tr('menu_block_loop');
+      case 'recap':
+        if (!siteSwitchHere() || /(^|\.)netflix\.com$/.test(pageHost)) return '';
+        return S.recapOn(settings, pageHost) ? tr('menu_recap_off') : tr('menu_recap_on');
+      case 'chat':
+        if (!siteSwitchHere()) return '';
+        return S.siteListed(settings, 'hideChatSites', pageHost) ? tr('menu_show_chat') : tr('hide_live_chat');
+      case 'hide':
+        return tr('hide_on_this_video');
+    }
+    return '';
+  }
+
+  function runAction(action, video) {
+    debug(`quick action: ${action}`);
+    switch (action) {
+      case 'popout':
+        if (document.pictureInPictureElement === video) {
+          document.exitPictureInPicture().catch(() => {});
+        } else {
+          // From a click on the pill, or a shortcut: Chrome lets it open the window.
+          video.disablePictureInPicture = false;
+          video.requestPictureInPicture().catch((e) => debug('pop-out failed', e));
+        }
+        break;
+      case 'normal':
+        toggleNormal(video);
+        break;
+      case 'default':
+        adjust('default', video);
+        break;
+      case 'mute':
+        video.muted = !video.muted;
+        if (!video.muted && video.volume === 0) video.volume = 1;
+        overlay.flash(video);
+        break;
+      case 'restart':
+        if (canSkip(video)) video.currentTime = 0;
+        break;
+      case 'theater': {
+        const on = theaterOn();
+        if (on == null) break;
+        const flexy = document.querySelector('ytd-watch-flexy');
+        if (flexy) {
+          applyViewMode(!on);
+          break;
+        }
+        const controls = pageControls().filter((c) => THEATER_LABEL.test(c.label));
+        const c = controls.find((x) => THEATER_ON_LABEL.test(x.label)) || controls.find((x) => /\btoggle\b/i.test(x.label)) || controls[0];
+        if (c) c.el.click();
+        break;
+      }
+      case 'dark':
+        switchSiteDark(!pageDarkNow());
+        break;
+      case 'autoplay':
+        // On: "Force autoplay" for this site; off: "Block autoplay" (the popup's other two choices).
+        flipSite((s) => {
+          const blocked = !!S.matchRule(s.blockAutoplaySites, pageHost);
+          setListed(s, 'blockAutoplaySites', !blocked);
+          setListed(s, 'autoplaySites', blocked);
+        });
+        break;
+      case 'nonext':
+        flipSite((s) => flipList(s, 'noNextSites'));
+        break;
+      case 'replay':
+        flipSite((s) => flipEverySite(s, 'noReplaySites', 'noReplayAll', !S.noReplayOn(s, pageHost)));
+        break;
+      case 'recap':
+        flipSite((s) => flipEverySite(s, 'recapSites', 'recapAll', !S.recapOn(s, pageHost)));
+        break;
+      case 'chat':
+        flipSite((s) => flipList(s, 'hideChatSites'));
+        break;
+      case 'hide':
+        stateOf(video).noPill = true;
+        pillWantChanged(video);
+        break;
+    }
+  }
+
+  // This site's switches (as in the popup), from the page itself: the top
+  // frame's only, since the popup's are the tab's site's, not an embed's.
+  const siteSwitchHere = () => window === window.top && !!pageHost;
+  function flipSite(change) {
+    if (!siteSwitchHere()) return;
+    Store.update((stored) => {
+      change(stored);
+      return stored;
+    }).catch(() => {});
+  }
+  /** Puts this site on a { host: true } list, or takes it off. */
+  function setListed(stored, field, on) {
+    const map = { ...(stored[field] || {}) };
+    const key = S.matchRule(map, pageHost);
+    if (key) delete map[key];
+    if (on) map[S.siteKey(pageHost)] = true;
+    stored[field] = map;
+  }
+  const flipList = (stored, field) => setListed(stored, field, !S.matchRule(stored[field], pageHost));
+  /** A per-site exception to an every-site switch, kept only while it differs from that switch. */
+  function flipEverySite(stored, field, allField, on) {
+    const map = { ...(stored[field] || {}) };
+    const key = S.matchRule(map, pageHost);
+    if (key) delete map[key];
+    if (on !== !!stored[allField]) map[S.siteKey(pageHost)] = on;
+    stored[field] = map;
+  }
+
+  /** Theater view: true or false where the page shows which, false where it has a button but doesn't say, null with no button. */
+  function theaterOn() {
+    const flexy = document.querySelector('ytd-watch-flexy');
+    if (flexy) return document.querySelector('.ytp-size-button') ? flexy.hasAttribute('theater') : null;
+    const controls = pageControls().filter((c) => THEATER_LABEL.test(c.label));
+    if (!controls.length) return null;
+    return controls.some((c) => THEATER_ON_LABEL.test(c.label));
+  }
+
+  // ------------------------------------------------------ pop-out player
+
+  // "Pop-out player" (popup button, keyboard shortcut): the video in Chrome's
+  // own picture-in-picture window, which stays on top and can be resized.
+  // Chrome only opens one straight after a click or key press, so popup.js
+  // and background.js call this through scripting.executeScript, which
+  // carries that press along; tabs.sendMessage doesn't. Every frame is asked.
+  // on true: pop out a video worth popping out (one already out stays out);
+  // false: bring back the one this frame popped out; left out (the shortcut):
+  // whichever of those fits. Returns what it did, or null.
+  function popOut(on) {
+    if (document.pictureInPictureElement) {
+      if (on === true) return 'out';
+      document.exitPictureInPicture().catch(() => {});
+      return 'back';
+    }
+    if (on === false || !document.pictureInPictureEnabled) return null;
+    let video = mainVideo();
+    if (!video) {
+      // Not one the pill would show on (a site's GIF-style clip, say): the
+      // biggest one on screen, playing first, all the same.
+      let rank = -1;
+      for (const m of liveMedia()) {
+        if (!(m instanceof HTMLVideoElement) || m.readyState < 1 || onScreen(m) < 0.5 || !isShown(m)) continue;
+        const r = m.getBoundingClientRect();
+        const n = (m.paused ? 0 : 1e9) + r.width * r.height;
+        if (n > rank) (video = m), (rank = n);
+      }
+    }
+    if (!video) return null;
+    if (window !== window.top && video.paused) {
+      // A paused video in a frame is more often an ad than the one you mean.
+      const r = video.getBoundingClientRect();
+      if (r.width < 320 || r.height < 180) return null;
+    }
+    // Sites can say no to picture-in-picture; the viewer asked for it.
+    video.disablePictureInPicture = false;
+    video.requestPictureInPicture().catch((e) => DEBUG && console.log('[Play Nice] pop-out failed', e));
+    return 'out';
+  }
+  Object.defineProperty(globalThis, '__playNicePopOut', { value: popOut, configurable: true });
+
   // -------------------------------------------------------------- messages
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -3222,10 +4728,24 @@
         count: media.length,
         rate: playing ? playing.playbackRate : null,
         live: !!playing && liveHeld(playing),
+        dark: pageDarkNow(), // the page's own theme too, not just Play Nice's setting
+        // Play Nice darkens this site itself (no theme switch of its own): the popup offers a shade for it.
+        flips: flipping || theme.known === 'flip',
       });
     } else if (msg.type === 'qs-adjust') {
       const rate = adjust(msg.action);
       if (rate != null) sendResponse({ rate });
+    } else if (msg.type === 'qs-dark') {
+      switchSiteDark(!!msg.on);
+    } else if (msg.type === 'qs-action') {
+      // A quick action's keyboard shortcut: the frame with the main video does it
+      // (the top frame, for the site's dark theme).
+      if (['dark', 'autoplay', 'nonext', 'replay', 'recap', 'chat'].includes(msg.action)) {
+        if (actionLabel(msg.action, null)) runAction(msg.action, null);
+        return;
+      }
+      const video = mainVideo();
+      if (video && actionLabel(msg.action, video)) runAction(msg.action, video);
     } else if (msg.type === 'qs-skip') {
       const t = skip(msg.dir < 0 ? -1 : 1);
       if (t != null) sendResponse({ time: t });
@@ -3263,9 +4783,23 @@
     noNextHere = active && S.siteListed(settings, 'noNextSites', pageHost);
     const wasBlocking = blockAutoplayHere;
     blockAutoplayHere = active && !autoplayHere && S.siteListed(settings, 'blockAutoplaySites', pageHost);
+    const wasView = theaterHere ? 't' : standardHere ? 's' : '';
     theaterHere = active && S.siteListed(settings, 'theaterSites', pageHost);
     standardHere = active && !theaterHere && S.siteListed(settings, 'standardSites', pageHost);
+    const nowView = theaterHere ? 't' : standardHere ? 's' : '';
+    if (ready && nowView !== wasView) {
+      // Viewing mode changed from the popup on this page: do it now, not on
+      // the next page. Back to "Site default": undo what Play Nice switched
+      // here, if it did (nothing to undo otherwise).
+      tweaks.theater = false;
+      tweaks.pressedAt = 0;
+      tweaks.presses = 0;
+      tweaks.since = performance.now();
+      tweaks.undo = nowView ? null : tweaks.original;
+    }
     hideChatHere = active && S.siteListed(settings, 'hideChatSites', pageHost);
+    setDarkShade(S.siteDarkShade(settings, pageHost));
+    setDark(active && window === window.top && S.siteListed(settings, 'darkSites', pageHost));
     // Tells shadow-hook.js (page world) whether to ignore the site's own re-mutes.
     if (unmuteHere !== wasUnmuting) {
       try {

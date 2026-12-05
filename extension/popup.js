@@ -26,6 +26,11 @@
   if (status && status.host) host = S.normalizeHost(status.host);
   playingRate = status ? status.rate : null;
   playingLive = !!(status && status.live);
+  // Whether the page is dark now (its own theme, or Play Nice's): what "Site
+  // dark theme" shows, so it's on for a site that's dark of its own accord.
+  let pageDark = status && typeof status.dark === 'boolean' ? status.dark : null;
+  // Play Nice darkens this site itself: while it's on, a shade menu in place of the switch's words.
+  const flips = !!(status && status.flips);
 
   const ruleKey = () => S.matchRule(settings.siteRules, host); // existing rule, if any
   const saveKey = () => S.ruleKeyFor(settings.siteRules, host); // where a new speed goes
@@ -262,6 +267,13 @@
       $('site-nonext').checked = S.siteListed(settings, 'noNextSites', host);
       $('site-hidechat-row').hidden = excluded;
       $('site-hidechat').checked = S.siteListed(settings, 'hideChatSites', host);
+      $('site-dark-row').hidden = excluded;
+      $('site-dark').checked = pageDark ?? S.siteListed(settings, 'darkSites', host);
+      const shadeMenu = flips && $('site-dark').checked;
+      $('site-shade').hidden = !shadeMenu;
+      $('site-dark-label').hidden = shadeMenu;
+      $('site-shade').value = S.siteDarkShade(settings, host);
+      $('pop-out-row').hidden = !host;
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
       $('site-recap-row').hidden = excluded || /(^|\.)netflix\.com$/.test(host);
@@ -312,6 +324,31 @@
     render();
     save(true);
   });
+  // Pop-out player: on puts the video in Chrome's floating window, off puts
+  // it back. executeScript straight from the click (no await first), so
+  // Chrome counts it as the click and lets the window open.
+  const popOutIn = (want) =>
+    chrome.scripting
+      .executeScript({
+        target: { tabId: tab.id, allFrames: true },
+        func: (on) => (globalThis.__playNicePopOut ? globalThis.__playNicePopOut(on) : null),
+        args: [want],
+      })
+      .then((results) => results.some((r) => r && r.result), () => false);
+  $('pop-out').addEventListener('change', async () => {
+    const on = $('pop-out').checked;
+    const done = await popOutIn(on);
+    if (on && !done) {
+      $('pop-out').checked = false;
+      $('pop-out-label').textContent = t('no_video_to_pop_out');
+    }
+  });
+  // Already popped out (from here, the shortcut or the page)? Show it on.
+  if (host) {
+    chrome.scripting
+      .executeScript({ target: { tabId: tab.id, allFrames: true }, func: () => !!document.pictureInPictureElement })
+      .then((results) => ($('pop-out').checked = results.some((r) => r && r.result)), () => {});
+  }
   $('skip-back').addEventListener('click', () => sendSkip(-1));
   $('skip-ahead').addEventListener('click', () => sendSkip(1));
 
@@ -416,6 +453,49 @@
       save(true);
     });
   }
+
+  // Site dark theme: the page does it (the setting, and, switched off on a page
+  // that's dark of its own accord, the site's own theme back to light).
+  $('site-dark').addEventListener('change', async (e) => {
+    pageDark = e.target.checked;
+    if (pageDark) darkCautionOnce();
+    try {
+      await chrome.tabs.sendMessage(tab.id, { type: 'qs-dark', on: pageDark }, { frameId: 0 });
+    } catch (_) {
+      // No Play Nice on the page (yet): just the setting, for when there is.
+      const map = { ...settings.darkSites };
+      const key = S.matchRule(map, host);
+      if (key) delete map[key];
+      if (pageDark) map[S.siteKey(host)] = true;
+      settings.darkSites = map;
+      save(true);
+    }
+    render();
+  });
+
+  // The first time Site dark theme is switched on: a word of caution, shown
+  // once. Dismissed (however), it never comes back (storage.local, this browser).
+  async function darkCautionOnce() {
+    try {
+      if ((await chrome.storage.local.get('darkCautionSeen')).darkCautionSeen) return;
+    } catch (_) { return; }
+    const d = $('dark-caution');
+    if (d.open) return;
+    d.addEventListener('close', () => chrome.storage.local.set({ darkCautionSeen: true }).catch(() => {}), { once: true });
+    d.showModal();
+    $('dark-caution-ok').focus();
+  }
+
+  // The shade menu: this site's own shade.
+  $('site-shade').addEventListener('change', (e) => {
+    const shades = { ...settings.darkShadeSites };
+    const key = S.matchRule(shades, host);
+    if (key) delete shades[key];
+    shades[S.siteKey(host)] = e.target.value;
+    settings.darkShadeSites = shades;
+    render();
+    save(true);
+  });
 
   $('default-up').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, 1, settings.step, settings.maxSpeed)));
   $('default-down').addEventListener('click', () => setDefaultSpeed(S.stepSpeed(settings.defaultSpeed, -1, settings.step, settings.maxSpeed)));

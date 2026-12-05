@@ -155,3 +155,36 @@ ul.excluded { max-height: 320px; overflow-y: auto; overscroll-behavior: contain;
 #scrubStep-row:has(input:disabled),
 #pillScrollReverse-row:has(input:disabled) { opacity: .5; cursor: default; }
 .row.max-speed { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* Hold menu: the quick actions, chosen ones first in their order. */
+.pill-actions { list-style: none; margin: 4px 0 0; padding: 0; }
+.pill-actions li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); }
+.pill-actions li:first-child { border-top: 0; }
+.pill-actions label { display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer; }
+.pill-actions li.off label { cursor: default; opacity: .5; }
+.pill-actions svg { width: 18px; height: 18px; flex: none; }
+.pill-actions .keys { font-size: 12px; }
+.pill-actions .move { display: flex; gap: 4px; min-width: 64px; justify-content: flex-end; }
+.pill-actions .move .btn { padding: 2px 8px; }
+.pill-actions-count { margin: 8px 0 0; }
+.excluded li > span:first-child { flex: 1; }
+.excluded .site-shade { font-size: 12px; padding: 2px 6px; }
+
+/* Site dark theme: use with caution. */
+.caution { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); border-radius: 6px; background: var(--accent-soft); font-size: 13px; }
+
+/* Settings search: stays at the top as the page scrolls. */
+.search { position: sticky; top: 0; z-index: 5; margin: 0 -16px 16px; padding: 10px 16px; background: var(--surface); }
+.search input { width: 100%; box-sizing: border-box; padding: 10px 12px 10px 38px; font-size: 15px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); }
+.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search-icon { position: absolute; left: 30px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.search-results { position: absolute; left: 16px; right: 16px; top: calc(100% - 4px); margin: 0; padding: 4px; list-style: none; max-height: 60vh; overflow: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); }
+.search-results li { padding: 7px 10px; border-radius: 6px; cursor: pointer; }
+.search-results li[aria-selected="true"] { background: var(--accent-soft); }
+.search-results .where { display: block; font-size: 12px; color: var(--muted); }
+.search-results mark { background: none; color: var(--accent-strong); font-weight: 600; }
+.search-results .none { color: var(--muted); cursor: default; }
+/* Where a search landed: a brief glow. */
+.search-hit { animation: search-hit 2.4s ease-out; border-radius: 6px; }
+@keyframes search-hit { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); background-color: var(--accent-soft); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (prefers-reduced-motion: reduce) { .search-hit { animation: none; outline: 3px solid var(--accent); } }

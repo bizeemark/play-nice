@@ -14,7 +14,7 @@ Play Nice
 Faz os players de vídeo se comportarem: velocidade por site, pular, controle de autoplay e som, sem loops e mais.
 ```
 
-### Description (2016 characters)
+### Description (2418 characters)
 
 ```
 O Play Nice faz os players de mídia dos sites se comportarem.
@@ -29,6 +29,7 @@ SUA VELOCIDADE, EM TODO LUGAR
 UM CONTROLE QUE NÃO ATRAPALHA
 • Mostre ao passar o mouse, perto do ponteiro, sempre ou nunca, por site.
 • Coloque em qualquer canto, ou encaixe na barra de controles do próprio player em muitos players populares.
+• Deixe o ponteiro sobre a velocidade para abrir um menu com até cinco ações rápidas que você escolhe, como player flutuante, 1x, mudo, do início, modo cinema ou tema escuro. Cada uma pode ter seu próprio atalho de teclado.
 
 DOME O PLAYER, SITE POR SITE
 • Reprodução automática: forçar ou bloquear.
@@ -36,6 +37,8 @@ DOME O PLAYER, SITE POR SITE
 • Bloquear loops e o próximo vídeo.
 • Abrir vídeos no modo cinema ou padrão.
 • Ocultar o chat ao vivo ao lado das transmissões.
+• Tema escuro: liga o tema escuro do próprio site quando ele tem um e, se não, escurece a página.
+• Player flutuante: assista a um vídeo em uma janela própria que fica por cima.
 • Opcional: Recapitular ao retomar. Depois de uma pausa longa, a reprodução começa alguns segundos antes (ajustável nas configurações).
 • Opcional: lembrar onde você parou em vídeos longos por 24 horas.
 

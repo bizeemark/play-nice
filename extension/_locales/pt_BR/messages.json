@@ -8,6 +8,179 @@
   "enabled": {
     "message": "Ativado"
   },
+  "pop_out_player": {
+    "message": "Player flutuante"
+  },
+  "pop_out_player_title": {
+    "message": "Reproduz este vídeo em uma janela própria, que fica por cima e pode ser redimensionada. Desligue para devolvê-lo à página."
+  },
+  "menu_play_at_1x": {
+    "message": "Reproduzir a 1x"
+  },
+  "menu_back_to_speed": {
+    "message": "Voltar a $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_site_speed": {
+    "message": "Velocidade do site ($SPEED$)",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_mute": {
+    "message": "Silenciar"
+  },
+  "menu_unmute": {
+    "message": "Ativar som"
+  },
+  "menu_start_over": {
+    "message": "Do início"
+  },
+  "menu_theater_view": {
+    "message": "Modo cinema"
+  },
+  "menu_default_view": {
+    "message": "Modo padrão"
+  },
+  "menu_dark_on": {
+    "message": "Ativar tema escuro"
+  },
+  "menu_dark_off": {
+    "message": "Desativar tema escuro"
+  },
+  "action_normal": {
+    "message": "1x e voltar"
+  },
+  "action_default": {
+    "message": "Voltar à velocidade do site"
+  },
+  "action_mute": {
+    "message": "Silenciar e ativar som"
+  },
+  "hold_menu": {
+    "message": "Menu ao segurar"
+  },
+  "hold_menu_note": {
+    "message": "Deixe o ponteiro sobre a velocidade da cápsula e um pequeno menu abre acima dela com até cinco ações rápidas. Escolha-as aqui e coloque-as em ordem; uma ação que não dá para fazer em um vídeo (sem botão de modo cinema, por exemplo) fica fora do menu dele. Cada uma também pode ter um atalho de teclado: “Mudar atalhos” em Atalhos de teclado."
+  },
+  "hold_delay": {
+    "message": "Tempo de espera"
+  },
+  "hold_delay_note": {
+    "message": "Quanto tempo o ponteiro fica sobre a velocidade antes de o menu abrir."
+  },
+  "n_seconds_short": {
+    "message": "$N$ s",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "1.5"
+      }
+    }
+  },
+  "n_of_m_chosen": {
+    "message": "$N$ de $M$ escolhidas",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "3"
+      },
+      "m": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "move_up": {
+    "message": "Mover para cima"
+  },
+  "move_down": {
+    "message": "Mover para baixo"
+  },
+  "cmd_toggle_mute": {
+    "message": "Silenciar ou ativar o som do vídeo",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_restart": {
+    "message": "Reproduzir o vídeo do início",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_theater": {
+    "message": "Ativar ou desativar o modo cinema",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_dark_theme": {
+    "message": "Ativar ou desativar o tema escuro do site",
+    "description": "Keyboard shortcut name"
+  },
+  "menu_autoplay_on": {
+    "message": "Ativar reprodução automática"
+  },
+  "menu_autoplay_off": {
+    "message": "Desativar reprodução automática"
+  },
+  "menu_block_next": {
+    "message": "Bloquear o próximo vídeo"
+  },
+  "menu_allow_next": {
+    "message": "Permitir o próximo vídeo"
+  },
+  "menu_block_loop": {
+    "message": "Bloquear loop"
+  },
+  "menu_allow_loop": {
+    "message": "Permitir loop"
+  },
+  "menu_recap_on": {
+    "message": "Ativar recapitular"
+  },
+  "menu_recap_off": {
+    "message": "Desativar recapitular"
+  },
+  "menu_show_chat": {
+    "message": "Parar de ocultar o chat ao vivo"
+  },
+  "action_autoplay": {
+    "message": "Reprodução automática liga e desliga"
+  },
+  "cmd_autoplay": {
+    "message": "Ativar ou desativar a reprodução automática no site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_up_next": {
+    "message": "Ativar ou desativar “Bloquear o próximo vídeo” no site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_looping": {
+    "message": "Ativar ou desativar “Bloquear vídeos em loop” no site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_recap": {
+    "message": "Ativar ou desativar “Recapitular ao retomar” no site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_live_chat": {
+    "message": "Ativar ou desativar “Ocultar chat ao vivo” no site",
+    "description": "Keyboard shortcut name"
+  },
+  "back_to_page": {
+    "message": "Voltar à página"
+  },
+  "no_video_to_pop_out": {
+    "message": "Nenhum vídeo para destacar"
+  },
+  "cmd_pop_out": {
+    "message": "Player flutuante: o vídeo em uma janela própria por cima (aperte de novo para trazê-lo de volta)",
+    "description": "Keyboard shortcut name"
+  },
   "reset_speed": {
     "message": "Redefinir velocidade"
   },
@@ -1072,5 +1245,69 @@
         "content": "$1"
       }
     }
+  },
+  "force_dark_theme": {
+    "message": "Tema escuro do site"
+  },
+  "give_this_site_a_dark_theme": {
+    "message": "Dá a este site um tema escuro: o dele, se tiver um botão para isso, ou então invertendo suas cores (imagens, vídeos, o player e partes já escuras mantêm as deles)."
+  },
+  "dark_mode_sites_note": {
+    "message": "Estes sites ficam com tema escuro. O Play Nice aperta o botão de tema escuro do próprio site quando ele tem um e, se não, inverte as cores da página, deixando imagens, vídeos, o player e partes já escuras como estão (não com vídeo em tela cheia). Desligado, um site que o Play Nice mudou volta ao tema claro. Também dá para ativar pelo botão “Tema escuro do site” do pop-up."
+  },
+  "site_to_turn_dark": {
+    "message": "Site a escurecer"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com ou um link"
+  },
+  "dark_shade": {
+    "message": "Tom"
+  },
+  "dark_shade_note": {
+    "message": "O quanto a página escurece onde o Play Nice inverte as cores, para sites sem um tom próprio (defina um ao lado de um site abaixo, ou no pop-up). Cinza e Cinza mais escuro cansam menos os olhos. Imagens e vídeos ficam como estão nos três."
+  },
+  "dark_shade_gray": {
+    "message": "Cinza"
+  },
+  "dark_shade_darker": {
+    "message": "Cinza mais escuro"
+  },
+  "dark_shade_black": {
+    "message": "Preto"
+  },
+  "site_shade_title": {
+    "message": "Este site não tem um tema escuro próprio, então o Play Nice o escurece: o quanto. Imagens e vídeos ficam como estão."
+  },
+  "shade_for_host": {
+    "message": "Tom para $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_settings": {
+    "message": "Pesquisar configurações"
+  },
+  "search_settings_placeholder": {
+    "message": "Pesquisar configurações (pressione /)"
+  },
+  "matching_settings": {
+    "message": "Configurações correspondentes"
+  },
+  "search_no_match": {
+    "message": "Nada corresponde a “$QUERY$”",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "dark_theme_caution": {
+    "message": "Use com cuidado: um tema escuro forçado pode fazer alguns sites parecerem errados ou funcionarem mal (partes faltando ou ilegíveis, menus que não funcionam). Se um site der problema, desative Tema escuro do site para ele."
+  },
+  "got_it": {
+    "message": "Entendi"
   }
 }

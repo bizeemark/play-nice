@@ -75,7 +75,7 @@ test('every message the code asks for is in English', () => {
   for (const f of ['popup.html', 'options.html']) {
     add(/data-i18n(?:-html|-title|-aria|-placeholder)?="([^"]+)"/g, fs.readFileSync(path.join(EXT, f), 'utf8'));
   }
-  for (const f of ['popup.js', 'options.js', 'content.js', 'lib/i18n.js', 'lib/speed.js']) {
+  for (const f of ['popup.js', 'options.js', 'options-search.js', 'content.js', 'lib/i18n.js', 'lib/speed.js']) {
     add(/\b(?:t|tr|say)\('([a-z0-9_]+)'/g, fs.readFileSync(path.join(EXT, f), 'utf8'));
   }
   add(/__MSG_([a-z0-9_]+)__/g, fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));

@@ -53,19 +53,81 @@ const ACTIONS = {
   'speed-normal': 'normal',
 };
 const SKIPS = { 'skip-back': -1, 'skip-ahead': 1 };
+// Quick actions from the pill's hold menu that have a shortcut of their own.
+const QUICK = {
+  'toggle-mute': 'mute', restart: 'restart', theater: 'theater', 'dark-theme': 'dark',
+  autoplay: 'autoplay', 'up-next': 'nonext', looping: 'replay', recap: 'recap', 'live-chat': 'chat',
+};
+
+// Pop-out player: content.js does it in each frame. Called straight from the
+// key press (no await first), so Chrome still counts it as one and lets the
+// picture-in-picture window open.
+const popOut = (tabId) =>
+  chrome.scripting
+    .executeScript({ target: { tabId, allFrames: true }, func: () => (globalThis.__playNicePopOut ? globalThis.__playNicePopOut() : null) })
+    .catch(() => []); // chrome:// pages, the Web Store, PDFs…
 
 chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command === 'pop-out') {
+    if (tab && tab.id != null) return void popOut(tab.id);
+    const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (active && active.id != null) popOut(active.id);
+    return;
+  }
   const action = ACTIONS[command];
   const dir = SKIPS[command];
-  if (!action && !dir) return;
+  const quick = QUICK[command];
+  if (!action && !dir && !quick) return;
   const target = tab && tab.id != null ? tab : (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0];
   if (!target || target.id == null) return;
   try {
     // Every frame with media acts on its own videos (embedded players included).
-    await chrome.tabs.sendMessage(target.id, action ? { type: 'qs-adjust', action } : { type: 'qs-skip', dir });
+    await chrome.tabs.sendMessage(target.id, quick ? { type: 'qs-action', action: quick } : action ? { type: 'qs-adjust', action } : { type: 'qs-skip', dir });
   } catch (_) {
     // No content script here (chrome:// pages, the Web Store, PDFs…).
   }
+});
+
+// Site dark theme, when the site has no theme switch of its own (per site): the page's colors
+// flipped, and flipped back on pictures, videos, frames, players and parts
+// kept as the site made them (content.js gives those the same filter inline,
+// and parts flipped again inside them the page's), so they look as they
+// should. A user stylesheet: the page's own styles can't undo it, and it adds
+// nothing to the page's DOM. Off while anything is fullscreen, so the video
+// plays as it is. Popovers and modal dialogs are drawn above the page, out of
+// reach of its filter (Amazon's cart panel stayed white): they get their own.
+const MEDIA = 'img, video, canvas, iframe, embed, object, svg image, [style*="background-image"], playnice-overlay, playnice-progress';
+const FLIPPED = '[style*="invert(1)"]'; // a part content.js flipped back, or flipped again
+const TOP = ':popover-open, dialog:modal';
+// The shade (gray, gray darker, blackout) sets the page's own background
+// (content.js gives its parts theirs; see DARK_SHADES in lib/speed.js).
+const darkCSS = (shade) => {
+  const { page, back, dim } = globalThis.PlayNiceSpeed.darkShade(shade);
+  const gray = Math.round(dim * 255); // white, dimmed for the shade: inverted, the page's gray
+  return `
+:root:not(:has(:fullscreen)) { filter: ${page} !important; background-color: rgb(${gray}, ${gray}, ${gray}) !important; }
+:root:not(:has(:fullscreen)) :is(${TOP}) { filter: ${page} !important; }
+:root:not(:has(:fullscreen)) :is(${MEDIA}) { filter: ${back} !important; }
+:root:not(:has(:fullscreen)) :is(${MEDIA}, ${FLIPPED}) :is(${MEDIA}) { filter: none !important; }
+:root:not(:has(:fullscreen)) ${FLIPPED} ${FLIPPED} :is(${MEDIA}) { filter: ${back} !important; }
+:root:not(:has(:fullscreen)) ${FLIPPED} ${FLIPPED} ${FLIPPED} :is(${MEDIA}) { filter: none !important; }
+:root:has(:fullscreen) ${FLIPPED} { filter: none !important; }
+`;
+};
+// The pill's hold menu shows each action's shortcut (content scripts can't read them).
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (!msg || msg.type !== 'playnice-shortcuts') return;
+  chrome.commands.getAll().then(
+    (all) => sendResponse(Object.fromEntries(all.filter((c) => c.shortcut).map((c) => [c.name, c.shortcut]))),
+    () => sendResponse({})
+  );
+  return true;
+});
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (!msg || msg.type !== 'playnice-dark' || !sender.tab || sender.frameId !== 0) return;
+  // Removing takes the same stylesheet as was added: the content script says which shade that was.
+  const details = { target: { tabId: sender.tab.id, frameIds: [0] }, css: darkCSS(msg.shade), origin: 'USER' };
+  (msg.on ? chrome.scripting.insertCSS(details) : chrome.scripting.removeCSS(details)).catch(() => {});
 });
 
 // Content scripts only reach pages loaded after install; cover tabs that were

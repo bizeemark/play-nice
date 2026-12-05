@@ -87,18 +87,19 @@ check('THEATER_LABEL', [
   'Theater mode (t)', 'Theatre mode', 'Cinema mode',
   'Modo cine (t)', 'Modo teatro (t)', 'Modo cinema', 'Mode cinéma (t)', 'Kinomodus (t)', 'シアター モード (t)', '影院模式 (t)',
   'Teatteritila (t)', 'Modul cinema (t)', 'Salir del modo cine', 'Kinomodus beenden', 'Poistu teatteritilasta',
+  'Expanded view', 'Exit expanded view', 'theatre-mode-toggle-button',
 ], [
   'Full screen', 'Pantalla completa', 'Tela cheia', 'Plein écran', 'Vollbild', '全画面', '全屏', 'Koko näyttö', 'Ecran complet',
 ]);
 
 check('THEATER_ON_LABEL', [
-  'Exit theater mode', 'Default view (t)',
+  'Exit theater mode', 'Default view (t)', 'Exit expanded view', 'Exit expanded view | theatre-mode-toggle-button',
   'Salir del modo cine', 'Vista predeterminada (t)', 'Sair do modo cinema', 'Visualização padrão (t)', 'Quitter le mode cinéma',
   'Affichage par défaut (t)', 'Kinomodus beenden', 'Standardansicht (t)', 'シアター モードを終了', 'デフォルト表示 (t)',
   '退出影院模式', '默认视图 (t)', 'Poistu teatteritilasta', 'Oletusnäkymä (t)', 'Ieși din modul cinema', 'Vizualizare prestabilită (t)',
 ], [
   'Theater mode (t)', 'Modo cine (t)', 'Modo cinema', 'Mode cinéma (t)', 'Kinomodus (t)', 'シアター モード (t)', '影院模式 (t)',
-  'Teatteritila (t)', 'Modul cinema (t)',
+  'Teatteritila (t)', 'Modul cinema (t)', 'Expanded view | theatre-mode-toggle-button',
 ]);
 
 check('HIDE_CHAT_LABEL', [
@@ -109,4 +110,23 @@ check('HIDE_CHAT_LABEL', [
 ], [
   'Show chat', 'Mostrar chat', 'Abrir chat', 'Afficher le chat', 'Chat anzeigen', 'チャットを表示', '显示聊天', 'Näytä chat', 'Afișează chatul',
   'Chat settings', 'Ajustes del chat',
+]);
+
+check('THEME_DARK_LABEL', [
+  'Dark', 'Dark mode', 'Dark theme', 'Switch to dark theme', 'Toggle dark mode', 'Night mode',
+  'Modo oscuro', 'Mode sombre', 'Dunkelmodus', 'Tumma teema', 'Mod întunecat', 'ダークモード', '深色模式',
+], [
+  'Light', 'Darken', 'Dark Souls review', 'Dark web explained', 'Modo claro',
+]);
+
+check('THEME_LIGHT_LABEL', [
+  'Light', 'Light mode', 'Switch to light theme', 'Day mode', 'Modo claro', 'Mode clair', 'ライトモード', '浅色模式',
+], [
+  'Dark', 'Lights out', 'Lightning', 'Highlight',
+]);
+
+check('THEME_TOGGLE_LABEL', [
+  'Toggle theme', 'Theme', 'Switch theme', 'Change color theme', 'Dark/light mode', 'Theme toggle', 'Cambiar tema', '切换主题',
+], [
+  'Change', 'Themes for sale', 'Settings',
 ]);

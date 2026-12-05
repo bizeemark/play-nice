@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_ext_name__",
   "short_name": "__MSG_ext_name__",
-  "version": "0.25.2",
+  "version": "0.38.8",
   "default_locale": "en",
   "description": "__MSG_ext_description__",
   "minimum_chrome_version": "116",
@@ -76,6 +76,39 @@
         "default": "Alt+Shift+0"
       },
       "description": "__MSG_cmd_speed_default__"
+    },
+    "pop-out": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "__MSG_cmd_pop_out__"
+    },
+    "toggle-mute": {
+      "description": "__MSG_cmd_toggle_mute__"
+    },
+    "restart": {
+      "description": "__MSG_cmd_restart__"
+    },
+    "theater": {
+      "description": "__MSG_cmd_theater__"
+    },
+    "dark-theme": {
+      "description": "__MSG_cmd_dark_theme__"
+    },
+    "autoplay": {
+      "description": "__MSG_cmd_autoplay__"
+    },
+    "up-next": {
+      "description": "__MSG_cmd_up_next__"
+    },
+    "looping": {
+      "description": "__MSG_cmd_looping__"
+    },
+    "recap": {
+      "description": "__MSG_cmd_recap__"
+    },
+    "live-chat": {
+      "description": "__MSG_cmd_live_chat__"
     },
     "speed-normal": {
       "description": "__MSG_cmd_speed_normal__"

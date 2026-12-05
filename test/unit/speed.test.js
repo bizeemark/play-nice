@@ -340,6 +340,14 @@ test('theater and hide-chat site lists', () => {
   assert.deepEqual(S.normalizeSettings(null).theaterSites, {});
 });
 
+test('dark mode site list', () => {
+  const s = S.normalizeSettings({ darkSites: { 'www.udemy.com': true } });
+  assert.deepEqual(s.darkSites, { 'udemy.com': true });
+  assert.equal(S.siteListed(s, 'darkSites', 'udemy.com'), true);
+  assert.equal(S.siteListed(s, 'darkSites', 'youtube.com'), false);
+  assert.deepEqual(S.normalizeSettings(null).darkSites, {});
+});
+
 test('block-autoplay site list', () => {
   const s = S.normalizeSettings({ blockAutoplaySites: { 'www.news.example': true, bad: 'yes' } });
   assert.equal(S.siteListed(s, 'blockAutoplaySites', 'news.example'), true);
@@ -479,4 +487,40 @@ test('formatPause', () => {
   assert.equal(S.formatPause(10), '10 min');
   assert.equal(S.formatPause(60), '1 hr');
   assert.equal(S.formatPause(90), '1 hr 30 min');
+});
+
+test('pill hold menu: known actions, no repeats, at most five, in order', () => {
+  assert.deepEqual(S.normalizeSettings(null).pillMenu, ['popout']);
+  assert.deepEqual(S.normalizeSettings({ pillMenu: [] }).pillMenu, []);
+  assert.deepEqual(S.normalizeSettings({ pillMenu: ['mute', 'zoom', 'popout', 'mute'] }).pillMenu, ['mute', 'popout']);
+  assert.deepEqual(
+    S.normalizeSettings({ pillMenu: ['popout', 'normal', 'default', 'mute', 'restart', 'theater'] }).pillMenu,
+    ['popout', 'normal', 'default', 'mute', 'restart']
+  );
+  assert.deepEqual(S.normalizeSettings({ pillMenu: 'popout' }).pillMenu, ['popout']);
+  assert.equal(S.normalizeSettings(null).pillMenuDelay, 1);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: 2 }).pillMenuDelay, 2);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: 7 }).pillMenuDelay, 1);
+  for (const a of S.PILL_ACTIONS) assert.match(S.actionIcon(a), /<path|<rect/, a);
+});
+
+test('darkShade: gray, darker or black (the default); anything else falls back', () => {
+  assert.equal(S.normalizeSettings(null).darkShade, 'black');
+  for (const v of ['gray', 'darker', 'black']) assert.equal(S.normalizeSettings({ darkShade: v }).darkShade, v);
+  assert.equal(S.normalizeSettings({ darkShade: 'purple' }).darkShade, 'black');
+  assert.equal(S.normalizeSettings({ darkShade: 'toString' }).darkShade, 'black');
+  for (const v of ['gray', 'darker', 'black']) {
+    const { page, back } = S.darkShade(v);
+    assert.match(back, /invert\(1\)/); // background.js's stylesheet finds flipped parts by it
+    assert.match(page, /invert\(1\)$/);
+  }
+  assert.equal(S.darkShade('nope'), S.darkShade('black'));
+});
+
+test('siteDarkShade: the site’s own shade, else the setting for all sites', () => {
+  const s = S.normalizeSettings({ darkShade: 'darker', darkShadeSites: { 'www.udemy.com': 'gray', 'bad.example': 'purple' } });
+  assert.deepEqual(s.darkShadeSites, { 'udemy.com': 'gray' });
+  assert.equal(S.siteDarkShade(s, 'www.udemy.com'), 'gray');
+  assert.equal(S.siteDarkShade(s, 'example.com'), 'darker');
+  assert.equal(S.siteDarkShade(S.normalizeSettings(null), 'example.com'), 'black');
 });

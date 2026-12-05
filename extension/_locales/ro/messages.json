@@ -8,6 +8,179 @@
   "enabled": {
     "message": "Activat"
   },
+  "pop_out_player": {
+    "message": "Player detașat"
+  },
+  "pop_out_player_title": {
+    "message": "Redă acest videoclip într-o fereastră proprie, mereu deasupra și redimensionabilă. Oprește ca să-l pui înapoi în pagină."
+  },
+  "menu_play_at_1x": {
+    "message": "Redă la 1x"
+  },
+  "menu_back_to_speed": {
+    "message": "Înapoi la $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_site_speed": {
+    "message": "Viteza site-ului ($SPEED$)",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_mute": {
+    "message": "Fără sunet"
+  },
+  "menu_unmute": {
+    "message": "Pornește sunetul"
+  },
+  "menu_start_over": {
+    "message": "De la început"
+  },
+  "menu_theater_view": {
+    "message": "Modul cinema"
+  },
+  "menu_default_view": {
+    "message": "Modul standard"
+  },
+  "menu_dark_on": {
+    "message": "Pornește tema întunecată"
+  },
+  "menu_dark_off": {
+    "message": "Oprește tema întunecată"
+  },
+  "action_normal": {
+    "message": "1x și înapoi"
+  },
+  "action_default": {
+    "message": "Înapoi la viteza site-ului"
+  },
+  "action_mute": {
+    "message": "Fără sunet și cu sunet"
+  },
+  "hold_menu": {
+    "message": "Meniu la menținere"
+  },
+  "hold_menu_note": {
+    "message": "Ține cursorul pe viteza din bară și deasupra se deschide un mic meniu cu până la cinci acțiuni rapide. Alege-le aici și pune-le în ordine; o acțiune care nu se poate face la un videoclip (fără buton de cinema, de exemplu) lipsește din meniul lui. Fiecare poate avea și o comandă rapidă: „Schimbă comenzile rapide” la Comenzi rapide de la tastatură."
+  },
+  "hold_delay": {
+    "message": "Întârziere"
+  },
+  "hold_delay_note": {
+    "message": "Cât timp stă cursorul pe viteză înainte să se deschidă meniul."
+  },
+  "n_seconds_short": {
+    "message": "$N$ s",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "1.5"
+      }
+    }
+  },
+  "n_of_m_chosen": {
+    "message": "$N$ din $M$ alese",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "3"
+      },
+      "m": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "move_up": {
+    "message": "Mută în sus"
+  },
+  "move_down": {
+    "message": "Mută în jos"
+  },
+  "cmd_toggle_mute": {
+    "message": "Oprește sau pornește sunetul videoclipului",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_restart": {
+    "message": "Redă videoclipul de la început",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_theater": {
+    "message": "Pornește sau oprește modul cinema",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_dark_theme": {
+    "message": "Pornește sau oprește tema întunecată a site-ului",
+    "description": "Keyboard shortcut name"
+  },
+  "menu_autoplay_on": {
+    "message": "Pornește redarea automată"
+  },
+  "menu_autoplay_off": {
+    "message": "Oprește redarea automată"
+  },
+  "menu_block_next": {
+    "message": "Blochează videoclipul următor"
+  },
+  "menu_allow_next": {
+    "message": "Permite videoclipul următor"
+  },
+  "menu_block_loop": {
+    "message": "Blochează bucla"
+  },
+  "menu_allow_loop": {
+    "message": "Permite bucla"
+  },
+  "menu_recap_on": {
+    "message": "Pornește recapitularea"
+  },
+  "menu_recap_off": {
+    "message": "Oprește recapitularea"
+  },
+  "menu_show_chat": {
+    "message": "Nu mai ascunde chatul live"
+  },
+  "action_autoplay": {
+    "message": "Redare automată pornită și oprită"
+  },
+  "cmd_autoplay": {
+    "message": "Pornește sau oprește redarea automată pe site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_up_next": {
+    "message": "Pornește sau oprește „Blochează videoclipul următor” pe site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_looping": {
+    "message": "Pornește sau oprește „Blochează redarea în buclă” pe site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_recap": {
+    "message": "Pornește sau oprește „Recapitulare la reluare” pe site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_live_chat": {
+    "message": "Pornește sau oprește „Ascunde chatul live” pe site",
+    "description": "Keyboard shortcut name"
+  },
+  "back_to_page": {
+    "message": "Înapoi în pagină"
+  },
+  "no_video_to_pop_out": {
+    "message": "Niciun videoclip de detașat"
+  },
+  "cmd_pop_out": {
+    "message": "Player detașat: videoclipul în propria fereastră, deasupra (apasă din nou ca să-l readuci)",
+    "description": "Keyboard shortcut name"
+  },
   "reset_speed": {
     "message": "Resetează viteza"
   },
@@ -1072,5 +1245,69 @@
         "content": "$1"
       }
     }
+  },
+  "force_dark_theme": {
+    "message": "Tema întunecată a site-ului"
+  },
+  "give_this_site_a_dark_theme": {
+    "message": "Dă acestui site o temă întunecată: a lui, dacă are un comutator pentru ea, altfel prin inversarea culorilor (imaginile, videoclipurile, playerul și părțile deja întunecate își păstrează culorile)."
+  },
+  "dark_mode_sites_note": {
+    "message": "Aceste site-uri primesc o temă întunecată. Play Nice apasă comutatorul de temă întunecată al site-ului, dacă are unul, iar altfel inversează culorile paginii, lăsând imaginile, videoclipurile, playerul și părțile deja întunecate cum sunt (nu cât un videoclip e pe tot ecranul). Oprit, un site comutat de Play Nice revine la tema luminoasă. Se poate seta și din comutatorul „Tema întunecată a site-ului” din fereastra pop-up."
+  },
+  "site_to_turn_dark": {
+    "message": "Site de întunecat"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com sau un link"
+  },
+  "dark_shade": {
+    "message": "Nuanță"
+  },
+  "dark_shade_note": {
+    "message": "Cât de întunecată devine pagina acolo unde Play Nice îi inversează culorile, pentru site-urile fără o nuanță proprie (setează una lângă un site mai jos sau în fereastra pop-up). Gri și Gri mai închis sunt mai blânde cu ochii. Imaginile și videoclipurile rămân așa cum sunt în toate trei."
+  },
+  "dark_shade_gray": {
+    "message": "Gri"
+  },
+  "dark_shade_darker": {
+    "message": "Gri mai închis"
+  },
+  "dark_shade_black": {
+    "message": "Negru"
+  },
+  "site_shade_title": {
+    "message": "Acest site nu are o temă întunecată proprie, așa că Play Nice îl întunecă: cât de tare. Imaginile și videoclipurile rămân așa cum sunt."
+  },
+  "shade_for_host": {
+    "message": "Nuanță pentru $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_settings": {
+    "message": "Caută în setări"
+  },
+  "search_settings_placeholder": {
+    "message": "Caută în setări (apasă /)"
+  },
+  "matching_settings": {
+    "message": "Setări potrivite"
+  },
+  "search_no_match": {
+    "message": "Nimic nu se potrivește cu „$QUERY$”",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "dark_theme_caution": {
+    "message": "Folosește cu grijă: o temă întunecată forțată poate face unele site-uri să arate greșit sau să funcționeze prost (părți lipsă sau ilizibile, meniuri care nu merg). Dacă un site are probleme, dezactivează Tema întunecată a site-ului pentru el."
+  },
+  "got_it": {
+    "message": "Am înțeles"
   }
 }

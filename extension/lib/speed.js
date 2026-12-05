@@ -24,6 +24,8 @@
     pillScroll: 'speed', // scrolling over the pill: 'speed' changes the speed, 'seek' scrubs back/ahead, 'off' leaves the scroll to the page
     scrubStep: 5, // seconds per wheel notch when pillScroll is 'seek'
     pillScrollReverse: false, // scrolling over the pill: down for faster / ahead instead of up
+    pillMenu: Object.freeze(['popout']), // the hold menu's quick actions, in order (PILL_ACTIONS, up to MAX_PILL_ACTIONS); [] for no menu
+    pillMenuDelay: 1, // seconds the pointer rests on the speed before the hold menu opens (PILL_MENU_DELAYS)
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     dock: true, // try the player's own control row first (falling back to the site's position); YouTube's included
     siteDock: Object.freeze({}), // per-site exception to dock, set from the popup: { "cbsnews.com": "off" } ('on' or 'off')
@@ -46,6 +48,9 @@
     standardSites: Object.freeze({}), // sites switched out of theater view on each video page: { "youtube.com": true }
     liveOffSites: Object.freeze({}), // sites where nothing is treated as a live stream: { "abcnews.com": true }
     hideChatSites: Object.freeze({}), // sites whose live chat is closed on each video page: { "rumble.com": true }
+    darkSites: Object.freeze({}), // sites turned dark (colors flipped, pictures and players kept): { "udemy.com": true }
+    darkShade: 'black', // how dark a flipped page gets: 'gray', 'darker' (gray darker) or 'black' (blackout)
+    darkShadeSites: Object.freeze({}), // per-site shade, overriding darkShade: { "udemy.com": "gray" }
     noReplayAll: false, // stop videos replaying when they finish, on every site
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
     skipAudioSites: true, // leave music, podcast, radio and audiobook sites (AUDIO_SITES) alone
@@ -120,7 +125,37 @@
   const OVERLAY_MODES = Object.freeze(['off', 'video', 'near', 'always']);
   const REVEALS = Object.freeze(['video', 'near', 'always']);
   const PILL_SCROLLS = Object.freeze(['speed', 'seek', 'off']);
+  // Quick actions the pill's hold menu can offer, and the keyboard shortcut
+  // (manifest command) that does the same, if there is one.
+  const PILL_ACTIONS = Object.freeze([
+    'popout', 'normal', 'default', 'mute', 'restart', 'theater', 'dark',
+    'autoplay', 'nonext', 'replay', 'recap', 'chat', 'hide',
+  ]);
+  const PILL_ACTION_COMMANDS = Object.freeze({
+    popout: 'pop-out', normal: 'speed-normal', default: 'speed-default',
+    mute: 'toggle-mute', restart: 'restart', theater: 'theater', dark: 'dark-theme',
+    autoplay: 'autoplay', nonext: 'up-next', replay: 'looping', recap: 'recap', chat: 'live-chat',
+  });
+  const MAX_PILL_ACTIONS = 5;
+  const PILL_MENU_DELAYS = Object.freeze([0.5, 1, 1.5, 2]);
   const THEMES = Object.freeze(['auto', 'light', 'dark']);
+  // Site dark theme, flipped colors: how dark the page's white goes. The page
+  // is plainly inverted (no hue-rotate: that one can't give back strong bright
+  // colors, Amazon's yellow came out pale gold), and what's flipped back
+  // (pictures, videos, players, parts already dark) gets the same, so it
+  // looks just as it was. The gray shades are made by content.js giving the
+  // page's backgrounds and outlines a gray that comes out lighter once
+  // inverted, not by dimming the whole page: that put a gray haze over
+  // videos (nothing under the dimmed page could be darker than its gray).
+  // `dim`: how much the page's light backgrounds are dimmed before inverting
+  // (white → 1 − dim). Literal strings: content.js compares them with what
+  // the page's style reads back.
+  const DARK_SHADES = Object.freeze({
+    gray: Object.freeze({ dim: 0.82, page: 'invert(1)', back: 'invert(1)' }), // white → #2e2e2e
+    darker: Object.freeze({ dim: 0.9, page: 'invert(1)', back: 'invert(1)' }), // white → #1a1a1a
+    black: Object.freeze({ dim: 1, page: 'invert(1)', back: 'invert(1)' }), // white → black
+  });
+  const darkShade = (shade) => DARK_SHADES[shade] || DARK_SHADES[DEFAULTS.darkShade];
 
   const MAX_SKIP = 600; // seconds
 
@@ -213,6 +248,13 @@
         if (h && SITE_POSITIONS.includes(pos)) sitePosition[h] = pos;
       }
     }
+    const darkShadeSites = {};
+    if (s.darkShadeSites && typeof s.darkShadeSites === 'object') {
+      for (const [host, shade] of Object.entries(s.darkShadeSites)) {
+        const h = normalizeHost(host);
+        if (h && Object.hasOwn(DARK_SHADES, shade)) darkShadeSites[h] = shade;
+      }
+    }
     // { host: true } site lists (an array of hosts is accepted too).
     const siteSet = (value) => {
       const out = {};
@@ -232,6 +274,7 @@
     const autoplaySites = siteSet(s.autoplaySites);
     const theaterSites = siteSet(s.theaterSites);
     const hideChatSites = siteSet(s.hideChatSites);
+    const darkSites = siteSet(s.darkSites);
     const liveOffSites = siteSet(s.liveOffSites);
     const standardSites = siteSet(s.standardSites);
     const blockAutoplaySites = siteSet(s.blockAutoplaySites);
@@ -271,6 +314,8 @@
       defaultSpeed: clampSpeed(s.defaultSpeed, DEFAULTS.defaultSpeed, maxSpeed),
       maxSpeed,
       theme: THEMES.includes(s.theme) ? s.theme : DEFAULTS.theme,
+      darkShade: Object.hasOwn(DARK_SHADES, s.darkShade) ? s.darkShade : DEFAULTS.darkShade,
+      darkShadeSites,
       step: Number.isFinite(step) && step >= 0.05 && step <= 4 ? round(step) : DEFAULTS.step,
       includeAudio: typeof s.includeAudio === 'boolean' ? s.includeAudio : DEFAULTS.includeAudio,
       respectManual: typeof s.respectManual === 'boolean' ? s.respectManual : DEFAULTS.respectManual,
@@ -286,6 +331,10 @@
       pillFold: bool('pillFold'),
       pillScroll: PILL_SCROLLS.includes(s.pillScroll) ? s.pillScroll : DEFAULTS.pillScroll,
       pillScrollReverse: bool('pillScrollReverse'),
+      pillMenu: Array.isArray(s.pillMenu)
+        ? [...new Set(s.pillMenu.filter((a) => PILL_ACTIONS.includes(a)))].slice(0, MAX_PILL_ACTIONS)
+        : [...DEFAULTS.pillMenu],
+      pillMenuDelay: PILL_MENU_DELAYS.includes(Number(s.pillMenuDelay)) ? Number(s.pillMenuDelay) : DEFAULTS.pillMenuDelay,
       skipButtons: bool('skipButtons'),
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),
       scrubStep: skip(s.scrubStep, DEFAULTS.scrubStep),
@@ -302,6 +351,7 @@
       autoplaySites,
       theaterSites,
       hideChatSites,
+      darkSites,
       liveOffSites,
       standardSites,
       blockAutoplaySites,
@@ -454,6 +504,13 @@
   }
 
   /** Whether `hostname` is in one of the { host: true } site lists (subdomains included). */
+  /** How dark Play Nice makes `hostname` when it flips its colors: its own shade, else the setting for all sites. */
+  function siteDarkShade(settings, hostname) {
+    const key = matchRule(settings && settings.darkShadeSites, hostname);
+    const shade = key ? settings.darkShadeSites[key] : settings && settings.darkShade;
+    return Object.hasOwn(DARK_SHADES, shade) ? shade : DEFAULTS.darkShade;
+  }
+
   function siteListed(settings, field, hostname) {
     return !!matchRule(settings && settings[field], hostname);
   }
@@ -588,6 +645,27 @@
       '<path d="M12 4.5A8 8 0 1 1 5.7 7.57" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
       '<path d="M8.4 4.5 12.6 1.6v5.8z" fill="currentColor"/></g>' +
       `<text x="12" y="12.9" text-anchor="middle" dominant-baseline="central" font-size="${size}">${n}</text></svg>`;
+  }
+
+  // Icons for the hold menu's quick actions (stroke drawings on a 24 grid).
+  const ACTION_PATHS = {
+    popout: '<rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor"/>',
+    normal: '<path d="M3.3 19a9 9 0 1 1 17.4 0"/><path d="m12 14 4-4"/>',
+    default: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    mute: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+    restart: '<path d="M19 20 9 12l10-8z"/><path d="M5 19V5"/>',
+    theater: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10v4M18 10v4"/>',
+    dark: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+    autoplay: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+    nonext: '<path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/><path d="m3 3 18 18"/>',
+    replay: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    recap: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+    chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    hide: '<path d="M9.9 4.2A10 10 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.7 2.7"/><path d="M6.6 6.6A13 13 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="m2 2 20 20"/>',
+  };
+  function actionIcon(action) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (ACTION_PATHS[action] || '') + '</svg>';
   }
 
   // ------------------------------------------------ remembered positions
@@ -744,6 +822,11 @@
     parseBackup,
     makeBackup,
     skipIcon,
+    PILL_ACTIONS,
+    PILL_ACTION_COMMANDS,
+    MAX_PILL_ACTIONS,
+    PILL_MENU_DELAYS,
+    actionIcon,
     POSITION_PREFIX,
     POSITION_TTL_MS,
     MAX_POSITIONS,
@@ -754,6 +837,9 @@
     linkHasTime,
     formatTime,
     stalePositions,
+    DARK_SHADES,
+    darkShade,
+    siteDarkShade,
   };
 
   root.PlayNiceSpeed = api;

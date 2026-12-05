@@ -89,13 +89,14 @@
   );
 
   // Theater view buttons (on sites other than YouTube, whose page says it plainly).
+  // Udemy calls it "Expanded view".
   const THEATER_LABEL = either(
-    /\btheat(?:er|re)\b|\bcinema mode\b/i,
+    /\btheat(?:er|re)\b|\bcinema mode\b|\bexpanded view\b/i,
     intl(`${words(['modo cine', 'modo teatro', 'modo cinema', 'mode cinéma', 'kinomodus', 'teatteritila(?:sta)?', 'modul (?:cinema|cinematograf|teatru)'])}|シアター ?モード|影院模式|剧场模式`),
   );
-  // ...and the label that says theater view is already on ("Exit theater mode", "Default view").
+  // ...and the label that says theater view is already on ("Exit theater mode", "Default view", "Exit expanded view").
   const THEATER_ON_LABEL = either(
-    /\b(exit|leave|close)\b.*\btheat|\bdefault view\b/i,
+    /\b(exit|leave|close)\b.*\b(theat|expanded view\b)|\bdefault view\b/i,
     intl(`${words([
       'salir del modo (?:cine|teatro)', 'sair do modo (?:cinema|teatro)', 'quitter le mode cinéma', 'kinomodus (?:beenden|verlassen)',
       'poistu teatteritilasta', 'ie[șş]i(?:re)? din modul (?:cinema|cinematograf|teatru)',
@@ -116,7 +117,30 @@
     ])}|(?:ライブ)?チャットを(?:非表示|閉じる|隠す)|(?:隐藏|关闭|收起)(?:聊天|聊天室|直播聊天))`),
   );
 
-  const api = { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL };
+  // A site's own theme switch, by the whole of one of its labels: one that
+  // gives the dark theme ("Dark", "Dark mode", "Switch to dark theme"), one
+  // that gives the light one (Odysee's says "Light" while it's dark), or one
+  // that just switches ("Toggle theme").
+  const themeLabel = (en, other) => either(
+    new RegExp(`^\\s*(?:(?:switch|change|go|turn|set)(?: on)? to |use |enable |activate |toggle )?(?:the )?(?:${en})(?: (?:mode|theme|appearance|colou?rs?|skin))?\\s*$`, 'i'),
+    intl(`^\\s*(?:${other.join('|')})\\s*$`),
+  );
+  const THEME_DARK_LABEL = themeLabel('dark|night', [
+    'oscuro', 'modo oscuro', 'tema oscuro', 'escuro', 'modo escuro', 'tema escuro', 'sombre', 'mode sombre', 'thème sombre',
+    'dunkel', 'dunkler modus', 'dunkelmodus', 'dunkles design', 'tumma', 'tumma tila', 'tumma teema', 'întunecat', 'mod întunecat', 'temă întunecată',
+    'ダーク', 'ダークモード', 'ダークテーマ', '深色', '深色模式', '暗色', '暗色模式', '夜间模式',
+  ]);
+  const THEME_LIGHT_LABEL = themeLabel('light|day', [
+    'claro', 'modo claro', 'tema claro', 'clair', 'mode clair', 'thème clair',
+    'hell', 'heller modus', 'hellmodus', 'helles design', 'vaalea', 'vaalea tila', 'vaalea teema', 'luminos', 'mod luminos', 'temă luminoasă',
+    'ライト', 'ライトモード', 'ライトテーマ', '浅色', '浅色模式', '亮色', '亮色模式', '日间模式',
+  ]);
+  const THEME_TOGGLE_LABEL = either(
+    /^\s*(?:(?:toggle|switch|change|cycle) (?:the )?(?:colou?r )?(?:theme|scheme|mode|appearance)|(?:colou?r )?(?:theme|appearance)(?: (?:toggle|switch|switcher))?|(?:dark\/light|light\/dark)(?: mode| theme)?|toggle (?:dark|light) mode)\s*$/i,
+    intl(`^\\s*(?:cambiar tema|alternar tema|changer de thème|design wechseln|vaihda teema|schimbă tema|テーマを切り替え|切换主题)\\s*$`),
+  );
+
+  const api = { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL, THEME_DARK_LABEL, THEME_LIGHT_LABEL, THEME_TOGGLE_LABEL };
   root.PlayNiceSiteText = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

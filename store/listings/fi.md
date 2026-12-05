@@ -14,7 +14,7 @@ Play Nice
 Saa videosoittimet käyttäytymään: sivustokohtainen nopeus, hypyt, automaattitoiston ja äänen hallinta, ei silmukoita ja muuta.
 ```
 
-### Description (1996 characters)
+### Description (2412 characters)
 
 ```
 Play Nice saa sivustojen mediasoittimet käyttäytymään.
@@ -29,6 +29,7 @@ OMA NOPEUTESI KAIKKIALLA
 SÄÄDIN, JOKA EI OLE TIELLÄ
 • Näytä se hiiren ollessa päällä, osoittimen lähellä, aina tai ei koskaan, sivustoittain.
 • Sijoita se mihin tahansa kulmaan tai upota se monien suosittujen soittimien omaan säätöpalkkiin.
+• Pidä osoitinta hetki nopeuden päällä, niin avautuu valikko, jossa on enintään viisi valitsemaasi pikatoimintoa, kuten irrotettava soitin, 1x, mykistys, alusta, teatteritila tai tumma teema. Kullekin voi antaa oman pikanäppäimen.
 
 KESYTÄ SOITIN SIVUSTO KERRALLAAN
 • Automaattitoisto: pakota tai estä.
@@ -36,6 +37,8 @@ KESYTÄ SOITIN SIVUSTO KERRALLAAN
 • Estä silmukat ja seuraava video.
 • Avaa videot teatteri- tai tavallisessa näkymässä.
 • Piilota livechat lähetysten vierestä.
+• Tumma teema: ottaa käyttöön sivuston oman tumman teeman, jos sellainen on, ja muuten tummentaa sivun.
+• Irrotettava soitin: katso video omassa ikkunassaan, joka pysyy päällimmäisenä.
 • Valinnainen: Kertaus jatkettaessa. Pitkän tauon jälkeen toisto alkaa muutamaa sekuntia aiemmin (säädettävissä asetuksista).
 • Valinnainen: muista pidemmissä videoissa kohta, johon jäit, 24 tunnin ajan.
 

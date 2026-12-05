@@ -8,6 +8,179 @@
   "enabled": {
     "message": "Enabled"
   },
+  "pop_out_player": {
+    "message": "Pop-out player"
+  },
+  "pop_out_player_title": {
+    "message": "Play this video in its own window that stays on top and can be resized. Turn off to put it back in the page."
+  },
+  "menu_play_at_1x": {
+    "message": "Play at 1x"
+  },
+  "menu_back_to_speed": {
+    "message": "Back to $SPEED$",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_site_speed": {
+    "message": "Site speed ($SPEED$)",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_mute": {
+    "message": "Mute"
+  },
+  "menu_unmute": {
+    "message": "Unmute"
+  },
+  "menu_start_over": {
+    "message": "Start over"
+  },
+  "menu_theater_view": {
+    "message": "Theater view"
+  },
+  "menu_default_view": {
+    "message": "Default view"
+  },
+  "menu_dark_on": {
+    "message": "Turn dark theme on"
+  },
+  "menu_dark_off": {
+    "message": "Turn dark theme off"
+  },
+  "action_normal": {
+    "message": "1x and back"
+  },
+  "action_default": {
+    "message": "Back to the site’s speed"
+  },
+  "action_mute": {
+    "message": "Mute and unmute"
+  },
+  "hold_menu": {
+    "message": "Hold menu"
+  },
+  "hold_menu_note": {
+    "message": "Rest your pointer on the pill’s speed and a small menu opens above it with up to five quick actions. Choose them here and put them in order; an action that can’t be done on a video (no theater button, say) is left out of the menu there. Each one can also have a keyboard shortcut: “Change shortcuts” under Keyboard shortcuts."
+  },
+  "hold_delay": {
+    "message": "Hold delay"
+  },
+  "hold_delay_note": {
+    "message": "How long your pointer rests on the speed before the menu opens."
+  },
+  "n_seconds_short": {
+    "message": "$N$ s",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "1.5"
+      }
+    }
+  },
+  "n_of_m_chosen": {
+    "message": "$N$ of $M$ chosen",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "3"
+      },
+      "m": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "move_up": {
+    "message": "Move up"
+  },
+  "move_down": {
+    "message": "Move down"
+  },
+  "cmd_toggle_mute": {
+    "message": "Mute or unmute the video",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_restart": {
+    "message": "Start the video over",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_theater": {
+    "message": "Theater view on or off",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_dark_theme": {
+    "message": "Site dark theme on or off",
+    "description": "Keyboard shortcut name"
+  },
+  "menu_autoplay_on": {
+    "message": "Turn autoplay on"
+  },
+  "menu_autoplay_off": {
+    "message": "Turn autoplay off"
+  },
+  "menu_block_next": {
+    "message": "Block up-next videos"
+  },
+  "menu_allow_next": {
+    "message": "Allow up-next videos"
+  },
+  "menu_block_loop": {
+    "message": "Block looping"
+  },
+  "menu_allow_loop": {
+    "message": "Allow looping"
+  },
+  "menu_recap_on": {
+    "message": "Turn recap on"
+  },
+  "menu_recap_off": {
+    "message": "Turn recap off"
+  },
+  "menu_show_chat": {
+    "message": "Stop hiding live chat"
+  },
+  "action_autoplay": {
+    "message": "Autoplay on and off"
+  },
+  "cmd_autoplay": {
+    "message": "Autoplay on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_up_next": {
+    "message": "Block playing up-next videos on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_looping": {
+    "message": "Block looping videos on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_recap": {
+    "message": "Recap on resume on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_live_chat": {
+    "message": "Hide live chat on or off for the site",
+    "description": "Keyboard shortcut name"
+  },
+  "back_to_page": {
+    "message": "Back to page"
+  },
+  "no_video_to_pop_out": {
+    "message": "No video to pop out"
+  },
+  "cmd_pop_out": {
+    "message": "Pop-out player: the video in its own window on top (press again to bring it back)",
+    "description": "Keyboard shortcut name"
+  },
   "reset_speed": {
     "message": "Reset Speed"
   },
@@ -1118,5 +1291,69 @@
       }
     },
     "description": "Bottom of the settings page, e.g. “Version 0.25.1”"
+  },
+  "force_dark_theme": {
+    "message": "Site dark theme"
+  },
+  "give_this_site_a_dark_theme": {
+    "message": "Give this site a dark theme: its own, when it has a switch for it, or else by flipping its colors (pictures, videos, the player and parts already dark keep theirs)."
+  },
+  "dark_mode_sites_note": {
+    "message": "These sites get a dark theme. Play Nice presses the site’s own dark theme switch when it has one, and otherwise flips the page’s colors, keeping pictures, videos, the player and parts already dark as they are (not while a video is fullscreen). Turned off, a site Play Nice switched goes back to light. Set it from the popup’s “Site dark theme” switch too."
+  },
+  "site_to_turn_dark": {
+    "message": "Site to turn dark"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com or a link"
+  },
+  "dark_shade": {
+    "message": "Shade"
+  },
+  "dark_shade_note": {
+    "message": "How dark the page goes where Play Nice flips its colors, for sites without a shade of their own (set one beside a site below, or in the popup). Gray and Gray darker are easier on the eyes. Pictures and videos stay as they are in all three."
+  },
+  "dark_shade_gray": {
+    "message": "Gray"
+  },
+  "dark_shade_darker": {
+    "message": "Gray darker"
+  },
+  "dark_shade_black": {
+    "message": "Blackout"
+  },
+  "site_shade_title": {
+    "message": "This site has no dark theme of its own, so Play Nice darkens it: how dark. Pictures and videos stay as they are."
+  },
+  "shade_for_host": {
+    "message": "Shade for $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_settings": {
+    "message": "Search settings"
+  },
+  "search_settings_placeholder": {
+    "message": "Search settings (press /)"
+  },
+  "matching_settings": {
+    "message": "Matching settings"
+  },
+  "search_no_match": {
+    "message": "Nothing matches “$QUERY$”",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "dark_theme_caution": {
+    "message": "Use with caution: a forced dark theme can make some sites look wrong or misbehave (missing or unreadable parts, menus that don’t work). If a site acts up, turn Site dark theme off for it."
+  },
+  "got_it": {
+    "message": "Got it"
   }
 }

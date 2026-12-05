@@ -8,6 +8,179 @@
   "enabled": {
     "message": "有効"
   },
+  "pop_out_player": {
+    "message": "ポップアウト プレーヤー"
+  },
+  "pop_out_player_title": {
+    "message": "この動画を、常に手前に表示されサイズを変えられる専用ウィンドウで再生します。オフにするとページに戻ります。"
+  },
+  "menu_play_at_1x": {
+    "message": "1x で再生"
+  },
+  "menu_back_to_speed": {
+    "message": "$SPEED$ に戻す",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_site_speed": {
+    "message": "サイトの速度（$SPEED$）",
+    "placeholders": {
+      "speed": {
+        "content": "$1",
+        "example": "2x"
+      }
+    }
+  },
+  "menu_mute": {
+    "message": "ミュート"
+  },
+  "menu_unmute": {
+    "message": "ミュート解除"
+  },
+  "menu_start_over": {
+    "message": "最初から"
+  },
+  "menu_theater_view": {
+    "message": "シアター表示"
+  },
+  "menu_default_view": {
+    "message": "標準表示"
+  },
+  "menu_dark_on": {
+    "message": "ダークテーマをオン"
+  },
+  "menu_dark_off": {
+    "message": "ダークテーマをオフ"
+  },
+  "action_normal": {
+    "message": "1x と元の速度"
+  },
+  "action_default": {
+    "message": "サイトの速度に戻す"
+  },
+  "action_mute": {
+    "message": "ミュートと解除"
+  },
+  "hold_menu": {
+    "message": "長押しメニュー"
+  },
+  "hold_menu_note": {
+    "message": "操作パネルの速度にポインターを乗せたままにすると、その上に最大 5 つのクイック操作がある小さなメニューが開きます。ここで操作を選んで並べ替えます。動画でできない操作（シアターボタンがない場合など）は、その動画のメニューには出ません。それぞれにキーボード ショートカットも設定できます：「キーボード ショートカット」の「ショートカットを変更」から。"
+  },
+  "hold_delay": {
+    "message": "長押し時間"
+  },
+  "hold_delay_note": {
+    "message": "メニューが開くまで、ポインターを速度に乗せておく時間です。"
+  },
+  "n_seconds_short": {
+    "message": "$N$ 秒",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "1.5"
+      }
+    }
+  },
+  "n_of_m_chosen": {
+    "message": "$M$ 個中 $N$ 個を選択",
+    "placeholders": {
+      "n": {
+        "content": "$1",
+        "example": "3"
+      },
+      "m": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "move_up": {
+    "message": "上へ"
+  },
+  "move_down": {
+    "message": "下へ"
+  },
+  "cmd_toggle_mute": {
+    "message": "動画をミュート／ミュート解除",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_restart": {
+    "message": "動画を最初から再生",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_theater": {
+    "message": "シアター表示をオン／オフ",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_dark_theme": {
+    "message": "サイトのダークテーマをオン／オフ",
+    "description": "Keyboard shortcut name"
+  },
+  "menu_autoplay_on": {
+    "message": "自動再生をオン"
+  },
+  "menu_autoplay_off": {
+    "message": "自動再生をオフ"
+  },
+  "menu_block_next": {
+    "message": "次の動画をブロック"
+  },
+  "menu_allow_next": {
+    "message": "次の動画を許可"
+  },
+  "menu_block_loop": {
+    "message": "ループをブロック"
+  },
+  "menu_allow_loop": {
+    "message": "ループを許可"
+  },
+  "menu_recap_on": {
+    "message": "少し戻すをオン"
+  },
+  "menu_recap_off": {
+    "message": "少し戻すをオフ"
+  },
+  "menu_show_chat": {
+    "message": "ライブチャットを隠さない"
+  },
+  "action_autoplay": {
+    "message": "自動再生のオン／オフ"
+  },
+  "cmd_autoplay": {
+    "message": "サイトの自動再生をオン／オフ",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_up_next": {
+    "message": "サイトの「次の動画の自動再生をブロック」をオン／オフ",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_looping": {
+    "message": "サイトの「ループ再生をブロック」をオン／オフ",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_recap": {
+    "message": "サイトの「再開時に少し戻す」をオン／オフ",
+    "description": "Keyboard shortcut name"
+  },
+  "cmd_live_chat": {
+    "message": "サイトの「ライブチャットを隠す」をオン／オフ",
+    "description": "Keyboard shortcut name"
+  },
+  "back_to_page": {
+    "message": "ページに戻す"
+  },
+  "no_video_to_pop_out": {
+    "message": "ポップアウトできる動画がありません"
+  },
+  "cmd_pop_out": {
+    "message": "ポップアウト プレーヤー：動画を常に手前の専用ウィンドウに（もう一度押すと戻ります）",
+    "description": "Keyboard shortcut name"
+  },
   "reset_speed": {
     "message": "速度をリセット"
   },
@@ -1072,5 +1245,69 @@
         "content": "$1"
       }
     }
+  },
+  "force_dark_theme": {
+    "message": "サイトのダークテーマ"
+  },
+  "give_this_site_a_dark_theme": {
+    "message": "このサイトをダークテーマにします。サイトに切り替えスイッチがあればそれを使い、なければ色を反転します（画像、動画、プレーヤー、もともと暗い部分は元の色のまま）。"
+  },
+  "dark_mode_sites_note": {
+    "message": "これらのサイトはダークテーマになります。サイトにダークテーマのスイッチがあれば Play Nice がそれを押し、なければページの色を反転します。画像、動画、プレーヤー、もともと暗い部分はそのままです（動画が全画面のときは除く）。オフにすると、Play Nice が切り替えたサイトはライトテーマに戻ります。ポップアップの「サイトのダークテーマ」スイッチでも設定できます。"
+  },
+  "site_to_turn_dark": {
+    "message": "暗くするサイト"
+  },
+  "udemy_com_or_a_link": {
+    "message": "udemy.com またはリンク"
+  },
+  "dark_shade": {
+    "message": "暗さ"
+  },
+  "dark_shade_note": {
+    "message": "Play Nice が色を反転するときのページの暗さです。独自の暗さを設定していないサイトに適用されます（下のサイト横、またはポップアップで設定できます）。グレーと濃いグレーは目に優しい設定です。どれを選んでも画像と動画はそのままです。"
+  },
+  "dark_shade_gray": {
+    "message": "グレー"
+  },
+  "dark_shade_darker": {
+    "message": "濃いグレー"
+  },
+  "dark_shade_black": {
+    "message": "黒"
+  },
+  "site_shade_title": {
+    "message": "このサイトには独自のダークテーマがないため、Play Nice が暗くします：その暗さ。画像と動画はそのままです。"
+  },
+  "shade_for_host": {
+    "message": "$SITE$ の暗さ",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_settings": {
+    "message": "設定を検索"
+  },
+  "search_settings_placeholder": {
+    "message": "設定を検索（/ キー）"
+  },
+  "matching_settings": {
+    "message": "一致する設定"
+  },
+  "search_no_match": {
+    "message": "「$QUERY$」に一致するものはありません",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "dark_theme_caution": {
+    "message": "注意して使用してください：ダークテーマを強制すると、一部のサイトで表示が崩れたり正しく動かなくなったりすることがあります（部分が消える・読めない、メニューが動かないなど）。問題が起きたサイトでは「サイトのダークテーマ」をオフにしてください。"
+  },
+  "got_it": {
+    "message": "了解"
   }
 }

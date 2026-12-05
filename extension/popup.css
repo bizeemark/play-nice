@@ -80,6 +80,7 @@ label.row { cursor: pointer; }
 .live-note .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e5332a; margin-right: 6px; vertical-align: 1px; }
 
 .row select { max-width: 62%; min-width: 0; }
+#site-shade { max-width: none; flex: 1; margin: -2px 8px -2px 0; padding: 0 4px; font-size: 12px; line-height: 18px; } /* in place of the "Site dark theme" words */
 
 /* Per-site menus side by side, then the switches in two columns. */
 .selects {
@@ -208,3 +209,10 @@ label.row { cursor: pointer; }
 /* Skip buttons light up which way they go: back red, ahead green. */
 #skip-back:hover:not(:disabled) { color: #e03131; border-color: #e03131; }
 #skip-ahead:hover:not(:disabled) { color: #2f9e44; border-color: #2f9e44; }
+
+/* Site dark theme's caution, shown once, the first time it's switched on. */
+#dark-caution { max-width: 300px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--bg); color: var(--text); }
+#dark-caution::backdrop { background: rgba(0, 0, 0, .45); }
+#dark-caution h2 { margin: 0 0 6px; font-size: 14px; }
+#dark-caution p { margin: 0 0 12px; font-size: 13px; line-height: 1.4; }
+#dark-caution form { display: flex; justify-content: flex-end; margin: 0; }
