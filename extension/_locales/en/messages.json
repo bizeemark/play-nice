@@ -1352,5 +1352,8 @@
   },
   "dark_theme_caution": {
     "message": "Use with caution: a forced dark theme can make some sites look wrong or misbehave (missing or unreadable parts, menus that don’t work). If a site acts up, turn Site dark theme off for it."
+  },
+  "got_it": {
+    "message": "Got it"
   }
 }

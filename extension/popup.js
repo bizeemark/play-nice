@@ -458,6 +458,7 @@
   // that's dark of its own accord, the site's own theme back to light).
   $('site-dark').addEventListener('change', async (e) => {
     pageDark = e.target.checked;
+    if (pageDark) darkCautionOnce();
     try {
       await chrome.tabs.sendMessage(tab.id, { type: 'qs-dark', on: pageDark }, { frameId: 0 });
     } catch (_) {
@@ -471,6 +472,19 @@
     }
     render();
   });
+
+  // The first time Site dark theme is switched on: a word of caution, shown
+  // once. Dismissed (however), it never comes back (storage.local, this browser).
+  async function darkCautionOnce() {
+    try {
+      if ((await chrome.storage.local.get('darkCautionSeen')).darkCautionSeen) return;
+    } catch (_) { return; }
+    const d = $('dark-caution');
+    if (d.open) return;
+    d.addEventListener('close', () => chrome.storage.local.set({ darkCautionSeen: true }).catch(() => {}), { once: true });
+    d.showModal();
+    $('dark-caution-ok').focus();
+  }
 
   // The shade menu: this site's own shade.
   $('site-shade').addEventListener('change', (e) => {

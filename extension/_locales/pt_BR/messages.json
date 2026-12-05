@@ -1262,25 +1262,25 @@
     "message": "udemy.com ou um link"
   },
   "dark_shade": {
-    "message": "Shade"
+    "message": "Tom"
   },
   "dark_shade_note": {
-    "message": "How dark the page goes where Play Nice flips its colors. Gray and Gray darker are easier on the eyes. Pictures and videos stay as they are in all three."
+    "message": "O quanto a página escurece onde o Play Nice inverte as cores, para sites sem um tom próprio (defina um ao lado de um site abaixo, ou no pop-up). Cinza e Cinza mais escuro cansam menos os olhos. Imagens e vídeos ficam como estão nos três."
   },
   "dark_shade_gray": {
-    "message": "Gray"
+    "message": "Cinza"
   },
   "dark_shade_darker": {
-    "message": "Gray darker"
+    "message": "Cinza mais escuro"
   },
   "dark_shade_black": {
-    "message": "Blackout"
+    "message": "Preto"
   },
   "site_shade_title": {
-    "message": "This site has no dark theme of its own, so Play Nice darkens it: how dark. Pictures and videos stay as they are."
+    "message": "Este site não tem um tema escuro próprio, então o Play Nice o escurece: o quanto. Imagens e vídeos ficam como estão."
   },
   "shade_for_host": {
-    "message": "Shade for $SITE$",
+    "message": "Tom para $SITE$",
     "placeholders": {
       "site": {
         "content": "$1"
@@ -1288,16 +1288,16 @@
     }
   },
   "search_settings": {
-    "message": "Search settings"
+    "message": "Pesquisar configurações"
   },
   "search_settings_placeholder": {
-    "message": "Search settings (press /)"
+    "message": "Pesquisar configurações (pressione /)"
   },
   "matching_settings": {
-    "message": "Matching settings"
+    "message": "Configurações correspondentes"
   },
   "search_no_match": {
-    "message": "Nothing matches “$QUERY$”",
+    "message": "Nada corresponde a “$QUERY$”",
     "placeholders": {
       "query": {
         "content": "$1"
@@ -1305,6 +1305,9 @@
     }
   },
   "dark_theme_caution": {
-    "message": "Use with caution: a forced dark theme can make some sites look wrong or misbehave (missing or unreadable parts, menus that don’t work). If a site acts up, turn Site dark theme off for it."
+    "message": "Use com cuidado: um tema escuro forçado pode fazer alguns sites parecerem errados ou funcionarem mal (partes faltando ou ilegíveis, menus que não funcionam). Se um site der problema, desative Tema escuro do site para ele."
+  },
+  "got_it": {
+    "message": "Entendi"
   }
 }
