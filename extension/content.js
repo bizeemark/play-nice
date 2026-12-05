@@ -356,6 +356,7 @@
         overlay.refresh(media);
         break;
       case 'play':
+        st.playPauseAt = performance.now();
         if (siteReplaying(media, st)) break;
         if (stopNext(media)) break;
         if (blockAutoplay(media, st)) break;
@@ -371,6 +372,7 @@
         savePosition(media, st, true);
         break;
       case 'pause':
+        st.playPauseAt = performance.now();
         savePosition(media, st, true);
         notePause(media, st);
         // Paused by the viewer: autoplay leaves this video alone from now on.
@@ -465,6 +467,10 @@
     if (Math.abs(rate - want) < EPS) return;
 
     const sinceLoad = performance.now() - st.loadAt;
+    // Players reset the speed around a seek (Facebook goes to 1x when you
+    // click its progress bar) and around play and pause (Udemy goes back to
+    // its own speed ~10ms after it starts playing): those are the site's.
+    const playerMoved = (at) => Math.max(st.seekAt || -Infinity, st.playPauseAt || -Infinity) >= at - SEEK_RESET_MS;
     const userDriven =
       settings.respectManual &&
       sinceLoad > SITE_RESET_GRACE_MS &&
@@ -472,26 +478,26 @@
       navigator.userActivation.isActive;
 
     if (userDriven) {
-      // Right after a click, but players reset the speed around a seek too
-      // (Facebook goes to 1x when you click its progress bar). A change that
-      // comes with a seek is the site's; otherwise, it's the viewer's choice.
+      // Right after a click: the viewer's choice, unless it comes with a seek
+      // or a play or pause (the click was on those, not on a speed).
       const at = performance.now();
-      if (at - (st.seekAt || -Infinity) < SEEK_RESET_MS) return siteReset(media, st, want, true);
+      if (playerMoved(at)) return siteReset(media, st, want, true);
       clearTimeout(st.rateTimer);
       st.rateTimer = setTimeout(() => {
         if (Math.abs(media.playbackRate - rate) > EPS) return; // changed again since
-        if ((st.seekAt || -Infinity) >= at - SEEK_RESET_MS) siteReset(media, st, targetFor(st), true);
+        if (playerMoved(at)) siteReset(media, st, targetFor(st), true);
         else st.userRate = rate; // the viewer chose this speed in the site's own player
       }, SEEK_RESET_MS);
       return;
     }
-    siteReset(media, st, want);
+    // Resets with every play or seek don't count towards giving up either.
+    siteReset(media, st, want, playerMoved(performance.now()));
   }
 
-  /** The site reset the speed on its own (YouTube between videos, Facebook on a seek): put it back. */
+  /** The site reset the speed on its own (YouTube between videos, Facebook on a seek, Udemy on play): put it back. */
   function siteReset(media, st, want, bySeek = false) {
     if (want == null) return;
-    // Resets around the viewer's seeks don't count towards giving up.
+    // Resets around seeks, plays and pauses don't count towards giving up.
     if (bySeek || st.fights++ < MAX_FIGHTS) setRate(media, want);
   }
 
