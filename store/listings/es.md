@@ -30,6 +30,7 @@ UN CONTROL QUE NO ESTORBA
 • Muéstralo al pasar el ratón, cerca del puntero, siempre o nunca, por sitio.
 • Colócalo en cualquier esquina, o intégralo en la barra de controles del propio reproductor en muchos reproductores populares.
 • Deja el puntero sobre la velocidad y se abre un menú con hasta cinco acciones rápidas que eliges tú, como reproductor flotante, 1x, silenciar, desde el principio, modo cine o tema oscuro. Cada una puede tener su propio atajo de teclado.
+• Desplaza la rueda sobre él para cambiar la velocidad o avanzar por el vídeo.
 
 DOMA EL REPRODUCTOR, SITIO A SITIO
 • Reproducción automática: forzarla o bloquearla.
@@ -37,7 +38,7 @@ DOMA EL REPRODUCTOR, SITIO A SITIO
 • Bloquear bucles y el siguiente vídeo.
 • Abrir los vídeos en modo cine o estándar.
 • Ocultar el chat en directo junto a las emisiones.
-• Tema oscuro: activa el tema oscuro del propio sitio si lo tiene y, si no, oscurece la página.
+• Tema oscuro: activa el tema oscuro del propio sitio si lo tiene y, si no, oscurece la página en gris o negro.
 • Reproductor flotante: mira un vídeo en su propia ventana, siempre visible.
 • Opcional: Repaso al reanudar. Tras una pausa larga, la reproducción empieza unos segundos antes (ajustable en los ajustes).
 • Opcional: recordar dónde lo dejaste en vídeos largos durante 24 horas.
@@ -49,6 +50,7 @@ LISTO PARA DIRECTOS Y CORTES DE CARGA
 TÚ TIENES EL CONTROL
 • Ajusta cada sitio desde la ventana de la barra de herramientas, o todos a la vez desde los ajustes.
 • Puedes desactivar Play Nice en todas partes o sitio a sitio.
+• Atajos de teclado para la velocidad, los saltos, el sonido, el reproductor flotante y cada ajuste por sitio.
 • No toca los sitios de música, pódcast, radio y audiolibros. Puedes editar la lista cuando quieras.
 • Los ajustes se sincronizan con Chrome, y puedes hacer una copia de seguridad y restaurarla cuando quieras.
 

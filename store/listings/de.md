@@ -30,6 +30,7 @@ EINE STEUERUNG, DIE NICHT STÖRT
 • Pro Website einblenden beim Darüberfahren, in der Nähe des Zeigers, immer oder nie.
 • In jede Ecke setzen oder bei vielen gängigen Playern direkt in deren eigene Steuerleiste einbetten.
 • Lass den Zeiger kurz auf dem Tempo ruhen, und ein Menü mit bis zu fünf Schnellaktionen deiner Wahl öffnet sich, etwa Player auslagern, 1x, stummschalten, von vorn, Kinoansicht oder dunkles Design. Jede kann ein eigenes Tastenkürzel bekommen.
+• Scrolle darüber, um das Tempo zu ändern oder im Video zu springen.
 
 DEN PLAYER ZÄHMEN, WEBSITE FÜR WEBSITE
 • Autoplay: erzwingen oder blockieren.
@@ -37,7 +38,7 @@ DEN PLAYER ZÄHMEN, WEBSITE FÜR WEBSITE
 • Schleifen und das nächste Video blockieren.
 • Videos in der Kino- oder Standardansicht öffnen.
 • Den Live-Chat neben Streams ausblenden.
-• Dunkles Design: schaltet das eigene dunkle Design der Website ein, wenn sie eins hat, und dunkelt sonst die Seite ab.
+• Dunkles Design: schaltet das eigene dunkle Design der Website ein, wenn sie eins hat, und dunkelt sonst die Seite ab, in Grau oder Schwarz.
 • Player auslagern: ein Video in einem eigenen Fenster, das im Vordergrund bleibt.
 • Optional: Rückblick beim Fortsetzen. Nach einer langen Pause startet die Wiedergabe ein paar Sekunden früher (in den Einstellungen anpassbar).
 • Optional: bei längeren Videos 24 Stunden lang die Wiedergabeposition merken.
@@ -49,6 +50,7 @@ KLUG BEI LIVESTREAMS UND PUFFERN
 DU HAST DIE KONTROLLE
 • Stelle jede Website im Symbolleisten-Fenster ein oder alle auf einmal in den Einstellungen.
 • Du kannst Play Nice überall oder pro Website deaktivieren.
+• Tastenkürzel für Tempo, Sprünge, Ton, Player auslagern und jeden Schalter pro Website.
 • Lässt Musik-, Podcast-, Radio- und Hörbuch-Websites in Ruhe. Die Liste kannst du jederzeit bearbeiten.
 • Einstellungen werden über Chrome synchronisiert, und du kannst sie jederzeit sichern und wiederherstellen.
 

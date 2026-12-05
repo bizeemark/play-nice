@@ -30,6 +30,7 @@ UNE COMMANDE QUI SAIT SE FAIRE OUBLIER
 • Affichez-la au survol, près du pointeur, toujours ou jamais, site par site.
 • Placez-la dans n’importe quel coin, ou intégrez-la à la barre de commandes du lecteur sur de nombreux lecteurs populaires.
 • Laissez le pointeur sur la vitesse pour ouvrir un menu avec jusqu’à cinq actions rapides au choix, comme le lecteur détaché, 1x, la sourdine, le retour au début, le mode cinéma ou le thème sombre. Chacune peut avoir son propre raccourci clavier.
+• Faites défiler la molette dessus pour changer la vitesse ou vous déplacer dans la vidéo.
 
 DOMPTEZ LE LECTEUR, SITE PAR SITE
 • Lecture automatique : la forcer ou la bloquer.
@@ -37,7 +38,7 @@ DOMPTEZ LE LECTEUR, SITE PAR SITE
 • Bloquer les boucles et la vidéo suivante.
 • Ouvrir les vidéos en mode cinéma ou standard.
 • Masquer le chat en direct à côté des directs.
-• Thème sombre : active le thème sombre du site lui-même s’il en a un, sinon assombrit la page.
+• Thème sombre : active le thème sombre du site lui-même s’il en a un, sinon assombrit la page, en gris ou en noir.
 • Lecteur détaché : regardez une vidéo dans sa propre fenêtre, toujours au premier plan.
 • En option : Rappel à la reprise. Après une longue pause, la lecture reprend quelques secondes plus tôt (réglable dans les paramètres).
 • En option : reprendre où vous en étiez dans les longues vidéos, pendant 24 heures.
@@ -49,6 +50,7 @@ MALIN AVEC LES DIRECTS ET LE CHARGEMENT
 C’EST VOUS QUI DÉCIDEZ
 • Réglez chaque site depuis la fenêtre de la barre d’outils, ou tous à la fois dans les paramètres.
 • Vous pouvez désactiver Play Nice partout ou site par site.
+• Raccourcis clavier pour la vitesse, les sauts, le son, le lecteur détaché et chaque réglage par site.
 • Laisse tranquilles les sites de musique, de podcasts, de radio et de livres audio. Modifiez la liste quand vous voulez.
 • Les paramètres se synchronisent avec Chrome, et vous pouvez les sauvegarder et les restaurer à tout moment.
 

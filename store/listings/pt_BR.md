@@ -30,6 +30,7 @@ UM CONTROLE QUE NÃO ATRAPALHA
 • Mostre ao passar o mouse, perto do ponteiro, sempre ou nunca, por site.
 • Coloque em qualquer canto, ou encaixe na barra de controles do próprio player em muitos players populares.
 • Deixe o ponteiro sobre a velocidade para abrir um menu com até cinco ações rápidas que você escolhe, como player flutuante, 1x, mudo, do início, modo cinema ou tema escuro. Cada uma pode ter seu próprio atalho de teclado.
+• Role sobre ele para mudar a velocidade ou avançar pelo vídeo.
 
 DOME O PLAYER, SITE POR SITE
 • Reprodução automática: forçar ou bloquear.
@@ -37,7 +38,7 @@ DOME O PLAYER, SITE POR SITE
 • Bloquear loops e o próximo vídeo.
 • Abrir vídeos no modo cinema ou padrão.
 • Ocultar o chat ao vivo ao lado das transmissões.
-• Tema escuro: liga o tema escuro do próprio site quando ele tem um e, se não, escurece a página.
+• Tema escuro: liga o tema escuro do próprio site quando ele tem um e, se não, escurece a página em cinza ou preto.
 • Player flutuante: assista a um vídeo em uma janela própria que fica por cima.
 • Opcional: Recapitular ao retomar. Depois de uma pausa longa, a reprodução começa alguns segundos antes (ajustável nas configurações).
 • Opcional: lembrar onde você parou em vídeos longos por 24 horas.
@@ -49,6 +50,7 @@ ESPERTO COM AO VIVO E CARREGAMENTO
 VOCÊ NO CONTROLE
 • Ajuste cada site pela janela da barra de ferramentas, ou todos de uma vez nas configurações.
 • Você pode desativar o Play Nice em todo lugar ou por site.
+• Atalhos de teclado para velocidade, saltos, som, player flutuante e cada opção por site.
 • Não mexe em sites de música, podcast, rádio e audiolivro. Edite a lista quando quiser.
 • As configurações sincronizam pelo Chrome, e você pode fazer backup e restaurar quando quiser.
 

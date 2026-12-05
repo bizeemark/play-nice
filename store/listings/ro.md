@@ -30,6 +30,7 @@ O BARĂ DE CONTROL CARE NU ÎNCURCĂ
 • Afișeaz-o la trecerea mouse-ului, lângă cursor, mereu sau niciodată, pe fiecare site.
 • Pune-o în orice colț sau integreaz-o în bara de comenzi a playerului la multe playere populare.
 • Ține cursorul pe viteză și se deschide un meniu cu până la cinci acțiuni rapide alese de tine, ca player detașat, 1x, fără sunet, de la început, modul cinema sau tema întunecată. Fiecare poate avea propria comandă rapidă de la tastatură.
+• Derulează deasupra ei ca să schimbi viteza sau să te miști prin videoclip.
 
 ÎMBLÂNZEȘTE PLAYERUL, SITE CU SITE
 • Redare automată: forțeaz-o sau blocheaz-o.
@@ -37,7 +38,7 @@ O BARĂ DE CONTROL CARE NU ÎNCURCĂ
 • Blochează buclele și videoclipul următor.
 • Deschide videoclipurile în modul cinema sau standard.
 • Ascunde chatul live de lângă transmisiuni.
-• Temă întunecată: pornește tema întunecată proprie a site-ului, dacă are una, iar altfel întunecă pagina.
+• Temă întunecată: pornește tema întunecată proprie a site-ului, dacă are una, iar altfel întunecă pagina, în gri sau negru.
 • Player detașat: urmărește un videoclip într-o fereastră proprie, mereu deasupra.
 • Opțional: Recapitulare la reluare. După o pauză lungă, redarea pornește cu câteva secunde mai devreme (reglabil din setări).
 • Opțional: ține minte unde ai rămas în videoclipurile mai lungi, timp de 24 de ore.
@@ -49,6 +50,7 @@ ISTEȚ CU TRANSMISIUNILE LIVE ȘI ÎNCĂRCAREA
 TU DECIZI
 • Setează fiecare site din fereastra barei de instrumente sau pe toate odată din setări.
 • Poți dezactiva Play Nice peste tot sau pe fiecare site.
+• Comenzi rapide de la tastatură pentru viteză, salturi, sunet, player detașat și fiecare comutator pe site.
 • Lasă în pace site-urile de muzică, podcasturi, radio și cărți audio. Poți edita lista oricând.
 • Setările se sincronizează prin Chrome și le poți salva și restaura oricând.
 

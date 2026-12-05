@@ -45,6 +45,7 @@ A CONTROLLER THAT STAYS OUT OF THE WAY
 • Show it on hover, near the pointer, always, or never, per site.
 • Place it in any corner, or optionally dock it in the website player's own control bar on YouTube and many other players.
 • Rest the pointer on its speed to open a menu of up to five quick actions you pick, such as pop-out player, 1x, mute, start over, theater view or dark theme. Each can have its own keyboard shortcut.
+• Scroll over it to change the speed or move through the video.
 
 TAME THE PLAYER, SITE BY SITE
 • Autoplay: force it or block it.
@@ -52,7 +53,7 @@ TAME THE PLAYER, SITE BY SITE
 • Block looping and up-next videos.
 • Open videos in theater or standard view.
 • Hide live chat beside streams.
-• Dark theme: turns on the site's own dark theme when it has one, or else darkens the page.
+• Dark theme: turns on the site's own dark theme when it has one, or else darkens the page in gray or black.
 • Pop-out player: watch a video in its own window that stays on top.
 • Optional: Recap on resume. After a long pause, play starts a few seconds back (adjustable in settings).
 • Optional: remember where you left off in longer videos for 24 hours.
@@ -64,6 +65,7 @@ SMART ABOUT LIVE STREAMS AND BUFFERING
 YOURS TO CONTROL
 • Set things per site from the toolbar popup, or everywhere from settings.
 • You can disable Play Nice everywhere or per site.
+• Keyboard shortcuts for speed, skips, mute, pop-out and every per-site switch.
 • Leaves music, podcast, radio and audiobook sites alone. Edit the list any time.
 • Settings sync through Chrome, and you can back them up and restore them any time.
 

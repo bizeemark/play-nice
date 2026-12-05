@@ -30,6 +30,7 @@ SÄÄDIN, JOKA EI OLE TIELLÄ
 • Näytä se hiiren ollessa päällä, osoittimen lähellä, aina tai ei koskaan, sivustoittain.
 • Sijoita se mihin tahansa kulmaan tai upota se monien suosittujen soittimien omaan säätöpalkkiin.
 • Pidä osoitinta hetki nopeuden päällä, niin avautuu valikko, jossa on enintään viisi valitsemaasi pikatoimintoa, kuten irrotettava soitin, 1x, mykistys, alusta, teatteritila tai tumma teema. Kullekin voi antaa oman pikanäppäimen.
+• Vieritä sen päällä muuttaaksesi nopeutta tai liikkuaksesi videossa.
 
 KESYTÄ SOITIN SIVUSTO KERRALLAAN
 • Automaattitoisto: pakota tai estä.
@@ -37,7 +38,7 @@ KESYTÄ SOITIN SIVUSTO KERRALLAAN
 • Estä silmukat ja seuraava video.
 • Avaa videot teatteri- tai tavallisessa näkymässä.
 • Piilota livechat lähetysten vierestä.
-• Tumma teema: ottaa käyttöön sivuston oman tumman teeman, jos sellainen on, ja muuten tummentaa sivun.
+• Tumma teema: ottaa käyttöön sivuston oman tumman teeman, jos sellainen on, ja muuten tummentaa sivun harmaaksi tai mustaksi.
 • Irrotettava soitin: katso video omassa ikkunassaan, joka pysyy päällimmäisenä.
 • Valinnainen: Kertaus jatkettaessa. Pitkän tauon jälkeen toisto alkaa muutamaa sekuntia aiemmin (säädettävissä asetuksista).
 • Valinnainen: muista pidemmissä videoissa kohta, johon jäit, 24 tunnin ajan.
@@ -49,6 +50,7 @@ FIKSU SUORIEN LÄHETYSTEN JA PUSKUROINNIN KANSSA
 SINÄ PÄÄTÄT
 • Säädä yksittäisiä sivustoja työkalupalkin ponnahdusikkunasta tai kaikkia kerralla asetuksista.
 • Voit poistaa Play Nicen käytöstä kaikkialla tai sivustoittain.
+• Pikanäppäimet nopeudelle, hypyille, äänelle, irrotettavalle soittimelle ja jokaiselle sivustokohtaiselle valinnalle.
 • Jättää musiikki-, podcast-, radio- ja äänikirjasivustot rauhaan. Voit muokata luetteloa milloin vain.
 • Asetukset synkronoituvat Chromen kautta, ja voit varmuuskopioida ja palauttaa ne milloin tahansa.
 
