@@ -61,6 +61,11 @@ test('store listings: one per translation, summary as in the package, no site na
     assert.equal(summary, read(lang).ext_description.message, `${lang} summary`);
     assert.ok(description.length > 400, `${lang} description`);
     assert.doesNotMatch(description, /\.(com|tv|net|org|fm)\b|youtube|netflix|twitch|vimeo|facebook|instagram|tiktok|rumble|twitter/i, lang);
+    // Its five screenshots, and slide words for it.
+    for (const n of ['1-speed', '2-popup', '3-docked', '4-skip', '5-settings']) {
+      assert.ok(fs.existsSync(path.join(EXT, `../store/images/${lang}/screenshot-${n}.png`)), `${lang} screenshot ${n}`);
+    }
+    assert.equal(require('../../tools/store_text.js')[lang].slides.length, 5, `${lang} slide text`);
   }
 });
 

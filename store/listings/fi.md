@@ -1,6 +1,6 @@
 # Play Nice store listing: Finnish (Suomi)
 
-In the Developer Dashboard, open **Store listing**, pick **Finnish** from the language menu at the top, and paste the description below. The name and summary come from the package (`extension/_locales/fi/messages.json`), so there's nothing to type for those. Everything else (category, images, privacy) is shared with the English listing in `../LISTING.md`.
+In the Developer Dashboard, open **Store listing**, pick **Finnish** from the language menu at the top, and paste the description below. The name and summary come from the package (`extension/_locales/fi/messages.json`), so there's nothing to type for those. Upload this language's screenshots too (below). Everything else (category, promo tiles, privacy) is shared with the English listing in `../LISTING.md`.
 
 ### Name (from the package)
 
@@ -54,3 +54,17 @@ Play Nice toimii kokonaan selaimessasi. Ei tiedonkeruuta, ei lähetettyä dataa,
 
 Toimii kaikilla sivustoilla, joilla on tavallinen HTML5-video.
 ```
+
+### Screenshots (1280 × 800)
+
+With this language picked, replace the English screenshots with these, in this order:
+
+| Field | File |
+|---|---|
+| Screenshot 1 | `store/images/fi/screenshot-1-speed.png` |
+| Screenshot 2 | `store/images/fi/screenshot-2-popup.png` |
+| Screenshot 3 | `store/images/fi/screenshot-3-docked.png` |
+| Screenshot 4 | `store/images/fi/screenshot-4-skip.png` |
+| Screenshot 5 | `store/images/fi/screenshot-5-settings.png` |
+
+To remake them after the extension changes: `node tools/store_images.js fi`.
