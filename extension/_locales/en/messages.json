@@ -1119,14 +1119,14 @@
     },
     "description": "Bottom of the settings page, e.g. “Version 0.25.1”"
   },
-  "force_dark_pages": {
-    "message": "Force dark pages"
+  "force_dark_theme": {
+    "message": "Force dark theme"
   },
-  "turn_pages_here_dark": {
-    "message": "Turn pages here dark by flipping their colors. Pictures, videos, the player and parts already dark keep theirs."
+  "give_this_site_a_dark_theme": {
+    "message": "Give this site a dark theme: its own, when it has a switch for it, or else by flipping its colors (pictures, videos, the player and parts already dark keep theirs)."
   },
   "dark_mode_sites_note": {
-    "message": "Pages on these sites are turned dark by flipping their colors; pictures, videos, the player and parts the site already made dark keep theirs. It’s off while a video is fullscreen. Set it from the popup’s “Force dark pages” switch too."
+    "message": "These sites get a dark theme. Play Nice presses the site’s own dark theme switch when it has one, and otherwise flips the page’s colors, keeping pictures, videos, the player and parts already dark as they are (not while a video is fullscreen). Turned off, a site Play Nice switched goes back to light. Set it from the popup’s “Force dark theme” switch too."
   },
   "site_to_turn_dark": {
     "message": "Site to turn dark"

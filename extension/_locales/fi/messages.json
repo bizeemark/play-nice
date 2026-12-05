@@ -1073,14 +1073,14 @@
       }
     }
   },
-  "force_dark_pages": {
-    "message": "Pakota tummat sivut"
+  "force_dark_theme": {
+    "message": "Pakota tumma teema"
   },
-  "turn_pages_here_dark": {
-    "message": "Tummenna sivut täällä kääntämällä niiden värit. Kuvat, videot, soitin ja jo valmiiksi tummat osat pitävät omansa."
+  "give_this_site_a_dark_theme": {
+    "message": "Anna tälle sivustolle tumma teema: sen oma, jos sillä on siihen kytkin, tai muuten kääntämällä sen värit (kuvat, videot, soitin ja jo tummat osat pitävät omansa)."
   },
   "dark_mode_sites_note": {
-    "message": "Näiden sivustojen sivut tummennetaan kääntämällä niiden värit; kuvat, videot, soitin ja osat, jotka sivusto on jo tehnyt tummiksi, pitävät omansa. Se on pois päältä, kun video on koko näytöllä. Aseta se myös ponnahdusikkunan ”Pakota tummat sivut” -kytkimellä."
+    "message": "Nämä sivustot saavat tumman teeman. Play Nice painaa sivuston omaa tumman teeman kytkintä, jos sellainen on, ja muuten kääntää sivun värit; kuvat, videot, soitin ja jo tummat osat pysyvät ennallaan (ei, kun video on koko näytöllä). Pois päältä Play Nicen vaihtama sivusto palaa vaaleaksi. Aseta se myös ponnahdusikkunan ”Pakota tumma teema” -kytkimellä."
   },
   "site_to_turn_dark": {
     "message": "Tummennettava sivusto"

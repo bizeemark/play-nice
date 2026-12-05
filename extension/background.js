@@ -68,7 +68,7 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   }
 });
 
-// Force dark pages (per site): the page's colors flipped, and flipped back on
+// Force dark theme, when the site has no theme switch of its own (per site): the page's colors flipped, and flipped back on
 // pictures, videos, frames, players and parts already dark (content.js gives those the same
 // filter inline), so they look as they should. A user stylesheet: the page's
 // own styles can't undo it, and it adds nothing to the page's DOM. Off while

@@ -111,3 +111,22 @@ check('HIDE_CHAT_LABEL', [
   'Show chat', 'Mostrar chat', 'Abrir chat', 'Afficher le chat', 'Chat anzeigen', 'チャットを表示', '显示聊天', 'Näytä chat', 'Afișează chatul',
   'Chat settings', 'Ajustes del chat',
 ]);
+
+check('THEME_DARK_LABEL', [
+  'Dark', 'Dark mode', 'Dark theme', 'Switch to dark theme', 'Toggle dark mode', 'Night mode',
+  'Modo oscuro', 'Mode sombre', 'Dunkelmodus', 'Tumma teema', 'Mod întunecat', 'ダークモード', '深色模式',
+], [
+  'Light', 'Darken', 'Dark Souls review', 'Dark web explained', 'Modo claro',
+]);
+
+check('THEME_LIGHT_LABEL', [
+  'Light', 'Light mode', 'Switch to light theme', 'Day mode', 'Modo claro', 'Mode clair', 'ライトモード', '浅色模式',
+], [
+  'Dark', 'Lights out', 'Lightning', 'Highlight',
+]);
+
+check('THEME_TOGGLE_LABEL', [
+  'Toggle theme', 'Theme', 'Switch theme', 'Change color theme', 'Dark/light mode', 'Theme toggle', 'Cambiar tema', '切换主题',
+], [
+  'Change', 'Themes for sale', 'Settings',
+]);

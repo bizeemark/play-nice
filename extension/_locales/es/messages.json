@@ -1073,14 +1073,14 @@
       }
     }
   },
-  "force_dark_pages": {
-    "message": "Forzar páginas oscuras"
+  "force_dark_theme": {
+    "message": "Forzar tema oscuro"
   },
-  "turn_pages_here_dark": {
-    "message": "Oscurece las páginas de aquí invirtiendo sus colores. Las imágenes, los vídeos, el reproductor y las partes ya oscuras conservan los suyos."
+  "give_this_site_a_dark_theme": {
+    "message": "Da a este sitio un tema oscuro: el suyo, si tiene un interruptor para ello, o si no invirtiendo sus colores (las imágenes, los vídeos, el reproductor y las partes ya oscuras conservan los suyos)."
   },
   "dark_mode_sites_note": {
-    "message": "Las páginas de estos sitios se oscurecen invirtiendo sus colores; las imágenes, los vídeos, el reproductor y las partes que el sitio ya hizo oscuras conservan los suyos. Se desactiva mientras un vídeo está en pantalla completa. También se activa con el interruptor «Forzar páginas oscuras» de la ventana emergente."
+    "message": "Estos sitios tienen un tema oscuro. Play Nice pulsa el interruptor de tema oscuro del propio sitio si lo tiene y, si no, invierte los colores de la página, dejando las imágenes, los vídeos, el reproductor y las partes ya oscuras como están (no con un vídeo en pantalla completa). Al desactivarlo, un sitio que Play Nice cambió vuelve al tema claro. También se activa con el interruptor «Forzar tema oscuro» de la ventana emergente."
   },
   "site_to_turn_dark": {
     "message": "Sitio que oscurecer"

@@ -1073,14 +1073,14 @@
       }
     }
   },
-  "force_dark_pages": {
-    "message": "Forțează pagini întunecate"
+  "force_dark_theme": {
+    "message": "Forțează tema întunecată"
   },
-  "turn_pages_here_dark": {
-    "message": "Întunecă paginile de aici inversându-le culorile. Imaginile, videoclipurile, playerul și părțile deja întunecate își păstrează culorile."
+  "give_this_site_a_dark_theme": {
+    "message": "Dă acestui site o temă întunecată: a lui, dacă are un comutator pentru ea, altfel prin inversarea culorilor (imaginile, videoclipurile, playerul și părțile deja întunecate își păstrează culorile)."
   },
   "dark_mode_sites_note": {
-    "message": "Paginile de pe aceste site-uri sunt întunecate prin inversarea culorilor; imaginile, videoclipurile, playerul și părțile pe care site-ul le-a făcut deja întunecate își păstrează culorile. Este oprit cât timp un videoclip e pe tot ecranul. Se poate seta și din comutatorul „Forțează pagini întunecate” din fereastra pop-up."
+    "message": "Aceste site-uri primesc o temă întunecată. Play Nice apasă comutatorul de temă întunecată al site-ului, dacă are unul, iar altfel inversează culorile paginii, lăsând imaginile, videoclipurile, playerul și părțile deja întunecate cum sunt (nu cât un videoclip e pe tot ecranul). Oprit, un site comutat de Play Nice revine la tema luminoasă. Se poate seta și din comutatorul „Forțează tema întunecată” din fereastra pop-up."
   },
   "site_to_turn_dark": {
     "message": "Site de întunecat"

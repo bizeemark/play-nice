@@ -11,7 +11,7 @@
 
   const S = globalThis.PlayNiceSpeed;
   // Words sites' players show, in every language Play Nice speaks (see lib/sitetext.js).
-  const { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL } = globalThis.PlayNiceSiteText;
+  const { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL, THEME_DARK_LABEL, THEME_LIGHT_LABEL, THEME_TOGGLE_LABEL } = globalThis.PlayNiceSiteText;
   const tr = globalThis.PlayNiceI18n.t; // translated text (see lib/i18n.js)
   // For a message placed in an attribute of markup built here.
   const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -1522,14 +1522,21 @@
   let theaterHere = false;
   let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
-  let darkHere = false; // "Force dark pages" on this site (the top frame only)
+  let darkHere = false; // "Force dark theme" on this site (the top frame only)
   // original: the view before Play Nice first switched it on this page (true
   // for theater), so "Site default" can put it back; undo: that, to do now.
   const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0, chatPressedAt: 0, chatPresses: 0, original: null, undo: null };
   const VIEW_RETRY_MS = 1500; // after pressing a view button, check it took this long after
   const VIEW_MAX_PRESSES = 4;
 
-  // Force dark pages: background.js flips the page's colors with a user
+  // Force dark theme. First the site's own: a theme switch on the page
+  // (Odysee's ☀ button), pressed until the page says or looks dark; the
+  // site keeps it from then on. Which way worked is remembered per site
+  // ("theme:<site>" in storage.local: 'site' or 'flip'), so a site without a
+  // switch goes straight to flipping, and turning the setting off switches a
+  // site back to light only when Play Nice switched it.
+  //
+  // Otherwise, flipping: background.js flips the page's colors with a user
   // stylesheet, and flips back pictures, videos and frames. Some parts need
   // flipping back as a whole, with the same filter inline (which the
   // stylesheet knows to leave what's inside alone for):
@@ -1544,10 +1551,145 @@
   let darkObserver = null;
   let darkScanTimer = 0;
   let darkScanAt = 0;
+  let flipping = false;
   const DARK_SCAN_MS = 800; // at most this often, as the page changes
+  const THEME_WAIT_MS = 4000; // how long to look for a site's theme switch while the page builds
+  const THEME_TAKE_MS = 1200; // after pressing it, how long before checking it took
+  const THEME_PRESSES = 3; // a switch that cycles (light → dark → system) may need more than one
+  const themeKey = `theme:${S.siteKey(pageHost)}`;
+  const theme = { task: null, known: null, presses: 0, pressedAt: 0, since: 0, found: false, timer: 0 };
+
+  let themeChecked = false;
   function setDark(on) {
-    if (on === darkHere) return;
+    if (window !== window.top) return; // the page's theme is the top frame's
+    // The first time on each page, even when off: a site Play Nice switched
+    // dark before (and the setting was turned off elsewhere since) goes back.
+    if (on === darkHere && themeChecked) return;
+    themeChecked = true;
     darkHere = on;
+    clearInterval(theme.timer);
+    Object.assign(theme, { task: null, presses: 0, pressedAt: 0, since: performance.now(), found: false, timer: 0 });
+    storeLocal('get', themeKey).then((r) => {
+      if (darkHere !== on) return; // switched again meanwhile
+      theme.known = (r && r[themeKey]) || null;
+      if (on) theme.task = 'dark';
+      else {
+        setFlip(false);
+        if (theme.known === 'site') theme.task = 'light'; // Play Nice switched it: switch it back
+      }
+      if (theme.task) {
+        themeTick();
+        theme.timer = setInterval(themeTick, 400);
+      }
+    });
+  }
+  function themeDone(remember) {
+    if (remember !== undefined) {
+      theme.known = remember;
+      storeLocal(remember ? 'set' : 'remove', remember ? { [themeKey]: remember } : themeKey);
+    }
+    theme.task = null;
+    clearInterval(theme.timer);
+    theme.timer = 0;
+  }
+  function themeTick() {
+    const now = performance.now();
+    if (!theme.task || (theme.pressedAt && now - theme.pressedAt < THEME_TAKE_MS)) return;
+    const toDark = theme.task === 'dark';
+    const dark = pageIsDark();
+    if (dark === toDark) {
+      debug(`theme: ${toDark ? 'dark' : 'light'}${theme.presses ? ' with the site’s own switch' : ' already'}`);
+      // Switched by pressing: remembered, to switch back later. Back to light: forgotten.
+      return themeDone(toDark ? (theme.presses ? 'site' : undefined) : null);
+    }
+    if (toDark && theme.known === 'flip') {
+      setFlip(true);
+      return themeDone();
+    }
+    const btn = themeButton(toDark);
+    if (btn && theme.presses < THEME_PRESSES) {
+      debug(`theme: pressing the site’s “${btn.label}”`);
+      theme.found = true;
+      theme.presses++;
+      theme.pressedAt = now;
+      btn.el.click();
+      return;
+    }
+    if (!theme.found && now - theme.since < THEME_WAIT_MS) return; // the page may still be adding it
+    if (!toDark) return themeDone(null); // nothing that switches it back: leave it
+    debug(theme.found ? 'theme: the site’s switch didn’t make it dark; flipping its colors' : 'theme: no theme switch here; flipping its colors');
+    setFlip(true);
+    themeDone(theme.found ? undefined : 'flip');
+  }
+
+  // Signs of the theme the page is in: attributes and classes on <html> and
+  // <body> (Odysee's <html theme="dark">, YouTube's <html dark>), else the
+  // colors showing behind what's on screen.
+  const THEME_ATTRS = ['theme', 'data-theme', 'data-mode', 'data-color-mode', 'data-color-scheme', 'data-bs-theme', 'data-appearance', 'data-scheme'];
+  const DARK_CLASS = /^(?:dark|night|dark-?mode|dark-?theme|theme-?dark|mode-?dark|is-?dark|darkmode)$/i;
+  const LIGHT_CLASS = /^(?:light|day|light-?mode|light-?theme|theme-?light|mode-?light|is-?light|lightmode)$/i;
+  function themeMarker() {
+    for (const el of [document.documentElement, document.body]) {
+      if (!el) continue;
+      for (const a of THEME_ATTRS) {
+        const v = el.getAttribute(a);
+        if (!v) continue;
+        if (/dark|night/i.test(v)) return true;
+        if (/light|day/i.test(v)) return false;
+      }
+      if (el.hasAttribute('dark')) return true;
+      for (const c of el.classList) {
+        if (DARK_CLASS.test(c)) return true;
+        if (LIGHT_CLASS.test(c)) return false;
+      }
+    }
+    return null;
+  }
+  function pageIsDark() {
+    const m = themeMarker();
+    if (m != null) return m;
+    // What's behind a few spots on screen: the first solid background up from each.
+    let dark = 0;
+    let seen = 0;
+    for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.3], [0.85, 0.3], [0.5, 0.85], [0.5, 0.08]]) {
+      let el = document.elementFromPoint(innerWidth * fx, innerHeight * fy);
+      let c = null;
+      for (; el; el = el.parentElement) {
+        if (el.localName.startsWith('playnice-')) continue;
+        const rgba = colorRGBA(getComputedStyle(el).backgroundColor);
+        if (rgba && rgba[3] >= 0.6) {
+          c = rgba;
+          break;
+        }
+      }
+      seen++;
+      if (c ? luminance(c) < 0.08 : false) dark++; // nothing solid: the browser's white
+    }
+    return dark * 2 > seen;
+  }
+  /** The site's own theme switch for going dark (or light), as { el, label }, or null. */
+  function themeButton(toDark) {
+    const on = (el) => el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-checked') === 'true' || el.checked === true;
+    const list = pageControls('button, [role="button"], [role="switch"], [role="menuitemradio"], [role="menuitemcheckbox"], input[type="checkbox"]')
+      .filter((c) => !c.el.closest('playnice-overlay') && c.el.getBoundingClientRect().width > 0)
+      .map((c) => ({ el: c.el, parts: c.label.split(' | '), label: c.label.split(' | ').find(Boolean) || '' }));
+    const has = (c, re) => c.parts.some((p) => re.test(p));
+    const gives = toDark ? THEME_DARK_LABEL : THEME_LIGHT_LABEL;
+    const other = toDark ? THEME_LIGHT_LABEL : THEME_DARK_LABEL;
+    return (
+      // Says it gives that theme (and isn't a switch for it that's on already).
+      list.find((c) => has(c, gives) && !has(c, other) && !(toDark && on(c.el))) ||
+      list.find((c) => has(c, THEME_TOGGLE_LABEL)) ||
+      // Going light: a "Dark mode" switch that's on.
+      (!toDark && list.find((c) => has(c, THEME_DARK_LABEL) && on(c.el))) ||
+      null
+    );
+  }
+
+  /** The colors flipped (or not), with what goes with it. */
+  function setFlip(on) {
+    if (on === flipping) return;
+    flipping = on;
     try {
       chrome.runtime.sendMessage({ type: 'playnice-dark', on }).catch(() => {});
     } catch (_) { /* the extension was reloaded: this copy of the script is orphaned */ }
@@ -1581,14 +1723,12 @@
     return player;
   }
   // Colors as the page gives them, any format (Udemy's are oklch(…)), read
-  // through a 1×1 canvas as sRGB, once each.
-  const darkColors = new Map();
+  // through a 1×1 canvas as sRGB [r, g, b, alpha], once each.
+  const colorCache = new Map();
   let colorCtx = null;
-  /** A color the site chose dark: mostly opaque and dim ("rgb(28, 29, 31)", "oklch(0.2 0.01 285)"). */
-  function isDarkColor(c) {
-    if (!c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)') return false;
-    let dark = darkColors.get(c);
-    if (dark != null) return dark;
+  function colorRGBA(c) {
+    if (!c || c === 'transparent') return null;
+    if (colorCache.has(c)) return colorCache.get(c);
     let rgba = null;
     const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/.exec(c);
     if (m) rgba = [+m[1], +m[2], +m[3], m[4] == null ? 1 : m[5] ? m[4] / 100 : +m[4]];
@@ -1601,17 +1741,22 @@
         colorCtx.fillRect(0, 0, 1, 1);
         const d = colorCtx.getImageData(0, 0, 1, 1).data;
         rgba = [d[0], d[1], d[2], d[3] / 255];
-      } catch (_) { /* no canvas here: not dark, then */ }
+      } catch (_) { /* no canvas here: unknown, then */ }
     }
-    const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-    dark = !!rgba && rgba[3] >= 0.6 && 0.2126 * lin(rgba[0]) + 0.7152 * lin(rgba[1]) + 0.0722 * lin(rgba[2]) < 0.08; // about #4d4d4d and darker
-    if (darkColors.size < 500) darkColors.set(c, dark);
-    return dark;
+    if (colorCache.size < 500) colorCache.set(c, rgba);
+    return rgba;
+  }
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const luminance = (rgba) => 0.2126 * lin(rgba[0]) + 0.7152 * lin(rgba[1]) + 0.0722 * lin(rgba[2]);
+  /** A color the site chose dark: mostly opaque and dim ("rgb(28, 29, 31)", "oklch(0.2 0.01 285)"): about #4d4d4d and darker. */
+  function isDarkColor(c) {
+    const rgba = colorRGBA(c);
+    return !!rgba && rgba[3] >= 0.6 && luminance(rgba) < 0.08;
   }
   function darkScan() {
     darkScanAt = performance.now();
     const want = new Set();
-    if (darkHere && document.body) {
+    if (flipping && document.body) {
       const players = new Set();
       for (const v of document.querySelectorAll('video')) {
         const r = v.getBoundingClientRect();

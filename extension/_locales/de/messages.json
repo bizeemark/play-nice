@@ -1073,14 +1073,14 @@
       }
     }
   },
-  "force_dark_pages": {
-    "message": "Dunkle Seiten erzwingen"
+  "force_dark_theme": {
+    "message": "Dunkles Design erzwingen"
   },
-  "turn_pages_here_dark": {
-    "message": "Seiten hier dunkel machen, indem ihre Farben umgekehrt werden. Bilder, Videos, der Player und bereits dunkle Bereiche behalten ihre."
+  "give_this_site_a_dark_theme": {
+    "message": "Dieser Website ein dunkles Design geben: ihr eigenes, wenn sie einen Schalter dafür hat, sonst durch Umkehren der Farben (Bilder, Videos, der Player und bereits dunkle Bereiche behalten ihre)."
   },
   "dark_mode_sites_note": {
-    "message": "Seiten auf diesen Websites werden dunkel, indem ihre Farben umgekehrt werden; Bilder, Videos, der Player und Bereiche, die die Website schon dunkel gestaltet hat, behalten ihre. Im Vollbild ist es aus. Auch mit dem Schalter „Dunkle Seiten erzwingen“ im Popup einstellbar."
+    "message": "Diese Websites bekommen ein dunkles Design. Play Nice drückt den eigenen Dunkel-Schalter der Website, wenn es einen gibt, und kehrt sonst die Farben der Seite um; Bilder, Videos, der Player und bereits dunkle Bereiche bleiben, wie sie sind (nicht im Vollbild). Ausgeschaltet wird eine von Play Nice umgeschaltete Website wieder hell. Auch mit dem Schalter „Dunkles Design erzwingen“ im Popup einstellbar."
   },
   "site_to_turn_dark": {
     "message": "Website, die dunkel werden soll"

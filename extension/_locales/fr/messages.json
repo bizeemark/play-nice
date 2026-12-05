@@ -1073,14 +1073,14 @@
       }
     }
   },
-  "force_dark_pages": {
-    "message": "Forcer les pages sombres"
+  "force_dark_theme": {
+    "message": "Forcer le thème sombre"
   },
-  "turn_pages_here_dark": {
-    "message": "Assombrit les pages d’ici en inversant leurs couleurs. Les images, les vidéos, le lecteur et les parties déjà sombres gardent les leurs."
+  "give_this_site_a_dark_theme": {
+    "message": "Donne à ce site un thème sombre : le sien, s’il a un interrupteur pour cela, sinon en inversant ses couleurs (les images, les vidéos, le lecteur et les parties déjà sombres gardent les leurs)."
   },
   "dark_mode_sites_note": {
-    "message": "Les pages de ces sites sont assombries en inversant leurs couleurs ; les images, les vidéos, le lecteur et les parties que le site a déjà faites sombres gardent les leurs. Désactivé pendant qu’une vidéo est en plein écran. Réglable aussi avec l’interrupteur « Forcer les pages sombres » de la fenêtre contextuelle."
+    "message": "Ces sites ont un thème sombre. Play Nice appuie sur l’interrupteur de thème sombre du site s’il en a un, et sinon inverse les couleurs de la page, en laissant les images, les vidéos, le lecteur et les parties déjà sombres tels quels (pas pendant une vidéo en plein écran). Désactivé, un site que Play Nice a basculé revient au thème clair. Réglable aussi avec l’interrupteur « Forcer le thème sombre » de la fenêtre contextuelle."
   },
   "site_to_turn_dark": {
     "message": "Site à assombrir"
