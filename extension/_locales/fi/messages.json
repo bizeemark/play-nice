@@ -1073,14 +1073,14 @@
       }
     }
   },
-  "dark_mode": {
-    "message": "Tumma tila"
+  "force_dark_pages": {
+    "message": "Pakota tummat sivut"
   },
   "turn_pages_here_dark": {
-    "message": "Tummenna sivut täällä kääntämällä niiden värit. Kuvat, videot ja soitin pitävät omansa."
+    "message": "Tummenna sivut täällä kääntämällä niiden värit. Kuvat, videot, soitin ja jo valmiiksi tummat osat pitävät omansa."
   },
   "dark_mode_sites_note": {
-    "message": "Näiden sivustojen sivut tummennetaan kääntämällä niiden värit; kuvat, videot ja soitin pitävät omansa. Se on pois päältä, kun video on koko näytöllä. Aseta se myös ponnahdusikkunan ”Tumma tila” -kytkimellä."
+    "message": "Näiden sivustojen sivut tummennetaan kääntämällä niiden värit; kuvat, videot, soitin ja osat, jotka sivusto on jo tehnyt tummiksi, pitävät omansa. Se on pois päältä, kun video on koko näytöllä. Aseta se myös ponnahdusikkunan ”Pakota tummat sivut” -kytkimellä."
   },
   "site_to_turn_dark": {
     "message": "Tummennettava sivusto"

@@ -1119,14 +1119,14 @@
     },
     "description": "Bottom of the settings page, e.g. “Version 0.25.1”"
   },
-  "dark_mode": {
-    "message": "Dark mode"
+  "force_dark_pages": {
+    "message": "Force dark pages"
   },
   "turn_pages_here_dark": {
-    "message": "Turn pages here dark by flipping their colors. Pictures, videos and the player keep theirs."
+    "message": "Turn pages here dark by flipping their colors. Pictures, videos, the player and parts already dark keep theirs."
   },
   "dark_mode_sites_note": {
-    "message": "Pages on these sites are turned dark by flipping their colors; pictures, videos and the player keep theirs. It’s off while a video is fullscreen. Set it from the popup’s “Dark mode” switch too."
+    "message": "Pages on these sites are turned dark by flipping their colors; pictures, videos, the player and parts the site already made dark keep theirs. It’s off while a video is fullscreen. Set it from the popup’s “Force dark pages” switch too."
   },
   "site_to_turn_dark": {
     "message": "Site to turn dark"

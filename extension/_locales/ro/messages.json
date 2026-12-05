@@ -1073,14 +1073,14 @@
       }
     }
   },
-  "dark_mode": {
-    "message": "Mod întunecat"
+  "force_dark_pages": {
+    "message": "Forțează pagini întunecate"
   },
   "turn_pages_here_dark": {
-    "message": "Întunecă paginile de aici inversându-le culorile. Imaginile, videoclipurile și playerul își păstrează culorile."
+    "message": "Întunecă paginile de aici inversându-le culorile. Imaginile, videoclipurile, playerul și părțile deja întunecate își păstrează culorile."
   },
   "dark_mode_sites_note": {
-    "message": "Paginile de pe aceste site-uri sunt întunecate prin inversarea culorilor; imaginile, videoclipurile și playerul își păstrează culorile. Este oprit cât timp un videoclip e pe tot ecranul. Se poate seta și din comutatorul „Mod întunecat” din fereastra pop-up."
+    "message": "Paginile de pe aceste site-uri sunt întunecate prin inversarea culorilor; imaginile, videoclipurile, playerul și părțile pe care site-ul le-a făcut deja întunecate își păstrează culorile. Este oprit cât timp un videoclip e pe tot ecranul. Se poate seta și din comutatorul „Forțează pagini întunecate” din fereastra pop-up."
   },
   "site_to_turn_dark": {
     "message": "Site de întunecat"

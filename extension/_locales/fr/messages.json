@@ -1073,14 +1073,14 @@
       }
     }
   },
-  "dark_mode": {
-    "message": "Mode sombre"
+  "force_dark_pages": {
+    "message": "Forcer les pages sombres"
   },
   "turn_pages_here_dark": {
-    "message": "Assombrit les pages d’ici en inversant leurs couleurs. Les images, les vidéos et le lecteur gardent les leurs."
+    "message": "Assombrit les pages d’ici en inversant leurs couleurs. Les images, les vidéos, le lecteur et les parties déjà sombres gardent les leurs."
   },
   "dark_mode_sites_note": {
-    "message": "Les pages de ces sites sont assombries en inversant leurs couleurs ; les images, les vidéos et le lecteur gardent les leurs. Désactivé pendant qu’une vidéo est en plein écran. Réglable aussi avec l’interrupteur « Mode sombre » de la fenêtre contextuelle."
+    "message": "Les pages de ces sites sont assombries en inversant leurs couleurs ; les images, les vidéos, le lecteur et les parties que le site a déjà faites sombres gardent les leurs. Désactivé pendant qu’une vidéo est en plein écran. Réglable aussi avec l’interrupteur « Forcer les pages sombres » de la fenêtre contextuelle."
   },
   "site_to_turn_dark": {
     "message": "Site à assombrir"

@@ -1073,14 +1073,14 @@
       }
     }
   },
-  "dark_mode": {
-    "message": "Dunkelmodus"
+  "force_dark_pages": {
+    "message": "Dunkle Seiten erzwingen"
   },
   "turn_pages_here_dark": {
-    "message": "Seiten hier dunkel machen, indem ihre Farben umgekehrt werden. Bilder, Videos und der Player behalten ihre."
+    "message": "Seiten hier dunkel machen, indem ihre Farben umgekehrt werden. Bilder, Videos, der Player und bereits dunkle Bereiche behalten ihre."
   },
   "dark_mode_sites_note": {
-    "message": "Seiten auf diesen Websites werden dunkel, indem ihre Farben umgekehrt werden; Bilder, Videos und der Player behalten ihre. Im Vollbild ist er aus. Auch mit dem Schalter „Dunkelmodus“ im Popup einstellbar."
+    "message": "Seiten auf diesen Websites werden dunkel, indem ihre Farben umgekehrt werden; Bilder, Videos, der Player und Bereiche, die die Website schon dunkel gestaltet hat, behalten ihre. Im Vollbild ist es aus. Auch mit dem Schalter „Dunkle Seiten erzwingen“ im Popup einstellbar."
   },
   "site_to_turn_dark": {
     "message": "Website, die dunkel werden soll"

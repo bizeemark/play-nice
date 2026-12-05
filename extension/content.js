@@ -1522,31 +1522,50 @@
   let theaterHere = false;
   let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
-  let darkHere = false; // "Dark mode" on this site (the top frame only)
+  let darkHere = false; // "Force dark pages" on this site (the top frame only)
   const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0, chatPressedAt: 0, chatPresses: 0 };
   const VIEW_RETRY_MS = 1500; // after pressing a view button, check it took this long after
   const VIEW_MAX_PRESSES = 4;
 
-  // Dark mode: background.js flips the page's colors with a user stylesheet,
-  // and flips back pictures, videos and frames. A player's own controls,
-  // captions and the pill sit over its video, so they need flipping back too:
-  // the player (the video's wrapper, about its size) gets the same filter
-  // inline, which the stylesheet knows to leave the video inside alone for.
+  // Force dark pages: background.js flips the page's colors with a user
+  // stylesheet, and flips back pictures, videos and frames. Some parts need
+  // flipping back as a whole, with the same filter inline (which the
+  // stylesheet knows to leave what's inside alone for):
+  // - a player (the video's wrapper, about its size): its own controls,
+  //   captions and the pill sit over the video;
+  // - big parts the site already made dark (Udemy's header, the dark band
+  //   around its player): flipped, they'd turn light. Small dark things
+  //   (a black button on a white page) do flip, so they stand out as before.
+  // Only the outermost of these: inside one flipped back, all is as it was.
   const DARK_FLIP = 'invert(1) hue-rotate(180deg)';
   const darkFlipped = new Set();
-  let darkTimer = 0;
+  let darkObserver = null;
+  let darkScanTimer = 0;
+  let darkScanAt = 0;
+  const DARK_SCAN_MS = 800; // at most this often, as the page changes
   function setDark(on) {
     if (on === darkHere) return;
     darkHere = on;
     try {
       chrome.runtime.sendMessage({ type: 'playnice-dark', on }).catch(() => {});
     } catch (_) { /* the extension was reloaded: this copy of the script is orphaned */ }
-    clearInterval(darkTimer);
-    darkTimer = 0;
+    if (darkObserver) darkObserver.disconnect();
+    darkObserver = null;
     if (on) {
-      darkPlayers();
-      darkTimer = setInterval(darkPlayers, 1000);
-    } else darkPlayers();
+      // Pages change what's dark by adding parts and switching classes (a
+      // menu opening, a player growing): look again after those.
+      darkObserver = new MutationObserver(darkSoon);
+      darkObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      addEventListener('resize', darkSoon);
+    } else removeEventListener('resize', darkSoon);
+    darkScan();
+  }
+  function darkSoon() {
+    if (darkScanTimer) return;
+    darkScanTimer = setTimeout(() => {
+      darkScanTimer = 0;
+      darkScan();
+    }, Math.max(0, darkScanAt + DARK_SCAN_MS - performance.now()));
   }
   /** The element around `video` that holds its controls: its highest ancestor about its size. */
   function playerAround(video) {
@@ -1559,14 +1578,68 @@
     }
     return player;
   }
-  function darkPlayers() {
+  // Colors as the page gives them, any format (Udemy's are oklch(…)), read
+  // through a 1×1 canvas as sRGB, once each.
+  const darkColors = new Map();
+  let colorCtx = null;
+  /** A color the site chose dark: mostly opaque and dim ("rgb(28, 29, 31)", "oklch(0.2 0.01 285)"). */
+  function isDarkColor(c) {
+    if (!c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)') return false;
+    let dark = darkColors.get(c);
+    if (dark != null) return dark;
+    let rgba = null;
+    const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/.exec(c);
+    if (m) rgba = [+m[1], +m[2], +m[3], m[4] == null ? 1 : m[5] ? m[4] / 100 : +m[4]];
+    else {
+      try {
+        if (!colorCtx) colorCtx = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+        colorCtx.clearRect(0, 0, 1, 1);
+        colorCtx.fillStyle = '#0000';
+        colorCtx.fillStyle = c;
+        colorCtx.fillRect(0, 0, 1, 1);
+        const d = colorCtx.getImageData(0, 0, 1, 1).data;
+        rgba = [d[0], d[1], d[2], d[3] / 255];
+      } catch (_) { /* no canvas here: not dark, then */ }
+    }
+    const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    dark = !!rgba && rgba[3] >= 0.6 && 0.2126 * lin(rgba[0]) + 0.7152 * lin(rgba[1]) + 0.0722 * lin(rgba[2]) < 0.08; // about #4d4d4d and darker
+    if (darkColors.size < 500) darkColors.set(c, dark);
+    return dark;
+  }
+  function darkScan() {
+    darkScanAt = performance.now();
     const want = new Set();
-    if (darkHere) {
+    if (darkHere && document.body) {
+      const players = new Set();
       for (const v of document.querySelectorAll('video')) {
         const r = v.getBoundingClientRect();
         if (r.width < MIN_OVERLAY_W || r.height < MIN_OVERLAY_H) continue;
         const p = playerAround(v);
-        if (p !== v) want.add(p); // a bare video is flipped back by the stylesheet itself
+        if (p !== v) players.add(p); // a bare video is flipped back by the stylesheet itself
+      }
+      const minW = Math.min(400, innerWidth * 0.3);
+      const under = (el) => {
+        for (let n = el.parentElement; n; n = n.parentElement) if (want.has(n)) return true;
+        return false;
+      };
+      // In document order, so an outer part comes before what's inside it.
+      for (const el of document.body.querySelectorAll('*')) {
+        if (el.localName.startsWith('playnice-')) continue;
+        let take = players.has(el);
+        if (!take) {
+          const bg = getComputedStyle(el).backgroundColor;
+          if (!isDarkColor(bg)) continue;
+          const r = el.getBoundingClientRect();
+          take = r.width >= minW && r.height >= 40;
+        }
+        if (take && !under(el)) want.add(el);
+      }
+      // The whole page dark already (body or html): leave it as the site made it.
+      const bodyBg = getComputedStyle(document.body).backgroundColor;
+      const clear = /transparent|rgba\([^)]*[,/]\s*0\)/.test(bodyBg);
+      if (isDarkColor(bodyBg) || (clear && isDarkColor(getComputedStyle(document.documentElement).backgroundColor))) {
+        want.clear();
+        want.add(document.body);
       }
     }
     for (const el of darkFlipped) {

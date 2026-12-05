@@ -68,8 +68,8 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   }
 });
 
-// Dark mode (per site): the page's colors flipped, and flipped back on
-// pictures, videos, frames and players (content.js marks those with the same
+// Force dark pages (per site): the page's colors flipped, and flipped back on
+// pictures, videos, frames, players and parts already dark (content.js gives those the same
 // filter inline), so they look as they should. A user stylesheet: the page's
 // own styles can't undo it, and it adds nothing to the page's DOM. Off while
 // anything is fullscreen, so the video plays as it is.
