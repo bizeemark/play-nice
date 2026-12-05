@@ -1531,10 +1531,13 @@
 
   // Force dark theme. First the site's own: a theme switch on the page
   // (Odysee's ☀ button), pressed until the page says or looks dark; the
-  // site keeps it from then on. Which way worked is remembered per site
-  // ("theme:<site>" in storage.local: 'site' or 'flip'), so a site without a
-  // switch goes straight to flipping, and turning the setting off switches a
-  // site back to light only when Play Nice switched it.
+  // site keeps it from then on. YouTube's is in its account (or ⋮) menu,
+  // Appearance: picking a theme there reloads the page. Which way worked is
+  // remembered per site ("theme:<site>" in storage.local: 'site', or on
+  // YouTube 'site:device' / 'site:light' for the choice it had before, or
+  // 'flip'), so a site without a switch goes straight to flipping, and
+  // turning the setting off switches a site back only when Play Nice
+  // switched it. It's noted before pressing, as the page may reload.
   //
   // Otherwise, flipping: background.js flips the page's colors with a user
   // stylesheet, and flips back pictures, videos and frames. Some parts need
@@ -1557,7 +1560,9 @@
   const THEME_TAKE_MS = 1200; // after pressing it, how long before checking it took
   const THEME_PRESSES = 3; // a switch that cycles (light → dark → system) may need more than one
   const themeKey = `theme:${S.siteKey(pageHost)}`;
-  const theme = { task: null, known: null, presses: 0, pressedAt: 0, since: 0, found: false, timer: 0 };
+  const theme = { task: null, known: null, presses: 0, pressedAt: 0, since: 0, found: false, timer: 0, busy: false, ytTried: false };
+  const onYouTubeSite = /(^|\.)youtube\.com$/.test(location.hostname);
+  const switchedTheme = () => typeof theme.known === 'string' && theme.known.startsWith('site');
 
   let themeChecked = false;
   function setDark(on) {
@@ -1568,14 +1573,14 @@
     themeChecked = true;
     darkHere = on;
     clearInterval(theme.timer);
-    Object.assign(theme, { task: null, presses: 0, pressedAt: 0, since: performance.now(), found: false, timer: 0 });
+    Object.assign(theme, { task: null, presses: 0, pressedAt: 0, since: performance.now(), found: false, timer: 0, busy: false, ytTried: false });
     storeLocal('get', themeKey).then((r) => {
       if (darkHere !== on) return; // switched again meanwhile
       theme.known = (r && r[themeKey]) || null;
       if (on) theme.task = 'dark';
       else {
         setFlip(false);
-        if (theme.known === 'site') theme.task = 'light'; // Play Nice switched it: switch it back
+        if (switchedTheme()) theme.task = 'light'; // Play Nice switched it: switch it back
       }
       if (theme.task) {
         themeTick();
@@ -1584,31 +1589,58 @@
     });
   }
   function themeDone(remember) {
-    if (remember !== undefined) {
-      theme.known = remember;
-      storeLocal(remember ? 'set' : 'remove', remember ? { [themeKey]: remember } : themeKey);
-    }
+    if (remember !== undefined) themeDone.note(remember);
     theme.task = null;
     clearInterval(theme.timer);
     theme.timer = 0;
   }
+  /** Remember how this site was made dark (or forget, with null). */
+  themeDone.note = (remember) => {
+    theme.known = remember;
+    return storeLocal(remember ? 'set' : 'remove', remember ? { [themeKey]: remember } : themeKey);
+  };
   function themeTick() {
     const now = performance.now();
-    if (!theme.task || (theme.pressedAt && now - theme.pressedAt < THEME_TAKE_MS)) return;
+    if (!theme.task || theme.busy || (theme.pressedAt && now - theme.pressedAt < THEME_TAKE_MS)) return;
     const toDark = theme.task === 'dark';
     const dark = pageIsDark();
     if (dark === toDark) {
       debug(`theme: ${toDark ? 'dark' : 'light'}${theme.presses ? ' with the site’s own switch' : ' already'}`);
-      // Switched by pressing: remembered, to switch back later. Back to light: forgotten.
-      return themeDone(toDark ? (theme.presses ? 'site' : undefined) : null);
+      // Switched by pressing: remembered (already, before the press), to
+      // switch back later. Back to light: forgotten.
+      return themeDone(toDark ? (theme.presses && !switchedTheme() ? 'site' : undefined) : null);
     }
     if (toDark && theme.known === 'flip') {
+      setFlip(true);
+      return themeDone();
+    }
+    if (onYouTubeSite) {
+      if (!theme.ytTried) {
+        if (!ytMenuOpener() && now - theme.since < THEME_WAIT_MS) return; // the header is still being built
+        theme.ytTried = true;
+        theme.busy = true;
+        // Back to the choice it had (device theme or light), or to dark.
+        const pick = toDark ? YT_DARK : theme.known === 'site:device' ? YT_DEVICE : YT_LIGHT;
+        youTubeTheme(pick, (before) =>
+          toDark ? storeLocal('set', { [themeKey]: (theme.known = before === YT_DEVICE ? 'site:device' : 'site:light') }) : storeLocal('remove', themeKey),
+        ).then((ok) => {
+          theme.busy = false;
+          if (ok) {
+            theme.presses++;
+            theme.pressedAt = performance.now(); // YouTube reloads the page; if it doesn't, checked next time round
+          }
+        });
+        return;
+      }
+      if (!toDark) return themeDone(null);
+      debug('theme: YouTube’s Appearance menu didn’t make it dark; flipping its colors');
       setFlip(true);
       return themeDone();
     }
     const btn = themeButton(toDark);
     if (btn && theme.presses < THEME_PRESSES) {
       debug(`theme: pressing the site’s “${btn.label}”`);
+      if (toDark && !theme.presses && !switchedTheme()) themeDone.note('site'); // before the press, in case it reloads the page
       theme.found = true;
       theme.presses++;
       theme.pressedAt = now;
@@ -1619,7 +1651,61 @@
     if (!toDark) return themeDone(null); // nothing that switches it back: leave it
     debug(theme.found ? 'theme: the site’s switch didn’t make it dark; flipping its colors' : 'theme: no theme switch here; flipping its colors');
     setFlip(true);
-    themeDone(theme.found ? undefined : 'flip');
+    themeDone('flip'); // no switch, or one that didn't take: flip straight away next time
+  }
+
+  // YouTube's Appearance menu: "Use device theme", "Dark theme", "Light
+  // theme", in that order whatever the language, the current one ticked.
+  const YT_DEVICE = 0;
+  const YT_DARK = 1;
+  const YT_LIGHT = 2;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const shown = (el) => !!el && el.getBoundingClientRect().width > 0;
+  /**
+   * Picks `pick` in YouTube's Appearance menu (which reloads the page),
+   * calling `beforePick(current)` with the one ticked before and waiting for
+   * it. Resolves true once picked, false when the menu couldn't be used (or
+   * `pick` was ticked already).
+   */
+  /** The button that opens YouTube's menu with Appearance in it. Signed in: the account menu; signed out: ⋮ beside "Sign in". */
+  function ytMenuOpener() {
+    const el = document.querySelector('ytd-masthead #avatar-btn') ||
+      [...document.querySelectorAll('ytd-masthead #end ytd-topbar-menu-button-renderer button')].filter(shown).pop();
+    return shown(el) ? el : null;
+  }
+  async function youTubeTheme(pick, beforePick) {
+    const opener = ytMenuOpener();
+    if (!opener) return false;
+    const popup = () => document.querySelector('ytd-popup-container');
+    const close = () => {
+      if (popup() && [...popup().querySelectorAll('ytd-compact-link-renderer')].some(shown)) opener.click();
+    };
+    try {
+      opener.click();
+      let app = null;
+      for (let i = 0; i < 15 && !shown(app); i++) {
+        await sleep(200);
+        app = popup() && popup().querySelector('ytd-toggle-theme-compact-link-renderer');
+      }
+      if (!shown(app)) return close(), false;
+      (app.querySelector('tp-yt-paper-item, a') || app).click();
+      let items = [];
+      for (let i = 0; i < 15 && items.length !== 3; i++) {
+        await sleep(200);
+        items = [...popup().querySelectorAll('ytd-compact-link-renderer')].filter(shown);
+      }
+      if (items.length !== 3) return close(), false;
+      const ticked = (el) => [...el.querySelectorAll('yt-icon')].some((ic) => !ic.hidden && shown(ic));
+      const before = items.findIndex(ticked);
+      if (before === pick) return close(), false;
+      await beforePick(before);
+      debug(`theme: picking “${items[pick].textContent.trim()}” in YouTube’s Appearance menu`);
+      (items[pick].querySelector('tp-yt-paper-item, a') || items[pick]).click();
+      return true;
+    } catch (_) {
+      close();
+      return false;
+    }
   }
 
   // Signs of the theme the page is in: attributes and classes on <html> and
