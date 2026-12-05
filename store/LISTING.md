@@ -44,6 +44,7 @@ YOUR SPEED, EVERYWHERE
 A CONTROLLER THAT STAYS OUT OF THE WAY
 • Show it on hover, near the pointer, always, or never, per site.
 • Place it in any corner, or optionally dock it in the website player's own control bar on YouTube and many other players.
+• Rest the pointer on its speed to open a menu of up to five quick actions you pick, such as pop-out player, 1x, mute, start over, theater view or dark theme. Each can have its own keyboard shortcut.
 
 TAME THE PLAYER, SITE BY SITE
 • Autoplay: force it or block it.
@@ -51,6 +52,8 @@ TAME THE PLAYER, SITE BY SITE
 • Block looping and up-next videos.
 • Open videos in theater or standard view.
 • Hide live chat beside streams.
+• Dark theme: turns on the site's own dark theme when it has one, or else darkens the page.
+• Pop-out player: watch a video in its own window that stays on top.
 • Optional: Recap on resume. After a long pause, play starts a few seconds back (adjustable in settings).
 • Optional: remember where you left off in longer videos for 24 hours.
 

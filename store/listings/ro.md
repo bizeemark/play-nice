@@ -14,7 +14,7 @@ Play Nice
 Face playerele video să se poarte frumos: viteză pe site, salturi, control pentru redare automată și sunet, fără bucle și altele.
 ```
 
-### Description (2027 characters)
+### Description (2457 characters)
 
 ```
 Play Nice face playerele media de pe site-uri să se poarte frumos.
@@ -29,6 +29,7 @@ VITEZA TA, PESTE TOT
 O BARĂ DE CONTROL CARE NU ÎNCURCĂ
 • Afișeaz-o la trecerea mouse-ului, lângă cursor, mereu sau niciodată, pe fiecare site.
 • Pune-o în orice colț sau integreaz-o în bara de comenzi a playerului la multe playere populare.
+• Ține cursorul pe viteză și se deschide un meniu cu până la cinci acțiuni rapide alese de tine, ca player detașat, 1x, fără sunet, de la început, modul cinema sau tema întunecată. Fiecare poate avea propria comandă rapidă de la tastatură.
 
 ÎMBLÂNZEȘTE PLAYERUL, SITE CU SITE
 • Redare automată: forțeaz-o sau blocheaz-o.
@@ -36,6 +37,8 @@ O BARĂ DE CONTROL CARE NU ÎNCURCĂ
 • Blochează buclele și videoclipul următor.
 • Deschide videoclipurile în modul cinema sau standard.
 • Ascunde chatul live de lângă transmisiuni.
+• Temă întunecată: pornește tema întunecată proprie a site-ului, dacă are una, iar altfel întunecă pagina.
+• Player detașat: urmărește un videoclip într-o fereastră proprie, mereu deasupra.
 • Opțional: Recapitulare la reluare. După o pauză lungă, redarea pornește cu câteva secunde mai devreme (reglabil din setări).
 • Opțional: ține minte unde ai rămas în videoclipurile mai lungi, timp de 24 de ore.
 
