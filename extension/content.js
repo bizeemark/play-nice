@@ -1523,7 +1523,9 @@
   let standardHere = false; // "Viewing mode: Standard": out of theater view
   let hideChatHere = false;
   let darkHere = false; // "Force dark pages" on this site (the top frame only)
-  const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0, chatPressedAt: 0, chatPresses: 0 };
+  // original: the view before Play Nice first switched it on this page (true
+  // for theater), so "Site default" can put it back; undo: that, to do now.
+  const tweaks = { url: '', since: 0, theater: false, chat: false, pressedAt: 0, presses: 0, chatPressedAt: 0, chatPresses: 0, original: null, undo: null };
   const VIEW_RETRY_MS = 1500; // after pressing a view button, check it took this long after
   const VIEW_MAX_PRESSES = 4;
 
@@ -1764,9 +1766,6 @@
 
   function checkTweaks() {
     const top = window === window.top;
-    // Viewing mode also works in a frame holding the player (BitChute's
-    // player, theater button and all, is in a frame); live chat is the page's.
-    if (!ready || (!theaterHere && !standardHere && !(top && hideChatHere))) return;
     if (tweaks.url !== location.href) {
       tweaks.url = location.href; // a new page: do each once more
       tweaks.since = performance.now();
@@ -1775,22 +1774,31 @@
       tweaks.presses = 0;
       tweaks.chatPressedAt = 0;
       tweaks.chatPresses = 0;
+      tweaks.original = tweaks.undo = null;
     }
+    // Theater (true), standard (false), or back to how the site had it.
+    const view = theaterHere ? true : standardHere ? false : tweaks.undo;
+    // Viewing mode also works in a frame holding the player (BitChute's
+    // player, theater button and all, is in a frame); live chat is the page's.
+    if (!ready || (view == null && !(top && hideChatHere))) return;
     if (performance.now() - tweaks.since > TWEAK_TRIES_MS) return;
     // Only on pages with a video, once the player is there.
     if (!liveMedia().some((m) => m instanceof HTMLVideoElement)) return;
     try {
-      if ((theaterHere || standardHere) && tweaks.theater !== true) {
+      if (view != null && tweaks.theater !== true) {
         // Pressed last time round: give the player a moment, then check it
         // took (a player still starting up can miss the first press).
         const now = performance.now();
         if (!tweaks.pressedAt || now - tweaks.pressedAt > VIEW_RETRY_MS) {
-          const r = applyViewMode(theaterHere);
+          const r = applyViewMode(view);
+          // The first switch on this page: remember how the site had it.
+          if ((r === 'pressed' || r === 'done') && tweaks.undo == null && tweaks.original == null) tweaks.original = !view;
           if (r === 'ok' || r === 'done') tweaks.theater = true;
           else if (r === 'pressed') {
             tweaks.pressedAt = now;
             if (++tweaks.presses >= VIEW_MAX_PRESSES) tweaks.theater = true;
           }
+          if (tweaks.theater && tweaks.undo != null) tweaks.original = tweaks.undo = null; // put back: the site's own again
         }
       }
       if (top && hideChatHere && !tweaks.chat) tweaks.chat = applyHideChat();
@@ -3425,8 +3433,20 @@
     noNextHere = active && S.siteListed(settings, 'noNextSites', pageHost);
     const wasBlocking = blockAutoplayHere;
     blockAutoplayHere = active && !autoplayHere && S.siteListed(settings, 'blockAutoplaySites', pageHost);
+    const wasView = theaterHere ? 't' : standardHere ? 's' : '';
     theaterHere = active && S.siteListed(settings, 'theaterSites', pageHost);
     standardHere = active && !theaterHere && S.siteListed(settings, 'standardSites', pageHost);
+    const nowView = theaterHere ? 't' : standardHere ? 's' : '';
+    if (ready && nowView !== wasView) {
+      // Viewing mode changed from the popup on this page: do it now, not on
+      // the next page. Back to "Site default": undo what Play Nice switched
+      // here, if it did (nothing to undo otherwise).
+      tweaks.theater = false;
+      tweaks.pressedAt = 0;
+      tweaks.presses = 0;
+      tweaks.since = performance.now();
+      tweaks.undo = nowView ? null : tweaks.original;
+    }
     hideChatHere = active && S.siteListed(settings, 'hideChatSites', pageHost);
     setDark(active && window === window.top && S.siteListed(settings, 'darkSites', pageHost));
     // Tells shadow-hook.js (page world) whether to ignore the site's own re-mutes.
