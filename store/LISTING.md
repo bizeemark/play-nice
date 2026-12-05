@@ -5,7 +5,7 @@ Everything the Chrome Web Store Developer Dashboard asks for, in the order of it
 - Upload package: `play-nice.zip` (build it with `npm run package` from the project root).
 - Images: in `store/images/`.
 - Privacy policy: `store/PRIVACY.md`, published from the public GitHub repo; see "Privacy policy URL" below.
-- To remake the images after changes: `node tools/make_icons.js` (icons, including the store icon) and `node tools/store_images.js` (screenshots and promo tiles; needs Playwright, see the top of that file).
+- To remake the images after changes: `node tools/make_icons.js` (icons, including the store icon) and `node tools/store_images.js` (screenshots and promo tiles; needs Playwright, see the top of that file). `node tools/store_images.js all` also remakes every language's screenshots in `store/images/<lang>/`; their captions are in `tools/store_text.js`.
 
 ---
 
@@ -86,7 +86,7 @@ English
 
 ### Other languages
 
-The package also carries Spanish, Portuguese (Brazil), French, German, Japanese, Chinese (China), Finnish and Romanian. Their store text is in `store/listings/` (`es.md`, `pt_BR.md`, `fr.md`, `de.md`, `ja.md`, `zh_CN.md`, `fi.md`, `ro.md`). For each one, pick the language from the menu at the top of **Store listing** and paste its description. The name and summary come from the package by themselves. The images above are shared by every language unless you upload others for one.
+The package also carries Spanish, Portuguese (Brazil), French, German, Japanese, Chinese (China), Finnish and Romanian. Their store text is in `store/listings/` (`es.md`, `pt_BR.md`, `fr.md`, `de.md`, `ja.md`, `zh_CN.md`, `fi.md`, `ro.md`). For each one, pick the language from the menu at the top of **Store listing**, paste its description and upload its screenshots from `store/images/<lang>/`. The name and summary come from the package by themselves. The promo tiles above are shared by every language.
 
 These descriptions name no websites (an earlier listing was rejected for keyword spam). `npm test` checks that.
 

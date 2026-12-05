@@ -1,6 +1,6 @@
 # Play Nice store listing: Portuguese (Brazil) (Português (Brasil))
 
-In the Developer Dashboard, open **Store listing**, pick **Portuguese (Brazil)** from the language menu at the top, and paste the description below. The name and summary come from the package (`extension/_locales/pt_BR/messages.json`), so there's nothing to type for those. Everything else (category, images, privacy) is shared with the English listing in `../LISTING.md`.
+In the Developer Dashboard, open **Store listing**, pick **Portuguese (Brazil)** from the language menu at the top, and paste the description below. The name and summary come from the package (`extension/_locales/pt_BR/messages.json`), so there's nothing to type for those. Upload this language's screenshots too (below). Everything else (category, promo tiles, privacy) is shared with the English listing in `../LISTING.md`.
 
 ### Name (from the package)
 
@@ -54,3 +54,17 @@ O Play Nice funciona inteiramente no seu navegador. Nenhum dado coletado, nada e
 
 Funciona em qualquer site com vídeo HTML5 padrão.
 ```
+
+### Screenshots (1280 × 800)
+
+With this language picked, replace the English screenshots with these, in this order:
+
+| Field | File |
+|---|---|
+| Screenshot 1 | `store/images/pt_BR/screenshot-1-speed.png` |
+| Screenshot 2 | `store/images/pt_BR/screenshot-2-popup.png` |
+| Screenshot 3 | `store/images/pt_BR/screenshot-3-docked.png` |
+| Screenshot 4 | `store/images/pt_BR/screenshot-4-skip.png` |
+| Screenshot 5 | `store/images/pt_BR/screenshot-5-settings.png` |
+
+To remake them after the extension changes: `node tools/store_images.js pt_BR`.

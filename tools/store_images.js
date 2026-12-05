@@ -3,9 +3,16 @@
 // extension: five 1280×800 screenshots and the 440×280 and 1400×560 promo
 // tiles. (The 128×128 store icon comes from tools/make_icons.js.)
 //
+// Screenshots in other languages: Chromium runs in that language, so the
+// extension shows its translation, and the slides' words come from
+// tools/store_text.js. They go to store/images/<lang>/ (screenshots only;
+// the promo tiles are English).
+//
 // Needs Playwright with its Chromium:
 //   npm i --no-save @playwright/test && npx playwright install chromium
-//   node tools/store_images.js
+//   node tools/store_images.js              (English)
+//   node tools/store_images.js de ja        (those languages)
+//   node tools/store_images.js all          (English and every translation)
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -14,7 +21,8 @@ const { chromium } = require('@playwright/test');
 
 const ROOT = path.join(__dirname, '..');
 const EXT = path.join(ROOT, 'extension');
-const OUT = path.join(ROOT, 'store', 'images');
+const IMAGES = path.join(ROOT, 'store', 'images');
+const TEXT = require('./store_text');
 // The logo as an SVG data URL (tools/logo.js), so it stays sharp at any size
 // on the slides and promo tiles.
 const { logo } = require('./logo');
@@ -70,17 +78,17 @@ const PAGE_CSS = `
   .row button { all: unset; width: 34px; height: 34px; display: grid; place-items: center; font-size: 18px; color: #fff; }
   .row .time { font-size: 15px; font-variant-numeric: tabular-nums; }
   .sp { flex: 1; }`;
-const page = (kind, title, controls) => `<!doctype html><meta charset="utf-8"><style>${PAGE_CSS}</style>
+const page = (kind, title, controls, meta, lang) => `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>${PAGE_CSS}</style>
   <div class="top"><div class="logo"></div><b>Streamsite</b><div class="search"></div></div>
   <main><div class="player"><video id="v" src="/a.wav" autoplay muted style="background-image:${scene(kind)}"></video>
   ${controls ? `<div class="bar"><div class="prog" role="slider" aria-label="Seek"></div><div class="row">
     <button aria-label="Pause">❚❚</button><button aria-label="Volume">🔈</button><span class="time"><span>1:02</span> / <span>3:00</span></span>
     <span class="sp"></span><button aria-label="Captions">CC</button><button aria-label="Settings">⚙</button><button aria-label="Fullscreen">⛶</button></div></div>` : ''}
-  </div><h1>${title}</h1><div class="meta">12,480 views · 2 days ago</div></main>`;
+  </div><h1>${title}</h1><div class="meta">${meta}</div></main>`;
 
 // A store slide: caption on top, the capture below, on a warm background.
-function slide(caption, sub, imgs) {
-  return `<!doctype html><meta charset="utf-8"><style>
+function slide(lang, caption, sub, imgs) {
+  return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>
     body { margin: 0; width: 1280px; height: 800px; overflow: hidden; font-family: system-ui, sans-serif;
       background: linear-gradient(160deg, #fff4ec 0%, #ffe3cf 100%); color: #3b1d0b; }
     .head { position: absolute; left: 64px; top: 46px; right: 64px; display: flex; align-items: center; gap: 18px; }
@@ -93,12 +101,16 @@ function slide(caption, sub, imgs) {
 }
 const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:image/png;base64,${fs.readFileSync(file).toString('base64')}"></div>`;
 
-(async () => {
+async function run(lang) {
+  const words = TEXT[lang];
+  const ui = lang.replace('_', '-'); // Chrome's name for the language: pt-BR, zh-CN
+  const OUT = lang === 'en' ? IMAGES : path.join(IMAGES, lang);
+  const rel = (file) => path.relative(ROOT, path.join(OUT, file));
   fs.mkdirSync(OUT, { recursive: true });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pn-store-'));
   const ctx = await chromium.launchPersistentContext(path.join(tmp, 'profile'), {
-    headless: true, channel: 'chromium', viewport: { width: 1088, height: 700 }, deviceScaleFactor: 2,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--autoplay-policy=no-user-gesture-required'],
+    headless: true, channel: 'chromium', viewport: { width: 1088, height: 700 }, deviceScaleFactor: 2, locale: ui,
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--autoplay-policy=no-user-gesture-required', `--lang=${ui}`],
   });
   let [sw] = ctx.serviceWorkers();
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
@@ -107,6 +119,7 @@ const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:ima
     defaultSpeed: 1.5,
     siteRules: { 'streamsite.example': 2 },
     overlayReveal: 'video',
+    pillFold: false, // − and + showing, as the captions describe (and where the skip click lands)
     overlayPosition: 'tr',
     sitePosition: { 'player.example': 'dock' },
     unmuteSites: { 'streamsite.example': true },
@@ -117,7 +130,7 @@ const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:ima
     const url = route.request().url();
     if (url.endsWith('/a.wav')) return route.fulfill({ status: 200, headers: { 'content-type': 'audio/wav', 'accept-ranges': 'bytes' }, body: AUDIO });
     const docked = url.includes('player.example');
-    return route.fulfill({ contentType: 'text/html', body: page(docked ? 'hills' : 'lake', docked ? 'A walk through the hills' : 'Sunset over the lake', docked) });
+    return route.fulfill({ contentType: 'text/html', body: page(docked ? 'hills' : 'lake', docked ? words.hills : words.lake, docked, words.meta, ui) });
   });
 
   const PAGE_CLIP = { x: 0, y: 0, width: 1088, height: 652 }; // the site bar and the whole player
@@ -157,20 +170,22 @@ const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:ima
     await comp.setViewportSize({ width: w, height: h });
     await comp.setContent(html); await comp.waitForTimeout(150);
     await comp.screenshot({ path: path.join(OUT, file), scale: 'css' });
-    console.log('wrote', path.join('store', 'images', file));
+    console.log('wrote', rel(file));
   };
-  await render(slide('Your speed on every site', 'Every video starts at the speed you set for that site, with a − 2x + control right on it.',
-    shot(raw('speed.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-1-speed.png');
-  await render(slide('Make each site play nice', 'Autoplay, sound, looping, up-next videos, viewing mode and live chat, set per site.',
-    shot(raw('speed.png'), 'left:64px; top:205px; width:760px; height:455px; opacity:.55;') +
+  const S = words.slides;
+  const sl = (i, imgs) => slide(ui, S[i][0], S[i][1], imgs);
+  await render(sl(0, shot(raw('speed.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-1-speed.png');
+  await render(sl(1, shot(raw('speed.png'), 'left:64px; top:205px; width:760px; height:455px; opacity:.55;') +
     shot(raw('popup.png'), 'left:850px; top:150px; width:356px; height:539px;')), 'screenshot-2-popup.png');
-  await render(slide('Right in the player’s controls', 'Dock the control next to the player’s time display; it comes and goes with the controls.',
-    shot(raw('docked.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-3-docked.png');
-  await render(slide('Skip and see where you are', 'Jump back 15 s or ahead 30 s, with a progress line showing how far along you are.',
-    shot(raw('skip.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-4-skip.png');
-  await render(slide('Defaults for everything', 'Fine-tune the control, speeds and site lists, and keep them in Chrome sync or back them up.',
-    shot(raw('settings.png'), 'left:140px; top:170px; width:1000px; height:610px;')), 'screenshot-5-settings.png');
+  await render(sl(2, shot(raw('docked.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-3-docked.png');
+  await render(sl(3, shot(raw('skip.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-4-skip.png');
+  await render(sl(4, shot(raw('settings.png'), 'left:140px; top:170px; width:1000px; height:610px;')), 'screenshot-5-settings.png');
 
+  if (lang !== 'en') {
+    await ctx.close();
+    fs.rmSync(tmp, { recursive: true, force: true });
+    return;
+  }
   // Promo tiles: warm cream, so the orange and yellow logo stands out.
   // `iconPx` sets the text sizes; the logo itself is drawn at `logoPx`.
   const tile = (w, h, iconPx, title, sub, extra = '', logoPx = iconPx) => `<!doctype html><meta charset="utf-8"><style>
@@ -187,4 +202,13 @@ const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:ima
 
   await ctx.close();
   fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+(async () => {
+  let langs = process.argv.slice(2);
+  if (!langs.length) langs = ['en'];
+  if (langs.includes('all')) langs = Object.keys(TEXT);
+  const unknown = langs.filter((l) => !TEXT[l]);
+  if (unknown.length) throw new Error(`No slide text for ${unknown.join(', ')} (see tools/store_text.js)`);
+  for (const lang of langs) await run(lang);
 })();
