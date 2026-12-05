@@ -1610,7 +1610,10 @@
       // switch back later. Back to light: forgotten.
       return themeDone(toDark ? (theme.presses && !switchedTheme() ? 'site' : undefined) : null);
     }
-    if (toDark && theme.known === 'flip') {
+    // A site that needed flipping before: straight to that. Not YouTube,
+    // whose own Appearance setting is always tried (a 'flip' noted by an
+    // earlier version, before Play Nice knew it, is ignored).
+    if (toDark && theme.known === 'flip' && !onYouTubeSite) {
       setFlip(true);
       return themeDone();
     }
@@ -1715,6 +1718,9 @@
   const DARK_CLASS = /^(?:dark|night|dark-?mode|dark-?theme|theme-?dark|mode-?dark|is-?dark|darkmode)$/i;
   const LIGHT_CLASS = /^(?:light|day|light-?mode|light-?theme|theme-?light|mode-?light|is-?light|lightmode)$/i;
   function themeMarker() {
+    // YouTube: <html dark> in its dark theme, nothing in its light one (the
+    // page itself is no guide: a video in theater view fills most of it).
+    if (onYouTubeSite) return document.documentElement.hasAttribute('dark');
     for (const el of [document.documentElement, document.body]) {
       if (!el) continue;
       for (const a of THEME_ATTRS) {
@@ -1734,11 +1740,20 @@
   function pageIsDark() {
     const m = themeMarker();
     if (m != null) return m;
-    // What's behind a few spots on screen: the first solid background up from each.
+    // What's behind a few spots on screen: the first solid background up
+    // from each. Not spots on a video, its player or a picture: those are
+    // dark or bright whatever the page's theme.
+    const players = new Set();
+    for (const v of document.querySelectorAll('video')) {
+      const r = v.getBoundingClientRect();
+      if (r.width >= MIN_OVERLAY_W && r.height >= MIN_OVERLAY_H) players.add(playerAround(v));
+    }
     let dark = 0;
     let seen = 0;
-    for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.3], [0.85, 0.3], [0.5, 0.85], [0.5, 0.08]]) {
+    spots: for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.3], [0.85, 0.3], [0.5, 0.85], [0.5, 0.08], [0.15, 0.7], [0.85, 0.7]]) {
       let el = document.elementFromPoint(innerWidth * fx, innerHeight * fy);
+      if (el && el.closest('video, img, picture, canvas, iframe, svg')) continue;
+      for (let n = el; n; n = n.parentElement) if (players.has(n)) continue spots;
       let c = null;
       for (; el; el = el.parentElement) {
         if (el.localName.startsWith('playnice-')) continue;
@@ -1751,7 +1766,7 @@
       seen++;
       if (c ? luminance(c) < 0.08 : false) dark++; // nothing solid: the browser's white
     }
-    return dark * 2 > seen;
+    return seen > 0 && dark * 2 > seen;
   }
   /** The site's own theme switch for going dark (or light), as { el, label }, or null. */
   function themeButton(toDark) {
