@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generate the Chrome Web Store images in store/images/ from the real
-// extension: five 1280×800 screenshots and the 440×280 and 1400×560 promo
+// extension: five 1280×800 screenshots (the Web Store's most) and the 440×280 and 1400×560 promo
 // tiles. (The 128×128 store icon comes from tools/make_icons.js.)
 //
 // Screenshots in other languages: Chromium runs in that language, so the
@@ -77,10 +77,11 @@ const PAGE_CSS = `
   .row { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 36px; display: flex; align-items: center; gap: 14px; color: #fff; }
   .row button { all: unset; width: 34px; height: 34px; display: grid; place-items: center; font-size: 18px; color: #fff; }
   .row .time { font-size: 15px; font-variant-numeric: tabular-nums; }
-  .sp { flex: 1; }`;
-const page = (kind, title, controls, meta, lang) => `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>${PAGE_CSS}</style>
+  .sp { flex: 1; }
+  .live { position: absolute; right: calc(50% + 72px); bottom: 26px; padding: 3px 9px; border-radius: 4px; background: #e53935; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .04em; }`;
+const page = (kind, title, controls, meta, lang, live = false) => `<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>${PAGE_CSS}</style>
   <div class="top"><div class="logo"></div><b>Streamsite</b><div class="search"></div></div>
-  <main><div class="player"><video id="v" src="/a.wav" autoplay muted style="background-image:${scene(kind)}"></video>
+  <main><div class="player"><video id="v" src="/a.wav" autoplay muted style="background-image:${scene(kind)}"></video>${live ? '<span class="live">LIVE</span>' : ''}
   ${controls ? `<div class="bar"><div class="prog" role="slider" aria-label="Seek"></div><div class="row">
     <button aria-label="Pause">❚❚</button><button aria-label="Volume">🔈</button><span class="time"><span>1:02</span> / <span>3:00</span></span>
     <span class="sp"></span><button aria-label="Captions">CC</button><button aria-label="Settings">⚙</button><button aria-label="Fullscreen">⛶</button></div></div>` : ''}
@@ -97,9 +98,11 @@ function slide(lang, caption, sub, imgs) {
     p { margin: 4px 0 0; font-size: 20px; color: #7a3d14; }
     .shot { position: absolute; border-radius: 16px; box-shadow: 0 18px 50px rgba(120, 50, 10, .25); overflow: hidden; background: #fff; }
     .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .label { position: absolute; font-size: 19px; font-weight: 600; color: #7a3d14; text-align: center; }
   </style><div class="head"><img src="${HEAD_ICON}"><div><h1>${caption}</h1><p>${sub}</p></div></div>${imgs}`;
 }
 const shot = (file, css) => `<div class="shot" style="${css}"><img src="data:image/png;base64,${fs.readFileSync(file).toString('base64')}"></div>`;
+const label = (text, css) => `<div class="label" style="${css}">${text}</div>`;
 
 async function run(lang) {
   const words = TEXT[lang];
@@ -125,10 +128,21 @@ async function run(lang) {
     unmuteSites: { 'streamsite.example': true },
     noReplaySites: { 'streamsite.example': true },
     theaterSites: { 'streamsite.example': true },
+    theme: 'light',
+    // Recap on resume, at its quickest level (from a 30 s pause), for slide 4.
+    recapSites: { 'streamsite.example': true },
+    recapLevel: 'generous',
+    // The pill's hold menu, opened on the docked pill (slide 3).
+    pillMenu: [], // no hold menu in the close-ups (the pointer rests on the speed there)
+    pillMenuDelay: 0.5,
   }));
-  await ctx.route(/https:\/\/(www\.)?(streamsite|player)\.example\/.*/, (route) => {
+  const HOLD_MENU = ['popout', 'normal', 'mute', 'autoplay', 'replay'];
+  const setTheme = (theme) => sw.evaluate((t) => chrome.storage.sync.set({ theme: t }), theme);
+  await ctx.route(/https:\/\/(www\.)?(streamsite|player|live)\.example\/.*/, (route) => {
     const url = route.request().url();
     if (url.endsWith('/a.wav')) return route.fulfill({ status: 200, headers: { 'content-type': 'audio/wav', 'accept-ranges': 'bytes' }, body: AUDIO });
+    // live.example: a player with a LIVE badge, which Play Nice holds at 1x (red dot).
+    if (url.includes('live.example')) return route.fulfill({ contentType: 'text/html', body: page('lake', words.live || words.lake, false, words.meta, ui, true) });
     const docked = url.includes('player.example');
     return route.fulfill({ contentType: 'text/html', body: page(docked ? 'hills' : 'lake', docked ? words.hills : words.lake, docked, words.meta, ui) });
   });
@@ -142,22 +156,77 @@ async function run(lang) {
   await p.goto('https://www.streamsite.example/watch'); await p.waitForTimeout(1200); await hover();
   await p.screenshot({ path: raw('speed.png'), clip: PAGE_CLIP });
 
-  // 4. Skip ahead: the progress line.
-  const pill = await p.evaluate(() => { const r = document.querySelector('playnice-overlay').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  // 4. Close-ups of the pill, at the bottom centre of the video for these.
+  const setSync = (values) => sw.evaluate((v) => chrome.storage.sync.set(v), values);
+  await setSync({ overlayPosition: 'bc' }); await p.waitForTimeout(400); await hover();
+  const box = () => p.evaluate(() => { const r = document.querySelector('playnice-overlay').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  const playerBox = () => p.evaluate(() => { const r = document.querySelector('.player').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  // A piece of the player `w` wide (and `ratio` times as tall), the pill at its bottom centre.
+  const closeUp = async (b, file, w = 360, ratio = 9 / 16) => {
+    const pl = await playerBox();
+    const h = Math.round(w * ratio);
+    const x = Math.min(Math.max(pl.x, b.x + b.w / 2 - w / 2), pl.x + pl.w - w);
+    const y = Math.min(Math.max(pl.y, b.y + b.h + 18 - h), pl.y + pl.h - h);
+    await p.screenshot({ path: raw(file), clip: { x, y, width: w, height: h } });
+  };
+  const wholePlayer = async (file) => {
+    const pl = await playerBox();
+    await p.screenshot({ path: raw(file), clip: { x: pl.x, y: pl.y, width: pl.w, height: pl.h } });
+  };
+  // The half-width pieces for the two panels that show two pills side by side.
+  const HALF = [220, 1.16];
+  const pill = await box();
+  const speedAt = { x: pill.x + pill.w / 2, y: pill.y + pill.h / 2 }; // the speed, in the middle
+  // Skip ahead: the progress line.
   await p.evaluate(() => { document.getElementById('v').currentTime = 80; });
   await p.mouse.move(pill.x + pill.w - pill.h / 2, pill.y + pill.h / 2); await p.waitForTimeout(300);
   await p.mouse.click(pill.x + pill.w - pill.h / 2, pill.y + pill.h / 2); await p.waitForTimeout(150);
-  await p.screenshot({ path: raw('skip.png'), clip: PAGE_CLIP });
+  await wholePlayer('skip.png'); // the progress line shows in the middle of the video
+  // Double-click the speed: 1x (yellow), and again: back to the site's speed.
+  await p.mouse.move(speedAt.x, speedAt.y); await p.waitForTimeout(1500); // let the skip's progress line go
+  await p.mouse.dblclick(speedAt.x, speedAt.y); await p.mouse.move(speedAt.x, speedAt.y + 6); await p.waitForTimeout(400);
+  await closeUp(await box(), 'normal.png', ...HALF);
+  await p.mouse.dblclick(speedAt.x, speedAt.y + 6); await p.waitForTimeout(400);
+  await closeUp(await box(), 'back.png', ...HALF);
+  // Scrolling over the pill, set to move back or forward: arrows sweep in place of the speed.
+  await setSync({ pillScroll: 'seek' }); await p.waitForTimeout(400);
+  await p.mouse.move(speedAt.x, speedAt.y); await p.waitForTimeout(300);
+  await p.mouse.wheel(0, 120); await p.waitForTimeout(260);
+  await closeUp(await box(), 'scroll-back.png', ...HALF);
+  await p.waitForTimeout(900);
+  await p.mouse.wheel(0, -120); await p.waitForTimeout(260);
+  await closeUp(await box(), 'scroll-ahead.png', ...HALF);
+  await setSync({ pillScroll: 'speed' });
+  // Recap on resume: paused long enough, it starts a little earlier, and says so on the pill.
+  await p.mouse.move(40, 640); // off the video, so the pill shows only for the notice
+  await p.evaluate(() => { const v = document.getElementById('v'); v.currentTime = 70; v.pause(); });
+  await p.waitForTimeout(31000);
+  await p.evaluate(() => document.getElementById('v').play());
+  await p.waitForTimeout(500);
+  await closeUp(await box(), 'recap.png', 400);
 
-  // 2. The popup for this site.
-  const pop = await ctx.newPage(); await pop.setViewportSize({ width: 396, height: 600 });
-  await p.bringToFront(); await pop.goto(`chrome-extension://${id}/popup.html`); await pop.waitForTimeout(1200);
-  await pop.screenshot({ path: raw('popup.png') });
-  await pop.close();
+  // 2. The popup for this site, in Play Nice's light and dark looks.
+  for (const theme of ['light', 'dark']) {
+    await setTheme(theme);
+    const pop = await ctx.newPage(); await pop.setViewportSize({ width: 396, height: 600 });
+    await p.bringToFront(); await pop.goto(`chrome-extension://${id}/popup.html`); await pop.waitForTimeout(1200);
+    await pop.screenshot({ path: raw(`popup-${theme}.png`) });
+    await pop.close();
+  }
+  await setTheme('light');
 
-  // 3. Docked in the player's own controls.
+  // 3. Docked in the player's own controls, the hold menu open above it.
+  await sw.evaluate((m) => chrome.storage.sync.set({ pillMenu: m }), HOLD_MENU);
   await p.goto('https://player.example/watch'); await p.waitForTimeout(1200); await hover();
+  const docked = await box();
+  await p.mouse.move(docked.x + docked.w / 2, docked.y + docked.h / 2); await p.waitForTimeout(1200);
   await p.screenshot({ path: raw('docked.png'), clip: PAGE_CLIP });
+
+  // 4. A live stream: the pill's red dot, held at 1x.
+  await p.goto('https://live.example/watch'); await p.waitForTimeout(4500); await hover();
+  await closeUp(await box(), 'live.png');
+
+  await setSync({ overlayPosition: 'tr' }); // as it was, for the settings page
 
   // 5. The settings page.
   const opt = await ctx.newPage(); await opt.setViewportSize({ width: 1000, height: 900 });
@@ -175,10 +244,29 @@ async function run(lang) {
   const S = words.slides;
   const sl = (i, imgs) => slide(ui, S[i][0], S[i][1], imgs);
   await render(sl(0, shot(raw('speed.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-1-speed.png');
-  await render(sl(1, shot(raw('speed.png'), 'left:64px; top:205px; width:760px; height:455px; opacity:.55;') +
-    shot(raw('popup.png'), 'left:850px; top:150px; width:356px; height:539px;')), 'screenshot-2-popup.png');
+  // The popup side by side, light and dark.
+  await render(sl(1, shot(raw('popup-light.png'), 'left:236px; top:168px; width:380px; height:576px;') +
+    shot(raw('popup-dark.png'), 'left:664px; top:168px; width:380px; height:576px;')), 'screenshot-2-popup.png');
   await render(sl(2, shot(raw('docked.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-3-docked.png');
-  await render(sl(3, shot(raw('skip.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-4-skip.png');
+  // Five close-ups of the pill, three above and two below, each with a word under it.
+  const T = words.tricks || TEXT.en.tricks;
+  const W = 384;
+  const H = Math.round(W * 9 / 16);
+  // A panel: one picture, or two side by side (`file` a pair).
+  const cell = (i, file) => {
+    const row = i < 3 ? 0 : 1;
+    const inRow = row ? i - 3 : i;
+    const across = row ? 2 : 3;
+    const x = Math.round((1280 - (across * W + (across - 1) * 28)) / 2) + inRow * (W + 28);
+    const y = 178 + row * (H + 62);
+    const half = (W - 12) / 2;
+    const pics = Array.isArray(file)
+      ? shot(raw(file[0]), `left:${x}px; top:${y}px; width:${half}px; height:${H}px;`) + shot(raw(file[1]), `left:${x + half + 12}px; top:${y}px; width:${half}px; height:${H}px;`)
+      : shot(raw(file), `left:${x}px; top:${y}px; width:${W}px; height:${H}px;`);
+    return pics + label(T[i], `left:${x}px; top:${y + H + 8}px; width:${W}px; font-size:17px;`);
+  };
+  await render(sl(3, cell(0, 'skip.png') + cell(1, 'recap.png') + cell(2, 'live.png') +
+    cell(3, ['normal.png', 'back.png']) + cell(4, ['scroll-back.png', 'scroll-ahead.png'])), 'screenshot-4-skip.png');
   await render(sl(4, shot(raw('settings.png'), 'left:140px; top:170px; width:1000px; height:610px;')), 'screenshot-5-settings.png');
 
   if (lang !== 'en') {

@@ -8,11 +8,13 @@ module.exports = {
     slides: [
       ['Your speed on every site', 'Every video starts at the speed you set for that site, with a − 2x + control right on it.'],
       ['Make each site play nice', 'Autoplay, sound, looping, up-next videos, viewing mode and live chat, set per site.'],
-      ['Right in the player’s controls', 'Dock the control in the player’s controls, just above the progress bar; it comes and goes with them.'],
-      ['Skip and see where you are', 'Jump back 15 s or ahead 30 s, with a progress line showing how far along you are.'],
+      ['Quick actions, right in the player', 'Docked in the player’s controls. Rest on the speed a moment to pop out the player, play at 1x, mute and more.'],
+      ['Skip, recap, slow down, see what’s live', 'Skip 15 s back or 30 s ahead, scroll to move, recap after a pause, double-click for 1x, spot live streams.'],
       ['Defaults for everything', 'Fine-tune the control, speeds and site lists, and keep them in Chrome sync or back them up.'],
     ],
-    lake: 'Sunset over the lake', hills: 'A walk through the hills', meta: '12,480 views · 2 days ago',
+    lake: 'Sunset over the lake', hills: 'A walk through the hills', live: 'Live from the harbor', meta: '12,480 views · 2 days ago',
+    // Under the five close-ups on slide 4.
+    tricks: ['Skip ahead 30 s', 'Recap: back a few seconds after a pause', 'Live: a red dot, held at 1x', 'Double-click: 1x, and again: back to 2x', 'Scroll over it: back or ahead'],
   },
   es: {
     slides: [
