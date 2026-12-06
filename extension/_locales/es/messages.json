@@ -77,15 +77,6 @@
   "hold_delay_note": {
     "message": "Cuánto tiempo descansa el puntero sobre la velocidad antes de que se abra el menú."
   },
-  "n_seconds_short": {
-    "message": "$N$ s",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "1.5"
-      }
-    }
-  },
   "n_of_m_chosen": {
     "message": "$N$ de $M$ elegidas",
     "placeholders": {
@@ -1168,15 +1159,6 @@
   "pill_disabled": {
     "message": "Desactivado"
   },
-  "pill_hint": {
-    "message": "Doble clic para alternar entre 1x y tu velocidad\nClic derecho para ocultar en este vídeo"
-  },
-  "live_behind": {
-    "message": "Directo, por detrás del momento actual: se reproduce a 1x"
-  },
-  "gif_normal": {
-    "message": "GIF: se reproduce a velocidad normal (1x)"
-  },
   "live_no_ahead": {
     "message": "Directo: no hay $SECONDS$ segundos por delante, nada a lo que saltar",
     "placeholders": {
@@ -1305,127 +1287,127 @@
     "message": "Entendido"
   },
   "yt_video_quality": {
-    "message": "Video quality"
+    "message": "Calidad de vídeo"
   },
   "yt_video_quality_desc": {
-    "message": "Every YouTube video starts at this quality, or the nearest one below it that the video has. “Best” picks the highest it has; “Auto” leaves it to YouTube. A quality you pick in YouTube’s own menu stays until the next video."
+    "message": "Cada vídeo de YouTube empieza en esta calidad, o en la más cercana por debajo que tenga el vídeo. «Máxima» elige la más alta que tenga; «Auto» lo deja en manos de YouTube. Una calidad que elijas en el menú de YouTube se mantiene hasta el siguiente vídeo."
   },
   "yt_quality_title": {
-    "message": "Every YouTube video starts at this quality. “Auto” leaves it to YouTube."
+    "message": "Cada vídeo de YouTube empieza en esta calidad. «Auto» lo deja en manos de YouTube."
   },
   "yt_quality_auto": {
     "message": "Auto"
   },
   "yt_quality_best": {
-    "message": "Best"
+    "message": "Máxima"
   },
   "group_overlay": {
-    "message": "Overlay"
+    "message": "Controles"
   },
   "group_playback": {
-    "message": "Playback"
+    "message": "Reproducción"
   },
   "group_page": {
-    "message": "View and page"
+    "message": "Vista y página"
   },
   "group_youtube": {
     "message": "YouTube"
   },
   "sum_site_defaults": {
-    "message": "Site defaults"
+    "message": "Lo que diga el sitio"
   },
   "sum_unmuted": {
-    "message": "Unmuted"
+    "message": "Con sonido"
   },
   "sum_muted": {
-    "message": "Muted"
+    "message": "Silenciado"
   },
   "sum_autoplay": {
-    "message": "Autoplay"
+    "message": "Reproducción automática"
   },
   "sum_no_autoplay": {
-    "message": "No autoplay"
+    "message": "Sin reproducción automática"
   },
   "sum_no_looping": {
-    "message": "No looping"
+    "message": "Sin bucle"
   },
   "sum_no_up_next": {
-    "message": "No up-next"
+    "message": "Sin siguiente vídeo"
   },
   "sum_recap": {
-    "message": "Recap"
+    "message": "Repaso"
   },
   "sum_theater": {
-    "message": "Theater"
+    "message": "Cine"
   },
   "sum_standard": {
-    "message": "Standard"
+    "message": "Estándar"
   },
   "sum_chat_hidden": {
-    "message": "Chat hidden"
+    "message": "Chat oculto"
   },
   "sum_dark": {
-    "message": "Dark"
+    "message": "Oscuro"
   },
   "seg_unmute": {
-    "message": "Unmute"
+    "message": "Con sonido"
   },
   "seg_mute": {
-    "message": "Mute"
+    "message": "Silenciar"
   },
   "seg_force": {
-    "message": "Force"
+    "message": "Forzar"
   },
   "seg_block": {
-    "message": "Block"
+    "message": "Bloquear"
   },
   "seg_view": {
-    "message": "View"
+    "message": "Vista"
   },
   "show_the_pill": {
-    "message": "Show the pill:"
+    "message": "Mostrar la cápsula:"
   },
   "yt_feed": {
     "message": "Feed"
   },
   "yt_feed_videos": {
-    "message": "Videos"
+    "message": "Vídeos"
   },
   "yt_feed_all": {
-    "message": "All"
+    "message": "Todo"
   },
   "yt_feed_shorts": {
     "message": "Shorts"
   },
   "yt_feed_videos_title": {
-    "message": "Home and Subscriptions show only their videos: no Shorts, and on Home no shelves such as Top news."
+    "message": "Inicio y Suscripciones muestran solo sus vídeos: sin Shorts y, en Inicio, sin secciones como Noticias destacadas."
   },
   "yt_feed_all_title": {
-    "message": "Home and Subscriptions as YouTube shows them."
+    "message": "Inicio y Suscripciones tal como los muestra YouTube."
   },
   "yt_feed_shorts_title": {
-    "message": "Home and Subscriptions show only their Shorts, all in one grid. YouTube’s Shorts page has more."
+    "message": "Inicio y Suscripciones muestran solo sus Shorts, todos en una cuadrícula. La página de Shorts de YouTube tiene más."
   },
   "yt_feed_desc": {
-    "message": "What Home and Subscriptions show. Videos: only their videos, with no Shorts, and on Home no shelves such as Top news. Shorts: only their Shorts, all in one grid (Home has about 18 at a time; YouTube’s own Shorts page has more). All: as YouTube shows them."
+    "message": "Lo que muestran Inicio y Suscripciones. Vídeos: solo sus vídeos, sin Shorts y, en Inicio, sin secciones como Noticias destacadas. Shorts: solo sus Shorts, todos en una cuadrícula (Inicio tiene unos 18 cada vez; la página de Shorts de YouTube tiene más). Todo: tal como los muestra YouTube."
   },
   "yt_columns": {
-    "message": "Videos per row"
+    "message": "Vídeos por fila"
   },
   "yt_columns_title": {
-    "message": "How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width."
+    "message": "Cuántos vídeos muestra cada fila de Inicio y Suscripciones. «Auto» lo deja en manos de YouTube, que se guía por el ancho de la ventana."
   },
   "yt_columns_desc": {
-    "message": "How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width. In the Shorts feed, each row has two more Shorts than this."
+    "message": "Cuántos vídeos muestra cada fila de Inicio y Suscripciones. «Auto» lo deja en manos de YouTube, que se guía por el ancho de la ventana. En el feed de Shorts, cada fila tiene dos Shorts más."
   },
   "sum_videos_only": {
-    "message": "Videos only"
+    "message": "Solo vídeos"
   },
   "sum_shorts_only": {
-    "message": "Shorts only"
+    "message": "Solo Shorts"
   },
   "sum_per_row": {
-    "message": "$COUNT$ per row",
+    "message": "$COUNT$ por fila",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1434,30 +1416,138 @@
     }
   },
   "sum_youtube_defaults": {
-    "message": "YouTube defaults"
+    "message": "Como YouTube"
   },
   "yt_start_subs": {
-    "message": "Open on Subscriptions"
+    "message": "Abrir en Suscripciones"
   },
   "yt_start_subs_title": {
-    "message": "Opening YouTube takes you to Subscriptions instead of Home. Home is still a click away."
+    "message": "Al abrir YouTube vas a Suscripciones en lugar de Inicio. Inicio sigue a un clic."
   },
   "yt_start_subs_desc": {
-    "message": "Opening YouTube (typed, from a bookmark or a new tab) takes you to Subscriptions instead of Home. Reloading Home, going Back to it or pressing Home still shows Home."
+    "message": "Al abrir YouTube (escribiéndolo, desde un marcador o en una pestaña nueva) vas a Suscripciones en lugar de Inicio. Al recargar Inicio, volver atrás o pulsar Inicio se sigue viendo Inicio."
   },
   "yt_expand_relevant": {
-    "message": "Expand Most relevant"
+    "message": "Desplegar «Más relevantes»"
   },
   "yt_expand_relevant_title": {
-    "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more."
+    "message": "En Suscripciones, la sección «Más relevantes» se abre entera, como si hubieras pulsado «Mostrar más»."
   },
   "yt_expand_relevant_desc": {
-    "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more. Press Show less and it stays closed until the page is opened again."
+    "message": "En Suscripciones, la sección «Más relevantes» se abre entera, como si hubieras pulsado «Mostrar más». Si pulsas «Mostrar menos», se queda cerrada hasta que vuelvas a abrir la página."
   },
   "sum_opens_subs": {
-    "message": "Opens Subscriptions"
+    "message": "Abre Suscripciones"
   },
   "sum_relevant_expanded": {
-    "message": "Most relevant expanded"
+    "message": "Más relevantes desplegado"
+  },
+  "pill_center": {
+    "message": "Middle of the pill"
+  },
+  "pill_center_note": {
+    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+  },
+  "pill_center_speed": {
+    "message": "Speed, − and +"
+  },
+  "pill_center_play": {
+    "message": "Play and pause"
+  },
+  "hold_delay_note_play": {
+    "message": "How long your pointer rests on the play/pause button before the menu opens."
+  },
+  "menu_speed_controls": {
+    "message": "Speed, − and +",
+    "description": "Settings, hold menu list: the speed row that heads the menu with Play and pause in the middle of the pill"
+  },
+  "always_first": {
+    "message": "Always first"
+  },
+  "pill_play": {
+    "message": "Play"
+  },
+  "pill_pause": {
+    "message": "Pause"
+  },
+  "custom_hold_delay": {
+    "message": "Custom hold delay, in seconds"
+  },
+  "accent_color": {
+    "message": "Accent color"
+  },
+  "accent_color_note": {
+    "message": "The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options."
+  },
+  "color_orange": {
+    "message": "Orange"
+  },
+  "color_red": {
+    "message": "Red"
+  },
+  "color_pink": {
+    "message": "Pink"
+  },
+  "color_purple": {
+    "message": "Purple"
+  },
+  "color_blue": {
+    "message": "Blue"
+  },
+  "color_teal": {
+    "message": "Teal"
+  },
+  "color_green": {
+    "message": "Green"
+  },
+  "color_yellow": {
+    "message": "Yellow"
+  },
+  "color_gray": {
+    "message": "Gray"
+  },
+  "logo_color": {
+    "message": "Logo color"
+  },
+  "logo_color_note": {
+    "message": "The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above."
+  },
+  "same_as_accent": {
+    "message": "Same as accent"
+  },
+  "open_the_hold_menu": {
+    "message": "Open the hold menu"
+  },
+  "yt_codec": {
+    "message": "Video format"
+  },
+  "yt_codec_desc": {
+    "message": "YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video."
+  },
+  "yt_codec_title": {
+    "message": "Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video."
+  },
+  "yt_codec_site": {
+    "message": "YouTube’s choice"
+  },
+  "yt_codec_hardware": {
+    "message": "Hardware decoded"
+  },
+  "yt_codec_noav1": {
+    "message": "No AV1"
+  },
+  "yt_codec_h264": {
+    "message": "H.264 only"
+  },
+  "yt_codec_playing": {
+    "message": "Current format"
+  },
+  "yt_codec_hw": {
+    "message": "hardware",
+    "description": "After a format name: decoded by the graphics hardware"
+  },
+  "yt_codec_sw": {
+    "message": "software",
+    "description": "After a format name: decoded by the processor"
   }
 }

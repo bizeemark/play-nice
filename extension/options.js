@@ -63,7 +63,12 @@
       b.setAttribute('aria-pressed', String(Math.abs(Number(b.dataset.speed) - v) < 0.001));
     }
     // The position picker's pills show the default speed, as the overlay will.
-    for (const pill of picker.querySelectorAll('.mini-pill')) pill.textContent = `− ${S.formatSpeed(v)} +`;
+    renderMiniPills();
+  }
+  /** The position picker's pills: the default speed, as the overlay will show it, or a play button with "Play and pause". */
+  function renderMiniPills() {
+    const text = settings.pillCenter === 'play' ? '▶' : `− ${S.formatSpeed(settings.defaultSpeed)} +`;
+    for (const pill of picker.querySelectorAll('.mini-pill')) pill.textContent = text;
   }
 
   $('speed-range').addEventListener('input', (e) => setDefault(e.target.value));
@@ -147,6 +152,11 @@
     save(0);
   });
 
+  $('pillCenter').addEventListener('change', (e) => {
+    settings.pillCenter = e.target.value;
+    renderOverlay();
+    save(0);
+  });
   $('pillFold').addEventListener('change', (e) => {
     settings.pillFold = e.target.checked;
     save(0);
@@ -163,16 +173,22 @@
   });
 
   // Hold menu: up to MAX_PILL_ACTIONS quick actions, in order.
-  for (const d of S.PILL_MENU_DELAYS) {
-    const o = document.createElement('option');
-    o.value = String(d);
-    o.textContent = t('n_seconds_short', String(d));
-    $('pillMenuDelay').appendChild(o);
-  }
-  $('pillMenuDelay').addEventListener('change', (e) => {
-    settings.pillMenuDelay = Number(e.target.value);
+  // Hold delay: a slider for the usual times, and a box for any time of your own.
+  function setMenuDelay(value, { fromBox = false } = {}) {
+    settings.pillMenuDelay = S.menuDelay(value);
+    renderMenuDelay({ skipBox: fromBox });
     save(0);
+  }
+  function renderMenuDelay({ skipBox = false } = {}) {
+    const d = settings.pillMenuDelay;
+    $('pillMenuDelay-range').value = String(d); // past either end, the slider just sits at that end
+    if (!skipBox) $('pillMenuDelay').value = String(d);
+  }
+  $('pillMenuDelay-range').addEventListener('input', (e) => setMenuDelay(e.target.value));
+  $('pillMenuDelay').addEventListener('input', (e) => {
+    if (e.target.value !== '' && e.target.checkValidity()) setMenuDelay(e.target.value, { fromBox: true });
   });
+  $('pillMenuDelay').addEventListener('change', (e) => setMenuDelay(e.target.value === '' ? settings.pillMenuDelay : e.target.value));
   const ACTION_NAMES = {
     popout: t('pop_out_player'),
     normal: t('action_normal'),
@@ -189,14 +205,46 @@
     hide: t('hide_on_this_video'),
   };
   let commandKeys = {}; // command name -> its shortcut, from Chrome
+  $('pillMenuOn').addEventListener('change', (e) => {
+    settings.pillMenuOn = e.target.checked;
+    renderPillMenu();
+    save(0);
+  });
   function renderPillMenu() {
-    $('pillMenuDelay').value = String(settings.pillMenuDelay);
+    $('pillMenuOn').checked = settings.pillMenuOn;
+    $('hold-menu-setup').classList.toggle('off', !settings.pillMenuOn);
+    if (document.activeElement !== $('pillMenuDelay')) renderMenuDelay();
     const chosen = settings.pillMenu;
     const full = chosen.length >= S.MAX_PILL_ACTIONS;
     $('pill-actions-count').textContent = t('n_of_m_chosen', [String(chosen.length), String(S.MAX_PILL_ACTIONS)]);
     const order = [...chosen, ...S.PILL_ACTIONS.filter((a) => !chosen.includes(a))];
     const list = $('pill-actions');
     list.replaceChildren();
+    const play = settings.pillCenter === 'play';
+    $('hold-delay-note').textContent = play ? t('hold_delay_note_play') : t('hold_delay_note');
+    if (play) {
+      // "Play and pause" in the middle of the pill: the speed, − and + are
+      // always in the menu, next to the pill, besides the (up to five) chosen actions.
+      const li = document.createElement('li');
+      li.className = 'fixed';
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = true;
+      box.disabled = true;
+      const icon = document.createElement('span');
+      icon.innerHTML = S.actionIcon('normal');
+      const name = document.createElement('span');
+      name.textContent = t('menu_speed_controls');
+      label.append(box, icon.firstChild, name);
+      const keys = document.createElement('span');
+      keys.className = 'keys muted';
+      keys.textContent = t('always_first');
+      const move = document.createElement('span');
+      move.className = 'move';
+      li.append(label, keys, move);
+      list.appendChild(li);
+    }
     for (const action of order) {
       const i = chosen.indexOf(action);
       const li = document.createElement('li');
@@ -380,7 +428,12 @@
     picker.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
     $('dock').checked = settings.dock;
     $('overlayReveal').value = settings.overlayReveal;
+    $('pillCenter').value = settings.pillCenter;
     $('pillFold').checked = settings.pillFold;
+    // With a play button in the middle, − and + live in the hold menu: nothing to fold.
+    $('pillFold').disabled = settings.pillCenter === 'play';
+    $('pillFold-row').classList.toggle('off', settings.pillCenter === 'play');
+    renderMiniPills();
     $('pillScroll').value = settings.pillScroll;
     $('scrubStep').disabled = settings.pillScroll !== 'seek';
     $('pillScrollReverse').checked = settings.pillScrollReverse;
@@ -971,12 +1024,115 @@
     save(0);
   });
 
+  // Accent color: a ring of swatches, one per color (arrow keys move between them, like radio buttons).
+  const ACCENT_NAMES = {
+    orange: t('color_orange'), red: t('color_red'), pink: t('color_pink'),
+    purple: t('color_purple'), blue: t('color_blue'), teal: t('color_teal'),
+    green: t('color_green'), yellow: t('color_yellow'), gray: t('color_gray'),
+  };
+  function setAccent(accent) {
+    settings.accent = accent;
+    PlayNiceTheme.apply(settings.theme, settings.accent);
+    PlayNiceTheme.logo(S.logoColorOf(settings), S.tintSvg);
+    renderAccent();
+    save(0);
+  }
+  for (const accent of S.ACCENTS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch';
+    b.dataset.accent = accent;
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-label', ACCENT_NAMES[accent]);
+    b.title = ACCENT_NAMES[accent];
+    b.addEventListener('click', () => setAccent(accent));
+    $('accent').appendChild(b);
+  }
+  $('accent').addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const list = S.ACCENTS;
+    const next = list[(list.indexOf(settings.accent) + step + list.length) % list.length];
+    setAccent(next);
+    $('accent').querySelector(`[data-accent="${next}"]`).focus();
+  });
+  // Logo color: each choice shows the play logo in that color.
+  let playSvg = null;
+  fetch('icons/play.svg').then((r) => r.text()).then((svg) => {
+    playSvg = svg;
+    renderLogoSwatches();
+  }, () => {});
+  function setLogoColor(color) {
+    settings.logoColor = color;
+    PlayNiceTheme.logo(S.logoColorOf(settings), S.tintSvg);
+    renderAccent();
+    save(0);
+  }
+  for (const color of S.LOGO_COLORS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = color === 'accent' ? 'logo-swatch same' : 'logo-swatch';
+    b.dataset.color = color;
+    b.setAttribute('role', 'radio');
+    const name = color === 'accent' ? t('same_as_accent') : ACCENT_NAMES[color];
+    b.setAttribute('aria-label', name);
+    b.title = name;
+    b.appendChild(document.createElement('i')); // the logo, once drawn
+    if (color === 'accent') {
+      const span = document.createElement('span');
+      span.textContent = t('same_as_accent');
+      b.appendChild(span);
+    }
+    b.addEventListener('click', () => setLogoColor(color));
+    $('logoColor').appendChild(b);
+  }
+  $('logoColor').addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const list = S.LOGO_COLORS;
+    const next = list[(list.indexOf(settings.logoColor) + step + list.length) % list.length];
+    setLogoColor(next);
+    $('logoColor').querySelector(`[data-color="${next}"]`).focus();
+  });
+  /** The swatches' logos: each in its color, "Same as accent" in the accent's. */
+  function renderLogoSwatches() {
+    if (!playSvg) return;
+    for (const b of $('logoColor').children) {
+      const color = b.dataset.color === 'accent' ? settings.accent : b.dataset.color;
+      if (b.dataset.shown === color) continue;
+      b.dataset.shown = color;
+      const svg = PlayNiceTheme.svgNode(S.tintSvg(playSvg, color));
+      svg.setAttribute('aria-hidden', 'true');
+      b.firstElementChild.replaceWith(svg);
+    }
+  }
+  function renderAccent() {
+    for (const b of $('accent').children) {
+      const on = b.dataset.accent === settings.accent;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    for (const b of $('logoColor').children) {
+      const on = b.dataset.color === settings.logoColor;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    renderLogoSwatches();
+  }
+
   $('theme').addEventListener('change', (e) => {
     settings.theme = e.target.value;
-    PlayNiceTheme.apply(settings.theme);
+    PlayNiceTheme.apply(settings.theme, settings.accent);
+    PlayNiceTheme.logo(S.logoColorOf(settings), S.tintSvg);
     save(0);
   });
 
+  $('ytCodec').addEventListener('change', (e) => {
+    settings.ytCodec = e.target.value;
+    save(0);
+  });
   $('ytQuality').addEventListener('change', (e) => {
     settings.ytQuality = e.target.value;
     save(0);
@@ -990,10 +1146,13 @@
 
   function renderAll() {
     $('ytQuality').value = settings.ytQuality;
+    $('ytCodec').value = settings.ytCodec;
     $('ytColumns').value = settings.ytColumns;
     $('ytFeed').value = settings.ytFeed;
-    PlayNiceTheme.apply(settings.theme);
+    PlayNiceTheme.apply(settings.theme, settings.accent);
+    PlayNiceTheme.logo(S.logoColorOf(settings), S.tintSvg);
     $('theme').value = settings.theme;
+    renderAccent();
     $('dark-shade').value = settings.darkShade;
     renderDefault();
     renderOverlay();
