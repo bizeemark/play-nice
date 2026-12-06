@@ -63,7 +63,19 @@
     recapLevel: 'standard', // one of RECAP_LEVELS' keys, or 'custom'
     recapCustom: Object.freeze({ after: 1, first: 3, add: 1, every: 2, max: 60 }), // minutes, s, s, minutes, s
     recapShare: 15, // never rewind more than this % of the video's length
+    ytQuality: 'auto', // YouTube: the quality each video starts at (YT_QUALITIES); 'auto' leaves it to YouTube
+    ytColumns: 'auto', // YouTube Home and Subscriptions: videos per row (YT_COLUMNS); 'auto' leaves it to YouTube
+    ytFeed: 'all', // YouTube Home and Subscriptions: show 'all', only 'videos' (no Shorts), or only 'shorts' (YT_FEEDS)
+    ytStartSubs: false, // YouTube: opening youtube.com goes to Subscriptions instead of Home
+    ytExpandRelevant: false, // YouTube Subscriptions: press "Show more" on the "Most relevant" shelf
   });
+
+  // YouTube video quality choices: 'auto' is YouTube's own, 'best' the
+  // highest a video has, a height the highest at or below it.
+  const YT_QUALITIES = Object.freeze(['auto', 'best', '2160', '1440', '1080', '720', '480', '360']);
+  // YouTube Home and Subscriptions layout (yt-layout.js).
+  const YT_COLUMNS = Object.freeze(['auto', '3', '4', '5']);
+  const YT_FEEDS = Object.freeze(['all', 'videos', 'shorts']);
 
   // Recap on resume presets. after: paused at least this many minutes; first:
   // seconds to go back then; add: seconds more for every `every` minutes after
@@ -368,6 +380,11 @@
       recapShare: s.recapShare !== null && s.recapShare !== '' && Number.isFinite(recapShare)
         ? Math.round(Math.min(100, Math.max(1, recapShare)))
         : DEFAULTS.recapShare,
+      ytQuality: YT_QUALITIES.includes(String(s.ytQuality)) ? String(s.ytQuality) : DEFAULTS.ytQuality,
+      ytColumns: YT_COLUMNS.includes(String(s.ytColumns)) ? String(s.ytColumns) : DEFAULTS.ytColumns,
+      ytFeed: YT_FEEDS.includes(s.ytFeed) ? s.ytFeed : DEFAULTS.ytFeed,
+      ytStartSubs: bool('ytStartSubs'),
+      ytExpandRelevant: bool('ytExpandRelevant'),
     };
   }
 
@@ -840,6 +857,9 @@
     DARK_SHADES,
     darkShade,
     siteDarkShade,
+    YT_QUALITIES,
+    YT_COLUMNS,
+    YT_FEEDS,
   };
 
   root.PlayNiceSpeed = api;

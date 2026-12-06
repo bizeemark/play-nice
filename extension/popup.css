@@ -3,10 +3,12 @@ html { overflow-y: hidden; background: var(--bg); }
 /* Hidden until fit() has sized it, so it never shows a jump. */
 html.fitting body { visibility: hidden; }
 
-body { width: 396px; padding: 14px; margin: 0 auto; }
+body { width: 396px; padding: 12px 14px; margin: 0 auto; display: flex; flex-direction: column; }
+body > main { flex: 1; display: flex; flex-direction: column; }
+main > .default-row { margin-top: auto !important; padding-top: 6px; }
 
 header { display: flex; align-items: center; justify-content: space-between; }
-header { margin-bottom: 12px; }
+header { margin-bottom: 8px; }
 header .brand { gap: 10px; font-size: 16px; }
 header .brand img { width: 26px; height: 26px; }
 header .head-right { display: flex; align-items: center; gap: 6px; }
@@ -31,7 +33,7 @@ main.disabled { opacity: .45; pointer-events: none; }
 
 #speed-editor.off { opacity: .4; pointer-events: none; }
 
-.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0; }
+.stepper { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0; }
 .stepper output {
   min-width: 96px;
   text-align: center;
@@ -48,9 +50,7 @@ main.disabled { opacity: .45; pointer-events: none; }
 }
 .round:hover { border-color: var(--accent); }
 
-#presets { justify-content: center; margin-top: 8px; }
-/* The slider spans the same width as the preset buttons under it. */
-.speed-track { width: fit-content; max-width: 100%; margin: 0 auto; }
+.speed-track { margin: 2px 8px 0; }
 .speed-track input[type="range"] { display: block; width: 100%; }
 
 .row {
@@ -209,6 +209,58 @@ label.row { cursor: pointer; }
 /* Skip buttons light up which way they go: back red, ahead green. */
 #skip-back:hover:not(:disabled) { color: #e03131; border-color: #e03131; }
 #skip-ahead:hover:not(:disabled) { color: #2f9e44; border-color: #2f9e44; }
+
+/* "On this site" groups: one line each, folded, with a summary of what's set. */
+.group { margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.group > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 10px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600;
+}
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::after {
+  content: ""; flex: none; width: 7px; height: 7px; margin: 0 2px -1px 0;
+  border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); transition: transform .15s;
+}
+.group[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+/* Group names in orange: full for the open group, faded for the others. */
+.g-title { color: color-mix(in srgb, var(--accent) 55%, transparent); transition: color .2s; }
+.group > summary:hover .g-title { color: color-mix(in srgb, var(--accent) 80%, transparent); }
+.group[open]:not(.folding) .g-title { color: var(--accent); }
+.group[open]:not(.folding) > summary { cursor: default; } /* one group is always open */
+.group[open]:not(.folding) > summary::after { border-color: var(--accent); }
+.group > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 8px; }
+.g-title { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.g-title svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; flex: none; }
+.g-sum { flex: 1; min-width: 0; text-align: right; font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-sum { transition: opacity .2s; }
+.group[open]:not(.folding) .g-sum { opacity: 0; }
+.group.folding > summary::after { transform: translateY(-2px) rotate(45deg); }
+.g-body { overflow: hidden; padding: 0 10px 8px; border-top: 1px solid var(--border); }
+.g-body > .site-view { margin-top: 8px; gap: 12px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.g-body .opt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Overlay group: shorter, so the popup's held size fits Chrome's 600px. */
+.g-body .mini-picker { height: 100px; }
+.g-body .view-col { gap: 2px; }
+.g-body .opt span { padding: 2px 8px; }
+.g-body .view-title { margin-bottom: 0; }
+.g-body > .tris > .tri:first-child, .g-body > .row:first-child { border-top: 0; margin-top: 4px; }
+.g-body > .toggles { margin-top: 2px; }
+/* Tighter rows inside the groups, so an open group still fits Chrome's 600px. */
+.g-body .tri { margin-top: 5px; padding-top: 5px; }
+.g-body .toggles .row { margin-top: 4px; padding-top: 4px; }
+.g-body .toggles .row > span:first-child { line-height: 1.25; }
+.g-body .seg span { padding: 3px 6px; }
+.g-body .tri { column-gap: 8px; }
+.g-body .toggles { column-gap: 12px; }
+.group:first-of-type { margin-top: 10px; }
+
+/* Bottom row: the pop-out switch at the left, the default speed for other
+   sites at the right, its words just beside its − and +. */
+.default-row { align-items: center; margin-top: 8px; }
+.pop-out { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.pop-out[hidden] { display: none; }
+.default-speed { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
+.default-label { font-size: 13px; text-align: right; white-space: normal !important; line-height: 1.2; }
 
 /* Site dark theme's caution, shown once, the first time it's switched on. */
 #dark-caution { max-width: 300px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--bg); color: var(--text); }

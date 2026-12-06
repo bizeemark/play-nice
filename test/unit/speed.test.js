@@ -524,3 +524,37 @@ test('siteDarkShade: the site’s own shade, else the setting for all sites', ()
   assert.equal(S.siteDarkShade(s, 'example.com'), 'darker');
   assert.equal(S.siteDarkShade(S.normalizeSettings(null), 'example.com'), 'black');
 });
+
+test('ytQuality: auto by default, only known choices kept', () => {
+  assert.equal(S.normalizeSettings(null).ytQuality, 'auto');
+  assert.equal(S.normalizeSettings({ ytQuality: '1080' }).ytQuality, '1080');
+  assert.equal(S.normalizeSettings({ ytQuality: 1440 }).ytQuality, '1440');
+  assert.equal(S.normalizeSettings({ ytQuality: 'best' }).ytQuality, 'best');
+  assert.equal(S.normalizeSettings({ ytQuality: '999' }).ytQuality, 'auto');
+  assert.equal(S.normalizeSettings({ ytQuality: 'hd1080' }).ytQuality, 'auto');
+});
+
+test('ytColumns and ytFeed: YouTube’s own layout by default, only known choices kept', () => {
+  const d = S.normalizeSettings(null);
+  assert.equal(d.ytColumns, 'auto');
+  assert.equal(d.ytFeed, 'all');
+  assert.equal(S.normalizeSettings({ ytColumns: 4 }).ytColumns, '4');
+  assert.equal(S.normalizeSettings({ ytColumns: '7' }).ytColumns, 'auto');
+  assert.equal(S.normalizeSettings({ ytFeed: 'shorts' }).ytFeed, 'shorts');
+  assert.equal(S.normalizeSettings({ ytFeed: 'reels' }).ytFeed, 'all');
+  assert.equal(d.ytStartSubs, false);
+  assert.equal(d.ytExpandRelevant, false);
+  assert.equal(S.normalizeSettings({ ytStartSubs: true, ytExpandRelevant: 'yes' }).ytStartSubs, true);
+  assert.equal(S.normalizeSettings({ ytExpandRelevant: 'yes' }).ytExpandRelevant, false);
+});
+
+test('yt-layout: no stylesheet for YouTube’s own layout, the chosen rules otherwise', () => {
+  const L = require('../../extension/yt-layout.js');
+  assert.equal(L.css('auto', 'all'), '');
+  assert.match(L.css('4', 'all'), /--ytd-rich-grid-items-per-row: 4 !important/);
+  assert.doesNotMatch(L.css('4', 'all'), /display: none/);
+  assert.match(L.css('auto', 'videos'), /"home"\] ytd-rich-grid-renderer > #contents > ytd-rich-section-renderer,/); // every shelf on Home
+  assert.match(L.css('auto', 'videos'), /is-shorts.*display: none/s); // Shorts shelves on Subscriptions too
+  assert.match(L.css('auto', 'shorts'), /calc\(100% \/ var\(--ytd-rich-grid-items-per-row\)/);
+  assert.match(L.css('4', 'shorts'), /calc\(100% \/ 6 /); // two more Shorts than videos per row
+});
