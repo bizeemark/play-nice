@@ -322,6 +322,19 @@
         </select>
       </label>
       <label class="row">
+        <span><strong data-i18n="yt_preview_tab">New-tab button</strong><br>
+          <span class="muted" data-i18n="yt_preview_tab_desc">A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab, starting where the preview had got to.</span></span>
+        <span class="switch"><input type="checkbox" id="ytPreviewTab"><span></span></span>
+      </label>
+      <label class="row" id="ytPreviewTabSwitch-row">
+        <span><strong data-i18n="yt_preview_tab_open">The new tab</strong><br>
+          <span class="muted" data-i18n="yt_preview_tab_open_desc">Opens behind the one you’re on, so you can carry on browsing, or opens and is switched to straight away.</span></span>
+        <select id="ytPreviewTabSwitch" aria-label="The new tab" data-i18n-aria="yt_preview_tab_open">
+          <option value="background" data-i18n="yt_preview_tab_background">Opens in the background</option>
+          <option value="switch" data-i18n="yt_preview_tab_switch">Is switched to</option>
+        </select>
+      </label>
+      <label class="row">
         <span><strong data-i18n="yt_columns">Videos per row</strong><br>
           <span class="muted" data-i18n="yt_columns_desc">How many videos each row of Home and Subscriptions shows.</span></span>
         <select id="ytColumns" aria-label="Videos per row" data-i18n-aria="yt_columns">

@@ -1129,6 +1129,21 @@
     save(0);
   });
 
+  $('ytPreviewTab').addEventListener('change', (e) => {
+    settings.ytPreviewTab = e.target.checked;
+    renderPreviewTab();
+    save(0);
+  });
+  $('ytPreviewTabSwitch').addEventListener('change', (e) => {
+    settings.ytPreviewTabSwitch = e.target.value === 'switch';
+    save(0);
+  });
+  function renderPreviewTab() {
+    $('ytPreviewTab').checked = settings.ytPreviewTab;
+    $('ytPreviewTabSwitch').value = settings.ytPreviewTabSwitch ? 'switch' : 'background';
+    $('ytPreviewTabSwitch').disabled = !settings.ytPreviewTab;
+    $('ytPreviewTabSwitch-row').classList.toggle('off', !settings.ytPreviewTab);
+  }
   $('ytCodec').addEventListener('change', (e) => {
     settings.ytCodec = e.target.value;
     save(0);
@@ -1147,6 +1162,7 @@
   function renderAll() {
     $('ytQuality').value = settings.ytQuality;
     $('ytCodec').value = settings.ytCodec;
+    renderPreviewTab();
     $('ytColumns').value = settings.ytColumns;
     $('ytFeed').value = settings.ytFeed;
     PlayNiceTheme.apply(settings.theme, settings.accent);
