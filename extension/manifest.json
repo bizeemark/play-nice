@@ -48,7 +48,8 @@
         "https://www.youtube.com/*"
       ],
       "js": [
-        "yt-layout.js"
+        "yt-layout.js",
+        "yt-preview.js"
       ],
       "run_at": "document_start"
     },

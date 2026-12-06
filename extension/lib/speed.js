@@ -68,6 +68,8 @@
     recapCustom: Object.freeze({ after: 1, first: 3, add: 1, every: 2, max: 60 }), // minutes, s, s, minutes, s
     recapShare: 15, // never rewind more than this % of the video's length
     ytQuality: 'auto', // YouTube: the quality each video starts at (YT_QUALITIES); 'auto' leaves it to YouTube
+    ytPreviewTab: true, // YouTube: an "Open in new tab" button on hover previews (yt-preview.js)
+    ytPreviewTabSwitch: false, // ...and the new tab: false opens it in the background, true switches to it
     ytCodec: 'site', // YouTube: video formats to avoid (YT_CODECS, see yt-codec.js); 'site' leaves it to YouTube
     ytColumns: 'auto', // YouTube Home and Subscriptions: videos per row (YT_COLUMNS); 'auto' leaves it to YouTube
     ytFeed: 'all', // YouTube Home and Subscriptions: show 'all', only 'videos' (no Shorts), or only 'shorts' (YT_FEEDS)
@@ -463,6 +465,8 @@
       ytStartSubs: bool('ytStartSubs'),
       ytExpandRelevant: bool('ytExpandRelevant'),
       ytCodec: YT_CODECS.includes(s.ytCodec) ? s.ytCodec : DEFAULTS.ytCodec,
+      ytPreviewTab: bool('ytPreviewTab'),
+      ytPreviewTabSwitch: bool('ytPreviewTabSwitch'),
     };
   }
 

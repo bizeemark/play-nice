@@ -140,6 +140,21 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   })().catch(() => {});
 });
 
+// YouTube hover previews' "Open in new tab" button (yt-preview.js): a
+// tab beside YouTube's, in the background like a middle-click or switched to
+// (the setting, sent as `active`), for YouTube links only.
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (!msg || msg.type !== 'playnice-open-tab' || !sender.tab || typeof msg.url !== 'string') return;
+  let url;
+  try {
+    url = new URL(msg.url);
+  } catch (_) {
+    return;
+  }
+  if (url.protocol !== 'https:' || !/(^|\.)youtube\.com$/.test(url.hostname)) return;
+  chrome.tabs.create({ url: url.href, active: msg.active === true, index: sender.tab.index + 1, openerTabId: sender.tab.id }).catch(() => {});
+});
+
 // Content scripts only reach pages loaded after install; cover tabs that were
 // already open so nobody has to reload them.
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
@@ -156,7 +171,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
         if (/^https:\/\/([^/]+\.)?youtube(-nocookie)?\.com\//.test(tab.url || '')) {
           await chrome.scripting.executeScript({ target, files: ['yt-codec.js', 'yt-quality.js'], world: 'MAIN' });
         }
-        const ytLayout = /^https:\/\/www\.youtube\.com\//.test(tab.url || '') ? ['yt-layout.js'] : [];
+        const ytLayout = /^https:\/\/www\.youtube\.com\//.test(tab.url || '') ? ['yt-layout.js', 'yt-preview.js'] : [];
         await chrome.scripting.executeScript({ target, files: [...ytLayout, 'lib/speed.js', 'lib/store.js', 'lib/i18n.js', 'lib/sitetext.js', 'content.js'] });
       } catch (_) {
         // Restricted or discarded tab; it picks the script up on its next load.

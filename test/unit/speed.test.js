@@ -289,6 +289,10 @@ test('pill scroll: speed by default, seek or off when chosen', () => {
   assert.equal(S.normalizeSettings(null).pillCenter, 'speed');
   assert.equal(S.normalizeSettings(null).accent, 'orange');
   assert.equal(S.normalizeSettings(null).ytCodec, 'site');
+  assert.equal(S.normalizeSettings(null).ytPreviewTab, true);
+  assert.equal(S.normalizeSettings({ ytPreviewTab: false }).ytPreviewTab, false);
+  assert.equal(S.normalizeSettings(null).ytPreviewTabSwitch, false);
+  assert.equal(S.normalizeSettings({ ytPreviewTabSwitch: true }).ytPreviewTabSwitch, true);
   assert.equal(S.normalizeSettings({ ytCodec: 'hardware' }).ytCodec, 'hardware');
   assert.equal(S.normalizeSettings({ ytCodec: 'hevc' }).ytCodec, 'site');
   assert.equal(S.normalizeSettings({ accent: 'blue' }).accent, 'blue');

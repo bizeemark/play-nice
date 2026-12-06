@@ -357,6 +357,7 @@
       $('pop-out-row').hidden = !host;
       $('yt-quality').value = settings.ytQuality;
       $('yt-codec').value = settings.ytCodec;
+      $('yt-preview-tab').checked = settings.ytPreviewTab;
       renderCodecNow();
       $('yt-columns').value = settings.ytColumns;
       $('yt-startsubs').checked = settings.ytStartSubs;
@@ -583,6 +584,11 @@
     $('yt-codec-now').textContent = hw === 'hw' ? `${name} · ${t('yt_codec_hw')}` : hw === 'sw' ? `${name} · ${t('yt_codec_sw')}` : name;
     $('yt-codec-now').classList.toggle('slow', hw === 'sw');
   }
+  $('yt-preview-tab').addEventListener('change', (e) => {
+    settings.ytPreviewTab = e.target.checked;
+    render();
+    save(true);
+  });
   $('yt-codec').addEventListener('change', (e) => {
     settings.ytCodec = e.target.value;
     render();

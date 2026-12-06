@@ -4978,6 +4978,8 @@
       } catch (_) { /* never break the page */ }
     }
     // YouTube Home and Subscriptions layout (yt-layout.js, youtube.com only).
+    // YouTube hover previews: the "Open in new tab" button (yt-preview.js, youtube.com only).
+    if (globalThis.PlayNiceYtPreview) PlayNiceYtPreview.apply(active && settings.ytPreviewTab, settings.ytPreviewTabSwitch);
     if (globalThis.PlayNiceYtLayout && PlayNiceYtLayout.apply) {
       PlayNiceYtLayout.apply(active ? {
         columns: settings.ytColumns,
