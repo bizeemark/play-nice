@@ -280,6 +280,53 @@
     </section>
 
     <section class="card">
+      <h2>YouTube</h2>
+      <label class="row">
+        <span><strong data-i18n="yt_video_quality">Video quality</strong><br>
+          <span class="muted" data-i18n="yt_video_quality_desc">Every YouTube video starts at this quality, or the nearest one below it that the video has. “Best” picks the highest it has; “Auto” leaves it to YouTube. A quality you pick in YouTube’s own menu stays until the next video.</span></span>
+        <select id="ytQuality" aria-label="Video quality" data-i18n-aria="yt_video_quality">
+          <option value="auto" data-i18n="yt_quality_auto">Auto</option>
+          <option value="best" data-i18n="yt_quality_best">Best</option>
+          <option value="2160">4K</option>
+          <option value="1440">1440p</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+          <option value="360">360p</option>
+        </select>
+      </label>
+      <label class="row">
+        <span><strong data-i18n="yt_columns">Videos per row</strong><br>
+          <span class="muted" data-i18n="yt_columns_desc">How many videos each row of Home and Subscriptions shows.</span></span>
+        <select id="ytColumns" aria-label="Videos per row" data-i18n-aria="yt_columns">
+          <option value="auto" data-i18n="yt_quality_auto">Auto</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </label>
+      <label class="row">
+        <span><strong data-i18n="yt_feed">Feed</strong><br>
+          <span class="muted" data-i18n="yt_feed_desc">What Home and Subscriptions show.</span></span>
+        <select id="ytFeed" aria-label="Feed" data-i18n-aria="yt_feed">
+          <option value="all" data-i18n="yt_feed_all">All</option>
+          <option value="videos" data-i18n="yt_feed_videos">Videos</option>
+          <option value="shorts" data-i18n="yt_feed_shorts">Shorts</option>
+        </select>
+      </label>
+      <label class="row">
+        <span><strong data-i18n="yt_start_subs">Open on Subscriptions</strong><br>
+          <span class="muted" data-i18n="yt_start_subs_desc">Opening YouTube takes you to Subscriptions instead of Home.</span></span>
+        <span class="switch"><input type="checkbox" id="ytStartSubs"><span></span></span>
+      </label>
+      <label class="row">
+        <span><strong data-i18n="yt_expand_relevant">Expand Most relevant</strong><br>
+          <span class="muted" data-i18n="yt_expand_relevant_desc">On Subscriptions, the “Most relevant” shelf opens in full.</span></span>
+        <span class="switch"><input type="checkbox" id="ytExpandRelevant"><span></span></span>
+      </label>
+    </section>
+
+    <section class="card">
       <h2 data-i18n="force_dark_theme">Site dark theme</h2>
       <p class="caution" role="note"><span aria-hidden="true">⚠</span> <span data-i18n="dark_theme_caution">Use with caution: a forced dark theme can make some sites look wrong or misbehave (missing or unreadable parts, menus that don’t work). If a site acts up, turn Site dark theme off for it.</span></p>
       <p class="muted" data-i18n="dark_mode_sites_note">These sites get a dark theme. Play Nice presses the site’s own dark theme switch when it has one, and otherwise flips the page’s colors, keeping pictures, videos, the player and parts already dark as they are (not while a video is fullscreen). Turned off, a site Play Nice switched goes back to light. Set it from the popup’s “Site dark theme” switch too.</p>

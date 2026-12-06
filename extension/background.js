@@ -1,6 +1,6 @@
 // Play Nice service worker: routes keyboard shortcuts to the active tab.
 'use strict';
-importScripts('lib/speed.js', 'lib/store.js');
+importScripts('lib/speed.js', 'lib/store.js', 'yt-layout.js');
 
 // One-time settings changes for installs made before a new default.
 const MIGRATIONS = 3;
@@ -130,6 +130,16 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   (msg.on ? chrome.scripting.insertCSS(details) : chrome.scripting.removeCSS(details)).catch(() => {});
 });
 
+// YouTube Home and Subscriptions layout (yt-layout.js): a user stylesheet, like the dark theme.
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (!msg || msg.type !== 'playnice-ytlayout' || !sender.tab || sender.frameId !== 0) return;
+  const details = (css) => ({ target: { tabId: sender.tab.id, frameIds: [0] }, css, origin: 'USER' });
+  (async () => {
+    if (msg.add) await chrome.scripting.insertCSS(details(msg.add));
+    if (msg.remove) await chrome.scripting.removeCSS(details(msg.remove));
+  })().catch(() => {});
+});
+
 // Content scripts only reach pages loaded after install; cover tabs that were
 // already open so nobody has to reload them.
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
@@ -143,7 +153,11 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
       const target = { tabId: tab.id, allFrames: true };
       try {
         await chrome.scripting.executeScript({ target, files: ['shadow-hook.js'], world: 'MAIN' });
-        await chrome.scripting.executeScript({ target, files: ['lib/speed.js', 'lib/store.js', 'lib/i18n.js', 'lib/sitetext.js', 'content.js'] });
+        if (/^https:\/\/([^/]+\.)?youtube(-nocookie)?\.com\//.test(tab.url || '')) {
+          await chrome.scripting.executeScript({ target, files: ['yt-quality.js'], world: 'MAIN' });
+        }
+        const ytLayout = /^https:\/\/www\.youtube\.com\//.test(tab.url || '') ? ['yt-layout.js'] : [];
+        await chrome.scripting.executeScript({ target, files: [...ytLayout, 'lib/speed.js', 'lib/store.js', 'lib/i18n.js', 'lib/sitetext.js', 'content.js'] });
       } catch (_) {
         // Restricted or discarded tab; it picks the script up on its next load.
       }

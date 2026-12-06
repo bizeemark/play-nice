@@ -190,9 +190,6 @@
   "on_this_site": {
     "message": "Tällä sivustolla"
   },
-  "show_site_overlay_controls": {
-    "message": "Näytä peittosäätimet:"
-  },
   "default": {
     "message": "Oletus"
   },
@@ -234,9 +231,6 @@
   },
   "block_autoplay": {
     "message": "Estä automaattitoisto"
-  },
-  "viewing_mode": {
-    "message": "Näkymä"
   },
   "standard": {
     "message": "Tavallinen"
@@ -1309,5 +1303,161 @@
   },
   "got_it": {
     "message": "Selvä"
+  },
+  "yt_video_quality": {
+    "message": "Video quality"
+  },
+  "yt_video_quality_desc": {
+    "message": "Every YouTube video starts at this quality, or the nearest one below it that the video has. “Best” picks the highest it has; “Auto” leaves it to YouTube. A quality you pick in YouTube’s own menu stays until the next video."
+  },
+  "yt_quality_title": {
+    "message": "Every YouTube video starts at this quality. “Auto” leaves it to YouTube."
+  },
+  "yt_quality_auto": {
+    "message": "Auto"
+  },
+  "yt_quality_best": {
+    "message": "Best"
+  },
+  "group_overlay": {
+    "message": "Overlay"
+  },
+  "group_playback": {
+    "message": "Playback"
+  },
+  "group_page": {
+    "message": "View and page"
+  },
+  "group_youtube": {
+    "message": "YouTube"
+  },
+  "sum_site_defaults": {
+    "message": "Site defaults"
+  },
+  "sum_unmuted": {
+    "message": "Unmuted"
+  },
+  "sum_muted": {
+    "message": "Muted"
+  },
+  "sum_autoplay": {
+    "message": "Autoplay"
+  },
+  "sum_no_autoplay": {
+    "message": "No autoplay"
+  },
+  "sum_no_looping": {
+    "message": "No looping"
+  },
+  "sum_no_up_next": {
+    "message": "No up-next"
+  },
+  "sum_recap": {
+    "message": "Recap"
+  },
+  "sum_theater": {
+    "message": "Theater"
+  },
+  "sum_standard": {
+    "message": "Standard"
+  },
+  "sum_chat_hidden": {
+    "message": "Chat hidden"
+  },
+  "sum_dark": {
+    "message": "Dark"
+  },
+  "seg_unmute": {
+    "message": "Unmute"
+  },
+  "seg_mute": {
+    "message": "Mute"
+  },
+  "seg_force": {
+    "message": "Force"
+  },
+  "seg_block": {
+    "message": "Block"
+  },
+  "seg_view": {
+    "message": "View"
+  },
+  "show_the_pill": {
+    "message": "Show the pill:"
+  },
+  "yt_feed": {
+    "message": "Feed"
+  },
+  "yt_feed_videos": {
+    "message": "Videos"
+  },
+  "yt_feed_all": {
+    "message": "All"
+  },
+  "yt_feed_shorts": {
+    "message": "Shorts"
+  },
+  "yt_feed_videos_title": {
+    "message": "Home and Subscriptions show only their videos: no Shorts, and on Home no shelves such as Top news."
+  },
+  "yt_feed_all_title": {
+    "message": "Home and Subscriptions as YouTube shows them."
+  },
+  "yt_feed_shorts_title": {
+    "message": "Home and Subscriptions show only their Shorts, all in one grid. YouTube’s Shorts page has more."
+  },
+  "yt_feed_desc": {
+    "message": "What Home and Subscriptions show. Videos: only their videos, with no Shorts, and on Home no shelves such as Top news. Shorts: only their Shorts, all in one grid (Home has about 18 at a time; YouTube’s own Shorts page has more). All: as YouTube shows them."
+  },
+  "yt_columns": {
+    "message": "Videos per row"
+  },
+  "yt_columns_title": {
+    "message": "How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width."
+  },
+  "yt_columns_desc": {
+    "message": "How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width. In the Shorts feed, each row has two more Shorts than this."
+  },
+  "sum_videos_only": {
+    "message": "Videos only"
+  },
+  "sum_shorts_only": {
+    "message": "Shorts only"
+  },
+  "sum_per_row": {
+    "message": "$COUNT$ per row",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "sum_youtube_defaults": {
+    "message": "YouTube defaults"
+  },
+  "yt_start_subs": {
+    "message": "Open on Subscriptions"
+  },
+  "yt_start_subs_title": {
+    "message": "Opening YouTube takes you to Subscriptions instead of Home. Home is still a click away."
+  },
+  "yt_start_subs_desc": {
+    "message": "Opening YouTube (typed, from a bookmark or a new tab) takes you to Subscriptions instead of Home. Reloading Home, going Back to it or pressing Home still shows Home."
+  },
+  "yt_expand_relevant": {
+    "message": "Expand Most relevant"
+  },
+  "yt_expand_relevant_title": {
+    "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more."
+  },
+  "yt_expand_relevant_desc": {
+    "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more. Press Show less and it stays closed until the page is opened again."
+  },
+  "sum_opens_subs": {
+    "message": "Opens Subscriptions"
+  },
+  "sum_relevant_expanded": {
+    "message": "Most relevant expanded"
   }
 }

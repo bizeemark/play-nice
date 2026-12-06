@@ -77,16 +77,6 @@
 
   // -------------------------------------------------------------- render
 
-  const presets = $('presets');
-  for (const p of S.PRESETS) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'chip';
-    b.textContent = S.formatSpeed(p);
-    b.dataset.speed = String(p);
-    b.addEventListener('click', () => setSiteSpeed(p, true));
-    presets.appendChild(b);
-  }
 
   const MIN_ZOOM = 0.55;
   const POPUP_MAX_DIP = 600; // Chrome's popup height limit, in screen (device-independent) pixels
@@ -199,6 +189,94 @@
     if (radio) radio.checked = true;
   }
 
+  // "On this site" groups: each folds to one line that sums up what's set in it.
+  const GROUPS = ['overlay', 'playback', 'page', 'youtube'];
+  const onYouTube = () => /(^|\.)youtube\.com$/.test(host) && !/(^|\.)music\.youtube\.com$/.test(host);
+  function renderGroups(excluded) {
+    for (const g of ['overlay', 'playback', 'page']) $(`g-${g}`).hidden = excluded;
+    $('g-youtube').hidden = excluded || !onYouTube();
+    const join = (parts) => parts.filter(Boolean).join(' · ') || t('sum_site_defaults');
+    const mode = S.overlayMode(settings, host);
+    $('sum-overlay').textContent = mode === 'off'
+      ? MODE_NAMES.off
+      : `${MODE_NAMES[mode]} · ${$('site-position-label').textContent.toLowerCase()}`;
+    $('sum-overlay').textContent = $('sum-overlay').textContent.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+    $('sum-playback').textContent = join([
+      S.unmuteOn(settings, host) ? t('sum_unmuted') : S.siteListed(settings, 'muteSites', host) ? t('sum_muted') : '',
+      S.autoplayOn(settings, host) ? t('sum_autoplay') : S.siteListed(settings, 'blockAutoplaySites', host) ? t('sum_no_autoplay') : '',
+      S.noReplayOn(settings, host) ? t('sum_no_looping') : '',
+      S.siteListed(settings, 'noNextSites', host) ? t('sum_no_up_next') : '',
+      S.recapOn(settings, host) && !/(^|\.)netflix\.com$/.test(host) ? t('sum_recap') : '',
+    ]);
+    $('sum-page').textContent = join([
+      S.siteListed(settings, 'theaterSites', host) ? t('sum_theater') : S.siteListed(settings, 'standardSites', host) ? t('sum_standard') : '',
+      S.siteListed(settings, 'hideChatSites', host) ? t('sum_chat_hidden') : '',
+      $('site-dark').checked ? t('sum_dark') : '',
+    ]);
+    const q = $('yt-quality');
+    $('sum-youtube').textContent = [
+      settings.ytFeed === 'videos' ? t('sum_videos_only') : settings.ytFeed === 'shorts' ? t('sum_shorts_only') : '',
+      settings.ytColumns !== 'auto' ? t('sum_per_row', settings.ytColumns) : '',
+      settings.ytQuality !== 'auto' ? q.options[q.selectedIndex]?.textContent : '',
+      settings.ytStartSubs ? t('sum_opens_subs') : '',
+      settings.ytExpandRelevant ? t('sum_relevant_expanded') : '',
+    ].filter(Boolean).join(' · ') || t('sum_youtube_defaults');
+  }
+  // Always exactly one group open (Playback, each time the popup opens).
+  // Opening another folds the open one away, both sliding at once so the popup's height
+  // barely changes on the way.
+  const FOLD_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220;
+  function slide(group, open) {
+    const body = group.querySelector('.g-body');
+    for (const a of body.getAnimations()) a.cancel();
+    if (open) group.open = true;
+    const full = body.scrollHeight;
+    group.classList.toggle('folding', !open);
+    const frames = [{ height: '0px', opacity: 0 }, { height: `${full}px`, opacity: 1 }];
+    const run = body.animate(open ? frames : frames.reverse(), { duration: FOLD_MS, easing: 'ease-in-out' });
+    run.onfinish = () => {
+      if (!open) group.open = false;
+      group.classList.remove('folding');
+      scheduleFit();
+    };
+  }
+  // The popup keeps one size however the groups open and close: as tall as
+  // its tallest arrangement (each group open on its own), so Chrome
+  // never resizes it and fit() never rescales it while they slide.
+  function holdSize() {
+    const body = document.body;
+    if (GROUPS.some((g) => $(`g-${g}`).querySelector('.g-body').getAnimations().length)) return; // mid-slide: keep the last size
+    const was = GROUPS.map((g) => $(`g-${g}`).open);
+    const { zoom, width, minHeight } = body.style;
+    body.style.zoom = '';
+    body.style.width = '';
+    body.style.minHeight = '';
+    let tallest = 0;
+    for (const only of GROUPS) {
+      if (only && $(`g-${only}`).hidden) continue;
+      for (const g of GROUPS) $(`g-${g}`).open = g === only;
+      tallest = Math.max(tallest, body.offsetHeight);
+    }
+    GROUPS.forEach((g, i) => ($(`g-${g}`).open = was[i]));
+    body.style.zoom = zoom;
+    body.style.width = width;
+    body.style.minHeight = tallest ? `${tallest + 6}px` : minHeight; // a little spare for the moment two groups slide past each other
+  }
+
+  for (const g of GROUPS) {
+    const group = $(`g-${g}`);
+    group.querySelector('summary').addEventListener('click', (e) => {
+      e.preventDefault(); // folding is done here, with the animation
+      // One group is always open: clicking the open one leaves it open.
+      if (group.open && !group.classList.contains('folding')) return;
+      for (const other of GROUPS) {
+        const o = $(`g-${other}`);
+        if (other !== g && o.open && !o.classList.contains('folding')) slide(o, false);
+      }
+      slide(group, true);
+    });
+  }
+
   function render() {
     PlayNiceTheme.apply(settings.theme);
     // Off here: disabled for this site, or an audio-only site left alone.
@@ -230,11 +308,12 @@
       $('site-note').textContent = note;
       $('site-reset').hidden = !own;
       $('speed-editor').classList.toggle('off', excluded);
-      $('speed').max = String(Math.min(4, settings.maxSpeed));
-      $('speed').value = String(Math.min(4, Math.max(0.25, speed)));
+      // The slider goes in 0.25x steps up to "Maximum speed" (− and + use the speed step).
+      $('speed').max = String(settings.maxSpeed);
+      $('speed').value = String(Math.min(settings.maxSpeed, Math.max(0.25, speed)));
       $('speed-out').textContent = S.formatSpeed(speed);
       $('site-overlay-row').hidden = excluded;
-      $('toggles-head').hidden = excluded;
+      $('toggles-head').hidden = true; // the groups below name themselves
       $('site-sound-row').hidden = excluded;
       $('site-position-row').hidden = excluded || S.overlayMode(settings, host) === 'off';
       const chosen = positionKey() ? settings.sitePosition[positionKey()] : '';
@@ -274,6 +353,12 @@
       $('site-dark-label').hidden = shadeMenu;
       $('site-shade').value = S.siteDarkShade(settings, host);
       $('pop-out-row').hidden = !host;
+      $('yt-quality').value = settings.ytQuality;
+      $('yt-columns').value = settings.ytColumns;
+      $('yt-startsubs').checked = settings.ytStartSubs;
+      $('yt-relevant').checked = settings.ytExpandRelevant;
+      checkRadio('yt-feed', settings.ytFeed === 'all' ? '' : settings.ytFeed);
+      renderGroups(excluded);
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
       $('site-recap-row').hidden = excluded || /(^|\.)netflix\.com$/.test(host);
@@ -284,10 +369,6 @@
       $('site-overlay-row').title = /(^|\.)youtube\.com$/.test(host) && S.dockOn(settings, host)
         ? t('youtube_dock_note')
         : '';
-      for (const b of presets.children) {
-        b.hidden = Number(b.dataset.speed) > settings.maxSpeed; // past "Maximum speed"
-        b.setAttribute('aria-pressed', String(own && Math.abs(Number(b.dataset.speed) - speed) < 0.001));
-      }
     }
     $('default-out').textContent = S.formatSpeed(settings.defaultSpeed);
 
@@ -303,6 +384,7 @@
 
     const liveNote = !!host && !excluded && settings.enabled && playingLive;
     $('live-note').hidden = !liveNote;
+    holdSize();
     // The first time, size it straight away (it's hidden until then); later, after Chrome catches up.
     if (document.documentElement.classList.contains('fitting')) fit();
     else scheduleFit();
@@ -487,6 +569,31 @@
   }
 
   // The shade menu: this site's own shade.
+  $('yt-quality').addEventListener('change', (e) => {
+    settings.ytQuality = e.target.value; // one choice for all of YouTube, as in settings
+    save(true);
+  });
+  // Home and Subscriptions layout: one choice for all of YouTube too.
+  $('yt-columns').addEventListener('change', (e) => {
+    settings.ytColumns = e.target.value;
+    render();
+    save(true);
+  });
+  for (const [id, key] of [['yt-startsubs', 'ytStartSubs'], ['yt-relevant', 'ytExpandRelevant']]) {
+    $(id).addEventListener('change', (e) => {
+      settings[key] = e.target.checked;
+      render();
+      save(true);
+    });
+  }
+  for (const r of document.querySelectorAll('input[name="yt-feed"]')) {
+    r.addEventListener('change', () => {
+      settings.ytFeed = r.value || 'all';
+      render();
+      save(true);
+    });
+  }
+
   $('site-shade').addEventListener('change', (e) => {
     const shades = { ...settings.darkShadeSites };
     const key = S.matchRule(shades, host);

@@ -59,6 +59,9 @@
   // The tab's site, even inside an embedded player's iframe, so an embedded
   // YouTube video on reddit.com follows reddit.com's speed.
   const onX = /(^|\.)(x|twitter)\.com$/.test(location.hostname);
+  // youtube.com pages and YouTube embeds, where yt-quality.js runs.
+  const onYouTubePlayer = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
+  let ytQuality = 'auto'; // the quality last told to yt-quality.js
   const pageHost = (() => {
     try {
       const a = location.ancestorOrigins;
@@ -4805,6 +4808,23 @@
       try {
         document.dispatchEvent(new CustomEvent('playnice:unmute', { detail: unmuteHere, bubbles: true }));
       } catch (_) { /* never break the page */ }
+    }
+    // Tells yt-quality.js (page world, YouTube only) which quality videos start at.
+    const quality = active ? settings.ytQuality : 'auto';
+    if (onYouTubePlayer && quality !== ytQuality) {
+      ytQuality = quality;
+      try {
+        document.dispatchEvent(new CustomEvent('playnice:quality', { detail: quality, bubbles: true }));
+      } catch (_) { /* never break the page */ }
+    }
+    // YouTube Home and Subscriptions layout (yt-layout.js, youtube.com only).
+    if (globalThis.PlayNiceYtLayout && PlayNiceYtLayout.apply) {
+      PlayNiceYtLayout.apply(active ? {
+        columns: settings.ytColumns,
+        feed: settings.ytFeed,
+        startSubs: settings.ytStartSubs,
+        expandRelevant: settings.ytExpandRelevant,
+      } : null);
     }
     ready = true;
     for (const media of allMedia()) {

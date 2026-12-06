@@ -820,7 +820,7 @@
 
   // ------------------------------------------------------------ behavior
 
-  const TOGGLES = ['enabled', 'respectManual', 'includeAudio', 'liveNormal', 'gifNormal', 'rememberPosition', 'easeOnBuffer', 'skipButtons'];
+  const TOGGLES = ['enabled', 'respectManual', 'includeAudio', 'liveNormal', 'gifNormal', 'rememberPosition', 'easeOnBuffer', 'skipButtons', 'ytStartSubs', 'ytExpandRelevant'];
   const NUMBERS = ['minDuration', 'step', 'skipBack', 'skipAhead', 'scrubStep'];
   for (const id of TOGGLES) {
     $(id).addEventListener('change', (e) => {
@@ -977,7 +977,21 @@
     save(0);
   });
 
+  $('ytQuality').addEventListener('change', (e) => {
+    settings.ytQuality = e.target.value;
+    save(0);
+  });
+  for (const id of ['ytColumns', 'ytFeed']) {
+    $(id).addEventListener('change', (e) => {
+      settings[id] = e.target.value;
+      save(0);
+    });
+  }
+
   function renderAll() {
+    $('ytQuality').value = settings.ytQuality;
+    $('ytColumns').value = settings.ytColumns;
+    $('ytFeed').value = settings.ytFeed;
     PlayNiceTheme.apply(settings.theme);
     $('theme').value = settings.theme;
     $('dark-shade').value = settings.darkShade;

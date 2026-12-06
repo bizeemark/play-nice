@@ -39,108 +39,169 @@
           <button type="button" class="round skip-round" id="skip-ahead"></button>
         </div>
         <div class="speed-track">
-          <input type="range" id="speed" min="0.25" max="4" step="0.05" aria-label="Speed for this site" data-i18n-aria="speed_for_this_site">
-          <div class="chips" id="presets"></div>
+          <input type="range" id="speed" min="0.25" max="4" step="0.25" aria-label="Speed for this site" data-i18n-aria="speed_for_this_site">
         </div>
       </div>
 
       <p class="live-note" id="live-note" hidden><span class="dot"></span><span data-i18n="live_note">Live stream detected: playing at 1x speed to prevent buffering</span> <button type="button" class="btn link" id="not-live" title="This video isn’t live: stop treating videos on this site as live streams (undo in settings)" data-i18n="not_live" data-i18n-title="this_video_isnt_live_stop_treating">Not live?</button></p>
 
 
-      <p class="toggles-head" id="toggles-head" data-i18n="on_this_site">On this site</p>
-      <div class="site-view">
-        <div class="view-col" id="site-overlay-row" role="radiogroup" aria-labelledby="site-overlay-title">
-          <span class="view-title" id="site-overlay-title" data-i18n="show_site_overlay_controls">Show site overlay controls:</span>
-          <label class="opt"><input type="radio" name="site-overlay" value=""><span id="site-overlay-default" data-i18n="default">Default</span></label>
-          <label class="opt"><input type="radio" name="site-overlay" value="video"><span data-i18n="mouse_over_the_video">Mouse over the video</span></label>
-          <label class="opt"><input type="radio" name="site-overlay" value="near"><span data-i18n="mouse_near_the_pill">Mouse near the pill</span></label>
-          <label class="opt"><input type="radio" name="site-overlay" value="always"><span data-i18n="always_shown">Always shown</span></label>
-          <label class="opt"><input type="radio" name="site-overlay" value="off"><span data-i18n="always_hidden">Always hidden</span></label>
-        </div>
-        <div class="view-col" id="site-position-row">
-          <span class="view-title"><span id="site-position-title" data-i18n="pill_position">Pill position:</span> <span class="muted" id="site-position-label"></span></span>
-          <div class="mini-picker" id="site-position" role="radiogroup" aria-label="Overlay position on this site" data-i18n-aria="overlay_position_on_this_site"></div>
-          <div class="picker-foot">
-            <label class="dock-switch" id="site-dock-row" title="Try to put the pill in this site’s video player controls, beside its time display. Where that doesn’t work, it uses the position above." data-i18n-title="try_to_put_the_pill_in">
-              <span data-i18n="add_into_player_dock">Add into player dock</span>
-              <span class="switch small"><input type="checkbox" id="site-dock"><span></span></span>
-            </label>
+      <p class="toggles-head" id="toggles-head" hidden data-i18n="on_this_site">On this site</p>
+      <details class="group" id="g-playback" open>
+        <summary><span class="g-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-i18n="group_playback">Playback</span></span><span class="g-sum" id="sum-playback"></span></summary>
+        <div class="g-body">
+          <div class="tris">
+          <div class="tri" id="site-sound-row" role="radiogroup" aria-label="Sound on this site" data-i18n-aria="sound_on_this_site">
+            <span data-i18n="sound">Sound</span>
+            <span class="seg">
+              <label title="Videos here start with sound. Chrome may wait for your first click on the page." data-i18n-title="videos_here_start_with_sound_chrome"><input type="radio" name="sound" value="unmute"><span data-i18n="seg_unmute">Unmute</span></label>
+              <label title="Leave the sound to the site." data-i18n-title="leave_the_sound_to_the_site"><input type="radio" name="sound" value=""><span data-i18n="site_default">Site default</span></label>
+              <label title="Every video here starts muted. Unmute one with the player’s sound button and it keeps its sound." data-i18n-title="every_video_here_starts_muted_unmute"><input type="radio" name="sound" value="mute"><span data-i18n="seg_mute">Mute</span></label>
+            </span>
+          </div>
+          <div class="tri" id="site-autoplay-row" role="radiogroup" aria-label="Autoplay on this site" data-i18n-aria="autoplay_on_this_site">
+            <span data-i18n="autoplay">Autoplay</span>
+            <span class="seg">
+              <label title="The video that’s mostly on screen starts playing, and pauses when you scroll past it." data-i18n-title="the_video_thats_mostly_on_screen"><input type="radio" name="autoplay" value="autoplay"><span data-i18n="seg_force">Force</span></label>
+              <label title="Leave autoplay to the site." data-i18n-title="leave_autoplay_to_the_site"><input type="radio" name="autoplay" value=""><span data-i18n="site_default">Site default</span></label>
+              <label title="Videos that start by themselves are paused until you press play." data-i18n-title="videos_that_start_by_themselves_are"><input type="radio" name="autoplay" value="block"><span data-i18n="seg_block">Block</span></label>
+            </span>
+          </div>
+          </div>
+          <div class="toggles">
+          <label class="row" id="site-replay-row" title="When a video here finishes, it stays on its last frame instead of starting over. Pressing replay yourself still works." data-i18n-title="when_a_video_here_finishes_it">
+            <span data-i18n="block_looping_videos">Block looping videos</span>
+            <span class="switch"><input type="checkbox" id="site-replay"><span></span></span>
+          </label>
+          <label class="row" id="site-nonext-row" title="When a video here finishes, the player doesn’t go on to the next one by itself. Press play to start it." data-i18n-title="when_a_video_here_finishes_the">
+            <span data-i18n="block_playing_up_next_videos">Block playing up-next videos</span>
+            <span class="switch"><input type="checkbox" id="site-nonext"><span></span></span>
+          </label>
+          <label class="row" id="site-recap-row" title="After a long pause, pressing play here starts a few seconds earlier: further back the longer it was paused." data-i18n-title="after_a_long_pause_pressing_play">
+            <span data-i18n="recap_on_resume">Recap on resume</span>
+            <span class="switch"><input type="checkbox" id="site-recap"><span></span></span>
+          </label>
           </div>
         </div>
-      </div>
-
-      <div class="tris">
-      <div class="tri" id="site-sound-row" role="radiogroup" aria-label="Sound on this site" data-i18n-aria="sound_on_this_site">
-        <span data-i18n="sound">Sound</span>
-        <span class="seg">
-          <label title="Videos here start with sound. Chrome may wait for your first click on the page." data-i18n-title="videos_here_start_with_sound_chrome"><input type="radio" name="sound" value="unmute"><span data-i18n="force_unmute">Force unmute</span></label>
-          <label title="Leave the sound to the site." data-i18n-title="leave_the_sound_to_the_site"><input type="radio" name="sound" value=""><span data-i18n="site_default">Site default</span></label>
-          <label title="Every video here starts muted. Unmute one with the player’s sound button and it keeps its sound." data-i18n-title="every_video_here_starts_muted_unmute"><input type="radio" name="sound" value="mute"><span data-i18n="force_mute">Force mute</span></label>
-        </span>
-      </div>
-      <div class="tri" id="site-autoplay-row" role="radiogroup" aria-label="Autoplay on this site" data-i18n-aria="autoplay_on_this_site">
-        <span data-i18n="autoplay">Autoplay</span>
-        <span class="seg">
-          <label title="The video that’s mostly on screen starts playing, and pauses when you scroll past it." data-i18n-title="the_video_thats_mostly_on_screen"><input type="radio" name="autoplay" value="autoplay"><span data-i18n="force_autoplay">Force autoplay</span></label>
-          <label title="Leave autoplay to the site." data-i18n-title="leave_autoplay_to_the_site"><input type="radio" name="autoplay" value=""><span data-i18n="site_default">Site default</span></label>
-          <label title="Videos that start by themselves are paused until you press play." data-i18n-title="videos_that_start_by_themselves_are"><input type="radio" name="autoplay" value="block"><span data-i18n="block_autoplay">Block autoplay</span></label>
-        </span>
-      </div>
-      <div class="tri" id="site-view-row" role="radiogroup" aria-label="Viewing mode on this site" data-i18n-aria="viewing_mode_on_this_site">
-        <span data-i18n="viewing_mode">Viewing mode</span>
-        <span class="seg">
-          <label title="Switch the player out of theater view when a video page opens." data-i18n-title="switch_the_player_out_of_theater"><input type="radio" name="view" value="standard"><span data-i18n="standard">Standard</span></label>
-          <label title="Leave the player’s view to the site." data-i18n-title="leave_the_players_view_to_the"><input type="radio" name="view" value=""><span data-i18n="site_default">Site default</span></label>
-          <label title="Switch the player to theater (wide) view when a video page opens." data-i18n-title="switch_the_player_to_theater_wide"><input type="radio" name="view" value="theater"><span data-i18n="theater">Theater</span></label>
-        </span>
-      </div>
-      </div>
-      <div class="toggles">
-        <label class="row" id="site-replay-row" title="When a video here finishes, it stays on its last frame instead of starting over. Pressing replay yourself still works." data-i18n-title="when_a_video_here_finishes_it">
-          <span data-i18n="block_looping_videos">Block looping videos</span>
-          <span class="switch"><input type="checkbox" id="site-replay"><span></span></span>
-        </label>
-
-        <label class="row" id="site-recap-row" title="After a long pause, pressing play here starts a few seconds earlier: further back the longer it was paused." data-i18n-title="after_a_long_pause_pressing_play">
-          <span data-i18n="recap_on_resume">Recap on resume</span>
-          <span class="switch"><input type="checkbox" id="site-recap"><span></span></span>
-        </label>
-
-        <label class="row" id="site-nonext-row" title="When a video here finishes, the player doesn’t go on to the next one by itself. Press play to start it." data-i18n-title="when_a_video_here_finishes_the">
-          <span data-i18n="block_playing_up_next_videos">Block playing up-next videos</span>
-          <span class="switch"><input type="checkbox" id="site-nonext"><span></span></span>
-        </label>
-
-        <label class="row" id="site-hidechat-row" title="Close the live chat beside videos here when the page opens." data-i18n-title="close_the_live_chat_beside_videos">
-          <span data-i18n="hide_live_chat">Hide live chat</span>
-          <span class="switch"><input type="checkbox" id="site-hidechat"><span></span></span>
-        </label>
-
-        <label class="row" id="site-dark-row" for="site-dark" title="Give this site a dark theme: its own, when it has a switch for it, or else by flipping its colors (pictures, videos, the player and parts already dark keep theirs)." data-i18n-title="give_this_site_a_dark_theme">
-          <span id="site-dark-label" data-i18n="force_dark_theme">Site dark theme</span>
-          <select id="site-shade" hidden aria-label="Site dark theme" data-i18n-aria="force_dark_theme" title="This site has no dark theme of its own, so Play Nice darkens it: how dark. Pictures and videos stay as they are." data-i18n-title="site_shade_title">
-            <option value="gray" data-i18n="dark_shade_gray">Gray</option>
-            <option value="darker" data-i18n="dark_shade_darker">Gray darker</option>
-            <option value="black" data-i18n="dark_shade_black">Blackout</option>
-          </select>
-          <span class="switch"><input type="checkbox" id="site-dark"><span></span></span>
-        </label>
-
-        <label class="row" id="pop-out-row" hidden title="Play this video in its own window that stays on top and can be resized. Turn off to put it back in the page." data-i18n-title="pop_out_player_title">
-          <span id="pop-out-label" data-i18n="pop_out_player">Pop-out player</span>
-          <span class="switch"><input type="checkbox" id="pop-out"><span></span></span>
-        </label>
-      </div>
+      </details>
+      <details class="group" id="g-overlay">
+        <summary><span class="g-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h6"/></svg><span data-i18n="group_overlay">Overlay</span></span><span class="g-sum" id="sum-overlay"></span></summary>
+        <div class="g-body">
+          <div class="site-view">
+            <div class="view-col" id="site-overlay-row" role="radiogroup" aria-labelledby="site-overlay-title">
+              <span class="view-title" id="site-overlay-title" data-i18n="show_the_pill">Show the pill:</span>
+              <label class="opt"><input type="radio" name="site-overlay" value=""><span id="site-overlay-default" data-i18n="default">Default</span></label>
+              <label class="opt"><input type="radio" name="site-overlay" value="video"><span data-i18n="mouse_over_the_video">Mouse over the video</span></label>
+              <label class="opt"><input type="radio" name="site-overlay" value="near"><span data-i18n="mouse_near_the_pill">Mouse near the pill</span></label>
+              <label class="opt"><input type="radio" name="site-overlay" value="always"><span data-i18n="always_shown">Always shown</span></label>
+              <label class="opt"><input type="radio" name="site-overlay" value="off"><span data-i18n="always_hidden">Always hidden</span></label>
+            </div>
+            <div class="view-col" id="site-position-row">
+              <span class="view-title"><span id="site-position-title" data-i18n="pill_position">Pill position:</span> <span class="muted" id="site-position-label"></span></span>
+              <div class="mini-picker" id="site-position" role="radiogroup" aria-label="Overlay position on this site" data-i18n-aria="overlay_position_on_this_site"></div>
+              <div class="picker-foot">
+                <label class="dock-switch" id="site-dock-row" title="Try to put the pill in this site’s video player controls, beside its time display. Where that doesn’t work, it uses the position above." data-i18n-title="try_to_put_the_pill_in">
+                  <span data-i18n="add_into_player_dock">Add into player dock</span>
+                  <span class="switch small"><input type="checkbox" id="site-dock"><span></span></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details class="group" id="g-page">
+        <summary><span class="g-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><span data-i18n="group_page">View and page</span></span><span class="g-sum" id="sum-page"></span></summary>
+        <div class="g-body">
+          <div class="tris">
+          <div class="tri" id="site-view-row" role="radiogroup" aria-label="Viewing mode on this site" data-i18n-aria="viewing_mode_on_this_site">
+            <span data-i18n="seg_view">View</span>
+            <span class="seg">
+              <label title="Switch the player out of theater view when a video page opens." data-i18n-title="switch_the_player_out_of_theater"><input type="radio" name="view" value="standard"><span data-i18n="standard">Standard</span></label>
+              <label title="Leave the player’s view to the site." data-i18n-title="leave_the_players_view_to_the"><input type="radio" name="view" value=""><span data-i18n="site_default">Site default</span></label>
+              <label title="Switch the player to theater (wide) view when a video page opens." data-i18n-title="switch_the_player_to_theater_wide"><input type="radio" name="view" value="theater"><span data-i18n="theater">Theater</span></label>
+            </span>
+          </div>
+          </div>
+          <div class="toggles">
+          <label class="row" id="site-hidechat-row" title="Close the live chat beside videos here when the page opens." data-i18n-title="close_the_live_chat_beside_videos">
+            <span data-i18n="hide_live_chat">Hide live chat</span>
+            <span class="switch"><input type="checkbox" id="site-hidechat"><span></span></span>
+          </label>
+          <label class="row" id="site-dark-row" for="site-dark" title="Give this site a dark theme: its own, when it has a switch for it, or else by flipping its colors (pictures, videos, the player and parts already dark keep theirs)." data-i18n-title="give_this_site_a_dark_theme">
+            <span id="site-dark-label" data-i18n="force_dark_theme">Site dark theme</span>
+            <select id="site-shade" hidden aria-label="Site dark theme" data-i18n-aria="force_dark_theme" title="This site has no dark theme of its own, so Play Nice darkens it: how dark. Pictures and videos stay as they are." data-i18n-title="site_shade_title">
+              <option value="gray" data-i18n="dark_shade_gray">Gray</option>
+              <option value="darker" data-i18n="dark_shade_darker">Gray darker</option>
+              <option value="black" data-i18n="dark_shade_black">Blackout</option>
+            </select>
+            <span class="switch"><input type="checkbox" id="site-dark"><span></span></span>
+          </label>
+          </div>
+        </div>
+      </details>
+      <details class="group" id="g-youtube" hidden>
+        <summary><span class="g-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg><span data-i18n="group_youtube">YouTube</span></span><span class="g-sum" id="sum-youtube"></span></summary>
+        <div class="g-body">
+          <div class="tris">
+          <div class="tri" id="yt-feed-row" role="radiogroup" aria-label="Feed" data-i18n-aria="yt_feed">
+            <span data-i18n="yt_feed">Feed</span>
+            <span class="seg">
+              <label title="Home and Subscriptions show only their videos: no Shorts, and on Home no shelves such as Top news." data-i18n-title="yt_feed_videos_title"><input type="radio" name="yt-feed" value="videos"><span data-i18n="yt_feed_videos">Videos</span></label>
+              <label title="Home and Subscriptions as YouTube shows them." data-i18n-title="yt_feed_all_title"><input type="radio" name="yt-feed" value=""><span data-i18n="yt_feed_all">All</span></label>
+              <label title="Home and Subscriptions show only their Shorts, all in one grid. YouTube’s Shorts page has more." data-i18n-title="yt_feed_shorts_title"><input type="radio" name="yt-feed" value="shorts"><span data-i18n="yt_feed_shorts">Shorts</span></label>
+            </span>
+          </div>
+          </div>
+          <div class="toggles">
+          <label class="row" id="yt-columns-row" title="How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width." data-i18n-title="yt_columns_title">
+            <span data-i18n="yt_columns">Videos per row</span>
+            <select id="yt-columns" aria-label="Videos per row" data-i18n-aria="yt_columns">
+              <option value="auto" data-i18n="yt_quality_auto">Auto</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </label>
+          <label class="row" id="yt-quality-row" title="Every YouTube video starts at this quality. “Auto” leaves it to YouTube." data-i18n-title="yt_quality_title">
+            <span data-i18n="yt_video_quality">Video quality</span>
+            <select id="yt-quality" aria-label="Video quality" data-i18n-aria="yt_video_quality">
+              <option value="auto" data-i18n="yt_quality_auto">Auto</option>
+              <option value="best" data-i18n="yt_quality_best">Best</option>
+              <option value="2160">4K</option>
+              <option value="1440">1440p</option>
+              <option value="1080">1080p</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+              <option value="360">360p</option>
+            </select>
+          </label>
+          <label class="row" id="yt-startsubs-row" title="Opening YouTube takes you to Subscriptions instead of Home. Home is still a click away." data-i18n-title="yt_start_subs_title">
+            <span data-i18n="yt_start_subs">Open on Subscriptions</span>
+            <span class="switch"><input type="checkbox" id="yt-startsubs"><span></span></span>
+          </label>
+          <label class="row" id="yt-relevant-row" title="On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more." data-i18n-title="yt_expand_relevant_title">
+            <span data-i18n="yt_expand_relevant">Expand Most relevant</span>
+            <span class="switch"><input type="checkbox" id="yt-relevant"><span></span></span>
+          </label>
+          </div>
+        </div>
+      </details>
     </section>
 
     <p class="unavailable muted" id="unavailable" hidden data-i18n="play_nice_cant_run_on_this">Play Nice can’t run on this page.</p>
 
     <div class="row default-row">
-      <span data-i18n="default_speed_for_other_sites">Default speed for other sites</span>
+      <label class="pop-out" id="pop-out-row" hidden title="Play this video in its own window that stays on top and can be resized. Turn off to put it back in the page." data-i18n-title="pop_out_player_title">
+        <span class="switch small"><input type="checkbox" id="pop-out"><span></span></span>
+        <span id="pop-out-label" data-i18n="pop_out_player">Pop-out player</span>
+      </label>
+      <span class="default-speed">
+      <span class="default-label" data-i18n="default_speed_for_other_sites">Default speed for other sites</span>
       <span class="mini-stepper">
         <button type="button" class="btn" id="default-down" aria-label="Lower default speed" data-i18n-aria="lower_default_speed">−</button>
         <output id="default-out">1.5x</output>
         <button type="button" class="btn" id="default-up" aria-label="Raise default speed" data-i18n-aria="raise_default_speed">+</button>
+      </span>
       </span>
     </div>
 
