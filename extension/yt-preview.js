@@ -6,8 +6,10 @@
 // behind). Its circle uses YouTube's own class for those buttons, so it
 // picks up YouTube's look as it is, including the smaller sizes on small
 // previews; the button itself is in a closed shadow root, out of reach of
-// YouTube's styles and scripts. A click opens the video in a new background
-// tab, from where the preview had got to.
+// YouTube's styles and scripts. A click opens the video in a new tab, by its
+// plain link: no start time in it, since YouTube honours a start time in the
+// address on every reload, ahead of the spot it saved (and taking the start
+// time out of the address afterwards stops YouTube saving the spot at all).
 //
 // content.js calls PlayNiceYtPreview.apply(on, switchTo) with the settings:
 // the button or not, and whether the new tab opens in the background or is
@@ -17,7 +19,6 @@
   const STACK = '.ytInlinePlayerControlsTopRightControls';
   const CIRCLE = 'ytInlinePlayerControlsTopRightControlsCircleButton';
   const ICON = 'ytInlinePlayerControlsButtonIcon';
-  const MIN_RESUME = 3; // s: a preview this far in opens from there; before, from the start
   // "Open in new" (Material Symbols, Apache 2.0), 24 px like YouTube's own icons.
   const OPEN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7ZM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Z"/></svg>';
 
@@ -29,7 +30,7 @@
 
   const t = (key) => (root.PlayNiceI18n && root.PlayNiceI18n.t ? root.PlayNiceI18n.t(key) : '') || 'Open in new tab';
 
-  /** The video the preview shows, as a full link, from where it had got to. */
+  /** The video the preview shows, as a plain link. */
   function target(preview) {
     const a = preview.querySelector('a[href*="/watch?"], a[href^="/shorts/"]');
     if (!a) return null;
@@ -40,15 +41,12 @@
       return null;
     }
     if (!/(^|\.)youtube\.com$/.test(url.hostname)) return null;
-    const video = preview.querySelector('video');
-    const at = video && Number.isFinite(video.currentTime) ? Math.floor(video.currentTime) : 0;
     if (url.pathname === '/watch') {
-      // Only the video (and where to start): the feed's tracking parameters stay behind.
+      // Only the video: the feed's tracking parameters stay behind.
       const v = url.searchParams.get('v');
       if (!v) return null;
       url = new URL('/watch', location.origin);
       url.searchParams.set('v', v);
-      if (at >= MIN_RESUME) url.searchParams.set('t', `${at}s`);
     }
     return url.href;
   }

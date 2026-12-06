@@ -1557,10 +1557,10 @@
     "message": "New-tab button"
   },
   "yt_preview_tab_title": {
-    "message": "A round button on YouTube’s hover previews, under the captions button, that opens the video in a new tab from where the preview had got to."
+    "message": "A round button on YouTube’s hover previews, under the captions button, that opens the video in a new tab."
   },
   "yt_preview_tab_desc": {
-    "message": "A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab, starting where the preview had got to."
+    "message": "A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab."
   },
   "yt_preview_tab_open": {
     "message": "The new tab"
