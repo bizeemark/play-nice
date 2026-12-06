@@ -77,15 +77,6 @@
   "hold_delay_note": {
     "message": "Kuinka kauan osoitin on nopeuden päällä, ennen kuin valikko avautuu."
   },
-  "n_seconds_short": {
-    "message": "$N$ s",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "1.5"
-      }
-    }
-  },
   "n_of_m_chosen": {
     "message": "$N$/$M$ valittu",
     "placeholders": {
@@ -1168,15 +1159,6 @@
   "pill_disabled": {
     "message": "Pois käytöstä"
   },
-  "pill_hint": {
-    "message": "Kaksoisklikkaa vaihtaaksesi 1x:n ja oman nopeutesi välillä\nOikea klikkaus piilottaa tältä videolta"
-  },
-  "live_behind": {
-    "message": "Suora lähetys, jäljessä reaaliajasta: toistetaan 1x-nopeudella"
-  },
-  "gif_normal": {
-    "message": "GIF: toistetaan normaalinopeudella (1x)"
-  },
   "live_no_ahead": {
     "message": "Suora: alle $SECONDS$ sekuntia jäljessä, ei mihin hypätä eteenpäin",
     "placeholders": {
@@ -1305,127 +1287,127 @@
     "message": "Selvä"
   },
   "yt_video_quality": {
-    "message": "Video quality"
+    "message": "Videon laatu"
   },
   "yt_video_quality_desc": {
-    "message": "Every YouTube video starts at this quality, or the nearest one below it that the video has. “Best” picks the highest it has; “Auto” leaves it to YouTube. A quality you pick in YouTube’s own menu stays until the next video."
+    "message": "Jokainen YouTube-video alkaa tällä laadulla tai lähimmällä sitä alemmalla, joka videolla on. ”Paras” valitsee korkeimman, joka sillä on; ”Auto” jättää sen YouTubelle. YouTuben omasta valikosta valitsemasi laatu pysyy seuraavaan videoon asti."
   },
   "yt_quality_title": {
-    "message": "Every YouTube video starts at this quality. “Auto” leaves it to YouTube."
+    "message": "Jokainen YouTube-video alkaa tällä laadulla. ”Auto” jättää sen YouTubelle."
   },
   "yt_quality_auto": {
     "message": "Auto"
   },
   "yt_quality_best": {
-    "message": "Best"
+    "message": "Paras"
   },
   "group_overlay": {
-    "message": "Overlay"
+    "message": "Peitto"
   },
   "group_playback": {
-    "message": "Playback"
+    "message": "Toisto"
   },
   "group_page": {
-    "message": "View and page"
+    "message": "Näkymä ja sivu"
   },
   "group_youtube": {
     "message": "YouTube"
   },
   "sum_site_defaults": {
-    "message": "Site defaults"
+    "message": "Sivuston mukaan"
   },
   "sum_unmuted": {
-    "message": "Unmuted"
+    "message": "Ääni päällä"
   },
   "sum_muted": {
-    "message": "Muted"
+    "message": "Mykistetty"
   },
   "sum_autoplay": {
-    "message": "Autoplay"
+    "message": "Automaattitoisto"
   },
   "sum_no_autoplay": {
-    "message": "No autoplay"
+    "message": "Ei automaattitoistoa"
   },
   "sum_no_looping": {
-    "message": "No looping"
+    "message": "Ei silmukkaa"
   },
   "sum_no_up_next": {
-    "message": "No up-next"
+    "message": "Ei seuraavaa videota"
   },
   "sum_recap": {
-    "message": "Recap"
+    "message": "Kertaus"
   },
   "sum_theater": {
-    "message": "Theater"
+    "message": "Teatteri"
   },
   "sum_standard": {
-    "message": "Standard"
+    "message": "Tavallinen"
   },
   "sum_chat_hidden": {
-    "message": "Chat hidden"
+    "message": "Chat piilotettu"
   },
   "sum_dark": {
-    "message": "Dark"
+    "message": "Tumma"
   },
   "seg_unmute": {
-    "message": "Unmute"
+    "message": "Ääni päälle"
   },
   "seg_mute": {
-    "message": "Mute"
+    "message": "Mykistä"
   },
   "seg_force": {
-    "message": "Force"
+    "message": "Pakota"
   },
   "seg_block": {
-    "message": "Block"
+    "message": "Estä"
   },
   "seg_view": {
-    "message": "View"
+    "message": "Näkymä"
   },
   "show_the_pill": {
-    "message": "Show the pill:"
+    "message": "Näytä palkki:"
   },
   "yt_feed": {
-    "message": "Feed"
+    "message": "Syöte"
   },
   "yt_feed_videos": {
-    "message": "Videos"
+    "message": "Videot"
   },
   "yt_feed_all": {
-    "message": "All"
+    "message": "Kaikki"
   },
   "yt_feed_shorts": {
     "message": "Shorts"
   },
   "yt_feed_videos_title": {
-    "message": "Home and Subscriptions show only their videos: no Shorts, and on Home no shelves such as Top news."
+    "message": "Etusivu ja Tilaukset näyttävät vain videonsa: ei Shortseja eikä etusivulla osioita kuten Tärkeimmät uutiset."
   },
   "yt_feed_all_title": {
-    "message": "Home and Subscriptions as YouTube shows them."
+    "message": "Etusivu ja Tilaukset niin kuin YouTube ne näyttää."
   },
   "yt_feed_shorts_title": {
-    "message": "Home and Subscriptions show only their Shorts, all in one grid. YouTube’s Shorts page has more."
+    "message": "Etusivu ja Tilaukset näyttävät vain Shortsinsa, kaikki yhdessä ruudukossa. YouTuben Shorts-sivulla on lisää."
   },
   "yt_feed_desc": {
-    "message": "What Home and Subscriptions show. Videos: only their videos, with no Shorts, and on Home no shelves such as Top news. Shorts: only their Shorts, all in one grid (Home has about 18 at a time; YouTube’s own Shorts page has more). All: as YouTube shows them."
+    "message": "Mitä Etusivu ja Tilaukset näyttävät. Videot: vain niiden videot, ilman Shortseja ja etusivulla ilman osioita kuten Tärkeimmät uutiset. Shorts: vain niiden Shortsit, kaikki yhdessä ruudukossa (etusivulla on kerralla noin 18; YouTuben omalla Shorts-sivulla on lisää). Kaikki: niin kuin YouTube ne näyttää."
   },
   "yt_columns": {
-    "message": "Videos per row"
+    "message": "Videoita rivillä"
   },
   "yt_columns_title": {
-    "message": "How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width."
+    "message": "Montako videota Etusivun ja Tilausten jokaisella rivillä näkyy. ”Auto” jättää sen YouTubelle, joka katsoo ikkunan leveyttä."
   },
   "yt_columns_desc": {
-    "message": "How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width. In the Shorts feed, each row has two more Shorts than this."
+    "message": "Montako videota Etusivun ja Tilausten jokaisella rivillä näkyy. ”Auto” jättää sen YouTubelle, joka katsoo ikkunan leveyttä. Shorts-syötteessä jokaisella rivillä on kaksi Shortsia enemmän."
   },
   "sum_videos_only": {
-    "message": "Videos only"
+    "message": "Vain videot"
   },
   "sum_shorts_only": {
-    "message": "Shorts only"
+    "message": "Vain Shorts"
   },
   "sum_per_row": {
-    "message": "$COUNT$ per row",
+    "message": "$COUNT$ rivillä",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1434,30 +1416,138 @@
     }
   },
   "sum_youtube_defaults": {
-    "message": "YouTube defaults"
+    "message": "YouTuben mukaan"
   },
   "yt_start_subs": {
-    "message": "Open on Subscriptions"
+    "message": "Avaa Tilaukset"
   },
   "yt_start_subs_title": {
-    "message": "Opening YouTube takes you to Subscriptions instead of Home. Home is still a click away."
+    "message": "YouTuben avaaminen vie Tilauksiin etusivun sijaan. Etusivu on yhä klikkauksen päässä."
   },
   "yt_start_subs_desc": {
-    "message": "Opening YouTube (typed, from a bookmark or a new tab) takes you to Subscriptions instead of Home. Reloading Home, going Back to it or pressing Home still shows Home."
+    "message": "YouTuben avaaminen (kirjoittamalla, kirjanmerkistä tai uudessa välilehdessä) vie Tilauksiin etusivun sijaan. Etusivun uudelleenlataus, Takaisin-painike tai Etusivu-painike näyttävät yhä etusivun."
   },
   "yt_expand_relevant": {
-    "message": "Expand Most relevant"
+    "message": "Laajenna Osuvimmat"
   },
   "yt_expand_relevant_title": {
-    "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more."
+    "message": "Tilauksissa Osuvimmat-osio avautuu kokonaan, kuin olisit painanut Näytä lisää."
   },
   "yt_expand_relevant_desc": {
-    "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more. Press Show less and it stays closed until the page is opened again."
+    "message": "Tilauksissa Osuvimmat-osio avautuu kokonaan, kuin olisit painanut Näytä lisää. Jos painat Näytä vähemmän, se pysyy kiinni, kunnes sivu avataan uudelleen."
   },
   "sum_opens_subs": {
-    "message": "Opens Subscriptions"
+    "message": "Avaa Tilaukset"
   },
   "sum_relevant_expanded": {
-    "message": "Most relevant expanded"
+    "message": "Osuvimmat laajennettu"
+  },
+  "pill_center": {
+    "message": "Middle of the pill"
+  },
+  "pill_center_note": {
+    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+  },
+  "pill_center_speed": {
+    "message": "Speed, − and +"
+  },
+  "pill_center_play": {
+    "message": "Play and pause"
+  },
+  "hold_delay_note_play": {
+    "message": "How long your pointer rests on the play/pause button before the menu opens."
+  },
+  "menu_speed_controls": {
+    "message": "Speed, − and +",
+    "description": "Settings, hold menu list: the speed row that heads the menu with Play and pause in the middle of the pill"
+  },
+  "always_first": {
+    "message": "Always first"
+  },
+  "pill_play": {
+    "message": "Play"
+  },
+  "pill_pause": {
+    "message": "Pause"
+  },
+  "custom_hold_delay": {
+    "message": "Custom hold delay, in seconds"
+  },
+  "accent_color": {
+    "message": "Accent color"
+  },
+  "accent_color_note": {
+    "message": "The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options."
+  },
+  "color_orange": {
+    "message": "Orange"
+  },
+  "color_red": {
+    "message": "Red"
+  },
+  "color_pink": {
+    "message": "Pink"
+  },
+  "color_purple": {
+    "message": "Purple"
+  },
+  "color_blue": {
+    "message": "Blue"
+  },
+  "color_teal": {
+    "message": "Teal"
+  },
+  "color_green": {
+    "message": "Green"
+  },
+  "color_yellow": {
+    "message": "Yellow"
+  },
+  "color_gray": {
+    "message": "Gray"
+  },
+  "logo_color": {
+    "message": "Logo color"
+  },
+  "logo_color_note": {
+    "message": "The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above."
+  },
+  "same_as_accent": {
+    "message": "Same as accent"
+  },
+  "open_the_hold_menu": {
+    "message": "Open the hold menu"
+  },
+  "yt_codec": {
+    "message": "Video format"
+  },
+  "yt_codec_desc": {
+    "message": "YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video."
+  },
+  "yt_codec_title": {
+    "message": "Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video."
+  },
+  "yt_codec_site": {
+    "message": "YouTube’s choice"
+  },
+  "yt_codec_hardware": {
+    "message": "Hardware decoded"
+  },
+  "yt_codec_noav1": {
+    "message": "No AV1"
+  },
+  "yt_codec_h264": {
+    "message": "H.264 only"
+  },
+  "yt_codec_playing": {
+    "message": "Current format"
+  },
+  "yt_codec_hw": {
+    "message": "hardware",
+    "description": "After a format name: decoded by the graphics hardware"
+  },
+  "yt_codec_sw": {
+    "message": "software",
+    "description": "After a format name: decoded by the processor"
   }
 }

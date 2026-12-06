@@ -286,6 +286,21 @@ test('pill scroll: speed by default, seek or off when chosen', () => {
   assert.equal(S.normalizeSettings(null).pillFold, true);
   assert.equal(S.normalizeSettings({ pillFold: false }).pillFold, false);
   assert.equal(S.normalizeSettings({ pillFold: 'no' }).pillFold, true);
+  assert.equal(S.normalizeSettings(null).pillCenter, 'speed');
+  assert.equal(S.normalizeSettings(null).accent, 'orange');
+  assert.equal(S.normalizeSettings(null).ytCodec, 'site');
+  assert.equal(S.normalizeSettings({ ytCodec: 'hardware' }).ytCodec, 'hardware');
+  assert.equal(S.normalizeSettings({ ytCodec: 'hevc' }).ytCodec, 'site');
+  assert.equal(S.normalizeSettings({ accent: 'blue' }).accent, 'blue');
+  assert.equal(S.normalizeSettings({ accent: 'chartreuse' }).accent, 'orange');
+  assert.equal(S.normalizeSettings(null).logoColor, 'orange');
+  assert.equal(S.normalizeSettings({ logoColor: 'accent' }).logoColor, 'accent');
+  assert.equal(S.normalizeSettings({ logoColor: 'beige' }).logoColor, 'orange');
+  assert.equal(S.logoColorOf({ logoColor: 'accent', accent: 'blue' }), 'blue');
+  assert.equal(S.logoColorOf({ logoColor: 'green', accent: 'blue' }), 'green');
+  assert.equal(S.logoColorOf(null), 'orange');
+  assert.equal(S.normalizeSettings({ pillCenter: 'play' }).pillCenter, 'play');
+  assert.equal(S.normalizeSettings({ pillCenter: 'volume' }).pillCenter, 'speed');
   assert.equal(S.normalizeSettings(null).pillScrollReverse, false);
   assert.equal(S.normalizeSettings({ pillScrollReverse: true }).pillScrollReverse, true);
   assert.equal(S.normalizeSettings({ pillScrollReverse: 'yes' }).pillScrollReverse, false);
@@ -499,8 +514,16 @@ test('pill hold menu: known actions, no repeats, at most five, in order', () => 
   );
   assert.deepEqual(S.normalizeSettings({ pillMenu: 'popout' }).pillMenu, ['popout']);
   assert.equal(S.normalizeSettings(null).pillMenuDelay, 1);
+  assert.equal(S.normalizeSettings(null).pillMenuOn, true);
+  assert.equal(S.normalizeSettings({ pillMenuOn: false }).pillMenuOn, false);
   assert.equal(S.normalizeSettings({ pillMenuDelay: 2 }).pillMenuDelay, 2);
-  assert.equal(S.normalizeSettings({ pillMenuDelay: 7 }).pillMenuDelay, 1);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: 7 }).pillMenuDelay, 7);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: 0.73 }).pillMenuDelay, 0.75);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: '2.5' }).pillMenuDelay, 2.5);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: 99 }).pillMenuDelay, 10);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: 0 }).pillMenuDelay, 0.1);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: 'soon' }).pillMenuDelay, 1);
+  assert.equal(S.normalizeSettings({ pillMenuDelay: null }).pillMenuDelay, 1);
   for (const a of S.PILL_ACTIONS) assert.match(S.actionIcon(a), /<path|<rect/, a);
 });
 
@@ -557,4 +580,14 @@ test('yt-layout: no stylesheet for YouTube’s own layout, the chosen rules othe
   assert.match(L.css('auto', 'videos'), /is-shorts.*display: none/s); // Shorts shelves on Subscriptions too
   assert.match(L.css('auto', 'shorts'), /calc\(100% \/ var\(--ytd-rich-grid-items-per-row\)/);
   assert.match(L.css('4', 'shorts'), /calc\(100% \/ 6 /); // two more Shorts than videos per row
+});
+
+test('logo tint: orange as drawn, other colors keep lightness order', () => {
+  assert.deepEqual(S.tintRgb(242, 122, 69, 'orange'), [242, 122, 69]);
+  const [r, g, b] = S.tintRgb(242, 122, 69, 'blue');
+  assert.ok(b > r && b > g, `blue gave ${[r, g, b]}`);
+  const [gr, gg, gb] = S.tintRgb(242, 122, 69, 'gray');
+  assert.ok(gr === gg && gg === gb, 'gray is gray');
+  assert.equal(S.tintSvg('<stop stop-color="#f27a45"/>', 'orange'), '<stop stop-color="#f27a45"/>');
+  assert.match(S.tintSvg('<stop stop-color="#f27a45"/><path fill="#FEE27A"/>', 'red'), /^<stop stop-color="#[0-9a-f]{6}"\/><path fill="#[0-9a-f]{6}"\/>$/);
 });

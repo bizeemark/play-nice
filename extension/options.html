@@ -11,7 +11,7 @@
 <body>
   <div class="page">
     <header>
-      <div class="brand"><img src="icons/logo.svg" alt="">Play Nice</div>
+      <div class="brand"><img src="icons/logo.svg" data-logo="icons/logo.svg" alt="">Play Nice</div>
       <p class="muted" data-i18n="makes_web_video_players_behave_your">Makes web video players behave: your speed on every site, plus control over autoplay, sound, looping, up-next videos, theater view and live chat. Everything here is the default; the toolbar popup sets things for the site you’re on.</p>
     </header>
 
@@ -64,6 +64,14 @@
         </select>
       </label>
       <label class="row">
+        <span><strong data-i18n="pill_center">Middle of the pill</strong><br>
+          <span class="muted" data-i18n="pill_center_note">What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same.</span></span>
+        <select id="pillCenter" aria-label="Middle of the pill" data-i18n-aria="pill_center">
+          <option value="speed" data-i18n="pill_center_speed">Speed, − and +</option>
+          <option value="play" data-i18n="pill_center_play">Play and pause</option>
+        </select>
+      </label>
+      <label class="row" id="pillFold-row">
         <span><strong data-i18n="fold_away_and">Fold away − and +</strong><br>
           <span class="muted" data-i18n="the_pill_shows_just_the_speed">The pill shows just the speed and skip buttons; − and + open out when your pointer rests on the speed, and fold away again when it leaves the pill. Off keeps them showing all the time.</span></span>
         <span class="switch"><input type="checkbox" id="pillFold"><span></span></span>
@@ -98,15 +106,23 @@
         <span class="switch"><input type="checkbox" id="dock"><span></span></span>
       </label>
 
-      <h3 data-i18n="hold_menu">Hold menu</h3>
-      <p class="muted" data-i18n="hold_menu_note">Rest your pointer on the pill’s speed and a small menu opens above it with up to five quick actions. Choose them here and put them in order; an action that can’t be done on a video (no theater button, say) is left out of the menu there. Each one can also have a keyboard shortcut: “Change shortcuts” under Keyboard shortcuts.</p>
+      <div class="card-head sub-head">
+        <h3 data-i18n="hold_menu">Hold menu</h3>
+        <label class="switch" title="Open the hold menu" data-i18n-title="open_the_hold_menu">
+          <input type="checkbox" id="pillMenuOn" aria-label="Open the hold menu" data-i18n-aria="open_the_hold_menu"><span></span>
+        </label>
+      </div>
+      <p class="muted" data-i18n="hold_menu_note">Rest your pointer on the pill’s speed and a small menu opens above it with up to five quick actions. Choose them here and put them in order; an action that can’t be done on a video (no theater button, say) is left out of the menu there. Once you use the pill (scroll over it, or click one of its buttons), the menu stays away until your pointer leaves the pill and comes back. Each action can also have a keyboard shortcut: “Change shortcuts” under Keyboard shortcuts.</p>
+      <div id="hold-menu-setup">
       <label class="row">
         <span><strong data-i18n="hold_delay">Hold delay</strong><br>
-          <span class="muted" data-i18n="hold_delay_note">How long your pointer rests on the speed before the menu opens.</span></span>
-        <select id="pillMenuDelay" aria-label="Hold delay" data-i18n-aria="hold_delay"></select>
+          <span class="muted" id="hold-delay-note" data-i18n="hold_delay_note">How long your pointer rests on the speed before the menu opens.</span></span>
+        <span class="inline delay"><input type="range" id="pillMenuDelay-range" min="0.25" max="3" step="0.25" aria-label="Hold delay" data-i18n-aria="hold_delay">
+          <input type="number" id="pillMenuDelay" min="0.1" max="10" step="0.05" aria-label="Custom hold delay, in seconds" data-i18n-aria="custom_hold_delay"> <span data-i18n="unit_s">s</span></span>
       </label>
       <p class="muted pill-actions-count" id="pill-actions-count"></p>
       <ul class="pill-actions" id="pill-actions"></ul>
+      </div>
 
       <h3 data-i18n="per_site_overlay">Per-site overlay</h3>
       <p class="muted" data-i18n="show_hide_or_change_when_the">Show, hide or change when the overlay appears on particular sites, where the pill sits on them, and whether it docks in the site’s player controls (for sites where that doesn’t work, turn it Off). Anything left on Default follows the settings above. You can also set these from the toolbar popup.</p>
@@ -293,6 +309,16 @@
           <option value="720">720p</option>
           <option value="480">480p</option>
           <option value="360">360p</option>
+        </select>
+      </label>
+      <label class="row">
+        <span><strong data-i18n="yt_codec">Video format</strong><br>
+          <span class="muted" data-i18n="yt_codec_desc">YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video.</span></span>
+        <select id="ytCodec" aria-label="Video format" data-i18n-aria="yt_codec">
+          <option value="site" data-i18n="yt_codec_site">YouTube’s choice</option>
+          <option value="hardware" data-i18n="yt_codec_hardware">Hardware decoded</option>
+          <option value="noav1" data-i18n="yt_codec_noav1">No AV1</option>
+          <option value="h264" data-i18n="yt_codec_h264">H.264 only</option>
         </select>
       </label>
       <label class="row">
@@ -499,6 +525,16 @@
           <option value="dark" data-i18n="dark">Dark</option>
         </select>
       </label>
+      <div class="row">
+        <span><strong id="accent-label" data-i18n="accent_color">Accent color</strong><br>
+          <span class="muted" data-i18n="accent_color_note">The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options.</span></span>
+        <span class="swatches" id="accent" role="radiogroup" aria-labelledby="accent-label"></span>
+      </div>
+      <div class="row">
+        <span><strong id="logo-color-label" data-i18n="logo_color">Logo color</strong><br>
+          <span class="muted" data-i18n="logo_color_note">The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above.</span></span>
+        <span class="swatches logo-swatches" id="logoColor" role="radiogroup" aria-labelledby="logo-color-label"></span>
+      </div>
     </section>
 
     <section class="card">

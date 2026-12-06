@@ -154,7 +154,7 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
       try {
         await chrome.scripting.executeScript({ target, files: ['shadow-hook.js'], world: 'MAIN' });
         if (/^https:\/\/([^/]+\.)?youtube(-nocookie)?\.com\//.test(tab.url || '')) {
-          await chrome.scripting.executeScript({ target, files: ['yt-quality.js'], world: 'MAIN' });
+          await chrome.scripting.executeScript({ target, files: ['yt-codec.js', 'yt-quality.js'], world: 'MAIN' });
         }
         const ytLayout = /^https:\/\/www\.youtube\.com\//.test(tab.url || '') ? ['yt-layout.js'] : [];
         await chrome.scripting.executeScript({ target, files: [...ytLayout, 'lib/speed.js', 'lib/store.js', 'lib/i18n.js', 'lib/sitetext.js', 'content.js'] });
@@ -185,4 +185,43 @@ chrome.alarms.onAlarm.addListener((alarm) => alarm.name === 'prune-positions' &&
 chrome.storage.onChanged.addListener((changes) => {
   const c = changes.rememberPosition;
   if (c && c.oldValue === true && c.newValue !== true) prunePositions(true).catch(() => {});
+});
+
+// The toolbar icon in the logo's color (settings > Appearance): the drawn
+// icon's pixels moved to it, like the popup's and settings page's logo.
+// Chrome keeps a set icon until it restarts or the extension reloads.
+const TOOLBAR_ICONS = { 16: 'icons/toolbar16.png', 32: 'icons/toolbar32.png' };
+let toolbarColor = null;
+async function tintToolbar() {
+  const S = globalThis.PlayNiceSpeed;
+  const color = S.logoColorOf(await globalThis.PlayNiceStore.load());
+  if (color === toolbarColor) return;
+  toolbarColor = color;
+  if (color === 'orange') {
+    await chrome.action.setIcon({ path: TOOLBAR_ICONS });
+    return;
+  }
+  const imageData = {};
+  for (const [size, file] of Object.entries(TOOLBAR_ICONS)) {
+    const bitmap = await createImageBitmap(await (await fetch(file)).blob());
+    const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+    ctx.drawImage(bitmap, 0, 0);
+    const img = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    const px = img.data;
+    for (let i = 0; i < px.length; i += 4) {
+      if (!px[i + 3]) continue; // see-through
+      [px[i], px[i + 1], px[i + 2]] = S.tintRgb(px[i], px[i + 1], px[i + 2], color);
+    }
+    imageData[size] = img;
+  }
+  if (color === toolbarColor) await chrome.action.setIcon({ imageData });
+}
+const retint = () => tintToolbar().catch((e) => {
+  toolbarColor = null;
+  console.warn('Play Nice: toolbar icon color', e);
+});
+chrome.runtime.onStartup.addListener(retint);
+chrome.runtime.onInstalled.addListener(retint);
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.logoColor || changes.accent || changes.syncSettings) retint();
 });

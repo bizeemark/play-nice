@@ -36,6 +36,7 @@
         "https://www.youtube-nocookie.com/*"
       ],
       "js": [
+        "yt-codec.js",
         "yt-quality.js"
       ],
       "world": "MAIN",

@@ -12,6 +12,8 @@
     enabled: true,
     defaultSpeed: 1,
     theme: 'auto', // settings page and popup: 'auto' follows the browser, or 'light' / 'dark'
+    accent: 'orange', // settings page and popup: their highlight color (ACCENTS; the palettes are in ui.css)
+    logoColor: 'orange', // the Play Nice logo, in the popup, settings and toolbar: 'orange' as drawn, 'accent' to match, or another of ACCENTS
     maxSpeed: 6, // speed controls stop here (installs from before 0.24.0 were moved to 16; see background.js)
     step: 0.25,
     includeAudio: false,
@@ -21,11 +23,13 @@
     overlayPosition: 'tr',
     overlayReveal: 'near', // 'near': only when the pointer is near the pill itself; 'video': anywhere over the video; 'always'
     pillFold: true, // − and + fold away until the pointer rests on the speed
+    pillCenter: 'speed', // the pill's middle: 'speed' (− 1.5x +), or 'play' (a play/pause button; speed, − and + move to the hold menu)
     pillScroll: 'speed', // scrolling over the pill: 'speed' changes the speed, 'seek' scrubs back/ahead, 'off' leaves the scroll to the page
     scrubStep: 5, // seconds per wheel notch when pillScroll is 'seek'
     pillScrollReverse: false, // scrolling over the pill: down for faster / ahead instead of up
+    pillMenuOn: true, // the hold menu at all (off: resting on the pill's middle opens nothing)
     pillMenu: Object.freeze(['popout']), // the hold menu's quick actions, in order (PILL_ACTIONS, up to MAX_PILL_ACTIONS); [] for no menu
-    pillMenuDelay: 1, // seconds the pointer rests on the speed before the hold menu opens (PILL_MENU_DELAYS)
+    pillMenuDelay: 1, // seconds the pointer rests on the speed before the hold menu opens (MIN_/MAX_PILL_MENU_DELAY)
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
     dock: true, // try the player's own control row first (falling back to the site's position); YouTube's included
     siteDock: Object.freeze({}), // per-site exception to dock, set from the popup: { "cbsnews.com": "off" } ('on' or 'off')
@@ -64,6 +68,7 @@
     recapCustom: Object.freeze({ after: 1, first: 3, add: 1, every: 2, max: 60 }), // minutes, s, s, minutes, s
     recapShare: 15, // never rewind more than this % of the video's length
     ytQuality: 'auto', // YouTube: the quality each video starts at (YT_QUALITIES); 'auto' leaves it to YouTube
+    ytCodec: 'site', // YouTube: video formats to avoid (YT_CODECS, see yt-codec.js); 'site' leaves it to YouTube
     ytColumns: 'auto', // YouTube Home and Subscriptions: videos per row (YT_COLUMNS); 'auto' leaves it to YouTube
     ytFeed: 'all', // YouTube Home and Subscriptions: show 'all', only 'videos' (no Shorts), or only 'shorts' (YT_FEEDS)
     ytStartSubs: false, // YouTube: opening youtube.com goes to Subscriptions instead of Home
@@ -73,6 +78,7 @@
   // YouTube video quality choices: 'auto' is YouTube's own, 'best' the
   // highest a video has, a height the highest at or below it.
   const YT_QUALITIES = Object.freeze(['auto', 'best', '2160', '1440', '1080', '720', '480', '360']);
+  const YT_CODECS = Object.freeze(['site', 'hardware', 'noav1', 'h264']);
   // YouTube Home and Subscriptions layout (yt-layout.js).
   const YT_COLUMNS = Object.freeze(['auto', '3', '4', '5']);
   const YT_FEEDS = Object.freeze(['all', 'videos', 'shorts']);
@@ -137,6 +143,7 @@
   const OVERLAY_MODES = Object.freeze(['off', 'video', 'near', 'always']);
   const REVEALS = Object.freeze(['video', 'near', 'always']);
   const PILL_SCROLLS = Object.freeze(['speed', 'seek', 'off']);
+  const PILL_CENTERS = Object.freeze(['speed', 'play']);
   // Quick actions the pill's hold menu can offer, and the keyboard shortcut
   // (manifest command) that does the same, if there is one.
   const PILL_ACTIONS = Object.freeze([
@@ -149,8 +156,67 @@
     autoplay: 'autoplay', nonext: 'up-next', replay: 'looping', recap: 'recap', chat: 'live-chat',
   });
   const MAX_PILL_ACTIONS = 5;
-  const PILL_MENU_DELAYS = Object.freeze([0.5, 1, 1.5, 2]);
+  // Hold delay, seconds: the settings slider runs 0.25–3 s; the box beside it takes any time in here.
+  const MIN_PILL_MENU_DELAY = 0.1;
+  const MAX_PILL_MENU_DELAY = 10;
   const THEMES = Object.freeze(['auto', 'light', 'dark']);
+  const ACCENTS = Object.freeze(['orange', 'red', 'pink', 'purple', 'blue', 'teal', 'green', 'yellow', 'gray']);
+  const LOGO_COLORS = Object.freeze(['accent', ...ACCENTS]);
+  // Recoloring the orange logo: each of its colors keeps its lightness and
+  // part of its spread of hues around the logo's orange (28°), moved to `hue`;
+  // `sat` and `light` scale saturation and lightness (true red needs it darker).
+  const LOGO_TINTS = Object.freeze({
+    red: Object.freeze({ hue: 356, spread: 0.5, sat: 1, light: 0.88 }),
+    pink: Object.freeze({ hue: 335, spread: 0.6, sat: 1, light: 1 }),
+    purple: Object.freeze({ hue: 268, spread: 0.6, sat: 1, light: 0.95 }),
+    blue: Object.freeze({ hue: 212, spread: 0.6, sat: 1, light: 0.95 }),
+    teal: Object.freeze({ hue: 186, spread: 0.6, sat: 1, light: 0.9 }),
+    green: Object.freeze({ hue: 135, spread: 0.6, sat: 0.8, light: 0.85 }),
+    yellow: Object.freeze({ hue: 46, spread: 0.5, sat: 1, light: 1 }),
+    gray: Object.freeze({ hue: 0, spread: 0, sat: 0, light: 0.95 }),
+  });
+  /** The logo's color for these settings: a name from ACCENTS ('orange' leaves it as drawn). */
+  function logoColorOf(settings) {
+    const c = settings && settings.logoColor === 'accent' ? settings.accent : settings && settings.logoColor;
+    return ACCENTS.includes(c) ? c : 'orange';
+  }
+  /** One logo pixel or gradient stop, [r, g, b] 0–255, in `color` (as it was, for orange). */
+  function tintRgb(r, g, b, color) {
+    const t = LOGO_TINTS[color];
+    if (!t) return [r, g, b];
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
+    const d = mx - mn;
+    let l = (mx + mn) / 2;
+    let s = 0;
+    let h = 0;
+    if (d) {
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      h = 60 * (mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    }
+    if (h > 180) h -= 360; // the logo's reds, either side of 0°
+    h = ((((t.hue + (h - 28) * t.spread) % 360) + 360) % 360) / 360;
+    s = Math.min(1, s * t.sat);
+    l = Math.min(1, l * t.light);
+    if (!s) return [l, l, l].map((v) => Math.round(v * 255));
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const f = (x) => {
+      x = (x + 1) % 1;
+      return x < 1 / 6 ? p + (q - p) * 6 * x : x < 0.5 ? q : x < 2 / 3 ? p + (q - p) * (2 / 3 - x) * 6 : p;
+    };
+    return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map((v) => Math.round(v * 255));
+  }
+  /** A logo SVG's text with every #rrggbb color moved to `color`. */
+  function tintSvg(svg, color) {
+    if (!LOGO_TINTS[color]) return svg;
+    return svg.replace(/#([0-9a-f]{6})\b/gi, (_, hex) => {
+      const n = parseInt(hex, 16);
+      const [r, g, b] = tintRgb(n >> 16, (n >> 8) & 255, n & 255, color);
+      return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+    });
+  }
   // Site dark theme, flipped colors: how dark the page's white goes. The page
   // is plainly inverted (no hue-rotate: that one can't give back strong bright
   // colors, Amazon's yellow came out pale gold), and what's flipped back
@@ -170,6 +236,13 @@
   const darkShade = (shade) => DARK_SHADES[shade] || DARK_SHADES[DEFAULTS.darkShade];
 
   const MAX_SKIP = 600; // seconds
+
+  /** A usable hold delay in seconds (to the nearest 0.05 s, within the limits), else the default. */
+  function menuDelay(value) {
+    const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+    if (typeof n !== 'number' || !Number.isFinite(n)) return DEFAULTS.pillMenuDelay;
+    return round(Math.min(MAX_PILL_MENU_DELAY, Math.max(MIN_PILL_MENU_DELAY, Math.round(n * 20) / 20)));
+  }
 
   // Durations players use for "live, no end": Infinity, or a huge stand-in
   // such as 2^30 s (Twitch, Amazon IVS). No real video runs past ~115 days.
@@ -326,6 +399,8 @@
       defaultSpeed: clampSpeed(s.defaultSpeed, DEFAULTS.defaultSpeed, maxSpeed),
       maxSpeed,
       theme: THEMES.includes(s.theme) ? s.theme : DEFAULTS.theme,
+      accent: ACCENTS.includes(s.accent) ? s.accent : DEFAULTS.accent,
+      logoColor: LOGO_COLORS.includes(s.logoColor) ? s.logoColor : DEFAULTS.logoColor,
       darkShade: Object.hasOwn(DARK_SHADES, s.darkShade) ? s.darkShade : DEFAULTS.darkShade,
       darkShadeSites,
       step: Number.isFinite(step) && step >= 0.05 && step <= 4 ? round(step) : DEFAULTS.step,
@@ -341,12 +416,14 @@
       overlayPosition: POSITIONS.includes(s.overlayPosition) ? s.overlayPosition : DEFAULTS.overlayPosition,
       overlayReveal: REVEALS.includes(s.overlayReveal) ? s.overlayReveal : DEFAULTS.overlayReveal,
       pillFold: bool('pillFold'),
+      pillCenter: PILL_CENTERS.includes(s.pillCenter) ? s.pillCenter : DEFAULTS.pillCenter,
       pillScroll: PILL_SCROLLS.includes(s.pillScroll) ? s.pillScroll : DEFAULTS.pillScroll,
       pillScrollReverse: bool('pillScrollReverse'),
       pillMenu: Array.isArray(s.pillMenu)
         ? [...new Set(s.pillMenu.filter((a) => PILL_ACTIONS.includes(a)))].slice(0, MAX_PILL_ACTIONS)
         : [...DEFAULTS.pillMenu],
-      pillMenuDelay: PILL_MENU_DELAYS.includes(Number(s.pillMenuDelay)) ? Number(s.pillMenuDelay) : DEFAULTS.pillMenuDelay,
+      pillMenuOn: bool('pillMenuOn'),
+      pillMenuDelay: menuDelay(s.pillMenuDelay),
       skipButtons: bool('skipButtons'),
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),
       scrubStep: skip(s.scrubStep, DEFAULTS.scrubStep),
@@ -385,6 +462,7 @@
       ytFeed: YT_FEEDS.includes(s.ytFeed) ? s.ytFeed : DEFAULTS.ytFeed,
       ytStartSubs: bool('ytStartSubs'),
       ytExpandRelevant: bool('ytExpandRelevant'),
+      ytCodec: YT_CODECS.includes(s.ytCodec) ? s.ytCodec : DEFAULTS.ytCodec,
     };
   }
 
@@ -840,9 +918,17 @@
     makeBackup,
     skipIcon,
     PILL_ACTIONS,
+    PILL_CENTERS,
+    ACCENTS,
+    LOGO_COLORS,
+    logoColorOf,
+    tintRgb,
+    tintSvg,
     PILL_ACTION_COMMANDS,
     MAX_PILL_ACTIONS,
-    PILL_MENU_DELAYS,
+    MIN_PILL_MENU_DELAY,
+    MAX_PILL_MENU_DELAY,
+    menuDelay,
     actionIcon,
     POSITION_PREFIX,
     POSITION_TTL_MS,
@@ -858,6 +944,7 @@
     darkShade,
     siteDarkShade,
     YT_QUALITIES,
+    YT_CODECS,
     YT_COLUMNS,
     YT_FEEDS,
   };

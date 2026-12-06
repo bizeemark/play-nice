@@ -77,15 +77,6 @@
   "hold_delay_note": {
     "message": "メニューが開くまで、ポインターを速度に乗せておく時間です。"
   },
-  "n_seconds_short": {
-    "message": "$N$ 秒",
-    "placeholders": {
-      "n": {
-        "content": "$1",
-        "example": "1.5"
-      }
-    }
-  },
   "n_of_m_chosen": {
     "message": "$M$ 個中 $N$ 個を選択",
     "placeholders": {
@@ -1168,15 +1159,6 @@
   "pill_disabled": {
     "message": "無効"
   },
-  "pill_hint": {
-    "message": "ダブルクリックで 1x と設定速度を切り替え\n右クリックでこの動画では非表示"
-  },
-  "live_behind": {
-    "message": "ライブ配信（最新より遅れています）: 1x で再生中"
-  },
-  "gif_normal": {
-    "message": "GIF: 通常の速度（1x）で再生中"
-  },
   "live_no_ahead": {
     "message": "ライブ: 最新から $SECONDS$ 秒も遅れていないため、先に進めません",
     "placeholders": {
@@ -1305,127 +1287,127 @@
     "message": "了解"
   },
   "yt_video_quality": {
-    "message": "Video quality"
+    "message": "画質"
   },
   "yt_video_quality_desc": {
-    "message": "Every YouTube video starts at this quality, or the nearest one below it that the video has. “Best” picks the highest it has; “Auto” leaves it to YouTube. A quality you pick in YouTube’s own menu stays until the next video."
+    "message": "YouTube の動画はすべてこの画質、または動画にあるそれ以下で最も近い画質で始まります。「最高」は動画にある最も高い画質、「自動」は YouTube に任せます。YouTube のメニューで選んだ画質は次の動画まで保たれます。"
   },
   "yt_quality_title": {
-    "message": "Every YouTube video starts at this quality. “Auto” leaves it to YouTube."
+    "message": "YouTube の動画はすべてこの画質で始まります。「自動」は YouTube に任せます。"
   },
   "yt_quality_auto": {
-    "message": "Auto"
+    "message": "自動"
   },
   "yt_quality_best": {
-    "message": "Best"
+    "message": "最高"
   },
   "group_overlay": {
-    "message": "Overlay"
+    "message": "オーバーレイ"
   },
   "group_playback": {
-    "message": "Playback"
+    "message": "再生"
   },
   "group_page": {
-    "message": "View and page"
+    "message": "表示とページ"
   },
   "group_youtube": {
     "message": "YouTube"
   },
   "sum_site_defaults": {
-    "message": "Site defaults"
+    "message": "サイトのまま"
   },
   "sum_unmuted": {
-    "message": "Unmuted"
+    "message": "ミュート解除"
   },
   "sum_muted": {
-    "message": "Muted"
+    "message": "ミュート"
   },
   "sum_autoplay": {
-    "message": "Autoplay"
+    "message": "自動再生"
   },
   "sum_no_autoplay": {
-    "message": "No autoplay"
+    "message": "自動再生なし"
   },
   "sum_no_looping": {
-    "message": "No looping"
+    "message": "ループなし"
   },
   "sum_no_up_next": {
-    "message": "No up-next"
+    "message": "次の動画なし"
   },
   "sum_recap": {
-    "message": "Recap"
+    "message": "少し戻す"
   },
   "sum_theater": {
-    "message": "Theater"
+    "message": "シアター"
   },
   "sum_standard": {
-    "message": "Standard"
+    "message": "標準"
   },
   "sum_chat_hidden": {
-    "message": "Chat hidden"
+    "message": "チャット非表示"
   },
   "sum_dark": {
-    "message": "Dark"
+    "message": "ダーク"
   },
   "seg_unmute": {
-    "message": "Unmute"
+    "message": "ミュート解除"
   },
   "seg_mute": {
-    "message": "Mute"
+    "message": "ミュート"
   },
   "seg_force": {
-    "message": "Force"
+    "message": "強制"
   },
   "seg_block": {
-    "message": "Block"
+    "message": "ブロック"
   },
   "seg_view": {
-    "message": "View"
+    "message": "表示"
   },
   "show_the_pill": {
-    "message": "Show the pill:"
+    "message": "パネルを表示:"
   },
   "yt_feed": {
-    "message": "Feed"
+    "message": "フィード"
   },
   "yt_feed_videos": {
-    "message": "Videos"
+    "message": "動画"
   },
   "yt_feed_all": {
-    "message": "All"
+    "message": "すべて"
   },
   "yt_feed_shorts": {
-    "message": "Shorts"
+    "message": "ショート"
   },
   "yt_feed_videos_title": {
-    "message": "Home and Subscriptions show only their videos: no Shorts, and on Home no shelves such as Top news."
+    "message": "ホームと登録チャンネルに動画だけを表示します。ショートは表示せず、ホームでは「トップニュース」などの棚も表示しません。"
   },
   "yt_feed_all_title": {
-    "message": "Home and Subscriptions as YouTube shows them."
+    "message": "ホームと登録チャンネルを YouTube のとおりに表示します。"
   },
   "yt_feed_shorts_title": {
-    "message": "Home and Subscriptions show only their Shorts, all in one grid. YouTube’s Shorts page has more."
+    "message": "ホームと登録チャンネルにショートだけを、ひとつのグリッドにまとめて表示します。YouTube のショートのページにはさらにあります。"
   },
   "yt_feed_desc": {
-    "message": "What Home and Subscriptions show. Videos: only their videos, with no Shorts, and on Home no shelves such as Top news. Shorts: only their Shorts, all in one grid (Home has about 18 at a time; YouTube’s own Shorts page has more). All: as YouTube shows them."
+    "message": "ホームと登録チャンネルに表示するもの。動画: 動画だけ。ショートは表示せず、ホームでは「トップニュース」などの棚も表示しません。ショート: ショートだけを、ひとつのグリッドにまとめて表示（ホームには一度に約 18 本。YouTube のショートのページにはさらにあります）。すべて: YouTube のとおり。"
   },
   "yt_columns": {
-    "message": "Videos per row"
+    "message": "1 行の動画数"
   },
   "yt_columns_title": {
-    "message": "How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width."
+    "message": "ホームと登録チャンネルの 1 行に並ぶ動画の数。「自動」はウィンドウの幅に合わせて YouTube が決めます。"
   },
   "yt_columns_desc": {
-    "message": "How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width. In the Shorts feed, each row has two more Shorts than this."
+    "message": "ホームと登録チャンネルの 1 行に並ぶ動画の数。「自動」はウィンドウの幅に合わせて YouTube が決めます。ショートのフィードでは、1 行にこれより 2 本多く並びます。"
   },
   "sum_videos_only": {
-    "message": "Videos only"
+    "message": "動画のみ"
   },
   "sum_shorts_only": {
-    "message": "Shorts only"
+    "message": "ショートのみ"
   },
   "sum_per_row": {
-    "message": "$COUNT$ per row",
+    "message": "1 行に $COUNT$ 本",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1434,30 +1416,138 @@
     }
   },
   "sum_youtube_defaults": {
-    "message": "YouTube defaults"
+    "message": "YouTube のまま"
   },
   "yt_start_subs": {
-    "message": "Open on Subscriptions"
+    "message": "登録チャンネルで開く"
   },
   "yt_start_subs_title": {
-    "message": "Opening YouTube takes you to Subscriptions instead of Home. Home is still a click away."
+    "message": "YouTube を開くと、ホームではなく登録チャンネルが表示されます。ホームへはワンクリックで移動できます。"
   },
   "yt_start_subs_desc": {
-    "message": "Opening YouTube (typed, from a bookmark or a new tab) takes you to Subscriptions instead of Home. Reloading Home, going Back to it or pressing Home still shows Home."
+    "message": "YouTube を開くと（アドレスの入力、ブックマーク、新しいタブから）、ホームではなく登録チャンネルが表示されます。ホームの再読み込み、「戻る」、ホームボタンではホームが表示されます。"
   },
   "yt_expand_relevant": {
-    "message": "Expand Most relevant"
+    "message": "「関連性の高い動画」を展開"
   },
   "yt_expand_relevant_title": {
-    "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more."
+    "message": "登録チャンネルで「関連性の高い動画」の棚を、「もっと見る」を押したように全部開きます。"
   },
   "yt_expand_relevant_desc": {
-    "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more. Press Show less and it stays closed until the page is opened again."
+    "message": "登録チャンネルで「関連性の高い動画」の棚を、「もっと見る」を押したように全部開きます。「一部を表示」を押すと、ページを開き直すまで閉じたままになります。"
   },
   "sum_opens_subs": {
-    "message": "Opens Subscriptions"
+    "message": "登録チャンネルで開く"
   },
   "sum_relevant_expanded": {
-    "message": "Most relevant expanded"
+    "message": "関連性の高い動画を展開"
+  },
+  "pill_center": {
+    "message": "Middle of the pill"
+  },
+  "pill_center_note": {
+    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+  },
+  "pill_center_speed": {
+    "message": "Speed, − and +"
+  },
+  "pill_center_play": {
+    "message": "Play and pause"
+  },
+  "hold_delay_note_play": {
+    "message": "How long your pointer rests on the play/pause button before the menu opens."
+  },
+  "menu_speed_controls": {
+    "message": "Speed, − and +",
+    "description": "Settings, hold menu list: the speed row that heads the menu with Play and pause in the middle of the pill"
+  },
+  "always_first": {
+    "message": "Always first"
+  },
+  "pill_play": {
+    "message": "Play"
+  },
+  "pill_pause": {
+    "message": "Pause"
+  },
+  "custom_hold_delay": {
+    "message": "Custom hold delay, in seconds"
+  },
+  "accent_color": {
+    "message": "Accent color"
+  },
+  "accent_color_note": {
+    "message": "The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options."
+  },
+  "color_orange": {
+    "message": "Orange"
+  },
+  "color_red": {
+    "message": "Red"
+  },
+  "color_pink": {
+    "message": "Pink"
+  },
+  "color_purple": {
+    "message": "Purple"
+  },
+  "color_blue": {
+    "message": "Blue"
+  },
+  "color_teal": {
+    "message": "Teal"
+  },
+  "color_green": {
+    "message": "Green"
+  },
+  "color_yellow": {
+    "message": "Yellow"
+  },
+  "color_gray": {
+    "message": "Gray"
+  },
+  "logo_color": {
+    "message": "Logo color"
+  },
+  "logo_color_note": {
+    "message": "The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above."
+  },
+  "same_as_accent": {
+    "message": "Same as accent"
+  },
+  "open_the_hold_menu": {
+    "message": "Open the hold menu"
+  },
+  "yt_codec": {
+    "message": "Video format"
+  },
+  "yt_codec_desc": {
+    "message": "YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video."
+  },
+  "yt_codec_title": {
+    "message": "Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video."
+  },
+  "yt_codec_site": {
+    "message": "YouTube’s choice"
+  },
+  "yt_codec_hardware": {
+    "message": "Hardware decoded"
+  },
+  "yt_codec_noav1": {
+    "message": "No AV1"
+  },
+  "yt_codec_h264": {
+    "message": "H.264 only"
+  },
+  "yt_codec_playing": {
+    "message": "Current format"
+  },
+  "yt_codec_hw": {
+    "message": "hardware",
+    "description": "After a format name: decoded by the graphics hardware"
+  },
+  "yt_codec_sw": {
+    "message": "software",
+    "description": "After a format name: decoded by the processor"
   }
 }

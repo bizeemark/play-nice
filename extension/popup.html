@@ -9,7 +9,7 @@
 </head>
 <body>
   <header>
-    <div class="brand"><img src="icons/play.svg" alt="">Play Nice</div>
+    <div class="brand"><img src="icons/play.svg" data-logo="icons/play.svg" alt="">Play Nice</div>
     <div class="head-right">
     <span class="seg power" role="radiogroup" aria-label="Play Nice">
       <label title="Turn Play Nice off on every site" data-i18n-title="turn_play_nice_off_on_every"><input type="radio" name="power" value="off"><span data-i18n="off">Off</span></label>
@@ -175,6 +175,19 @@
               <option value="360">360p</option>
             </select>
           </label>
+          <label class="row" id="yt-codec-row" title="Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video." data-i18n-title="yt_codec_title">
+            <span data-i18n="yt_codec">Video format</span>
+            <select id="yt-codec" aria-label="Video format" data-i18n-aria="yt_codec">
+              <option value="site" data-i18n="yt_codec_site">YouTube’s choice</option>
+              <option value="hardware" data-i18n="yt_codec_hardware">Hardware decoded</option>
+              <option value="noav1" data-i18n="yt_codec_noav1">No AV1</option>
+              <option value="h264" data-i18n="yt_codec_h264">H.264 only</option>
+            </select>
+          </label>
+          <div class="row" id="yt-codec-now-row" hidden>
+            <span data-i18n="yt_codec_playing">Current format</span>
+            <span id="yt-codec-now" class="codec-now"></span>
+          </div>
           <label class="row" id="yt-startsubs-row" title="Opening YouTube takes you to Subscriptions instead of Home. Home is still a click away." data-i18n-title="yt_start_subs_title">
             <span data-i18n="yt_start_subs">Open on Subscriptions</span>
             <span class="switch"><input type="checkbox" id="yt-startsubs"><span></span></span>

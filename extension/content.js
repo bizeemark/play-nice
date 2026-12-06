@@ -62,6 +62,17 @@
   // youtube.com pages and YouTube embeds, where yt-quality.js runs.
   const onYouTubePlayer = /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
   let ytQuality = 'auto'; // the quality last told to yt-quality.js
+  let ytCodec = null; // the formats last told to yt-codec.js
+  let ytCodecNow = ''; // from yt-codec.js: "<h264|vp9|av1|other>|<hw|sw|?>" for the video playing now
+  if (onYouTubePlayer) {
+    document.addEventListener('playnice:codec', (e) => {
+      if (typeof e.detail === 'string' && /^(h264|vp9|av1|other)\|(hw|sw|\?)$/.test(e.detail)) ytCodecNow = e.detail;
+    });
+    // Injected again after an update: ask what's playing already.
+    try {
+      document.dispatchEvent(new CustomEvent('playnice:codec-ask', { bubbles: true }));
+    } catch (_) { /* never break the page */ }
+  }
   const pageHost = (() => {
     try {
       const a = location.ancestorOrigins;
@@ -360,6 +371,7 @@
         break;
       case 'play':
         st.playPauseAt = performance.now();
+        overlay.refresh(media); // the pill's play/pause button
         if (siteReplaying(media, st)) break;
         if (stopNext(media)) break;
         if (blockAutoplay(media, st)) break;
@@ -376,6 +388,7 @@
         break;
       case 'pause':
         st.playPauseAt = performance.now();
+        overlay.refresh(media); // the pill's play/pause button
         savePosition(media, st, true);
         notePause(media, st);
         // Paused by the viewer: autoplay leaves this video alone from now on.
@@ -752,6 +765,21 @@
     }
     overlay.flash(list[0]);
     return rate;
+  }
+
+  /** The pill's play/pause button ("Play and pause" in the middle of the pill). */
+  function togglePlay(media) {
+    const st = stateOf(media);
+    if (media.paused || media.ended) {
+      debug('pill: play', media);
+      st.viewerPlayed = true; // the viewer's own play: Block autoplay leaves it be
+      st.userPaused = false;
+      media.play().catch((err) => debug('pill: play failed', err));
+    } else {
+      debug('pill: pause', media);
+      st.userPaused = true;
+      media.pause();
+    }
   }
 
   /**
@@ -2988,6 +3016,11 @@
     const NOTE_MS = 6000; // how long a notice ("Resumed at 12:34") stays up
     const FLOAT_H = 32; // pill height when floating over a video
     const EXPAND_DELAY_MS = 250; // how long the pointer rests on the speed before − and + open out
+    const playCenter = () => settings.pillCenter === 'play';
+    const PLAY_ICONS = {
+      play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>',
+    };
     const NOTCH_PX = 100; // scroll distance of one wheel notch (touchpads send it in small pieces)
     let host = null;
     let pill = null;
@@ -3083,7 +3116,7 @@
             transition: width 150ms ease, margin 150ms ease, opacity 150ms ease, visibility 0s;
           }
           .pill.fold:not(.expanded) .minus, .pill.fold:not(.expanded) .plus,
-          .pill.locked .minus, .pill.locked .plus {
+          .pill.locked .minus, .pill.locked .plus, .pill.play-center .minus, .pill.play-center .plus {
             width: 0; opacity: 0; visibility: hidden;
             margin: 0 calc(var(--qs-h) * -.02); /* and take their gap with them */
             transition: width 150ms ease, margin 150ms ease, opacity 150ms ease, visibility 0s 150ms;
@@ -3092,6 +3125,13 @@
             .minus, .plus, .pill.fold:not(.expanded) .minus, .pill.fold:not(.expanded) .plus,
             .pill.locked .minus, .pill.locked .plus { transition: none; }
           }
+          /* "Play and pause" in the middle of the pill: a play/pause button in
+             place of the speed (the speed, − and + head the hold menu). */
+          .speed svg {
+            width: calc(var(--qs-h) * .44); height: calc(var(--qs-h) * .44);
+            fill: currentColor; vertical-align: middle;
+          }
+          .pill.play-center .speed { padding: calc(var(--qs-h) * .1) 0; }
           /* Scrolling to move through the video: the speed gives way to three
              arrows sweeping the way it's going, for a moment after each notch. */
           .cue {
@@ -3164,14 +3204,38 @@
           .menu button svg { width: 16px; height: 16px; flex: none; }
           .menu kbd { margin-left: auto; padding-left: 16px; font: 400 11px/1 ui-monospace, Menlo, Consolas, monospace; opacity: .65; }
           .menu kbd:empty { display: none; }
+          /* The hold menu's speed row ("Play and pause" in the middle of the
+             pill): the row nearest the pill, at the bottom of a menu above it
+             and at the top of one below it. */
+          .menu-box { display: flex; flex-direction: column; }
+          .menu-speed {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            order: 1; padding: 4px 4px 2px; margin-top: 4px; border-top: 1px solid rgba(255, 255, 255, .18);
+          }
+          .menu.down .menu-speed {
+            order: -1; padding: 2px 4px 4px; margin: 0 0 4px; border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, .18);
+          }
+          .menu .menu-speed button {
+            width: 30px; height: 30px; padding: 0; border-radius: 50%; justify-content: center;
+            font: 400 20px/1 "YouTube Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+          }
+          .menu .menu-speed .menu-rate {
+            width: auto; min-width: 56px; border-radius: 6px; padding: 4px 6px;
+            font: 600 15px/1 "YouTube Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-variant-numeric: tabular-nums;
+          }
+          .menu .menu-speed .menu-rate.held { color: #ffd43b; }
+          .menu .menu-speed [data-speed="down"]:hover { color: #ff6b6b; }
+          .menu .menu-speed [data-speed="up"]:hover { color: #51cf66; }
+          .menu .menu-speed button:disabled { opacity: .35; cursor: default; background: none; color: inherit; }
         </style>
         <div class="pill" role="group" aria-label="${attr(tr('playback_speed'))}">
           <button type="button" class="skip back"></button>
-          <button type="button" class="minus" aria-label="${attr(tr('slower'))}" title="${attr(tr('slower'))}">−</button>
+          <button type="button" class="minus" aria-label="${attr(tr('slower'))}">−</button>
           <span class="speed" aria-live="polite"></span>
           <span class="cue" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="cue-off" role="status">${attr(tr('pill_disabled'))}</span>
-          <button type="button" class="plus" aria-label="${attr(tr('faster'))}" title="${attr(tr('faster'))}">+</button>
+          <button type="button" class="plus" aria-label="${attr(tr('faster'))}">+</button>
           <button type="button" class="skip ahead"></button>
           <span class="note" role="status"><span class="note-text"></span><button type="button" class="note-btn"></button></span>
         </div>
@@ -3208,9 +3272,32 @@
       menu = root.querySelector('.menu');
       menuBox = root.querySelector('.menu-box');
       let menuTimer = 0;
+      // Once the pill itself is used (a scroll, a click on it), the menu isn't
+      // wanted: it closes, and stays away until the pointer leaves the pill
+      // and comes back.
+      const pillUsed = () => {
+        clearTimeout(menuTimer);
+        menuAway = true;
+        menuLeft = false;
+        closeMenu();
+      };
+      // Only a real leave counts: the pill can report a leave and enter while
+      // the pointer stays on it (its middle swapping for the scroll arrows).
+      let menuLeft = false;
+      pill.addEventListener('pointerleave', (e) => {
+        const r = pill.getBoundingClientRect();
+        if (e.clientX <= r.left || e.clientX >= r.right || e.clientY <= r.top || e.clientY >= r.bottom) menuLeft = true;
+      });
+      pill.addEventListener('pointerenter', () => {
+        if (menuLeft) menuAway = false;
+        menuLeft = false;
+      });
+      pill.addEventListener('pointerdown', pillUsed, true);
+      pill.addEventListener('wheel', () => current && settings.pillScroll !== 'off' && pillUsed(), { capture: true, passive: true });
       label.addEventListener('pointerenter', (e) => {
         clearTimeout(menuTimer);
-        if ((e.pointerType === 'mouse' || e.pointerType === 'pen') && settings.pillMenu.length) {
+        if (menuAway || !settings.pillMenuOn) return;
+        if ((e.pointerType === 'mouse' || e.pointerType === 'pen') && (settings.pillMenu.length || playCenter())) {
           menuTimer = setTimeout(openMenu, settings.pillMenuDelay * 1000);
         }
       });
@@ -3228,6 +3315,14 @@
         overPill = true;
       });
       menuBox.addEventListener('click', (e) => {
+        // The speed row: the menu stays open for more steps.
+        const sp = e.target.closest('button[data-speed]');
+        if (sp) {
+          if (!current) return;
+          if (sp.dataset.speed === 'normal') toggleNormal(current);
+          else adjust(sp.dataset.speed, current);
+          return;
+        }
         const btn = e.target.closest('button[data-action]');
         const video = current;
         closeMenu();
@@ -3240,7 +3335,13 @@
       backBtn.addEventListener('click', () => current && skip(-1, current));
       label.addEventListener('dblclick', (e) => {
         e.preventDefault();
-        if (current) toggleNormal(current);
+        if (current && !playCenter()) toggleNormal(current);
+      });
+      // "Play and pause" in the middle: a click plays or pauses.
+      label.addEventListener('click', () => {
+        if (!current || !playCenter()) return;
+        clearTimeout(menuTimer);
+        togglePlay(current);
       });
       aheadBtn.addEventListener('click', () => current && skip(1, current));
       // Scrolling over the pill, one step per wheel notch: a speed step, or
@@ -3313,9 +3414,10 @@
 
     let menu = null;
     let menuBox = null;
+    let menuAway = false; // the pill was used: no menu until the pointer comes back
     let shortcuts = null; // { command: keys } from Chrome, once asked for
     function openMenu() {
-      if (!current || !pill.classList.contains('show')) return;
+      if (!current || !pill.classList.contains('show') || menuAway || !settings.pillMenuOn) return;
       // Chrome keeps the shortcuts; the service worker can read them, this can't.
       if (shortcuts == null) {
         shortcuts = {};
@@ -3335,6 +3437,7 @@
     /** The chosen quick actions that work here, for the current video; false if none do. */
     function fillMenu() {
       const items = [];
+      if (playCenter()) items.push(speedRow()); // shown nearest the pill (CSS order)
       for (const action of settings.pillMenu) {
         const text = actionLabel(action, current);
         if (!text) continue;
@@ -3353,6 +3456,35 @@
       menuBox.replaceChildren(...items);
       return items.length > 0;
     }
+    /** The hold menu's top row with "Play and pause" in the middle of the pill: − speed +. */
+    function speedRow() {
+      const row = document.createElement('div');
+      row.className = 'menu-speed';
+      const button = (speed, text, name) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.speed = speed;
+        b.textContent = text;
+        b.setAttribute('aria-label', name);
+        return b;
+      };
+      const rate = button('normal', '', tr('action_normal'));
+      rate.className = 'menu-rate';
+      rate.setAttribute('aria-live', 'polite');
+      row.append(button('down', '−', tr('slower')), rate, button('up', '+', tr('faster')));
+      updateSpeedRow(row);
+      return row;
+    }
+    function updateSpeedRow(row = menuBox && menuBox.querySelector('.menu-speed')) {
+      if (!row || !current) return;
+      const rate = row.querySelector('.menu-rate');
+      rate.textContent = S.formatSpeed(current.playbackRate);
+      const st = tracked.get(current);
+      rate.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(current.playbackRate - 1) < EPS);
+      // Held at 1x (live): nothing here can change it.
+      const live = liveHeld(current);
+      for (const b of row.querySelectorAll('button')) b.disabled = live;
+    }
     function closeMenu() {
       if (!menu || !menu.classList.contains('open')) return;
       menu.classList.remove('open');
@@ -3368,17 +3500,17 @@
       if (!host) return;
       host.style.setProperty('--qs-bg', String(settings.overlayOpacity / 100));
       pill.classList.toggle('fold', settings.pillFold);
+      pill.classList.toggle('play-center', playCenter());
       const key = `${settings.skipBack}/${settings.skipAhead}`;
       if (key === iconKey) return;
       iconKey = key;
       backBtn.innerHTML = S.skipIcon(-1, settings.skipBack);
       aheadBtn.innerHTML = S.skipIcon(1, settings.skipAhead);
-      backBtn.title = tr('back_n_seconds', settings.skipBack);
-      aheadBtn.title = tr('ahead_n_seconds', settings.skipAhead);
+
       aheadOff = false; // updateAhead() sets it again if it applies
       aheadBtn.classList.remove('off');
-      backBtn.setAttribute('aria-label', backBtn.title);
-      aheadBtn.setAttribute('aria-label', aheadBtn.title);
+      backBtn.setAttribute('aria-label', tr('back_n_seconds', settings.skipBack));
+      aheadBtn.setAttribute('aria-label', tr('ahead_n_seconds', settings.skipAhead));
     }
 
     /** Show the skip buttons only where skipping works and there's room for them. */
@@ -3402,18 +3534,31 @@
     }
 
     function setLabel(media) {
-      label.textContent = S.formatSpeed(media.playbackRate);
+      const play = playCenter();
+      if (play) {
+        const paused = media.paused || media.ended;
+        const key = paused ? 'play' : 'pause';
+        if (label.dataset.icon !== key) {
+          label.dataset.icon = key;
+          label.innerHTML = PLAY_ICONS[key];
+        }
+        label.setAttribute('role', 'button');
+        label.setAttribute('aria-label', paused ? tr('pill_play') : tr('pill_pause'));
+        updateSpeedRow();
+      } else {
+        delete label.dataset.icon;
+        label.textContent = S.formatSpeed(media.playbackRate);
+        label.removeAttribute('role');
+        label.removeAttribute('aria-label');
+      }
       const live = liveHeld(media);
       label.classList.toggle('live', live);
       // Held at 1x: − and + can't change it, so they stay folded away (with "Fold away" off too).
       pill.classList.toggle('locked', live);
-      const hint = tr('pill_hint');
       const st = tracked.get(media);
       label.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(media.playbackRate - 1) < EPS);
-      const gif = !live && !!st && st.gif && settings.gifNormal && target != null;
-      label.title = live && behindNow ? `${tr('live_behind')}\n${hint}`
-        : live ? `${tr('live_note')}\n${hint}`
-        : gif ? `${tr('gif_normal')}\n${hint}` : hint;
+      // No tooltips anywhere on the pill (the viewer's choice): they sat over
+      // the video where the pointer rests. Buttons keep their aria-labels.
     }
 
     const contains = (ancestor, node) => {
@@ -4724,6 +4869,12 @@
     if (msg.type === 'qs-status') {
       // Only the top frame answers, so the popup gets one reply per tab.
       if (window !== window.top) return;
+      // YouTube: yt-codec.js answers at once (page events run straight through), updating ytCodecNow.
+      if (onYouTubePlayer) {
+        try {
+          document.dispatchEvent(new CustomEvent('playnice:codec-ask', { bubbles: true }));
+        } catch (_) { /* never break the page */ }
+      }
       const media = liveMedia();
       const playing = media.find((m) => !m.paused) || media[0];
       sendResponse({
@@ -4734,6 +4885,7 @@
         dark: pageDarkNow(), // the page's own theme too, not just Play Nice's setting
         // Play Nice darkens this site itself (no theme switch of its own): the popup offers a shade for it.
         flips: flipping || theme.known === 'flip',
+        codec: ytCodecNow, // YouTube: the format playing now (yt-codec.js), '' if none yet
       });
     } else if (msg.type === 'qs-adjust') {
       const rate = adjust(msg.action);
@@ -4815,6 +4967,14 @@
       ytQuality = quality;
       try {
         document.dispatchEvent(new CustomEvent('playnice:quality', { detail: quality, bubbles: true }));
+      } catch (_) { /* never break the page */ }
+    }
+    // Tells yt-codec.js (page world, YouTube only) which video formats to avoid.
+    const codec = active ? settings.ytCodec : 'site';
+    if (onYouTubePlayer && codec !== ytCodec) {
+      ytCodec = codec;
+      try {
+        document.dispatchEvent(new CustomEvent('playnice:codec-want', { detail: codec, bubbles: true }));
       } catch (_) { /* never break the page */ }
     }
     // YouTube Home and Subscriptions layout (yt-layout.js, youtube.com only).

@@ -218,6 +218,7 @@
       settings.ytFeed === 'videos' ? t('sum_videos_only') : settings.ytFeed === 'shorts' ? t('sum_shorts_only') : '',
       settings.ytColumns !== 'auto' ? t('sum_per_row', settings.ytColumns) : '',
       settings.ytQuality !== 'auto' ? q.options[q.selectedIndex]?.textContent : '',
+      settings.ytCodec !== 'site' ? $('yt-codec').options[$('yt-codec').selectedIndex]?.textContent : '',
       settings.ytStartSubs ? t('sum_opens_subs') : '',
       settings.ytExpandRelevant ? t('sum_relevant_expanded') : '',
     ].filter(Boolean).join(' · ') || t('sum_youtube_defaults');
@@ -278,7 +279,8 @@
   }
 
   function render() {
-    PlayNiceTheme.apply(settings.theme);
+    PlayNiceTheme.apply(settings.theme, settings.accent);
+    PlayNiceTheme.logo(S.logoColorOf(settings), S.tintSvg);
     // Off here: disabled for this site, or an audio-only site left alone.
     const audio = !!host && ruleValue() !== S.OFF && S.audioOnly(settings, host);
     const excluded = ruleValue() === S.OFF || audio;
@@ -354,6 +356,8 @@
       $('site-shade').value = S.siteDarkShade(settings, host);
       $('pop-out-row').hidden = !host;
       $('yt-quality').value = settings.ytQuality;
+      $('yt-codec').value = settings.ytCodec;
+      renderCodecNow();
       $('yt-columns').value = settings.ytColumns;
       $('yt-startsubs').checked = settings.ytStartSubs;
       $('yt-relevant').checked = settings.ytExpandRelevant;
@@ -569,6 +573,21 @@
   }
 
   // The shade menu: this site's own shade.
+  // YouTube's video format: the choice (one for all of YouTube), and what's playing now.
+  const CODEC_NAMES = { h264: 'H.264', vp9: 'VP9', av1: 'AV1' };
+  function renderCodecNow() {
+    const [codec, hw] = String((status && status.codec) || '').split('|');
+    const name = CODEC_NAMES[codec];
+    $('yt-codec-now-row').hidden = !name;
+    if (!name) return;
+    $('yt-codec-now').textContent = hw === 'hw' ? `${name} · ${t('yt_codec_hw')}` : hw === 'sw' ? `${name} · ${t('yt_codec_sw')}` : name;
+    $('yt-codec-now').classList.toggle('slow', hw === 'sw');
+  }
+  $('yt-codec').addEventListener('change', (e) => {
+    settings.ytCodec = e.target.value;
+    render();
+    save(true);
+  });
   $('yt-quality').addEventListener('change', (e) => {
     settings.ytQuality = e.target.value; // one choice for all of YouTube, as in settings
     save(true);
