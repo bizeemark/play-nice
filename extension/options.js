@@ -325,11 +325,13 @@
   const modeSelect = (value, onChange) => choiceSelect(MODE_NAMES, value, t('default'), onChange);
   const positionSelect = (value, onChange) => choiceSelect(POSITION_NAMES, value, t('default'), onChange);
   const dockSelect = (value, onChange) => choiceSelect({ on: t('on'), off: t('off') }, value, t('default'), onChange);
+  const centerSelect = (value, onChange) => choiceSelect({ speed: t('pill_center_speed'), play: t('pill_center_play') }, value, t('default'), onChange);
 
   for (const [id, make, label] of [
     ['site-overlay-mode', modeSelect, t('overlay_on_this_site')],
     ['site-overlay-pos', positionSelect, t('pill_position_on_this_site')],
     ['site-overlay-dock', dockSelect, t('dock_in_the_players_controls_on')],
+    ['site-overlay-center', centerSelect, t('pill_center_on_this_site')],
   ]) {
     const sel = make('');
     sel.id = id;
@@ -347,7 +349,7 @@
   function renderSiteOverlays() {
     const tbody = $('site-overlays').tBodies[0];
     tbody.replaceChildren();
-    const hosts = [...new Set([...Object.keys(settings.siteOverlay), ...Object.keys(settings.sitePosition), ...Object.keys(settings.siteDock)])].sort();
+    const hosts = [...new Set([...Object.keys(settings.siteOverlay), ...Object.keys(settings.sitePosition), ...Object.keys(settings.siteDock), ...Object.keys(settings.sitePillCenter)])].sort();
     $('site-overlays').hidden = hosts.length === 0;
     $('site-overlays-empty').hidden = hosts.length > 0;
     for (const host of hosts) {
@@ -375,6 +377,13 @@
       });
       dockSel.setAttribute('aria-label', t('dock_on_host', host));
       dock.appendChild(dockSel);
+      const center = document.createElement('td');
+      const centerSel = centerSelect(settings.sitePillCenter[host], (v) => {
+        setSiteChoice('sitePillCenter', host, v);
+        save(0);
+      });
+      centerSel.setAttribute('aria-label', t('pill_center_on_host', host));
+      center.appendChild(centerSel);
       const actions = document.createElement('td');
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -386,11 +395,12 @@
         setSiteChoice('siteOverlay', host, '');
         setSiteChoice('sitePosition', host, '');
         setSiteChoice('siteDock', host, '');
+        setSiteChoice('sitePillCenter', host, '');
         renderSiteOverlays();
         save(0);
       });
       actions.appendChild(remove);
-      tr.append(site, mode, pos, dock, actions);
+      tr.append(site, mode, pos, dock, center, actions);
       tbody.appendChild(tr);
     }
   }
@@ -401,22 +411,25 @@
     const mode = $('site-overlay-mode').value;
     const pos = $('site-overlay-pos').value;
     const dockChoice = $('site-overlay-dock').value;
+    const centerChoice = $('site-overlay-center').value;
     if (!host) {
       $('site-overlay-error').textContent = t('enter_a_site_like', 'example.com');
       return;
     }
-    if (!mode && !pos && !dockChoice) {
+    if (!mode && !pos && !dockChoice && !centerChoice) {
       $('site-overlay-error').textContent = t('pick_overlay_setting');
       return;
     }
     setSiteChoice('siteOverlay', host, mode);
     setSiteChoice('sitePosition', host, pos);
     setSiteChoice('siteDock', host, dockChoice);
+    setSiteChoice('sitePillCenter', host, centerChoice);
     $('site-overlay-error').textContent = '';
     $('site-overlay-host').value = '';
     $('site-overlay-mode').value = '';
     $('site-overlay-pos').value = '';
     $('site-overlay-dock').value = '';
+    $('site-overlay-center').value = '';
     renderSiteOverlays();
     save(0);
   });
@@ -431,8 +444,10 @@
     $('pillCenter').value = settings.pillCenter;
     $('pillFold').checked = settings.pillFold;
     // With a play button in the middle, − and + live in the hold menu: nothing to fold.
-    $('pillFold').disabled = settings.pillCenter === 'play';
-    $('pillFold-row').classList.toggle('off', settings.pillCenter === 'play');
+    // Fold away − and + does nothing where the middle is play and pause: greyed out when that's every site.
+    const allPlay = settings.pillCenter === 'play' && !Object.values(settings.sitePillCenter).includes('speed');
+    $('pillFold').disabled = allPlay;
+    $('pillFold-row').classList.toggle('off', allPlay);
     renderMiniPills();
     $('pillScroll').value = settings.pillScroll;
     $('scrubStep').disabled = settings.pillScroll !== 'seek';
@@ -1024,6 +1039,11 @@
     save(0);
   });
 
+  $('popupTabHover').addEventListener('change', (e) => {
+    settings.popupTabHover = e.target.checked;
+    save(0);
+  });
+
   // Accent color: a ring of swatches, one per color (arrow keys move between them, like radio buttons).
   const ACCENT_NAMES = {
     orange: t('color_orange'), red: t('color_red'), pink: t('color_pink'),
@@ -1169,6 +1189,7 @@
     PlayNiceTheme.logo(S.logoColorOf(settings), S.tintSvg);
     $('theme').value = settings.theme;
     renderAccent();
+    $('popupTabHover').checked = settings.popupTabHover;
     $('dark-shade').value = settings.darkShade;
     renderDefault();
     renderOverlay();

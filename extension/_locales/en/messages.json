@@ -413,7 +413,7 @@
     "message": "Per-site overlay"
   },
   "show_hide_or_change_when_the": {
-    "message": "Show, hide or change when the overlay appears on particular sites, where the pill sits on them, and whether it docks in the site’s player controls (for sites where that doesn’t work, turn it Off). Anything left on Default follows the settings above. You can also set these from the toolbar popup."
+    "message": "Show, hide or change when the overlay appears on particular sites, where the pill sits on them, whether it docks in the site’s player controls (for sites where that doesn’t work, turn it Off), and what the middle of the pill shows. Anything left on Default follows the settings above. You can also set these from the toolbar popup."
   },
   "add": {
     "message": "Add"
@@ -1351,46 +1351,10 @@
     "message": "Playback"
   },
   "group_page": {
-    "message": "View and page"
+    "message": "View"
   },
   "group_youtube": {
     "message": "YouTube"
-  },
-  "sum_site_defaults": {
-    "message": "Site defaults"
-  },
-  "sum_unmuted": {
-    "message": "Unmuted"
-  },
-  "sum_muted": {
-    "message": "Muted"
-  },
-  "sum_autoplay": {
-    "message": "Autoplay"
-  },
-  "sum_no_autoplay": {
-    "message": "No autoplay"
-  },
-  "sum_no_looping": {
-    "message": "No looping"
-  },
-  "sum_no_up_next": {
-    "message": "No up-next"
-  },
-  "sum_recap": {
-    "message": "Recap"
-  },
-  "sum_theater": {
-    "message": "Theater"
-  },
-  "sum_standard": {
-    "message": "Standard"
-  },
-  "sum_chat_hidden": {
-    "message": "Chat hidden"
-  },
-  "sum_dark": {
-    "message": "Dark"
   },
   "seg_unmute": {
     "message": "Unmute"
@@ -1443,24 +1407,6 @@
   "yt_columns_desc": {
     "message": "How many videos each row of Home and Subscriptions shows. “Auto” leaves it to YouTube, which goes by the window’s width. In the Shorts feed, each row has two more Shorts than this."
   },
-  "sum_videos_only": {
-    "message": "Videos only"
-  },
-  "sum_shorts_only": {
-    "message": "Shorts only"
-  },
-  "sum_per_row": {
-    "message": "$COUNT$ per row",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "4"
-      }
-    }
-  },
-  "sum_youtube_defaults": {
-    "message": "YouTube defaults"
-  },
   "yt_start_subs": {
     "message": "Open on Subscriptions"
   },
@@ -1479,17 +1425,11 @@
   "yt_expand_relevant_desc": {
     "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more. Press Show less and it stays closed until the page is opened again."
   },
-  "sum_opens_subs": {
-    "message": "Opens Subscriptions"
-  },
-  "sum_relevant_expanded": {
-    "message": "Most relevant expanded"
-  },
   "pill_center": {
     "message": "Middle of the pill"
   },
   "pill_center_note": {
-    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+    "message": "What the pill shows between the skip buttons, on every site; the toolbar popup or the per-site overlay list below can change it for one site. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
   },
   "pill_center_speed": {
     "message": "Speed, − and +"
@@ -1616,5 +1556,45 @@
   },
   "yt_preview_tab_switch": {
     "message": "Is switched to"
+  },
+  "pill_middle": {
+    "message": "Middle"
+  },
+  "pill_center_on_this_site": {
+    "message": "Middle of the pill on this site"
+  },
+  "pill_center_on_host": {
+    "message": "Middle of the pill on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "seg_speed": {
+    "message": "Speed"
+  },
+  "seg_play": {
+    "message": "Play"
+  },
+  "pill_middle_speed_title": {
+    "message": "The pill’s middle shows the speed, with − and + beside it."
+  },
+  "pill_middle_play_title": {
+    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+  },
+  "pill_middle_default_title": {
+    "message": "As in settings: $CURRENT$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_tab_hover": {
+    "message": "Pick popup tabs by pointing"
+  },
+  "popup_tab_hover_note": {
+    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
   }
 }

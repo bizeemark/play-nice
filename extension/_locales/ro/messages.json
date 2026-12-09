@@ -1313,42 +1313,6 @@
   "group_youtube": {
     "message": "YouTube"
   },
-  "sum_site_defaults": {
-    "message": "Ca site-ul"
-  },
-  "sum_unmuted": {
-    "message": "Cu sunet"
-  },
-  "sum_muted": {
-    "message": "Fără sunet"
-  },
-  "sum_autoplay": {
-    "message": "Redare automată"
-  },
-  "sum_no_autoplay": {
-    "message": "Fără redare automată"
-  },
-  "sum_no_looping": {
-    "message": "Fără buclă"
-  },
-  "sum_no_up_next": {
-    "message": "Fără următorul"
-  },
-  "sum_recap": {
-    "message": "Recapitulare"
-  },
-  "sum_theater": {
-    "message": "Cinema"
-  },
-  "sum_standard": {
-    "message": "Standard"
-  },
-  "sum_chat_hidden": {
-    "message": "Chat ascuns"
-  },
-  "sum_dark": {
-    "message": "Întunecat"
-  },
   "seg_unmute": {
     "message": "Cu sunet"
   },
@@ -1400,24 +1364,6 @@
   "yt_columns_desc": {
     "message": "Câte videoclipuri arată fiecare rând din Pagina principală și Abonamente. „Auto” lasă alegerea pe seama YouTube, după lățimea ferestrei. În feedul Shorts, fiecare rând are cu două Shorts mai mult."
   },
-  "sum_videos_only": {
-    "message": "Doar videoclipuri"
-  },
-  "sum_shorts_only": {
-    "message": "Doar Shorts"
-  },
-  "sum_per_row": {
-    "message": "$COUNT$ pe rând",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "4"
-      }
-    }
-  },
-  "sum_youtube_defaults": {
-    "message": "Ca YouTube"
-  },
   "yt_start_subs": {
     "message": "Deschide la Abonamente"
   },
@@ -1435,12 +1381,6 @@
   },
   "yt_expand_relevant_desc": {
     "message": "La Abonamente, secțiunea „Cele mai relevante” se deschide complet, ca și cum ai fi apăsat Afișează mai mult. Apasă Afișează mai puțin și rămâne închisă până redeschizi pagina."
-  },
-  "sum_opens_subs": {
-    "message": "Deschide Abonamente"
-  },
-  "sum_relevant_expanded": {
-    "message": "Cele mai relevante extinse"
   },
   "pill_center": {
     "message": "Middle of the pill"
@@ -1573,5 +1513,45 @@
   },
   "yt_preview_tab_switch": {
     "message": "Is switched to"
+  },
+  "pill_middle": {
+    "message": "Middle"
+  },
+  "pill_center_on_this_site": {
+    "message": "Middle of the pill on this site"
+  },
+  "pill_center_on_host": {
+    "message": "Middle of the pill on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "seg_speed": {
+    "message": "Speed"
+  },
+  "seg_play": {
+    "message": "Play"
+  },
+  "pill_middle_speed_title": {
+    "message": "The pill’s middle shows the speed, with − and + beside it."
+  },
+  "pill_middle_play_title": {
+    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+  },
+  "pill_middle_default_title": {
+    "message": "As in settings: $CURRENT$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_tab_hover": {
+    "message": "Pick popup tabs by pointing"
+  },
+  "popup_tab_hover_note": {
+    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
   }
 }

@@ -28,6 +28,7 @@
     scrubStep: 5, // seconds per wheel notch when pillScroll is 'seek'
     pillScrollReverse: false, // scrolling over the pill: down for faster / ahead instead of up
     pillMenuOn: true, // the hold menu at all (off: resting on the pill's middle opens nothing)
+    popupTabHover: true, // the popup's tabs are picked by pointing at them (off: by clicking)
     pillMenu: Object.freeze(['popout']), // the hold menu's quick actions, in order (PILL_ACTIONS, up to MAX_PILL_ACTIONS); [] for no menu
     pillMenuDelay: 1, // seconds the pointer rests on the speed before the hold menu opens (MIN_/MAX_PILL_MENU_DELAY)
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
@@ -43,6 +44,7 @@
     siteRules: Object.freeze({}), // { "youtube.com": 2, "example.org": "off" }
     siteOverlay: Object.freeze({}), // per-site overlay mode, overriding the above: { "reddit.com": "near" }
     sitePosition: Object.freeze({}), // per-site pill position, overriding overlayPosition: { "x.com": "bl" }
+    sitePillCenter: Object.freeze({}), // per-site middle of the pill, overriding pillCenter: { "instagram.com": "play" }
     unmuteSites: Object.freeze({}), // sites whose videos start with sound: { "x.com": true }
     muteSites: Object.freeze({}), // sites whose videos are always muted: { "example.com": true }
     autoplaySites: Object.freeze({}), // sites whose videos play when they're on screen: { "facebook.com": true }
@@ -335,6 +337,13 @@
         if (h && SITE_POSITIONS.includes(pos)) sitePosition[h] = pos;
       }
     }
+    const sitePillCenter = {};
+    if (s.sitePillCenter && typeof s.sitePillCenter === 'object') {
+      for (const [host, center] of Object.entries(s.sitePillCenter)) {
+        const h = normalizeHost(host);
+        if (h && PILL_CENTERS.includes(center)) sitePillCenter[h] = center;
+      }
+    }
     const darkShadeSites = {};
     if (s.darkShadeSites && typeof s.darkShadeSites === 'object') {
       for (const [host, shade] of Object.entries(s.darkShadeSites)) {
@@ -425,6 +434,7 @@
         ? [...new Set(s.pillMenu.filter((a) => PILL_ACTIONS.includes(a)))].slice(0, MAX_PILL_ACTIONS)
         : [...DEFAULTS.pillMenu],
       pillMenuOn: bool('pillMenuOn'),
+      popupTabHover: bool('popupTabHover'),
       pillMenuDelay: menuDelay(s.pillMenuDelay),
       skipButtons: bool('skipButtons'),
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),
@@ -437,6 +447,7 @@
       siteRules: rules,
       siteOverlay,
       sitePosition,
+      sitePillCenter,
       unmuteSites,
       muteSites,
       autoplaySites,
@@ -603,6 +614,13 @@
   }
 
   /** Whether `hostname` is in one of the { host: true } site lists (subdomains included). */
+  /** The pill's middle on `hostname` ('speed' or 'play'): its own, else the setting for all sites. */
+  function pillCenterOn(settings, hostname) {
+    const key = matchRule(settings && settings.sitePillCenter, hostname);
+    const center = key ? settings.sitePillCenter[key] : settings && settings.pillCenter;
+    return PILL_CENTERS.includes(center) ? center : DEFAULTS.pillCenter;
+  }
+
   /** How dark Play Nice makes `hostname` when it flips its colors: its own shade, else the setting for all sites. */
   function siteDarkShade(settings, hostname) {
     const key = matchRule(settings && settings.darkShadeSites, hostname);
@@ -914,6 +932,7 @@
     autoplayOn,
     siteListed,
     dockOn,
+    pillCenterOn,
     MAX_SKIP,
     skipTime,
     liveAheadRoom,

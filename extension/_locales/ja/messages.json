@@ -1313,42 +1313,6 @@
   "group_youtube": {
     "message": "YouTube"
   },
-  "sum_site_defaults": {
-    "message": "サイトのまま"
-  },
-  "sum_unmuted": {
-    "message": "ミュート解除"
-  },
-  "sum_muted": {
-    "message": "ミュート"
-  },
-  "sum_autoplay": {
-    "message": "自動再生"
-  },
-  "sum_no_autoplay": {
-    "message": "自動再生なし"
-  },
-  "sum_no_looping": {
-    "message": "ループなし"
-  },
-  "sum_no_up_next": {
-    "message": "次の動画なし"
-  },
-  "sum_recap": {
-    "message": "少し戻す"
-  },
-  "sum_theater": {
-    "message": "シアター"
-  },
-  "sum_standard": {
-    "message": "標準"
-  },
-  "sum_chat_hidden": {
-    "message": "チャット非表示"
-  },
-  "sum_dark": {
-    "message": "ダーク"
-  },
   "seg_unmute": {
     "message": "ミュート解除"
   },
@@ -1400,24 +1364,6 @@
   "yt_columns_desc": {
     "message": "ホームと登録チャンネルの 1 行に並ぶ動画の数。「自動」はウィンドウの幅に合わせて YouTube が決めます。ショートのフィードでは、1 行にこれより 2 本多く並びます。"
   },
-  "sum_videos_only": {
-    "message": "動画のみ"
-  },
-  "sum_shorts_only": {
-    "message": "ショートのみ"
-  },
-  "sum_per_row": {
-    "message": "1 行に $COUNT$ 本",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "4"
-      }
-    }
-  },
-  "sum_youtube_defaults": {
-    "message": "YouTube のまま"
-  },
   "yt_start_subs": {
     "message": "登録チャンネルで開く"
   },
@@ -1435,12 +1381,6 @@
   },
   "yt_expand_relevant_desc": {
     "message": "登録チャンネルで「関連性の高い動画」の棚を、「もっと見る」を押したように全部開きます。「一部を表示」を押すと、ページを開き直すまで閉じたままになります。"
-  },
-  "sum_opens_subs": {
-    "message": "登録チャンネルで開く"
-  },
-  "sum_relevant_expanded": {
-    "message": "関連性の高い動画を展開"
   },
   "pill_center": {
     "message": "Middle of the pill"
@@ -1573,5 +1513,45 @@
   },
   "yt_preview_tab_switch": {
     "message": "Is switched to"
+  },
+  "pill_middle": {
+    "message": "Middle"
+  },
+  "pill_center_on_this_site": {
+    "message": "Middle of the pill on this site"
+  },
+  "pill_center_on_host": {
+    "message": "Middle of the pill on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "seg_speed": {
+    "message": "Speed"
+  },
+  "seg_play": {
+    "message": "Play"
+  },
+  "pill_middle_speed_title": {
+    "message": "The pill’s middle shows the speed, with − and + beside it."
+  },
+  "pill_middle_play_title": {
+    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+  },
+  "pill_middle_default_title": {
+    "message": "As in settings: $CURRENT$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_tab_hover": {
+    "message": "Pick popup tabs by pointing"
+  },
+  "popup_tab_hover_note": {
+    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
   }
 }

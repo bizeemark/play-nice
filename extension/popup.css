@@ -3,7 +3,7 @@ html { overflow-y: hidden; background: var(--bg); }
 /* Hidden until fit() has sized it, so it never shows a jump. */
 html.fitting body { visibility: hidden; }
 
-body { width: 396px; padding: 12px 14px; margin: 0 auto; display: flex; flex-direction: column; }
+body { width: 470px; padding: 12px 14px; margin: 0 auto; display: flex; flex-direction: column; }
 body > main { flex: 1; display: flex; flex-direction: column; }
 main > .default-row { margin-top: auto !important; padding-top: 6px; }
 
@@ -31,6 +31,8 @@ main.disabled { opacity: .45; pointer-events: none; }
 .site-name { font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
 .site-note { margin: 2px 0 6px; font-size: 12px; }
 
+/* The slider as wide as the speed row above it (skip buttons included), and a little more. */
+#speed-editor { display: grid; justify-content: center; }
 #speed-editor.off { opacity: .4; pointer-events: none; }
 
 .stepper { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0; }
@@ -49,8 +51,15 @@ main.disabled { opacity: .45; pointer-events: none; }
   font-size: 20px; line-height: 1; cursor: pointer;
 }
 .round:hover { border-color: var(--accent); }
+/* The speed row: − and + bare, in the speed's color, close beside it; the
+   skip buttons just their white symbols, no circle behind them. */
+#site-down, #site-up, .skip-round { border: 0; background: none; }
+#site-down, #site-up { width: 26px; font-size: 26px; font-weight: 600; color: var(--accent-strong); }
+#site-down:hover, #site-up:hover { color: var(--accent); }
+#site-down { margin-right: -8px; }
+#site-up { margin-left: -8px; }
 
-.speed-track { margin: 2px 8px 0; }
+.speed-track { margin: 2px -12px 0; }
 .speed-track input[type="range"] { display: block; width: 100%; }
 
 .row {
@@ -80,6 +89,7 @@ label.row { cursor: pointer; }
 .live-note .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e5332a; margin-right: 6px; vertical-align: 1px; }
 
 .row select { max-width: 62%; min-width: 0; }
+#yt-preview-switch { max-width: 70%; }
 #site-shade { max-width: none; flex: 1; margin: -2px 8px -2px 0; padding: 0 4px; font-size: 12px; line-height: 18px; } /* in place of the "Site dark theme" words */
 
 /* Per-site menus side by side, then the switches in two columns. */
@@ -210,32 +220,46 @@ label.row { cursor: pointer; }
 #skip-back:hover:not(:disabled) { color: #e03131; border-color: #e03131; }
 #skip-ahead:hover:not(:disabled) { color: #2f9e44; border-color: #2f9e44; }
 
-/* "On this site" groups: one line each, folded, with a summary of what's set. */
-.group { margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
-.group > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 6px 10px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600;
+/* "On this site" groups as tabs down the left. The chosen tab is filled with
+   the accent, and the accent runs on as the border round its group. */
+.site { flex: 1; display: flex; flex-direction: column; }
+.tabs { flex: 1; display: grid; grid-template-columns: 112px minmax(0, 1fr); margin-top: 16px; }
+.tabs[hidden] { display: none; }
+.tab-list { display: flex; flex-direction: column; }
+.tab {
+  all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
+  display: flex; align-items: center; gap: 7px; padding: 9px 8px 9px 10px;
+  border-radius: 8px 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text);
 }
-.group > summary::-webkit-details-marker { display: none; }
-.group > summary::after {
-  content: ""; flex: none; width: 7px; height: 7px; margin: 0 2px -1px 0;
-  border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); transition: transform .15s;
+.tab[hidden] { display: none; }
+.tab svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tab:hover { color: var(--accent-strong); }
+.tab:hover svg { stroke: var(--accent-strong); }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.tab[aria-selected="true"] svg { stroke: var(--on-accent); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tab[aria-selected="true"]:focus-visible { outline-color: var(--on-accent); outline-offset: -4px; }
+/* Rounded inside corners where the chosen tab meets its group's border. */
+.tab[aria-selected="true"]::before, .tab[aria-selected="true"]::after {
+  content: ""; position: absolute; right: 0; width: 8px; height: 8px; pointer-events: none;
 }
-.group[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
-/* Group names in the accent color: full for the open group, faded for the others. */
-.g-title { color: color-mix(in srgb, var(--accent) 55%, transparent); transition: color .2s; }
-.group > summary:hover .g-title { color: color-mix(in srgb, var(--accent) 80%, transparent); }
-.group[open]:not(.folding) .g-title { color: var(--accent); }
-.group[open]:not(.folding) > summary { cursor: default; } /* one group is always open */
-.group[open]:not(.folding) > summary::after { border-color: var(--accent); }
-.group > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 8px; }
-.g-title { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-.g-title svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; flex: none; }
-.g-sum { flex: 1; min-width: 0; text-align: right; font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.g-sum { transition: opacity .2s; }
-.group[open]:not(.folding) .g-sum { opacity: 0; }
-.group.folding > summary::after { transform: translateY(-2px) rotate(45deg); }
-.g-body { overflow: hidden; padding: 0 10px 8px; border-top: 1px solid var(--border); }
+.tab[aria-selected="true"]::before { top: -8px; background: radial-gradient(circle at 0 0, transparent 8px, var(--accent) 8px); }
+.tab[aria-selected="true"]::after { bottom: -8px; background: radial-gradient(circle at 0 100%, transparent 8px, var(--accent) 8px); }
+.tab-list[data-first="true"] .tab[aria-selected="true"]::before { display: none; } /* the top tab runs straight into the group */
+.tab-panels { min-width: 0; display: flex; flex-direction: column; }
+.group { display: none; border: 3px solid var(--accent); border-radius: 8px; background: var(--bg); }
+.group.on { display: block; flex: 1; }
+.group[hidden] { display: none; }
+.tab-list[data-first="true"] + .tab-panels .group { border-top-left-radius: 0; }
+/* ...its inside corner still rounded, like the group's other corners (8px outside less the 3px border). */
+.group { position: relative; }
+.tab-list[data-first="true"] + .tab-panels .group::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 5px; height: 5px; pointer-events: none;
+  background: radial-gradient(circle at 100% 100%, transparent 5px, var(--accent) 5px);
+}
+.row.off { opacity: .5; }
+.g-body { padding: 0 10px 8px; }
+.g-body .toggles { grid-template-columns: minmax(0, 1fr); } /* one switch a row: the group is narrower beside the tabs */
 .g-body > .site-view { margin-top: 8px; gap: 12px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 .g-body .opt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Overlay group: shorter, so the popup's held size fits Chrome's 600px. */
@@ -252,7 +276,6 @@ label.row { cursor: pointer; }
 .g-body .seg span { padding: 3px 6px; }
 .g-body .tri { column-gap: 8px; }
 .g-body .toggles { column-gap: 12px; }
-.group:first-of-type { margin-top: 10px; }
 
 /* Bottom row: the pop-out switch at the left, the default speed for other
    sites at the right, its words just beside its − and +. */
@@ -272,3 +295,8 @@ label.row { cursor: pointer; }
 /* YouTube: the format playing now; amber when the processor decodes it (no hardware decoding). */
 .codec-now { justify-self: end; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .codec-now.slow { color: #e8a33d; }
+
+/* Beside the tabs the groups are narrower: three-way choices take the room
+   each needs (so "Site default" stays on one line), names the switches' size. */
+.g-body .seg { grid-template-columns: repeat(3, auto); }
+.g-body .tri > span:first-child, .g-body .row > span:first-child { font-size: 12px; }
