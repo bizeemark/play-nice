@@ -131,11 +131,12 @@
         <select id="site-overlay-mode" aria-label="Overlay on this site" data-i18n-aria="overlay_on_this_site"></select>
         <select id="site-overlay-pos" aria-label="Pill position on this site" data-i18n-aria="pill_position_on_this_site"></select>
         <select id="site-overlay-dock" aria-label="Dock in the player’s controls on this site" data-i18n-aria="dock_in_the_players_controls_on"></select>
+        <select id="site-overlay-center" aria-label="Middle of the pill on this site" data-i18n-aria="pill_center_on_this_site"></select>
         <button class="btn primary" type="submit" data-i18n="add">Add</button>
       </form>
       <p class="error" id="site-overlay-error" role="alert"></p>
       <div class="list-scroll"><table class="rules" id="site-overlays">
-        <thead><tr><th data-i18n="site">Site</th><th data-i18n="overlay">Overlay</th><th data-i18n="position">Position</th><th title="Put the pill in the site’s media player dock (Default follows “Add control pill into other sites’ media player dock”)" data-i18n="player_dock" data-i18n-title="put_the_pill_in_the_sites">Player dock</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
+        <thead><tr><th data-i18n="site">Site</th><th data-i18n="overlay">Overlay</th><th data-i18n="position">Position</th><th title="Put the pill in the site’s media player dock (Default follows “Add control pill into other sites’ media player dock”)" data-i18n="player_dock" data-i18n-title="put_the_pill_in_the_sites">Player dock</th><th data-i18n="pill_middle">Middle</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
         <tbody></tbody>
       </table></div>
       <p class="muted empty" id="site-overlays-empty" data-i18n="no_per_site_overlay_settings">No per-site overlay settings.</p>
@@ -548,6 +549,11 @@
           <span class="muted" data-i18n="logo_color_note">The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above.</span></span>
         <span class="swatches logo-swatches" id="logoColor" role="radiogroup" aria-labelledby="logo-color-label"></span>
       </div>
+      <label class="row">
+        <span><strong data-i18n="popup_tab_hover">Pick popup tabs by pointing</strong><br>
+          <span class="muted" data-i18n="popup_tab_hover_note">The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it.</span></span>
+        <span class="switch"><input type="checkbox" id="popupTabHover"><span></span></span>
+      </label>
     </section>
 
     <section class="card">

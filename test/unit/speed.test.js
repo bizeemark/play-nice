@@ -320,6 +320,14 @@ test('unmute sites: per site, covering subdomains', () => {
   assert.deepEqual(S.normalizeSettings({ unmuteSites: ['twitter.com'] }).unmuteSites, { 'twitter.com': true });
 });
 
+test('middle of the pill: per-site choice over the default', () => {
+  const s = S.normalizeSettings({ pillCenter: 'play', sitePillCenter: { 'www.YouTube.com': 'speed', 'x.com': 'pause' } });
+  assert.deepEqual(s.sitePillCenter, { 'youtube.com': 'speed' });
+  assert.equal(S.pillCenterOn(s, 'm.youtube.com'), 'speed');
+  assert.equal(S.pillCenterOn(s, 'x.com'), 'play');
+  assert.equal(S.pillCenterOn(S.normalizeSettings(null), 'example.com'), 'speed');
+});
+
 test('pill position: per-site choice over the default', () => {
   const s = S.normalizeSettings({ overlayPosition: 'bc', sitePosition: { 'www.x.com': 'bl', 'reddit.com': 'nowhere' } });
   assert.deepEqual(s.sitePosition, { 'x.com': 'bl' });

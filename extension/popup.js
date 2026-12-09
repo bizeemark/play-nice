@@ -142,6 +142,7 @@
   const MODE_NAMES = { video: t('mode_lc_video'), near: t('mode_lc_near'), always: t('mode_lc_always'), off: t('mode_lc_off') };
   const overlayKey = () => S.matchRule(settings.siteOverlay, host); // existing per-site overlay choice
   const positionKey = () => S.matchRule(settings.sitePosition, host);
+  const centerKey = () => S.matchRule(settings.sitePillCenter, host);
   // "Site screen position": a little video frame to click where the pill
   // goes. The middle is "Default" (the position in settings), and the
   // progress bar along the bottom is "In the player's controls".
@@ -189,94 +190,69 @@
     if (radio) radio.checked = true;
   }
 
-  // "On this site" groups: each folds to one line that sums up what's set in it.
-  const GROUPS = ['overlay', 'playback', 'page', 'youtube'];
+  // "On this site" groups, as tabs down the left: one shown at a time.
+  const GROUPS = ['playback', 'overlay', 'page', 'youtube'];
   const onYouTube = () => /(^|\.)youtube\.com$/.test(host) && !/(^|\.)music\.youtube\.com$/.test(host);
   function renderGroups(excluded) {
     for (const g of ['overlay', 'playback', 'page']) $(`g-${g}`).hidden = excluded;
     $('g-youtube').hidden = excluded || !onYouTube();
-    const join = (parts) => parts.filter(Boolean).join(' · ') || t('sum_site_defaults');
-    const mode = S.overlayMode(settings, host);
-    $('sum-overlay').textContent = mode === 'off'
-      ? MODE_NAMES.off
-      : `${MODE_NAMES[mode]} · ${$('site-position-label').textContent.toLowerCase()}`;
-    $('sum-overlay').textContent = $('sum-overlay').textContent.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
-    $('sum-playback').textContent = join([
-      S.unmuteOn(settings, host) ? t('sum_unmuted') : S.siteListed(settings, 'muteSites', host) ? t('sum_muted') : '',
-      S.autoplayOn(settings, host) ? t('sum_autoplay') : S.siteListed(settings, 'blockAutoplaySites', host) ? t('sum_no_autoplay') : '',
-      S.noReplayOn(settings, host) ? t('sum_no_looping') : '',
-      S.siteListed(settings, 'noNextSites', host) ? t('sum_no_up_next') : '',
-      S.recapOn(settings, host) && !/(^|\.)netflix\.com$/.test(host) ? t('sum_recap') : '',
-    ]);
-    $('sum-page').textContent = join([
-      S.siteListed(settings, 'theaterSites', host) ? t('sum_theater') : S.siteListed(settings, 'standardSites', host) ? t('sum_standard') : '',
-      S.siteListed(settings, 'hideChatSites', host) ? t('sum_chat_hidden') : '',
-      $('site-dark').checked ? t('sum_dark') : '',
-    ]);
-    const q = $('yt-quality');
-    $('sum-youtube').textContent = [
-      settings.ytFeed === 'videos' ? t('sum_videos_only') : settings.ytFeed === 'shorts' ? t('sum_shorts_only') : '',
-      settings.ytColumns !== 'auto' ? t('sum_per_row', settings.ytColumns) : '',
-      settings.ytQuality !== 'auto' ? q.options[q.selectedIndex]?.textContent : '',
-      settings.ytCodec !== 'site' ? $('yt-codec').options[$('yt-codec').selectedIndex]?.textContent : '',
-      settings.ytStartSubs ? t('sum_opens_subs') : '',
-      settings.ytExpandRelevant ? t('sum_relevant_expanded') : '',
-    ].filter(Boolean).join(' · ') || t('sum_youtube_defaults');
+    $('tabs').hidden = excluded;
+    for (const g of GROUPS) $(`t-${g}`).hidden = $(`g-${g}`).hidden;
+    if ($(`g-${shownGroup}`).hidden) showGroup('playback');
   }
-  // Always exactly one group open (Playback, each time the popup opens).
-  // Opening another folds the open one away, both sliding at once so the popup's height
-  // barely changes on the way.
-  const FOLD_MS = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220;
-  function slide(group, open) {
-    const body = group.querySelector('.g-body');
-    for (const a of body.getAnimations()) a.cancel();
-    if (open) group.open = true;
-    const full = body.scrollHeight;
-    group.classList.toggle('folding', !open);
-    const frames = [{ height: '0px', opacity: 0 }, { height: `${full}px`, opacity: 1 }];
-    const run = body.animate(open ? frames : frames.reverse(), { duration: FOLD_MS, easing: 'ease-in-out' });
-    run.onfinish = () => {
-      if (!open) group.open = false;
-      group.classList.remove('folding');
-      scheduleFit();
-    };
+  // One group shown at a time (Playback, each time the popup opens). Its tab
+  // is picked by pointing at it (unless "Pick popup tabs by pointing" is
+  // off), by clicking it, or with the arrow keys once one has focus.
+  let shownGroup = 'playback';
+  function showGroup(g) {
+    shownGroup = g;
+    for (const other of GROUPS) {
+      const on = other === g;
+      $(`g-${other}`).classList.toggle('on', on);
+      const tab = $(`t-${other}`);
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+    }
+    $('tab-list').dataset.first = String(GROUPS.find((x) => !$(`t-${x}`).hidden) === g); // the panel's corner squared off where the top tab meets it
   }
-  // The popup keeps one size however the groups open and close: as tall as
-  // its tallest arrangement (each group open on its own), so Chrome
-  // never resizes it and fit() never rescales it while they slide.
+  // The popup keeps one size whichever tab is shown: as tall as its tallest
+  // tab, so Chrome never resizes it and fit() never rescales it.
   function holdSize() {
     const body = document.body;
-    if (GROUPS.some((g) => $(`g-${g}`).querySelector('.g-body').getAnimations().length)) return; // mid-slide: keep the last size
-    const was = GROUPS.map((g) => $(`g-${g}`).open);
     const { zoom, width, minHeight } = body.style;
     body.style.zoom = '';
     body.style.width = '';
     body.style.minHeight = '';
     let tallest = 0;
     for (const only of GROUPS) {
-      if (only && $(`g-${only}`).hidden) continue;
-      for (const g of GROUPS) $(`g-${g}`).open = g === only;
+      if ($(`g-${only}`).hidden) continue;
+      for (const g of GROUPS) $(`g-${g}`).classList.toggle('on', g === only);
       tallest = Math.max(tallest, body.offsetHeight);
     }
-    GROUPS.forEach((g, i) => ($(`g-${g}`).open = was[i]));
+    for (const g of GROUPS) $(`g-${g}`).classList.toggle('on', g === shownGroup);
     body.style.zoom = zoom;
     body.style.width = width;
-    body.style.minHeight = tallest ? `${tallest + 6}px` : minHeight; // a little spare for the moment two groups slide past each other
+    body.style.minHeight = tallest ? `${tallest}px` : minHeight;
   }
 
   for (const g of GROUPS) {
-    const group = $(`g-${g}`);
-    group.querySelector('summary').addEventListener('click', (e) => {
-      e.preventDefault(); // folding is done here, with the animation
-      // One group is always open: clicking the open one leaves it open.
-      if (group.open && !group.classList.contains('folding')) return;
-      for (const other of GROUPS) {
-        const o = $(`g-${other}`);
-        if (other !== g && o.open && !o.classList.contains('folding')) slide(o, false);
-      }
-      slide(group, true);
+    const tab = $(`t-${g}`);
+    tab.addEventListener('click', () => showGroup(g));
+    tab.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse' && settings.popupTabHover) showGroup(g);
     });
   }
+  $('tab-list').addEventListener('keydown', (e) => {
+    const shown = GROUPS.filter((g) => !$(`t-${g}`).hidden);
+    const i = shown.indexOf(document.activeElement.dataset.g || shownGroup);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: shown.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const g = shown[(to + shown.length) % shown.length];
+    showGroup(g);
+    $(`t-${g}`).focus();
+  });
+  showGroup('playback');
 
   function render() {
     PlayNiceTheme.apply(settings.theme, settings.accent);
@@ -358,6 +334,9 @@
       $('yt-quality').value = settings.ytQuality;
       $('yt-codec').value = settings.ytCodec;
       $('yt-preview-tab').checked = settings.ytPreviewTab;
+      $('yt-preview-switch').value = settings.ytPreviewTabSwitch ? 'switch' : 'background';
+      $('yt-preview-switch').disabled = !settings.ytPreviewTab; // greyed out, not hidden: the popup keeps its size
+      $('yt-preview-switch-row').classList.toggle('off', !settings.ytPreviewTab);
       renderCodecNow();
       $('yt-columns').value = settings.ytColumns;
       $('yt-startsubs').checked = settings.ytStartSubs;
@@ -369,6 +348,9 @@
       $('site-recap-row').hidden = excluded || /(^|\.)netflix\.com$/.test(host);
       $('site-recap').checked = S.recapOn(settings, host);
       $('site-overlay-default').textContent = t('default_with', MODE_NAMES[S.defaultOverlayMode(settings)]);
+      $('site-center-row').hidden = excluded;
+      checkRadio('site-center', centerKey() ? settings.sitePillCenter[centerKey()] : '');
+      $('site-center-default').title = t('pill_middle_default_title', settings.pillCenter === 'play' ? t('pill_center_play') : t('pill_center_speed'));
       const overlayChoice = overlayKey() ? settings.siteOverlay[overlayKey()] : '';
       for (const r of document.querySelectorAll('input[name="site-overlay"]')) r.checked = r.value === overlayChoice;
       $('site-overlay-row').title = /(^|\.)youtube\.com$/.test(host) && S.dockOn(settings, host)
@@ -470,6 +452,18 @@
     render();
     save(true);
   });
+
+  // Middle of the pill: this site's own, or "" for the setting for all sites.
+  for (const radio of document.querySelectorAll('input[name="site-center"]')) {
+    radio.addEventListener('change', () => {
+      const map = { ...settings.sitePillCenter };
+      delete map[centerKey()];
+      if (radio.value) map[S.siteKey(host)] = radio.value;
+      settings.sitePillCenter = map;
+      render();
+      save(true);
+    });
+  }
 
   for (const radio of document.querySelectorAll('input[name="site-overlay"]')) {
     radio.addEventListener('change', () => {
@@ -584,6 +578,11 @@
     $('yt-codec-now').textContent = hw === 'hw' ? `${name} · ${t('yt_codec_hw')}` : hw === 'sw' ? `${name} · ${t('yt_codec_sw')}` : name;
     $('yt-codec-now').classList.toggle('slow', hw === 'sw');
   }
+  $('yt-preview-switch').addEventListener('change', (e) => {
+    settings.ytPreviewTabSwitch = e.target.value === 'switch';
+    render();
+    save(true);
+  });
   $('yt-preview-tab').addEventListener('change', (e) => {
     settings.ytPreviewTab = e.target.checked;
     render();

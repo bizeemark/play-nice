@@ -3119,7 +3119,7 @@
     const NOTE_MS = 6000; // how long a notice ("Resumed at 12:34") stays up
     const FLOAT_H = 32; // pill height when floating over a video
     const EXPAND_DELAY_MS = 250; // how long the pointer rests on the speed before − and + open out
-    const playCenter = () => settings.pillCenter === 'play';
+    const playCenter = () => S.pillCenterOn(settings, pageHost) === 'play';
     const PLAY_ICONS = {
       play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
       pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>',

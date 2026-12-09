@@ -1313,42 +1313,6 @@
   "group_youtube": {
     "message": "YouTube"
   },
-  "sum_site_defaults": {
-    "message": "Sivuston mukaan"
-  },
-  "sum_unmuted": {
-    "message": "Ääni päällä"
-  },
-  "sum_muted": {
-    "message": "Mykistetty"
-  },
-  "sum_autoplay": {
-    "message": "Automaattitoisto"
-  },
-  "sum_no_autoplay": {
-    "message": "Ei automaattitoistoa"
-  },
-  "sum_no_looping": {
-    "message": "Ei silmukkaa"
-  },
-  "sum_no_up_next": {
-    "message": "Ei seuraavaa videota"
-  },
-  "sum_recap": {
-    "message": "Kertaus"
-  },
-  "sum_theater": {
-    "message": "Teatteri"
-  },
-  "sum_standard": {
-    "message": "Tavallinen"
-  },
-  "sum_chat_hidden": {
-    "message": "Chat piilotettu"
-  },
-  "sum_dark": {
-    "message": "Tumma"
-  },
   "seg_unmute": {
     "message": "Ääni päälle"
   },
@@ -1400,24 +1364,6 @@
   "yt_columns_desc": {
     "message": "Montako videota Etusivun ja Tilausten jokaisella rivillä näkyy. ”Auto” jättää sen YouTubelle, joka katsoo ikkunan leveyttä. Shorts-syötteessä jokaisella rivillä on kaksi Shortsia enemmän."
   },
-  "sum_videos_only": {
-    "message": "Vain videot"
-  },
-  "sum_shorts_only": {
-    "message": "Vain Shorts"
-  },
-  "sum_per_row": {
-    "message": "$COUNT$ rivillä",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "4"
-      }
-    }
-  },
-  "sum_youtube_defaults": {
-    "message": "YouTuben mukaan"
-  },
   "yt_start_subs": {
     "message": "Avaa Tilaukset"
   },
@@ -1435,12 +1381,6 @@
   },
   "yt_expand_relevant_desc": {
     "message": "Tilauksissa Osuvimmat-osio avautuu kokonaan, kuin olisit painanut Näytä lisää. Jos painat Näytä vähemmän, se pysyy kiinni, kunnes sivu avataan uudelleen."
-  },
-  "sum_opens_subs": {
-    "message": "Avaa Tilaukset"
-  },
-  "sum_relevant_expanded": {
-    "message": "Osuvimmat laajennettu"
   },
   "pill_center": {
     "message": "Middle of the pill"
@@ -1573,5 +1513,45 @@
   },
   "yt_preview_tab_switch": {
     "message": "Is switched to"
+  },
+  "pill_middle": {
+    "message": "Middle"
+  },
+  "pill_center_on_this_site": {
+    "message": "Middle of the pill on this site"
+  },
+  "pill_center_on_host": {
+    "message": "Middle of the pill on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "seg_speed": {
+    "message": "Speed"
+  },
+  "seg_play": {
+    "message": "Play"
+  },
+  "pill_middle_speed_title": {
+    "message": "The pill’s middle shows the speed, with − and + beside it."
+  },
+  "pill_middle_play_title": {
+    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+  },
+  "pill_middle_default_title": {
+    "message": "As in settings: $CURRENT$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_tab_hover": {
+    "message": "Pick popup tabs by pointing"
+  },
+  "popup_tab_hover_note": {
+    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
   }
 }
