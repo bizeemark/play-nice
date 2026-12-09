@@ -2188,7 +2188,7 @@
         darkQuick(records);
         darkSoon();
       });
-      darkObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+      darkObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class', 'style'] });
       addEventListener('resize', darkSoon);
       // Videos that load, start or change size don't change the page's parts,
       // so the observer never hears of them: Snapchat's cards were sized and
@@ -2368,6 +2368,19 @@
     el.style.setProperty(prop, value, 'important');
     Object.assign(r, { site, value, set: el.style.getPropertyValue(prop) });
     m.set(prop, r);
+    settleColors(el); // shown at once, not faded in from the site's color
+  }
+  // Colors a part fades between (CSS transitions), and what a transition names for them.
+  const FADING_COLORS = new Set(['background-color', 'color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'fill', 'stroke']);
+  /**
+   * A part's color fades run to their end now, so its computed colors are
+   * the ones it's headed for. Read mid-fade, a color is partway from the one
+   * Play Nice gave it: Instagram's side menu fades its background in on
+   * hover, and was given a lighter gray from its own last gray each time.
+   */
+  function settleColors(el) {
+    if (!el.getAnimations) return;
+    for (const a of el.getAnimations()) if (FADING_COLORS.has(a.transitionProperty)) a.finish();
   }
   function releaseInline(el, prop, restore = true) {
     const m = darkInline.get(el);
@@ -2439,6 +2452,11 @@
         out.set('border-color', { value: exact ? asItIs(ba) : darkVersion(ba), site: b });
       }
     }
+    // An outline in the page's color, squaring off a rounded part's corners
+    // against the page (Instagram's chat bubbles: a thick white outline drawn
+    // inside): dimmed with the page's backgrounds, or its corners show.
+    const oa = outlineRGBA(el, cs);
+    if (oa && (gray || isChromatic(oa))) out.set('outline-color', { value: darkVersion(oa), site: siteValue(el, 'outline-color', cs.outlineColor) });
     if (el instanceof SVGElement) {
       for (const [prop, key] of [['fill', 'fill'], ['stroke', 'stroke']]) {
         if (pcs && cs[key] === pcs[key]) continue;
@@ -2447,7 +2465,53 @@
         if (isChromatic(a)) out.set(prop, { value: darkVersion(a), site: v });
       }
     }
+    // Its ::before and ::after, asked only of parts with a background of their
+    // own (asking every part would cost the page a lot): a bubble's tail drawn
+    // in its color (Instagram's note bubble: its dots are an ::after and its
+    // shadow). Out of reach of a style attribute: given through variables the
+    // stylesheet (background.js) puts on them.
+    if (bga && bga[3] > 0.05) for (const ps of ['before', 'after']) pseudoWants(el, ps, gray, out);
     return out;
+  }
+  /** Colors for a part's ::before or ::after (`ps`), set on the part as --playnice-<ps>-bg and --playnice-<ps>-shadow. */
+  function pseudoWants(el, ps, gray, out) {
+    const pcs = getComputedStyle(el, `::${ps}`);
+    if (pcs.content === 'none' || pcs.content === 'normal') return;
+    const wanted = (rgba) => !!rgba && rgba[3] > 0.05 && (gray || isChromatic(rgba));
+    const bgKey = `--playnice-${ps}-bg`;
+    const bg = siteValue(el, bgKey, pcs.backgroundColor);
+    const bga = colorRGBA(bg);
+    if (wanted(bga)) out.set(bgKey, { value: darkVersion(bga), site: bg });
+    const shKey = `--playnice-${ps}-shadow`;
+    const sh = siteValue(el, shKey, pcs.boxShadow);
+    if (sh === 'none') return;
+    let changed = false;
+    const value = sh.replace(/rgba?\([^)]*\)/g, (c) => {
+      const ca = colorRGBA(c);
+      if (!wanted(ca)) return c;
+      changed = true;
+      return darkVersion(ca);
+    });
+    if (changed) out.set(shKey, { value, site: sh });
+  }
+  /** A part's solid outline color as the site gave it ([r, g, b, a]), or null. */
+  function outlineRGBA(el, cs) {
+    if (cs.outlineStyle === 'none' || !(parseFloat(cs.outlineWidth) > 0)) return null;
+    const a = colorRGBA(siteValue(el, 'outline-color', cs.outlineColor));
+    return a && a[3] > 0.05 ? a : null;
+  }
+  /**
+   * A part kept as the site made it with a light outline in the page's color
+   * (Instagram's blue bubble): the outline given the page's dark gray as it
+   * shows, so its corners match the page round it. `wants` gets the color.
+   */
+  function keptOutline(el, cs, wants) {
+    const oa = outlineRGBA(el, cs);
+    if (!oa || isChromatic(oa) || !isLightColor(oa)) return wants;
+    const dim = S.darkShade(darkShade).dim;
+    const v = Math.round(255 - (dim * (oa[0] + oa[1] + oa[2])) / 3);
+    wants.set('outline-color', { value: `rgb(${v}, ${v}, ${v})`, site: siteValue(el, 'outline-color', cs.outlineColor) });
+    return wants;
   }
   /** Wide and tall enough to count as a dark part of the page (not a button or a badge). */
   const darkPartSize = (r) => r.width >= Math.min(400, innerWidth * 0.3) && r.height >= 40;
@@ -2458,8 +2522,8 @@
   // An emoji here is one drawn in color: Emoji_Presentation, or any pictograph
   // with VS16 (❤️), or a flag; skin tones, ZWJ sequences and keycaps ride along.
   // Not digits, #, *, ©, ™ alone: those are drawn as plain text.
-  const EMOJI_ONLY = /^(?:\s|\p{Emoji_Presentation}|\p{Extended_Pictographic}️|[\u{1F1E6}-\u{1F1FF}]|[0-9#*]️?⃣|\p{Emoji_Modifier}|[‍️]|[\u{E0020}-\u{E007F}])+$/u;
-  const HAS_EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}️|[\u{1F1E6}-\u{1F1FF}]|⃣/u;
+  const EMOJI_ONLY = /^(?:\s|\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F|[\u{1F1E6}-\u{1F1FF}]|[0-9#*]\uFE0F?\u20E3|\p{Emoji_Modifier}|[\u200D\uFE0F]|[\u{E0020}-\u{E007F}])+$/u;
+  const HAS_EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F|[\u{1F1E6}-\u{1F1FF}]|\u20E3/u;
   /**
    * Holds only emoji, nothing else: no other parts, a see-through background
    * (flipped back, a background shows its light self), and not text being typed.
@@ -2498,6 +2562,9 @@
    * flashed white as it opened, and new links showed in their opposite color.
    * darkScan still checks the lot a moment later.
    */
+  // The color declarations in a style attribute, to tell a color change from the many that aren't (animations).
+  const COLOR_DECL = /(?:^|;)\s*(?:background(?:-color)?|color|border(?:-[a-z]+)*|outline(?:-color)?|fill|stroke)\s*:[^;]*/g;
+  const colorDecls = (style) => (style && style.match(COLOR_DECL) || []).join(';');
   const DARK_QUICK_MAX = 400; // elements looked at per callback, so a big change doesn't hold up the page
   function darkQuick(records) {
     if (!flipping || !document.body || document.fullscreenElement) return;
@@ -2518,12 +2585,15 @@
         if (keepFor(el, cs, siteValue(el, 'background-color', cs.backgroundColor), true)) continue;
       }
       if (el.style.getPropertyValue('filter') === DARK_FLIP) el.style.removeProperty('filter');
+      releaseInline(el, 'outline-color'); // the kept part's outline: the page's colors are worked out for it next look
       darkFlipped.delete(el);
     }
     let budget = DARK_QUICK_MAX;
     let rescan = false;
+    const restyled = new Set(); // parts looked at for colors put in their style, once per callback
     const check = (el) => {
       if (darkFlipped.has(el) || darkReflipped.has(el) || el.localName.startsWith('playnice-')) return;
+      settleColors(el);
       const cs = getComputedStyle(el);
       // A fixed part inside one with a filter (or one holding such a part):
       // darkScan sorts it out, splitting the part round it.
@@ -2545,6 +2615,7 @@
         releaseAll(el);
         el.style.setProperty('filter', DARK_FLIP, 'important');
         darkFlipped.add(el);
+        for (const [prop, { value, site }] of keptOutline(el, cs, new Map())) setInline(el, prop, value, site);
         return;
       }
       const reflipParent = darkReflipped.has(el.parentElement);
@@ -2566,6 +2637,13 @@
           const m = darkInline.get(t);
           if (m && [...m].some(([prop, rc]) => t.style.getPropertyValue(prop) !== rc.set)) {
             for (const [prop, rc] of [...m]) if (t.style.getPropertyValue(prop) !== rc.set) releaseInline(t, prop, false);
+            budget--;
+            check(t);
+          } else if (!restyled.has(t) && colorDecls(r.oldValue) !== colorDecls(t.getAttribute('style'))) {
+            // A color the site just put in a part's style (Instagram's side
+            // menu gets its background so as it opens): given its dark
+            // version now, not shown flipped until the next look.
+            restyled.add(t);
             budget--;
             check(t);
           }
@@ -2691,6 +2769,10 @@
         // as the site made it (just flipped again), its text isn't inherited
         // from a recolored parent: looked at whatever it is.
         if (!isOdd) pageColors(el, cs, parentOdd ? null : styles.get(parent) || null);
+        else if (flip && !parentOdd) {
+          const w = keptOutline(el, cs, inlineWant.get(el) || new Map());
+          if (w.size) inlineWant.set(el, w);
+        }
         // A split part's own background shown as the site made it, behind its children.
         if (splitting) {
           const rgba = colorRGBA(bg);

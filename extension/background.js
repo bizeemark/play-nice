@@ -104,9 +104,21 @@ const TOP = ':popover-open, dialog:modal';
 const darkCSS = (shade) => {
   const { page, back, dim } = globalThis.PlayNiceSpeed.darkShade(shade);
   const gray = Math.round(dim * 255); // white, dimmed for the shade: inverted, the page's gray
+  // Scrollbars in the page's gray with a lighter handle, not the light ones
+  // inverted (black with a white handle). Given so they show that way
+  // through the page's invert; in a part flipped back, as they are.
+  const rgb = (v) => `rgb(${v}, ${v}, ${v})`;
+  const THUMB_STEP = 64; // how much lighter the handle shows than the page
+  const inverted = `${rgb(Math.max(0, gray - THUMB_STEP))} ${rgb(gray)}`;
+  const asIs = `${rgb(Math.min(255, 255 - gray + THUMB_STEP))} ${rgb(255 - gray)}`;
   return `
 :root:not(:has(:fullscreen)) { filter: ${page} !important; background-color: rgb(${gray}, ${gray}, ${gray}) !important; }
+:root:not(:has(:fullscreen)), :root:not(:has(:fullscreen)) * { scrollbar-color: ${inverted} !important; }
+:root:not(:has(:fullscreen)) :is(${FLIPPED}, ${FLIPPED} *) { scrollbar-color: ${asIs} !important; }
+:root:not(:has(:fullscreen)) ${FLIPPED} :is(${FLIPPED}, ${FLIPPED} *) { scrollbar-color: ${inverted} !important; }
 :root:not(:has(:fullscreen)) :is(${TOP}) { filter: ${page} !important; }
+${['before', 'after'].map((ps) => `:root:not(:has(:fullscreen)) [style*="--playnice-${ps}-bg"]::${ps} { background-color: var(--playnice-${ps}-bg) !important; }
+:root:not(:has(:fullscreen)) [style*="--playnice-${ps}-shadow"]::${ps} { box-shadow: var(--playnice-${ps}-shadow) !important; }`).join('\n')}
 :root:not(:has(:fullscreen)) :is(${MEDIA}) { filter: ${back} !important; }
 :root:not(:has(:fullscreen)) :is(${MEDIA}, ${FLIPPED}) :is(${MEDIA}) { filter: none !important; }
 :root:not(:has(:fullscreen)) ${FLIPPED} ${FLIPPED} :is(${MEDIA}) { filter: ${back} !important; }
