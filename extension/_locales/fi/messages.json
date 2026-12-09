@@ -69,7 +69,7 @@
     "message": "Pitovalikko"
   },
   "hold_menu_note": {
-    "message": "Pidä osoitinta palkin nopeuden päällä, niin sen yläpuolelle avautuu pieni valikko, jossa on enintään viisi pikatoimintoa. Valitse ne tässä ja järjestä ne; toiminto, jota ei voi tehdä videolle (esimerkiksi ei teatteripainiketta), jätetään siellä pois valikosta. Kullekin voi antaa myös pikanäppäimen: ”Muuta pikanäppäimiä” kohdassa Pikanäppäimet."
+    "message": "Pidä osoitinta palkin nopeuden päällä, niin sen yläpuolelle avautuu pieni valikko, jossa on enintään viisi pikatoimintoa. Valitse ne tässä ja järjestä ne; toiminto, jota ei voi tehdä videolle (esimerkiksi ei teatteripainiketta), jätetään siellä pois valikosta. Kun käytät palkkia (vierität sen päällä tai napsautat sen painiketta), valikko pysyy poissa, kunnes osoitin poistuu palkista ja palaa. Kullekin toiminnolle voi antaa myös pikanäppäimen: ”Muuta pikanäppäimiä” kohdassa Pikanäppäimet."
   },
   "hold_delay": {
     "message": "Pitoviive"
@@ -413,7 +413,7 @@
     "message": "Sivustokohtainen peitto"
   },
   "show_hide_or_change_when_the": {
-    "message": "Näytä, piilota tai muuta, milloin peitto näkyy tietyillä sivustoilla, missä palkki on ja upotetaanko se sivuston soittimen säätimiin (jos se ei toimi, valitse Pois). Oletukseksi jätetyt noudattavat yllä olevia asetuksia. Voit asettaa nämä myös työkalupalkin ponnahdusikkunasta."
+    "message": "Näytä, piilota tai muuta, milloin peitto näkyy tietyillä sivustoilla, missä palkki on, upotetaanko se sivuston soittimen säätimiin (jos se ei toimi, valitse Pois) ja mitä palkin keskiosa näyttää. Oletukseksi jätetyt noudattavat yllä olevia asetuksia. Voit asettaa nämä myös työkalupalkin ponnahdusikkunasta."
   },
   "add": {
     "message": "Lisää"
@@ -1308,7 +1308,7 @@
     "message": "Toisto"
   },
   "group_page": {
-    "message": "Näkymä ja sivu"
+    "message": "Näkymä"
   },
   "group_youtube": {
     "message": "YouTube"
@@ -1383,145 +1383,145 @@
     "message": "Tilauksissa Osuvimmat-osio avautuu kokonaan, kuin olisit painanut Näytä lisää. Jos painat Näytä vähemmän, se pysyy kiinni, kunnes sivu avataan uudelleen."
   },
   "pill_center": {
-    "message": "Middle of the pill"
+    "message": "Palkin keskiosa"
   },
   "pill_center_note": {
-    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+    "message": "Mitä palkki näyttää hyppypainikkeiden välissä kaikilla sivustoilla; työkalupalkin ponnahdusikkuna tai alla oleva sivustokohtaisen peiton luettelo voi muuttaa sen yhdelle sivustolle. Valinnalla ”Toista ja tauko” nopeus sekä − ja + siirtyvät alla olevaan pitovalikkoon palkin viereen; vierittäminen palkin päällä toimii samoin."
   },
   "pill_center_speed": {
-    "message": "Speed, − and +"
+    "message": "Nopeus, − ja +"
   },
   "pill_center_play": {
-    "message": "Play and pause"
+    "message": "Toista ja tauko"
   },
   "hold_delay_note_play": {
-    "message": "How long your pointer rests on the play/pause button before the menu opens."
+    "message": "Kuinka kauan osoitin on toisto/tauko-painikkeen päällä, ennen kuin valikko avautuu."
   },
   "menu_speed_controls": {
-    "message": "Speed, − and +",
+    "message": "Nopeus, − ja +",
     "description": "Settings, hold menu list: the speed row that heads the menu with Play and pause in the middle of the pill"
   },
   "always_first": {
     "message": "Always first"
   },
   "pill_play": {
-    "message": "Play"
+    "message": "Toista"
   },
   "pill_pause": {
-    "message": "Pause"
+    "message": "Tauko"
   },
   "custom_hold_delay": {
-    "message": "Custom hold delay, in seconds"
+    "message": "Oma pitoaika sekunteina"
   },
   "accent_color": {
-    "message": "Accent color"
+    "message": "Korostusväri"
   },
   "accent_color_note": {
-    "message": "The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options."
+    "message": "Tämän asetussivun ja työkalupalkin ponnahdusikkunan korostusväri: kytkimet, painikkeet ja valitut vaihtoehdot."
   },
   "color_orange": {
-    "message": "Orange"
+    "message": "Oranssi"
   },
   "color_red": {
-    "message": "Red"
+    "message": "Punainen"
   },
   "color_pink": {
-    "message": "Pink"
+    "message": "Pinkki"
   },
   "color_purple": {
-    "message": "Purple"
+    "message": "Violetti"
   },
   "color_blue": {
-    "message": "Blue"
+    "message": "Sininen"
   },
   "color_teal": {
-    "message": "Teal"
+    "message": "Sinivihreä"
   },
   "color_green": {
-    "message": "Green"
+    "message": "Vihreä"
   },
   "color_yellow": {
-    "message": "Yellow"
+    "message": "Keltainen"
   },
   "color_gray": {
-    "message": "Gray"
+    "message": "Harmaa"
   },
   "logo_color": {
-    "message": "Logo color"
+    "message": "Logon väri"
   },
   "logo_color_note": {
-    "message": "The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above."
+    "message": "Play Nice -logo työkalupalkin painikkeessa, ponnahdusikkunassa ja tällä sivulla. ”Sama kuin korostus” seuraa yllä olevaa korostusväriä."
   },
   "same_as_accent": {
-    "message": "Same as accent"
+    "message": "Sama kuin korostus"
   },
   "open_the_hold_menu": {
-    "message": "Open the hold menu"
+    "message": "Avaa pitovalikko"
   },
   "yt_codec": {
-    "message": "Video format"
+    "message": "Videomuoto"
   },
   "yt_codec_desc": {
-    "message": "YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video."
+    "message": "YouTube suoratoistaa jokaisen videon muodossa H.264, VP9 tai AV1. Tietokoneella, jonka näytönohjain ei pysty purkamaan AV1:tä tai VP9:ää (yleistä Linuxissa ja vanhemmilla näytönohjaimilla), ne toistetaan suorittimella ja voivat nykiä tai kuumentaa konetta. ”Laitteistopurku” sallii YouTubelle vain muodot, jotka tämä tietokone purkaa laitteistolla; H.264 on aina sallittu, mutta YouTubella se on vain 1080p:hen asti. Tulee voimaan seuraavasta videosta."
   },
   "yt_codec_title": {
-    "message": "Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video."
+    "message": "Mitä videomuotoja YouTube saa käyttää. Tietokoneella, joka ei pysty purkamaan AV1:tä tai VP9:ää näytönohjaimella, ne toistetaan suorittimella ja voivat nykiä; H.264 on helpoin toistaa. Tulee voimaan seuraavasta videosta."
   },
   "yt_codec_site": {
-    "message": "YouTube’s choice"
+    "message": "YouTuben valinta"
   },
   "yt_codec_hardware": {
-    "message": "Hardware decoded"
+    "message": "Laitteistopurku"
   },
   "yt_codec_noav1": {
-    "message": "No AV1"
+    "message": "Ei AV1:tä"
   },
   "yt_codec_h264": {
-    "message": "H.264 only"
+    "message": "Vain H.264"
   },
   "yt_codec_playing": {
-    "message": "Current format"
+    "message": "Nykyinen muoto"
   },
   "yt_codec_hw": {
-    "message": "hardware",
+    "message": "laitteisto",
     "description": "After a format name: decoded by the graphics hardware"
   },
   "yt_codec_sw": {
-    "message": "software",
+    "message": "ohjelmisto",
     "description": "After a format name: decoded by the processor"
   },
   "yt_open_new_tab": {
-    "message": "Open in new tab"
+    "message": "Avaa uudessa välilehdessä"
   },
   "yt_preview_tab": {
-    "message": "New-tab button"
+    "message": "Uusi välilehti -painike"
   },
   "yt_preview_tab_title": {
-    "message": "A round button on YouTube’s hover previews, under the captions button, that opens the video in a new tab."
+    "message": "Pyöreä painike YouTuben esikatseluissa osoittimen ollessa päällä, tekstityspainikkeen alla, joka avaa videon uuteen välilehteen."
   },
   "yt_preview_tab_desc": {
-    "message": "A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab."
+    "message": "Pyöreä painike YouTuben esikatseluissa osoittimen ollessa päällä, mykistys- ja tekstityspainikkeiden alla, joka avaa videon uuteen välilehteen."
   },
   "yt_preview_tab_open": {
-    "message": "The new tab"
+    "message": "Uusi välilehti"
   },
   "yt_preview_tab_open_desc": {
-    "message": "Opens behind the one you’re on, so you can carry on browsing, or opens and is switched to straight away."
+    "message": "Avautuu nykyisen taakse, jotta voit jatkaa selaamista, tai avautuu ja siihen siirrytään heti."
   },
   "yt_preview_tab_background": {
-    "message": "Opens in the background"
+    "message": "Avautuu taustalle"
   },
   "yt_preview_tab_switch": {
-    "message": "Is switched to"
+    "message": "Siihen siirrytään"
   },
   "pill_middle": {
-    "message": "Middle"
+    "message": "Keskiosa"
   },
   "pill_center_on_this_site": {
-    "message": "Middle of the pill on this site"
+    "message": "Palkin keskiosa tällä sivustolla"
   },
   "pill_center_on_host": {
-    "message": "Middle of the pill on $SITE$",
+    "message": "Palkin keskiosa sivustolla $SITE$",
     "placeholders": {
       "site": {
         "content": "$1"
@@ -1529,19 +1529,19 @@
     }
   },
   "seg_speed": {
-    "message": "Speed"
+    "message": "Nopeus"
   },
   "seg_play": {
-    "message": "Play"
+    "message": "Toista"
   },
   "pill_middle_speed_title": {
-    "message": "The pill’s middle shows the speed, with − and + beside it."
+    "message": "Palkin keskiosa näyttää nopeuden, − ja + sen vieressä."
   },
   "pill_middle_play_title": {
-    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+    "message": "Palkin keskiosa on toisto- ja taukopainike; nopeus sekä − ja + siirtyvät pitovalikkoon."
   },
   "pill_middle_default_title": {
-    "message": "As in settings: $CURRENT$",
+    "message": "Kuten asetuksissa: $CURRENT$",
     "placeholders": {
       "current": {
         "content": "$1"
@@ -1549,9 +1549,9 @@
     }
   },
   "popup_tab_hover": {
-    "message": "Pick popup tabs by pointing"
+    "message": "Valitse ponnahdusikkunan välilehdet osoittamalla"
   },
   "popup_tab_hover_note": {
-    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
+    "message": "Työkalupalkin ponnahdusikkunan välilehdet (Toisto, Peitto, Näkymä, YouTube) avautuvat, kun osoitin liikkuu niiden päälle. Pois päältä välilehti avautuu napsauttamalla."
   }
 }

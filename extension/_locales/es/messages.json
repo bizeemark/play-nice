@@ -69,7 +69,7 @@
     "message": "Menú al mantener"
   },
   "hold_menu_note": {
-    "message": "Deja el puntero sobre la velocidad de la cápsula y se abre encima un pequeño menú con hasta cinco acciones rápidas. Elígelas aquí y ordénalas; una acción que no se puede hacer en un vídeo (sin botón de modo cine, por ejemplo) no aparece en el menú de ese vídeo. Cada una puede tener también un atajo de teclado: «Cambiar atajos» en Atajos de teclado."
+    "message": "Deja el puntero sobre la velocidad de la cápsula y se abre encima un pequeño menú con hasta cinco acciones rápidas. Elígelas aquí y ordénalas; una acción que no se puede hacer en un vídeo (sin botón de modo cine, por ejemplo) no aparece en el menú de ese vídeo. Cuando usas la cápsula (desplazándote sobre ella o pulsando uno de sus botones), el menú no vuelve a abrirse hasta que el puntero sale de la cápsula y regresa. Cada acción puede tener también un atajo de teclado: «Cambiar atajos» en Atajos de teclado."
   },
   "hold_delay": {
     "message": "Tiempo de espera"
@@ -413,7 +413,7 @@
     "message": "Controles por sitio"
   },
   "show_hide_or_change_when_the": {
-    "message": "Muestra, oculta o cambia cuándo aparecen los controles en sitios concretos, dónde se coloca la cápsula y si se integra en los controles del reproductor (en los sitios donde no funcione, ponlo en Apagado). Lo que quede en Predeterminado sigue los ajustes de arriba. También puedes ajustarlo desde la ventana de la barra de herramientas."
+    "message": "Muestra, oculta o cambia cuándo aparecen los controles en sitios concretos, dónde se coloca la cápsula, si se integra en los controles del reproductor (en los sitios donde no funcione, ponlo en Apagado) y qué muestra el centro de la cápsula. Lo que quede en Predeterminado sigue los ajustes de arriba. También puedes ajustarlo desde la ventana de la barra de herramientas."
   },
   "add": {
     "message": "Añadir"
@@ -1308,7 +1308,7 @@
     "message": "Reproducción"
   },
   "group_page": {
-    "message": "Vista y página"
+    "message": "Vista"
   },
   "group_youtube": {
     "message": "YouTube"
@@ -1383,104 +1383,104 @@
     "message": "En Suscripciones, la sección «Más relevantes» se abre entera, como si hubieras pulsado «Mostrar más». Si pulsas «Mostrar menos», se queda cerrada hasta que vuelvas a abrir la página."
   },
   "pill_center": {
-    "message": "Middle of the pill"
+    "message": "Centro de la cápsula"
   },
   "pill_center_note": {
-    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+    "message": "Lo que muestra la cápsula entre los botones de salto, en todos los sitios; la ventana de la barra de herramientas o la lista de controles por sitio de abajo pueden cambiarlo para un sitio. Con «Reproducir y pausar», la velocidad con su − y + pasa al menú al mantener de abajo, junto a la cápsula; desplazarse sobre la cápsula funciona igual."
   },
   "pill_center_speed": {
-    "message": "Speed, − and +"
+    "message": "Velocidad, − y +"
   },
   "pill_center_play": {
-    "message": "Play and pause"
+    "message": "Reproducir y pausar"
   },
   "hold_delay_note_play": {
-    "message": "How long your pointer rests on the play/pause button before the menu opens."
+    "message": "Cuánto tiempo descansa el puntero sobre el botón de reproducir/pausa antes de que se abra el menú."
   },
   "menu_speed_controls": {
-    "message": "Speed, − and +",
+    "message": "Velocidad, − y +",
     "description": "Settings, hold menu list: the speed row that heads the menu with Play and pause in the middle of the pill"
   },
   "always_first": {
     "message": "Always first"
   },
   "pill_play": {
-    "message": "Play"
+    "message": "Reproducir"
   },
   "pill_pause": {
-    "message": "Pause"
+    "message": "Pausar"
   },
   "custom_hold_delay": {
-    "message": "Custom hold delay, in seconds"
+    "message": "Tiempo de espera propio, en segundos"
   },
   "accent_color": {
-    "message": "Accent color"
+    "message": "Color de acento"
   },
   "accent_color_note": {
-    "message": "The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options."
+    "message": "El color de resaltado de esta página de ajustes y de la ventana de la barra de herramientas: interruptores, botones y opciones elegidas."
   },
   "color_orange": {
-    "message": "Orange"
+    "message": "Naranja"
   },
   "color_red": {
-    "message": "Red"
+    "message": "Rojo"
   },
   "color_pink": {
-    "message": "Pink"
+    "message": "Rosa"
   },
   "color_purple": {
-    "message": "Purple"
+    "message": "Morado"
   },
   "color_blue": {
-    "message": "Blue"
+    "message": "Azul"
   },
   "color_teal": {
-    "message": "Teal"
+    "message": "Verde azulado"
   },
   "color_green": {
-    "message": "Green"
+    "message": "Verde"
   },
   "color_yellow": {
-    "message": "Yellow"
+    "message": "Amarillo"
   },
   "color_gray": {
-    "message": "Gray"
+    "message": "Gris"
   },
   "logo_color": {
-    "message": "Logo color"
+    "message": "Color del logotipo"
   },
   "logo_color_note": {
-    "message": "The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above."
+    "message": "El logotipo de Play Nice en el botón de la barra de herramientas, en la ventana y en esta página. «Igual que el acento» sigue el color de acento de arriba."
   },
   "same_as_accent": {
-    "message": "Same as accent"
+    "message": "Igual que el acento"
   },
   "open_the_hold_menu": {
-    "message": "Open the hold menu"
+    "message": "Abrir el menú al mantener"
   },
   "yt_codec": {
-    "message": "Video format"
+    "message": "Formato de vídeo"
   },
   "yt_codec_desc": {
-    "message": "YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video."
+    "message": "YouTube transmite cada vídeo en H.264, VP9 o AV1. En un ordenador cuyo hardware gráfico no puede decodificar AV1 o VP9 (habitual en Linux y en tarjetas gráficas antiguas), se reproducen en el procesador y pueden ir a tirones o calentarlo. «Decodificado por hardware» deja que YouTube use solo formatos que este ordenador decodifica por hardware; H.264 siempre está permitido, aunque YouTube solo lo ofrece hasta 1080p. Se aplica desde el siguiente vídeo."
   },
   "yt_codec_title": {
-    "message": "Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video."
+    "message": "Qué formatos de vídeo puede usar YouTube. En un ordenador que no puede decodificar AV1 o VP9 en su hardware gráfico, se reproducen en el procesador y pueden ir a tirones; H.264 es el más fácil de reproducir. Se aplica desde el siguiente vídeo."
   },
   "yt_codec_site": {
-    "message": "YouTube’s choice"
+    "message": "Lo que elija YouTube"
   },
   "yt_codec_hardware": {
-    "message": "Hardware decoded"
+    "message": "Decodificado por hardware"
   },
   "yt_codec_noav1": {
-    "message": "No AV1"
+    "message": "Sin AV1"
   },
   "yt_codec_h264": {
-    "message": "H.264 only"
+    "message": "Solo H.264"
   },
   "yt_codec_playing": {
-    "message": "Current format"
+    "message": "Formato actual"
   },
   "yt_codec_hw": {
     "message": "hardware",
@@ -1491,37 +1491,37 @@
     "description": "After a format name: decoded by the processor"
   },
   "yt_open_new_tab": {
-    "message": "Open in new tab"
+    "message": "Abrir en una pestaña nueva"
   },
   "yt_preview_tab": {
-    "message": "New-tab button"
+    "message": "Botón de pestaña nueva"
   },
   "yt_preview_tab_title": {
-    "message": "A round button on YouTube’s hover previews, under the captions button, that opens the video in a new tab."
+    "message": "Un botón redondo en las vistas previas de YouTube al pasar el puntero, bajo el botón de subtítulos, que abre el vídeo en una pestaña nueva."
   },
   "yt_preview_tab_desc": {
-    "message": "A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab."
+    "message": "Un botón redondo en las vistas previas de YouTube al pasar el puntero, bajo los botones de silencio y subtítulos, que abre el vídeo en una pestaña nueva."
   },
   "yt_preview_tab_open": {
-    "message": "The new tab"
+    "message": "La pestaña nueva"
   },
   "yt_preview_tab_open_desc": {
-    "message": "Opens behind the one you’re on, so you can carry on browsing, or opens and is switched to straight away."
+    "message": "Se abre detrás de la actual, para que sigas navegando, o se abre y pasas a ella al momento."
   },
   "yt_preview_tab_background": {
-    "message": "Opens in the background"
+    "message": "Se abre en segundo plano"
   },
   "yt_preview_tab_switch": {
-    "message": "Is switched to"
+    "message": "Pasas a ella"
   },
   "pill_middle": {
-    "message": "Middle"
+    "message": "Centro"
   },
   "pill_center_on_this_site": {
-    "message": "Middle of the pill on this site"
+    "message": "Centro de la cápsula en este sitio"
   },
   "pill_center_on_host": {
-    "message": "Middle of the pill on $SITE$",
+    "message": "Centro de la cápsula en $SITE$",
     "placeholders": {
       "site": {
         "content": "$1"
@@ -1529,19 +1529,19 @@
     }
   },
   "seg_speed": {
-    "message": "Speed"
+    "message": "Velocidad"
   },
   "seg_play": {
-    "message": "Play"
+    "message": "Reproducir"
   },
   "pill_middle_speed_title": {
-    "message": "The pill’s middle shows the speed, with − and + beside it."
+    "message": "El centro de la cápsula muestra la velocidad, con − y + a los lados."
   },
   "pill_middle_play_title": {
-    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+    "message": "El centro de la cápsula es un botón de reproducir y pausar; la velocidad, − y + pasan al menú al mantener."
   },
   "pill_middle_default_title": {
-    "message": "As in settings: $CURRENT$",
+    "message": "Como en los ajustes: $CURRENT$",
     "placeholders": {
       "current": {
         "content": "$1"
@@ -1549,9 +1549,9 @@
     }
   },
   "popup_tab_hover": {
-    "message": "Pick popup tabs by pointing"
+    "message": "Elegir pestañas de la ventana al apuntar"
   },
   "popup_tab_hover_note": {
-    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
+    "message": "Las pestañas de la ventana de la barra de herramientas (Reproducción, Controles, Vista, YouTube) se abren al pasar el puntero por encima. Desactivado, una pestaña se abre al hacer clic en ella."
   }
 }

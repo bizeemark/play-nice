@@ -69,7 +69,7 @@
     "message": "悬停菜单"
   },
   "hold_menu_note": {
-    "message": "把鼠标指针停在控制条的速度上，上方会打开一个小菜单，最多包含五个快捷操作。在这里选择它们并排序；某个视频上无法执行的操作（例如没有影院按钮）不会出现在该视频的菜单中。每个操作也可以设置键盘快捷键：在“键盘快捷键”下点“更改快捷键”。"
+    "message": "把鼠标指针停在控制条的速度上，上方会打开一个小菜单，最多包含五个快捷操作。在这里选择它们并排序；某个视频上无法执行的操作（例如没有影院按钮）不会出现在该视频的菜单中。使用控制条后（在上面滚动或点击它的按钮），菜单不会再打开，直到指针离开控制条再回来。每个操作也可以设置键盘快捷键：在“键盘快捷键”下点“更改快捷键”。"
   },
   "hold_delay": {
     "message": "悬停延迟"
@@ -413,7 +413,7 @@
     "message": "按网站设置浮层"
   },
   "show_hide_or_change_when_the": {
-    "message": "为特定网站显示、隐藏浮层或更改其出现时机、控制条的位置，以及是否嵌入网站的播放器控件（不可行的网站请设为关闭）。保持“默认”的项目沿用上面的设置。也可以在工具栏弹窗中设置。"
+    "message": "为特定网站显示、隐藏浮层或更改其出现时机、控制条的位置、是否嵌入网站的播放器控件（不可行的网站请设为关闭），以及控制条中间显示的内容。保持“默认”的项目沿用上面的设置。也可以在工具栏弹窗中设置。"
   },
   "add": {
     "message": "添加"
@@ -1308,7 +1308,7 @@
     "message": "播放"
   },
   "group_page": {
-    "message": "视图与页面"
+    "message": "视图"
   },
   "group_youtube": {
     "message": "YouTube"
@@ -1383,145 +1383,145 @@
     "message": "在订阅内容页面，“最相关”版块会完全展开，就像点了“显示更多”。点“收起”后，它会保持收起，直到再次打开页面。"
   },
   "pill_center": {
-    "message": "Middle of the pill"
+    "message": "控制条中间"
   },
   "pill_center_note": {
-    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+    "message": "控制条在跳转按钮之间显示的内容，适用于所有网站；工具栏弹窗或下方的“按网站设置浮层”列表可为单个网站更改。选择“播放和暂停”后，速度及其 − 和 + 会移到控制条旁、下方的悬停菜单中；在控制条上滚动的效果不变。"
   },
   "pill_center_speed": {
-    "message": "Speed, − and +"
+    "message": "速度、− 和 +"
   },
   "pill_center_play": {
-    "message": "Play and pause"
+    "message": "播放和暂停"
   },
   "hold_delay_note_play": {
-    "message": "How long your pointer rests on the play/pause button before the menu opens."
+    "message": "鼠标指针在播放/暂停按钮上停留多久后打开菜单。"
   },
   "menu_speed_controls": {
-    "message": "Speed, − and +",
+    "message": "速度、− 和 +",
     "description": "Settings, hold menu list: the speed row that heads the menu with Play and pause in the middle of the pill"
   },
   "always_first": {
     "message": "Always first"
   },
   "pill_play": {
-    "message": "Play"
+    "message": "播放"
   },
   "pill_pause": {
-    "message": "Pause"
+    "message": "暂停"
   },
   "custom_hold_delay": {
-    "message": "Custom hold delay, in seconds"
+    "message": "自定义悬停时间（秒）"
   },
   "accent_color": {
-    "message": "Accent color"
+    "message": "强调色"
   },
   "accent_color_note": {
-    "message": "The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options."
+    "message": "此设置页面和工具栏弹窗的强调色：开关、按钮和已选选项。"
   },
   "color_orange": {
-    "message": "Orange"
+    "message": "橙色"
   },
   "color_red": {
-    "message": "Red"
+    "message": "红色"
   },
   "color_pink": {
-    "message": "Pink"
+    "message": "粉色"
   },
   "color_purple": {
-    "message": "Purple"
+    "message": "紫色"
   },
   "color_blue": {
-    "message": "Blue"
+    "message": "蓝色"
   },
   "color_teal": {
-    "message": "Teal"
+    "message": "青色"
   },
   "color_green": {
-    "message": "Green"
+    "message": "绿色"
   },
   "color_yellow": {
-    "message": "Yellow"
+    "message": "黄色"
   },
   "color_gray": {
-    "message": "Gray"
+    "message": "灰色"
   },
   "logo_color": {
-    "message": "Logo color"
+    "message": "标志颜色"
   },
   "logo_color_note": {
-    "message": "The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above."
+    "message": "工具栏按钮、弹窗和本页面上的 Play Nice 标志。“与强调色相同”会跟随上面的强调色。"
   },
   "same_as_accent": {
-    "message": "Same as accent"
+    "message": "与强调色相同"
   },
   "open_the_hold_menu": {
-    "message": "Open the hold menu"
+    "message": "打开悬停菜单"
   },
   "yt_codec": {
-    "message": "Video format"
+    "message": "视频格式"
   },
   "yt_codec_desc": {
-    "message": "YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video."
+    "message": "YouTube 以 H.264、VP9 或 AV1 播放每个视频。如果电脑的显卡无法解码 AV1 或 VP9（在 Linux 和较旧的显卡上很常见），这些格式会改由处理器播放，可能卡顿或发热。“硬件解码”只让 YouTube 使用这台电脑能用硬件解码的格式；H.264 始终允许，但 YouTube 只提供到 1080p。从下一个视频开始生效。"
   },
   "yt_codec_title": {
-    "message": "Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video."
+    "message": "YouTube 可以使用哪些视频格式。在显卡无法解码 AV1 或 VP9 的电脑上，这些格式由处理器播放，可能卡顿；H.264 最容易播放。从下一个视频开始生效。"
   },
   "yt_codec_site": {
-    "message": "YouTube’s choice"
+    "message": "由 YouTube 决定"
   },
   "yt_codec_hardware": {
-    "message": "Hardware decoded"
+    "message": "硬件解码"
   },
   "yt_codec_noav1": {
-    "message": "No AV1"
+    "message": "不用 AV1"
   },
   "yt_codec_h264": {
-    "message": "H.264 only"
+    "message": "仅 H.264"
   },
   "yt_codec_playing": {
-    "message": "Current format"
+    "message": "当前格式"
   },
   "yt_codec_hw": {
-    "message": "hardware",
+    "message": "硬件",
     "description": "After a format name: decoded by the graphics hardware"
   },
   "yt_codec_sw": {
-    "message": "software",
+    "message": "软件",
     "description": "After a format name: decoded by the processor"
   },
   "yt_open_new_tab": {
-    "message": "Open in new tab"
+    "message": "在新标签页中打开"
   },
   "yt_preview_tab": {
-    "message": "New-tab button"
+    "message": "新标签页按钮"
   },
   "yt_preview_tab_title": {
-    "message": "A round button on YouTube’s hover previews, under the captions button, that opens the video in a new tab."
+    "message": "YouTube 悬停预览中字幕按钮下方的一个圆形按钮，可在新标签页中打开视频。"
   },
   "yt_preview_tab_desc": {
-    "message": "A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab."
+    "message": "YouTube 悬停预览中静音和字幕按钮下方的一个圆形按钮，可在新标签页中打开视频。"
   },
   "yt_preview_tab_open": {
-    "message": "The new tab"
+    "message": "新标签页"
   },
   "yt_preview_tab_open_desc": {
-    "message": "Opens behind the one you’re on, so you can carry on browsing, or opens and is switched to straight away."
+    "message": "在当前标签页后面打开，方便你继续浏览；或者打开并立即切换过去。"
   },
   "yt_preview_tab_background": {
-    "message": "Opens in the background"
+    "message": "在后台打开"
   },
   "yt_preview_tab_switch": {
-    "message": "Is switched to"
+    "message": "立即切换过去"
   },
   "pill_middle": {
-    "message": "Middle"
+    "message": "中间"
   },
   "pill_center_on_this_site": {
-    "message": "Middle of the pill on this site"
+    "message": "此网站上的控制条中间"
   },
   "pill_center_on_host": {
-    "message": "Middle of the pill on $SITE$",
+    "message": "$SITE$ 上的控制条中间",
     "placeholders": {
       "site": {
         "content": "$1"
@@ -1529,19 +1529,19 @@
     }
   },
   "seg_speed": {
-    "message": "Speed"
+    "message": "速度"
   },
   "seg_play": {
-    "message": "Play"
+    "message": "播放"
   },
   "pill_middle_speed_title": {
-    "message": "The pill’s middle shows the speed, with − and + beside it."
+    "message": "控制条中间显示速度，两侧是 − 和 +。"
   },
   "pill_middle_play_title": {
-    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+    "message": "控制条中间是播放和暂停按钮；速度、− 和 + 移到悬停菜单中。"
   },
   "pill_middle_default_title": {
-    "message": "As in settings: $CURRENT$",
+    "message": "与设置相同：$CURRENT$",
     "placeholders": {
       "current": {
         "content": "$1"
@@ -1549,9 +1549,9 @@
     }
   },
   "popup_tab_hover": {
-    "message": "Pick popup tabs by pointing"
+    "message": "指向即可切换弹窗标签页"
   },
   "popup_tab_hover_note": {
-    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
+    "message": "工具栏弹窗的标签页（播放、浮层、视图、YouTube）在鼠标指针移到上面时打开。关闭后，点击标签页才会打开。"
   }
 }
