@@ -2451,8 +2451,29 @@
   }
   /** Wide and tall enough to count as a dark part of the page (not a button or a badge). */
   const darkPartSize = (r) => r.width >= Math.min(400, innerWidth * 0.3) && r.height >= 40;
-  /** Kept as the site made it (its background): dark, a picture, a strong-colored button. */
+  // Emoji are text, drawn in color by the emoji font: flipped with the page,
+  // a red heart shows cyan and yellow faces blue (Instagram's reactions). Parts
+  // holding nothing but emoji are kept as the site made them. Emoji in among
+  // words stay flipped: setting them apart would mean changing the page's text.
+  // An emoji here is one drawn in color: Emoji_Presentation, or any pictograph
+  // with VS16 (❤️), or a flag; skin tones, ZWJ sequences and keycaps ride along.
+  // Not digits, #, *, ©, ™ alone: those are drawn as plain text.
+  const EMOJI_ONLY = /^(?:\s|\p{Emoji_Presentation}|\p{Extended_Pictographic}️|[\u{1F1E6}-\u{1F1FF}]|[0-9#*]️?⃣|\p{Emoji_Modifier}|[‍️]|[\u{E0020}-\u{E007F}])+$/u;
+  const HAS_EMOJI = /\p{Emoji_Presentation}|\p{Extended_Pictographic}️|[\u{1F1E6}-\u{1F1FF}]|⃣/u;
+  /**
+   * Holds only emoji, nothing else: no other parts, a see-through background
+   * (flipped back, a background shows its light self), and not text being typed.
+   */
+  function emojiOnly(el, bg) {
+    if (el.childElementCount || el.isContentEditable) return false;
+    const t = el.textContent;
+    if (!t || t.length > 40 || !HAS_EMOJI.test(t) || !EMOJI_ONLY.test(t)) return false;
+    const rgba = colorRGBA(bg);
+    return !rgba || rgba[3] < 0.05;
+  }
+  /** Kept as the site made it (its background): dark, a picture, a strong-colored button, emoji. */
   function keepFor(el, cs, bg, kept) {
+    if (emojiOnly(el, bg)) return true;
     const rgba = colorRGBA(bg);
     // Kept already: stays so while its background is dark at all, whatever
     // its size now. Instagram's reel view fades its backdrop out and shrinks
