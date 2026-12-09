@@ -69,7 +69,7 @@
     "message": "長押しメニュー"
   },
   "hold_menu_note": {
-    "message": "操作パネルの速度にポインターを乗せたままにすると、その上に最大 5 つのクイック操作がある小さなメニューが開きます。ここで操作を選んで並べ替えます。動画でできない操作（シアターボタンがない場合など）は、その動画のメニューには出ません。それぞれにキーボード ショートカットも設定できます：「キーボード ショートカット」の「ショートカットを変更」から。"
+    "message": "操作パネルの速度にポインターを乗せたままにすると、その上に最大 5 つのクイック操作がある小さなメニューが開きます。ここで操作を選んで並べ替えます。動画でできない操作（シアターボタンがない場合など）は、その動画のメニューには出ません。パネルを使うと（上でスクロールしたり、ボタンをクリックしたりすると）、ポインターがパネルから離れて戻ってくるまでメニューは開きません。それぞれにキーボード ショートカットも設定できます：「キーボード ショートカット」の「ショートカットを変更」から。"
   },
   "hold_delay": {
     "message": "長押し時間"
@@ -413,7 +413,7 @@
     "message": "サイト別のオーバーレイ"
   },
   "show_hide_or_change_when_the": {
-    "message": "特定のサイトでオーバーレイを表示・非表示にしたり、表示するタイミング、パネルの位置、プレーヤーの操作バーに組み込むかどうかを変えたりできます（うまくいかないサイトではオフにしてください）。「既定」のままの項目は上の設定に従います。ツールバーのポップアップからも設定できます。"
+    "message": "特定のサイトでオーバーレイを表示・非表示にしたり、表示するタイミング、パネルの位置、プレーヤーの操作バーに組み込むかどうか（うまくいかないサイトではオフにしてください）、パネルの中央に表示するものを変えたりできます。「既定」のままの項目は上の設定に従います。ツールバーのポップアップからも設定できます。"
   },
   "add": {
     "message": "追加"
@@ -1308,7 +1308,7 @@
     "message": "再生"
   },
   "group_page": {
-    "message": "表示とページ"
+    "message": "表示"
   },
   "group_youtube": {
     "message": "YouTube"
@@ -1383,145 +1383,145 @@
     "message": "登録チャンネルで「関連性の高い動画」の棚を、「もっと見る」を押したように全部開きます。「一部を表示」を押すと、ページを開き直すまで閉じたままになります。"
   },
   "pill_center": {
-    "message": "Middle of the pill"
+    "message": "パネルの中央"
   },
   "pill_center_note": {
-    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+    "message": "スキップボタンの間にパネルが表示するもの（すべてのサイト共通）。ツールバーのポップアップや下のサイト別オーバーレイの一覧で、サイトごとに変えられます。「再生と一時停止」にすると、速度と − / + はパネルの隣にある下の長押しメニューに移ります。パネル上でのスクロールはそのまま使えます。"
   },
   "pill_center_speed": {
-    "message": "Speed, − and +"
+    "message": "速度、− と +"
   },
   "pill_center_play": {
-    "message": "Play and pause"
+    "message": "再生と一時停止"
   },
   "hold_delay_note_play": {
-    "message": "How long your pointer rests on the play/pause button before the menu opens."
+    "message": "再生／一時停止ボタンにポインターを乗せてからメニューが開くまでの時間です。"
   },
   "menu_speed_controls": {
-    "message": "Speed, − and +",
+    "message": "速度、− と +",
     "description": "Settings, hold menu list: the speed row that heads the menu with Play and pause in the middle of the pill"
   },
   "always_first": {
     "message": "Always first"
   },
   "pill_play": {
-    "message": "Play"
+    "message": "再生"
   },
   "pill_pause": {
-    "message": "Pause"
+    "message": "一時停止"
   },
   "custom_hold_delay": {
-    "message": "Custom hold delay, in seconds"
+    "message": "長押し時間（秒）を指定"
   },
   "accent_color": {
-    "message": "Accent color"
+    "message": "アクセントカラー"
   },
   "accent_color_note": {
-    "message": "The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options."
+    "message": "この設定ページとツールバーのポップアップの強調色です：スイッチ、ボタン、選択中の項目。"
   },
   "color_orange": {
-    "message": "Orange"
+    "message": "オレンジ"
   },
   "color_red": {
-    "message": "Red"
+    "message": "レッド"
   },
   "color_pink": {
-    "message": "Pink"
+    "message": "ピンク"
   },
   "color_purple": {
-    "message": "Purple"
+    "message": "パープル"
   },
   "color_blue": {
-    "message": "Blue"
+    "message": "ブルー"
   },
   "color_teal": {
-    "message": "Teal"
+    "message": "ティール"
   },
   "color_green": {
-    "message": "Green"
+    "message": "グリーン"
   },
   "color_yellow": {
-    "message": "Yellow"
+    "message": "イエロー"
   },
   "color_gray": {
-    "message": "Gray"
+    "message": "グレー"
   },
   "logo_color": {
-    "message": "Logo color"
+    "message": "ロゴの色"
   },
   "logo_color_note": {
-    "message": "The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above."
+    "message": "ツールバーのボタン、ポップアップ、このページに表示される Play Nice のロゴ。「アクセントと同じ」は上のアクセントカラーに従います。"
   },
   "same_as_accent": {
-    "message": "Same as accent"
+    "message": "アクセントと同じ"
   },
   "open_the_hold_menu": {
-    "message": "Open the hold menu"
+    "message": "長押しメニューを開く"
   },
   "yt_codec": {
-    "message": "Video format"
+    "message": "動画フォーマット"
   },
   "yt_codec_desc": {
-    "message": "YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video."
+    "message": "YouTube は各動画を H.264、VP9、AV1 のいずれかで配信します。グラフィック ハードウェアが AV1 や VP9 をデコードできないコンピューター（Linux や古いグラフィックカードでよくあります）では、これらは CPU で再生され、カクついたり発熱したりすることがあります。「ハードウェア デコード」は、このコンピューターがハードウェアでデコードできるフォーマットだけを YouTube に使わせます。H.264 は常に使えますが、YouTube では 1080p までです。次の動画から反映されます。"
   },
   "yt_codec_title": {
-    "message": "Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video."
+    "message": "YouTube が使ってよい動画フォーマット。グラフィック ハードウェアで AV1 や VP9 をデコードできないコンピューターでは、これらは CPU で再生されてカクつくことがあります。H.264 がいちばん軽く再生できます。次の動画から反映されます。"
   },
   "yt_codec_site": {
-    "message": "YouTube’s choice"
+    "message": "YouTube に任せる"
   },
   "yt_codec_hardware": {
-    "message": "Hardware decoded"
+    "message": "ハードウェア デコード"
   },
   "yt_codec_noav1": {
-    "message": "No AV1"
+    "message": "AV1 なし"
   },
   "yt_codec_h264": {
-    "message": "H.264 only"
+    "message": "H.264 のみ"
   },
   "yt_codec_playing": {
-    "message": "Current format"
+    "message": "現在のフォーマット"
   },
   "yt_codec_hw": {
-    "message": "hardware",
+    "message": "ハードウェア",
     "description": "After a format name: decoded by the graphics hardware"
   },
   "yt_codec_sw": {
-    "message": "software",
+    "message": "ソフトウェア",
     "description": "After a format name: decoded by the processor"
   },
   "yt_open_new_tab": {
-    "message": "Open in new tab"
+    "message": "新しいタブで開く"
   },
   "yt_preview_tab": {
-    "message": "New-tab button"
+    "message": "新しいタブ ボタン"
   },
   "yt_preview_tab_title": {
-    "message": "A round button on YouTube’s hover previews, under the captions button, that opens the video in a new tab."
+    "message": "YouTube のホバー プレビューで、字幕ボタンの下に出る丸いボタン。動画を新しいタブで開きます。"
   },
   "yt_preview_tab_desc": {
-    "message": "A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab."
+    "message": "YouTube のホバー プレビューで、ミュートと字幕ボタンの下に出る丸いボタン。動画を新しいタブで開きます。"
   },
   "yt_preview_tab_open": {
-    "message": "The new tab"
+    "message": "新しいタブ"
   },
   "yt_preview_tab_open_desc": {
-    "message": "Opens behind the one you’re on, so you can carry on browsing, or opens and is switched to straight away."
+    "message": "今のタブの後ろに開いて閲覧を続けられるようにするか、開いてすぐ切り替えます。"
   },
   "yt_preview_tab_background": {
-    "message": "Opens in the background"
+    "message": "バックグラウンドで開く"
   },
   "yt_preview_tab_switch": {
-    "message": "Is switched to"
+    "message": "すぐ切り替える"
   },
   "pill_middle": {
-    "message": "Middle"
+    "message": "中央"
   },
   "pill_center_on_this_site": {
-    "message": "Middle of the pill on this site"
+    "message": "このサイトでのパネルの中央"
   },
   "pill_center_on_host": {
-    "message": "Middle of the pill on $SITE$",
+    "message": "$SITE$ でのパネルの中央",
     "placeholders": {
       "site": {
         "content": "$1"
@@ -1529,19 +1529,19 @@
     }
   },
   "seg_speed": {
-    "message": "Speed"
+    "message": "速度"
   },
   "seg_play": {
-    "message": "Play"
+    "message": "再生"
   },
   "pill_middle_speed_title": {
-    "message": "The pill’s middle shows the speed, with − and + beside it."
+    "message": "パネルの中央に速度を表示し、両側に − と + を置きます。"
   },
   "pill_middle_play_title": {
-    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+    "message": "パネルの中央が再生／一時停止ボタンになり、速度と − / + は長押しメニューに移ります。"
   },
   "pill_middle_default_title": {
-    "message": "As in settings: $CURRENT$",
+    "message": "設定と同じ：$CURRENT$",
     "placeholders": {
       "current": {
         "content": "$1"
@@ -1549,9 +1549,9 @@
     }
   },
   "popup_tab_hover": {
-    "message": "Pick popup tabs by pointing"
+    "message": "ポップアップのタブをポインターで選ぶ"
   },
   "popup_tab_hover_note": {
-    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
+    "message": "ツールバーのポップアップのタブ（再生、オーバーレイ、表示、YouTube）は、ポインターを乗せるだけで開きます。オフにすると、クリックしたときに開きます。"
   }
 }

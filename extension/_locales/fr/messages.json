@@ -69,7 +69,7 @@
     "message": "Menu d’attente"
   },
   "hold_menu_note": {
-    "message": "Laissez le pointeur sur la vitesse de la pastille et un petit menu s’ouvre au-dessus avec jusqu’à cinq actions rapides. Choisissez-les ici et mettez-les dans l’ordre ; une action impossible sur une vidéo (pas de bouton cinéma, par exemple) n’apparaît pas dans son menu. Chacune peut aussi avoir un raccourci clavier : « Modifier les raccourcis » sous Raccourcis clavier."
+    "message": "Laissez le pointeur sur la vitesse de la pastille et un petit menu s’ouvre au-dessus avec jusqu’à cinq actions rapides. Choisissez-les ici et mettez-les dans l’ordre ; une action impossible sur une vidéo (pas de bouton cinéma, par exemple) n’apparaît pas dans son menu. Dès que vous utilisez la pastille (en faisant défiler dessus ou en cliquant sur un de ses boutons), le menu reste fermé jusqu’à ce que le pointeur quitte la pastille et revienne. Chaque action peut aussi avoir un raccourci clavier : « Modifier les raccourcis » sous Raccourcis clavier."
   },
   "hold_delay": {
     "message": "Délai d’attente"
@@ -413,7 +413,7 @@
     "message": "Commandes par site"
   },
   "show_hide_or_change_when_the": {
-    "message": "Affichez, masquez ou changez le moment où les commandes apparaissent sur certains sites, l’emplacement de la pastille et son intégration aux commandes du lecteur (sur les sites où cela ne marche pas, mettez Désactivé). Ce qui reste sur Par défaut suit les réglages ci-dessus. Vous pouvez aussi les régler depuis la fenêtre de la barre d’outils."
+    "message": "Affichez, masquez ou changez le moment où les commandes apparaissent sur certains sites, l’emplacement de la pastille, son intégration aux commandes du lecteur (sur les sites où cela ne marche pas, mettez Désactivé) et ce qu’affiche le centre de la pastille. Ce qui reste sur Par défaut suit les réglages ci-dessus. Vous pouvez aussi les régler depuis la fenêtre de la barre d’outils."
   },
   "add": {
     "message": "Ajouter"
@@ -1308,7 +1308,7 @@
     "message": "Lecture"
   },
   "group_page": {
-    "message": "Affichage et page"
+    "message": "Affichage"
   },
   "group_youtube": {
     "message": "YouTube"
@@ -1383,145 +1383,145 @@
     "message": "Sur Abonnements, la section « Les plus pertinentes » s’ouvre en entier, comme si vous aviez cliqué sur Afficher plus. Cliquez sur Afficher moins et elle reste fermée jusqu’à la prochaine ouverture de la page."
   },
   "pill_center": {
-    "message": "Middle of the pill"
+    "message": "Centre de la pastille"
   },
   "pill_center_note": {
-    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+    "message": "Ce que la pastille affiche entre les boutons de saut, sur tous les sites ; la fenêtre de la barre d’outils ou la liste des commandes par site ci-dessous peut le changer pour un site. Avec « Lecture et pause », la vitesse avec son − et + passe dans le menu d’attente ci-dessous, à côté de la pastille ; le défilement sur la pastille fonctionne de la même façon."
   },
   "pill_center_speed": {
-    "message": "Speed, − and +"
+    "message": "Vitesse, − et +"
   },
   "pill_center_play": {
-    "message": "Play and pause"
+    "message": "Lecture et pause"
   },
   "hold_delay_note_play": {
-    "message": "How long your pointer rests on the play/pause button before the menu opens."
+    "message": "Combien de temps le pointeur reste sur le bouton lecture/pause avant que le menu s’ouvre."
   },
   "menu_speed_controls": {
-    "message": "Speed, − and +",
+    "message": "Vitesse, − et +",
     "description": "Settings, hold menu list: the speed row that heads the menu with Play and pause in the middle of the pill"
   },
   "always_first": {
     "message": "Always first"
   },
   "pill_play": {
-    "message": "Play"
+    "message": "Lecture"
   },
   "pill_pause": {
     "message": "Pause"
   },
   "custom_hold_delay": {
-    "message": "Custom hold delay, in seconds"
+    "message": "Délai d’attente personnalisé, en secondes"
   },
   "accent_color": {
-    "message": "Accent color"
+    "message": "Couleur d’accent"
   },
   "accent_color_note": {
-    "message": "The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options."
+    "message": "La couleur de mise en valeur de cette page de paramètres et de la fenêtre de la barre d’outils : interrupteurs, boutons et options choisies."
   },
   "color_orange": {
     "message": "Orange"
   },
   "color_red": {
-    "message": "Red"
+    "message": "Rouge"
   },
   "color_pink": {
-    "message": "Pink"
+    "message": "Rose"
   },
   "color_purple": {
-    "message": "Purple"
+    "message": "Violet"
   },
   "color_blue": {
-    "message": "Blue"
+    "message": "Bleu"
   },
   "color_teal": {
-    "message": "Teal"
+    "message": "Bleu canard"
   },
   "color_green": {
-    "message": "Green"
+    "message": "Vert"
   },
   "color_yellow": {
-    "message": "Yellow"
+    "message": "Jaune"
   },
   "color_gray": {
-    "message": "Gray"
+    "message": "Gris"
   },
   "logo_color": {
-    "message": "Logo color"
+    "message": "Couleur du logo"
   },
   "logo_color_note": {
-    "message": "The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above."
+    "message": "Le logo Play Nice sur le bouton de la barre d’outils, dans la fenêtre et sur cette page. « Comme l’accent » suit la couleur d’accent ci-dessus."
   },
   "same_as_accent": {
-    "message": "Same as accent"
+    "message": "Comme l’accent"
   },
   "open_the_hold_menu": {
-    "message": "Open the hold menu"
+    "message": "Ouvrir le menu d’attente"
   },
   "yt_codec": {
-    "message": "Video format"
+    "message": "Format vidéo"
   },
   "yt_codec_desc": {
-    "message": "YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video."
+    "message": "YouTube diffuse chaque vidéo en H.264, VP9 ou AV1. Sur un ordinateur dont le matériel graphique ne sait pas décoder l’AV1 ou le VP9 (courant sous Linux et sur les cartes graphiques anciennes), ces formats sont lus par le processeur et peuvent saccader ou le faire chauffer. « Décodé par le matériel » ne laisse YouTube utiliser que les formats que cet ordinateur décode par le matériel ; le H.264 est toujours permis, mais YouTube ne le propose que jusqu’en 1080p. S’applique à partir de la vidéo suivante."
   },
   "yt_codec_title": {
-    "message": "Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video."
+    "message": "Les formats vidéo que YouTube peut utiliser. Sur un ordinateur qui ne sait pas décoder l’AV1 ou le VP9 avec son matériel graphique, ils sont lus par le processeur et peuvent saccader ; le H.264 est le plus facile à lire. S’applique à partir de la vidéo suivante."
   },
   "yt_codec_site": {
-    "message": "YouTube’s choice"
+    "message": "Choix de YouTube"
   },
   "yt_codec_hardware": {
-    "message": "Hardware decoded"
+    "message": "Décodé par le matériel"
   },
   "yt_codec_noav1": {
-    "message": "No AV1"
+    "message": "Pas d’AV1"
   },
   "yt_codec_h264": {
-    "message": "H.264 only"
+    "message": "H.264 seulement"
   },
   "yt_codec_playing": {
-    "message": "Current format"
+    "message": "Format actuel"
   },
   "yt_codec_hw": {
-    "message": "hardware",
+    "message": "matériel",
     "description": "After a format name: decoded by the graphics hardware"
   },
   "yt_codec_sw": {
-    "message": "software",
+    "message": "logiciel",
     "description": "After a format name: decoded by the processor"
   },
   "yt_open_new_tab": {
-    "message": "Open in new tab"
+    "message": "Ouvrir dans un nouvel onglet"
   },
   "yt_preview_tab": {
-    "message": "New-tab button"
+    "message": "Bouton nouvel onglet"
   },
   "yt_preview_tab_title": {
-    "message": "A round button on YouTube’s hover previews, under the captions button, that opens the video in a new tab."
+    "message": "Un bouton rond sur les aperçus de YouTube au survol, sous le bouton sous-titres, qui ouvre la vidéo dans un nouvel onglet."
   },
   "yt_preview_tab_desc": {
-    "message": "A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab."
+    "message": "Un bouton rond sur les aperçus de YouTube au survol, sous les boutons son et sous-titres, qui ouvre la vidéo dans un nouvel onglet."
   },
   "yt_preview_tab_open": {
-    "message": "The new tab"
+    "message": "Le nouvel onglet"
   },
   "yt_preview_tab_open_desc": {
-    "message": "Opens behind the one you’re on, so you can carry on browsing, or opens and is switched to straight away."
+    "message": "S’ouvre derrière l’onglet actuel, pour continuer à naviguer, ou s’ouvre et s’affiche tout de suite."
   },
   "yt_preview_tab_background": {
-    "message": "Opens in the background"
+    "message": "S’ouvre en arrière-plan"
   },
   "yt_preview_tab_switch": {
-    "message": "Is switched to"
+    "message": "S’affiche tout de suite"
   },
   "pill_middle": {
-    "message": "Middle"
+    "message": "Centre"
   },
   "pill_center_on_this_site": {
-    "message": "Middle of the pill on this site"
+    "message": "Centre de la pastille sur ce site"
   },
   "pill_center_on_host": {
-    "message": "Middle of the pill on $SITE$",
+    "message": "Centre de la pastille sur $SITE$",
     "placeholders": {
       "site": {
         "content": "$1"
@@ -1529,19 +1529,19 @@
     }
   },
   "seg_speed": {
-    "message": "Speed"
+    "message": "Vitesse"
   },
   "seg_play": {
-    "message": "Play"
+    "message": "Lecture"
   },
   "pill_middle_speed_title": {
-    "message": "The pill’s middle shows the speed, with − and + beside it."
+    "message": "Le centre de la pastille affiche la vitesse, avec − et + de chaque côté."
   },
   "pill_middle_play_title": {
-    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+    "message": "Le centre de la pastille est un bouton lecture et pause ; la vitesse, − et + passent dans le menu d’attente."
   },
   "pill_middle_default_title": {
-    "message": "As in settings: $CURRENT$",
+    "message": "Comme dans les paramètres : $CURRENT$",
     "placeholders": {
       "current": {
         "content": "$1"
@@ -1549,9 +1549,9 @@
     }
   },
   "popup_tab_hover": {
-    "message": "Pick popup tabs by pointing"
+    "message": "Choisir les onglets de la fenêtre en pointant"
   },
   "popup_tab_hover_note": {
-    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
+    "message": "Les onglets de la fenêtre de la barre d’outils (Lecture, Commandes, Affichage, YouTube) s’ouvrent dès que le pointeur passe dessus. Désactivé, un onglet s’ouvre quand vous cliquez dessus."
   }
 }

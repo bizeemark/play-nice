@@ -69,7 +69,7 @@
     "message": "Meniu la menținere"
   },
   "hold_menu_note": {
-    "message": "Ține cursorul pe viteza din bară și deasupra se deschide un mic meniu cu până la cinci acțiuni rapide. Alege-le aici și pune-le în ordine; o acțiune care nu se poate face la un videoclip (fără buton de cinema, de exemplu) lipsește din meniul lui. Fiecare poate avea și o comandă rapidă: „Schimbă comenzile rapide” la Comenzi rapide de la tastatură."
+    "message": "Ține cursorul pe viteza din bară și deasupra se deschide un mic meniu cu până la cinci acțiuni rapide. Alege-le aici și pune-le în ordine; o acțiune care nu se poate face la un videoclip (fără buton de cinema, de exemplu) lipsește din meniul lui. După ce folosești bara (derulezi peste ea sau apeși unul dintre butoanele ei), meniul nu se mai deschide până când cursorul iese din bară și revine. Fiecare acțiune poate avea și o comandă rapidă: „Schimbă comenzile rapide” la Comenzi rapide de la tastatură."
   },
   "hold_delay": {
     "message": "Întârziere"
@@ -413,7 +413,7 @@
     "message": "Suprapunere pe site"
   },
   "show_hide_or_change_when_the": {
-    "message": "Afișează, ascunde sau schimbă când apare suprapunerea pe anumite site-uri, unde stă bara și dacă se integrează în comenzile playerului (pe site-urile unde nu merge, pune Oprit). Ce rămâne pe Implicit urmează setările de mai sus. Le poți seta și din fereastra barei de instrumente."
+    "message": "Afișează, ascunde sau schimbă când apare suprapunerea pe anumite site-uri, unde stă bara, dacă se integrează în comenzile playerului (pe site-urile unde nu merge, pune Oprit) și ce arată mijlocul barei. Ce rămâne pe Implicit urmează setările de mai sus. Le poți seta și din fereastra barei de instrumente."
   },
   "add": {
     "message": "Adaugă"
@@ -1308,7 +1308,7 @@
     "message": "Redare"
   },
   "group_page": {
-    "message": "Vizualizare și pagină"
+    "message": "Vizualizare"
   },
   "group_youtube": {
     "message": "YouTube"
@@ -1383,104 +1383,104 @@
     "message": "La Abonamente, secțiunea „Cele mai relevante” se deschide complet, ca și cum ai fi apăsat Afișează mai mult. Apasă Afișează mai puțin și rămâne închisă până redeschizi pagina."
   },
   "pill_center": {
-    "message": "Middle of the pill"
+    "message": "Mijlocul barei"
   },
   "pill_center_note": {
-    "message": "What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same."
+    "message": "Ce arată bara între butoanele de salt, pe toate site-urile; fereastra barei de instrumente sau lista de suprapunere pe site de mai jos o poate schimba pentru un site. Cu „Redare și pauză”, viteza cu − și + trece în meniul la menținere de mai jos, lângă bară; derularea peste bară funcționează la fel."
   },
   "pill_center_speed": {
-    "message": "Speed, − and +"
+    "message": "Viteză, − și +"
   },
   "pill_center_play": {
-    "message": "Play and pause"
+    "message": "Redare și pauză"
   },
   "hold_delay_note_play": {
-    "message": "How long your pointer rests on the play/pause button before the menu opens."
+    "message": "Cât timp stă cursorul pe butonul de redare/pauză înainte să se deschidă meniul."
   },
   "menu_speed_controls": {
-    "message": "Speed, − and +",
+    "message": "Viteză, − și +",
     "description": "Settings, hold menu list: the speed row that heads the menu with Play and pause in the middle of the pill"
   },
   "always_first": {
     "message": "Always first"
   },
   "pill_play": {
-    "message": "Play"
+    "message": "Redare"
   },
   "pill_pause": {
-    "message": "Pause"
+    "message": "Pauză"
   },
   "custom_hold_delay": {
-    "message": "Custom hold delay, in seconds"
+    "message": "Timp de menținere propriu, în secunde"
   },
   "accent_color": {
-    "message": "Accent color"
+    "message": "Culoare de accent"
   },
   "accent_color_note": {
-    "message": "The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options."
+    "message": "Culoarea de evidențiere a acestei pagini de setări și a ferestrei barei de instrumente: comutatoare, butoane și opțiuni alese."
   },
   "color_orange": {
-    "message": "Orange"
+    "message": "Portocaliu"
   },
   "color_red": {
-    "message": "Red"
+    "message": "Roșu"
   },
   "color_pink": {
-    "message": "Pink"
+    "message": "Roz"
   },
   "color_purple": {
-    "message": "Purple"
+    "message": "Mov"
   },
   "color_blue": {
-    "message": "Blue"
+    "message": "Albastru"
   },
   "color_teal": {
-    "message": "Teal"
+    "message": "Verde-albăstrui"
   },
   "color_green": {
-    "message": "Green"
+    "message": "Verde"
   },
   "color_yellow": {
-    "message": "Yellow"
+    "message": "Galben"
   },
   "color_gray": {
-    "message": "Gray"
+    "message": "Gri"
   },
   "logo_color": {
-    "message": "Logo color"
+    "message": "Culoarea siglei"
   },
   "logo_color_note": {
-    "message": "The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above."
+    "message": "Sigla Play Nice de pe butonul din bara de instrumente, din fereastră și de pe această pagină. „Ca accentul” urmează culoarea de accent de mai sus."
   },
   "same_as_accent": {
-    "message": "Same as accent"
+    "message": "Ca accentul"
   },
   "open_the_hold_menu": {
-    "message": "Open the hold menu"
+    "message": "Deschide meniul la menținere"
   },
   "yt_codec": {
-    "message": "Video format"
+    "message": "Format video"
   },
   "yt_codec_desc": {
-    "message": "YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video."
+    "message": "YouTube transmite fiecare videoclip în H.264, VP9 sau AV1. Pe un computer al cărui hardware grafic nu poate decoda AV1 sau VP9 (des întâlnit pe Linux și la plăcile grafice mai vechi), acestea rulează pe procesor și pot sacada sau încălzi computerul. „Decodat hardware” lasă YouTube să folosească doar formatele pe care acest computer le decodează hardware; H.264 e mereu permis, dar YouTube îl are doar până la 1080p. Se aplică de la următorul videoclip."
   },
   "yt_codec_title": {
-    "message": "Which video formats YouTube may use. On a computer that can’t decode AV1 or VP9 in its graphics hardware, those play on the processor and can stutter; H.264 is the easiest to play. Takes effect from the next video."
+    "message": "Ce formate video poate folosi YouTube. Pe un computer care nu poate decoda AV1 sau VP9 în hardware-ul grafic, acestea rulează pe procesor și pot sacada; H.264 se redă cel mai ușor. Se aplică de la următorul videoclip."
   },
   "yt_codec_site": {
-    "message": "YouTube’s choice"
+    "message": "Alegerea YouTube"
   },
   "yt_codec_hardware": {
-    "message": "Hardware decoded"
+    "message": "Decodat hardware"
   },
   "yt_codec_noav1": {
-    "message": "No AV1"
+    "message": "Fără AV1"
   },
   "yt_codec_h264": {
-    "message": "H.264 only"
+    "message": "Doar H.264"
   },
   "yt_codec_playing": {
-    "message": "Current format"
+    "message": "Format actual"
   },
   "yt_codec_hw": {
     "message": "hardware",
@@ -1491,37 +1491,37 @@
     "description": "After a format name: decoded by the processor"
   },
   "yt_open_new_tab": {
-    "message": "Open in new tab"
+    "message": "Deschide într-o filă nouă"
   },
   "yt_preview_tab": {
-    "message": "New-tab button"
+    "message": "Buton de filă nouă"
   },
   "yt_preview_tab_title": {
-    "message": "A round button on YouTube’s hover previews, under the captions button, that opens the video in a new tab."
+    "message": "Un buton rotund pe previzualizările YouTube la trecerea cursorului, sub butonul de subtitrări, care deschide videoclipul într-o filă nouă."
   },
   "yt_preview_tab_desc": {
-    "message": "A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab."
+    "message": "Un buton rotund pe previzualizările YouTube la trecerea cursorului, sub butoanele de sunet și subtitrări, care deschide videoclipul într-o filă nouă."
   },
   "yt_preview_tab_open": {
-    "message": "The new tab"
+    "message": "Fila nouă"
   },
   "yt_preview_tab_open_desc": {
-    "message": "Opens behind the one you’re on, so you can carry on browsing, or opens and is switched to straight away."
+    "message": "Se deschide în spatele celei curente, ca să poți naviga mai departe, sau se deschide și treci imediat la ea."
   },
   "yt_preview_tab_background": {
-    "message": "Opens in the background"
+    "message": "Se deschide în fundal"
   },
   "yt_preview_tab_switch": {
-    "message": "Is switched to"
+    "message": "Treci imediat la ea"
   },
   "pill_middle": {
-    "message": "Middle"
+    "message": "Mijloc"
   },
   "pill_center_on_this_site": {
-    "message": "Middle of the pill on this site"
+    "message": "Mijlocul barei pe acest site"
   },
   "pill_center_on_host": {
-    "message": "Middle of the pill on $SITE$",
+    "message": "Mijlocul barei pe $SITE$",
     "placeholders": {
       "site": {
         "content": "$1"
@@ -1529,19 +1529,19 @@
     }
   },
   "seg_speed": {
-    "message": "Speed"
+    "message": "Viteză"
   },
   "seg_play": {
-    "message": "Play"
+    "message": "Redare"
   },
   "pill_middle_speed_title": {
-    "message": "The pill’s middle shows the speed, with − and + beside it."
+    "message": "Mijlocul barei arată viteza, cu − și + alături."
   },
   "pill_middle_play_title": {
-    "message": "The pill’s middle is a play and pause button; the speed, − and + move into the hold menu."
+    "message": "Mijlocul barei este un buton de redare și pauză; viteza, − și + trec în meniul la menținere."
   },
   "pill_middle_default_title": {
-    "message": "As in settings: $CURRENT$",
+    "message": "Ca în setări: $CURRENT$",
     "placeholders": {
       "current": {
         "content": "$1"
@@ -1549,9 +1549,9 @@
     }
   },
   "popup_tab_hover": {
-    "message": "Pick popup tabs by pointing"
+    "message": "Alege filele ferestrei arătând spre ele"
   },
   "popup_tab_hover_note": {
-    "message": "The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it."
+    "message": "Filele ferestrei barei de instrumente (Redare, Suprapunere, Vizualizare, YouTube) se deschid când cursorul trece peste ele. Oprit, o filă se deschide când dai clic pe ea."
   }
 }
