@@ -1425,6 +1425,15 @@
   "yt_expand_relevant_desc": {
     "message": "On Subscriptions, the “Most relevant” shelf opens in full, as if you’d pressed Show more. Press Show less and it stays closed until the page is opened again."
   },
+  "yt_hide_members": {
+    "message": "Hide members-only videos"
+  },
+  "yt_hide_members_title": {
+    "message": "Videos only a channel’s paying members can watch are left out of Home, Subscriptions, channel pages, search and Up next."
+  },
+  "yt_hide_members_desc": {
+    "message": "Videos only a channel’s paying members can watch (marked “Members only” or “Members first”) are left out of Home, Subscriptions, channel pages, search results, playlists and Up next. Opening one from a link still works."
+  },
   "pill_center": {
     "message": "Middle of the pill"
   },

@@ -581,6 +581,8 @@ test('ytColumns and ytFeed: YouTube’s own layout by default, only known choice
   assert.equal(d.ytExpandRelevant, false);
   assert.equal(S.normalizeSettings({ ytStartSubs: true, ytExpandRelevant: 'yes' }).ytStartSubs, true);
   assert.equal(S.normalizeSettings({ ytExpandRelevant: 'yes' }).ytExpandRelevant, false);
+  assert.equal(d.ytHideMembers, false);
+  assert.equal(S.normalizeSettings({ ytHideMembers: true }).ytHideMembers, true);
 });
 
 test('yt-layout: no stylesheet for YouTube’s own layout, the chosen rules otherwise', () => {
@@ -592,6 +594,8 @@ test('yt-layout: no stylesheet for YouTube’s own layout, the chosen rules othe
   assert.match(L.css('auto', 'videos'), /is-shorts.*display: none/s); // Shorts shelves on Subscriptions too
   assert.match(L.css('auto', 'shorts'), /calc\(100% \/ var\(--ytd-rich-grid-items-per-row\)/);
   assert.match(L.css('4', 'shorts'), /calc\(100% \/ 6 /); // two more Shorts than videos per row
+  assert.doesNotMatch(L.css('4', 'all', false), /Commerce/);
+  assert.match(L.css('auto', 'all', true), /ytd-rich-item-renderer.*:has\(.*ytBadgeShapeCommerce.*display: none/s);
 });
 
 test('logo tint: orange as drawn, other colors keep lightness order', () => {

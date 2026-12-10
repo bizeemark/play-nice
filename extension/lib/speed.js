@@ -78,6 +78,7 @@
     ytFeed: 'all', // YouTube Home and Subscriptions: show 'all', only 'videos' (no Shorts), or only 'shorts' (YT_FEEDS)
     ytStartSubs: false, // YouTube: opening youtube.com goes to Subscriptions instead of Home
     ytExpandRelevant: false, // YouTube Subscriptions: press "Show more" on the "Most relevant" shelf
+    ytHideMembers: false, // YouTube: members-only videos left out of every list (feeds, channels, search, Up next)
   });
 
   // YouTube video quality choices: 'auto' is YouTube's own, 'best' the
@@ -478,6 +479,7 @@
       ytFeed: YT_FEEDS.includes(s.ytFeed) ? s.ytFeed : DEFAULTS.ytFeed,
       ytStartSubs: bool('ytStartSubs'),
       ytExpandRelevant: bool('ytExpandRelevant'),
+      ytHideMembers: bool('ytHideMembers'),
       ytCodec: YT_CODECS.includes(s.ytCodec) ? s.ytCodec : DEFAULTS.ytCodec,
       ytPreviewTab: bool('ytPreviewTab'),
       ytPreviewTabSwitch: bool('ytPreviewTabSwitch'),

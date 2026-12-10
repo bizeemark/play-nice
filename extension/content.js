@@ -5089,6 +5089,7 @@
         feed: settings.ytFeed,
         startSubs: settings.ytStartSubs,
         expandRelevant: settings.ytExpandRelevant,
+        hideMembers: settings.ytHideMembers,
       } : null);
     }
     ready = true;

@@ -1382,6 +1382,15 @@
   "yt_expand_relevant_desc": {
     "message": "Em Inscrições, a seção “Mais relevantes” abre por inteiro, como se você tivesse clicado em Mostrar mais. Clique em Mostrar menos e ela fica fechada até a página ser aberta de novo."
   },
+  "yt_hide_members": {
+    "message": "Hide members-only videos"
+  },
+  "yt_hide_members_title": {
+    "message": "Videos only a channel’s paying members can watch are left out of Home, Subscriptions, channel pages, search and Up next."
+  },
+  "yt_hide_members_desc": {
+    "message": "Videos only a channel’s paying members can watch (marked “Members only” or “Members first”) are left out of Home, Subscriptions, channel pages, search results, playlists and Up next. Opening one from a link still works."
+  },
   "pill_center": {
     "message": "Centro da cápsula"
   },

@@ -348,6 +348,7 @@
       $('yt-columns').value = settings.ytColumns;
       $('yt-startsubs').checked = settings.ytStartSubs;
       $('yt-relevant').checked = settings.ytExpandRelevant;
+      $('yt-members').checked = settings.ytHideMembers;
       checkRadio('yt-feed', settings.ytFeed === 'all' ? '' : settings.ytFeed);
       renderGroups(excluded);
       $('site-replay-row').hidden = excluded;
@@ -610,7 +611,7 @@
     render();
     save(true);
   });
-  for (const [id, key] of [['yt-startsubs', 'ytStartSubs'], ['yt-relevant', 'ytExpandRelevant']]) {
+  for (const [id, key] of [['yt-startsubs', 'ytStartSubs'], ['yt-relevant', 'ytExpandRelevant'], ['yt-members', 'ytHideMembers']]) {
     $(id).addEventListener('change', (e) => {
       settings[key] = e.target.checked;
       render();

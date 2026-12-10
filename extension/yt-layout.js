@@ -1,6 +1,7 @@
 // Play Nice: YouTube Home and Subscriptions layout. Videos per row, and
 // Videos | Shorts: only the feed's videos (every shelf and Short hidden), or
-// only the Shorts, as one grid.
+// only the Shorts, as one grid. And members-only videos hidden from every
+// list of videos, on any YouTube page.
 //
 // Loaded twice: in the service worker, which builds the stylesheet and
 // inserts it as a user stylesheet (nothing added to the page's DOM, like the
@@ -13,10 +14,20 @@
   const SHELF = 'ytd-rich-shelf-renderer[is-shorts]';
   const SHORTS_SECTION = `${GRID} > ytd-rich-section-renderer:has(${SHELF}, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)`;
 
-  // The stylesheet for videos per row ('auto', '3', '4', '5') and the feed
-  // ('all', 'videos', 'shorts'); '' when it would change nothing.
-  function css(columns, feed) {
+  // A members-only video's "Members only" badge (also "Members first"): the
+  // badge style, not its words, which change with the language. Under the
+  // title, not on the thumbnail; the older renderers' class too.
+  const MEMBERS_BADGE = ':is(.badge-style-type-members-only, yt-content-metadata-view-model badge-shape:is(.ytBadgeShapeCommerce, .yt-badge-shape--commerce, .badge-shape-wiz--commerce))';
+  // Every kind of video card YouTube lists: feeds and channel grids, search,
+  // the Up next column, playlists.
+  const CARDS = ':is(ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-playlist-video-renderer, ytd-playlist-panel-video-renderer, yt-lockup-view-model)';
+
+  // The stylesheet for videos per row ('auto', '3', '4', '5'), the feed
+  // ('all', 'videos', 'shorts') and hiding members-only videos; '' when it
+  // would change nothing.
+  function css(columns, feed, hideMembers) {
     const out = [];
+    if (hideMembers) out.push(`${CARDS}:has(${MEMBERS_BADGE}) { display: none !important; }`);
     const n = columns === 'auto' ? 0 : Number(columns);
     if (n) {
       // YouTube picks the number from the window width; this sets it, for the
@@ -102,7 +113,7 @@ ${SHORTS_SECTION} ${SHELF} ytd-rich-item-renderer {
         const nav = performance.getEntriesByType('navigation')[0];
         if (!nav || nav.type === 'navigate') return void location.replace('/feed/subscriptions');
       }
-      const next = layout ? css(layout.columns, layout.feed) : '';
+      const next = layout ? css(layout.columns, layout.feed, layout.hideMembers) : '';
       if (next !== sheet) {
         try {
           chrome.runtime.sendMessage({ type: 'playnice-ytlayout', add: next, remove: sheet }).catch(() => {});
