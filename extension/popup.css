@@ -3,13 +3,18 @@ html { overflow-y: hidden; background: var(--bg); }
 /* Hidden until fit() has sized it, so it never shows a jump. */
 html.fitting body { visibility: hidden; }
 
-body { width: 470px; padding: 12px 14px; margin: 0 auto; display: flex; flex-direction: column; }
+body { width: 420px; padding: 12px 14px; margin: 0 auto; display: flex; flex-direction: column; }
 body > main { flex: 1; display: flex; flex-direction: column; }
 main > .default-row { margin-top: auto !important; padding-top: 6px; }
 
 header { display: flex; align-items: center; justify-content: space-between; }
 header { margin-bottom: 8px; }
-header .brand { gap: 10px; font-size: 16px; }
+header .brand { gap: 10px; font-size: 16px; white-space: nowrap; flex: none; }
+/* The narrow popup: the on/off choices a little tighter, so the longer languages fit beside the name. */
+header .seg.power { min-width: 0; align-items: center; }
+header .seg.power span { padding: 4px 8px; white-space: normal; line-height: 1.15; }
+header .head-right { min-width: 0; }
+header { gap: 6px; }
 header .brand img { width: 26px; height: 26px; }
 header .head-right { display: flex; align-items: center; gap: 6px; }
 .gear {
@@ -140,7 +145,7 @@ label.row { cursor: pointer; }
 
 /* "Site screen position": a little video frame (like the one in settings). */
 .mini-picker {
-  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr) 9px;
+  display: grid; grid-template-columns: 1fr 1.3fr 1fr; grid-template-rows: repeat(3, 1fr) 9px; /* the middle a little wider, for "Default" */
   gap: 3px; padding: 5px; width: 100%; height: 132px; /* fixed: a height that followed the width kept the popup from settling */
   border-radius: 8px; background: linear-gradient(135deg, #2b2f3a, #12141a);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
@@ -177,9 +182,11 @@ label.row { cursor: pointer; }
 .mini-picker-label { font-size: 12px; }
 .mp-pill { font-size: 10px; padding: 4px 6px; }
 .mini-picker .mp-default { font-size: 11px; }
+/* The narrow popup: a long "Default" (Predeterminado) ends in … rather than spilling into the next cells. */
+.mini-picker .mp-default { display: block; align-content: center; text-align: center; padding: 0 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Site overlay (all choices at once) beside the screen position picker. */
-.site-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 8px; }
+.site-view { display: grid; grid-template-columns: fit-content(55%) minmax(0, 1fr); gap: 12px; margin-top: 8px; }
 .view-col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .view-title { font-size: 13px; margin-bottom: 2px; }
 .opt { position: relative; cursor: pointer; }
@@ -280,10 +287,10 @@ label.row { cursor: pointer; }
 /* Bottom row: the pop-out switch at the left, the default speed for other
    sites at the right, its words just beside its − and +. */
 .default-row { align-items: center; margin-top: 8px; }
-.pop-out { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.pop-out { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; line-height: 1.2; cursor: pointer; flex: none; max-width: 45%; }
 .pop-out[hidden] { display: none; }
 .default-speed { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
-.default-label { font-size: 13px; text-align: right; white-space: normal !important; line-height: 1.2; }
+.default-label { font-size: 12px; text-align: right; white-space: normal !important; line-height: 1.2; }
 
 /* Site dark theme's caution, shown once, the first time it's switched on. */
 #dark-caution { max-width: 300px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--bg); color: var(--text); }
@@ -305,7 +312,7 @@ label.row { cursor: pointer; }
    group's border, the same accent. */
 .tabs.below { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
 .tabs.below .tab-list { order: 2; flex-direction: row; }
-.tabs.below .tab { flex: 1 1 auto; justify-content: center; gap: 6px; padding: 8px 6px; border-radius: 0 0 8px 8px; min-width: 0; }
+.tabs.below .tab { flex: 1 1 auto; justify-content: center; gap: 5px; padding: 8px 4px; border-radius: 0 0 8px 8px; min-width: 0; }
 .tabs.below .tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabs.below .tab[aria-selected="true"]::before, .tabs.below .tab[aria-selected="true"]::after { top: 0; bottom: auto; right: auto; }
 .tabs.below .tab[aria-selected="true"]::before { left: -8px; background: radial-gradient(circle at 0 100%, transparent 8px, var(--accent) 8px); }
