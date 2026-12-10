@@ -210,10 +210,10 @@ async function run(lang) {
   let popupHeight = 600;
   for (const theme of ['light', 'dark']) {
     await setTheme(theme);
-    const pop = await ctx.newPage(); await pop.setViewportSize({ width: 470, height: 600 });
+    const pop = await ctx.newPage(); await pop.setViewportSize({ width: 420, height: 600 });
     await p.bringToFront(); await pop.goto(`chrome-extension://${id}/popup.html`); await pop.waitForTimeout(1200);
     popupHeight = Math.min(600, await pop.evaluate(() => Math.ceil(document.body.getBoundingClientRect().bottom)));
-    await pop.screenshot({ path: raw(`popup-${theme}.png`), clip: { x: 0, y: 0, width: 470, height: popupHeight } });
+    await pop.screenshot({ path: raw(`popup-${theme}.png`), clip: { x: 0, y: 0, width: 420, height: popupHeight } });
     await pop.close();
   }
   await setTheme('light');
@@ -248,9 +248,9 @@ async function run(lang) {
   const sl = (i, imgs) => slide(ui, S[i][0], S[i][1], imgs);
   await render(sl(0, shot(raw('speed.png'), 'left:145px; top:168px; width:990px; height:593px;')), 'screenshot-1-speed.png');
   // The popup side by side, light and dark.
-  // (The popup is 470 wide: shown at 520, as tall as that makes it, up to the slide's foot.)
-  const popW = Math.min(520, Math.floor((610 * 470) / popupHeight));
-  const popH = Math.round((popupHeight * popW) / 470);
+  // (The popup is 420 wide: shown at 520, as tall as that makes it, up to the slide's foot.)
+  const popW = Math.min(520, Math.floor((610 * 420) / popupHeight));
+  const popH = Math.round((popupHeight * popW) / 420);
   const popLeft = Math.round((1280 - (2 * popW + 48)) / 2);
   await render(sl(1, shot(raw('popup-light.png'), `left:${popLeft}px; top:168px; width:${popW}px; height:${popH}px;`) +
     shot(raw('popup-dark.png'), `left:${popLeft + popW + 48}px; top:168px; width:${popW}px; height:${popH}px;`)), 'screenshot-2-popup.png');
