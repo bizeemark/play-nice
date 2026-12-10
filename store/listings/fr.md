@@ -14,7 +14,7 @@ Play Nice
 Fait obéir les lecteurs vidéo : vitesse par site, sauts, lecture auto et son maîtrisés, sans boucles ni vidéo suivante, et plus.
 ```
 
-### Description (2814 characters)
+### Description (3161 characters)
 
 ```
 Play Nice fait obéir les lecteurs multimédias des sites web.
@@ -31,6 +31,7 @@ UNE COMMANDE QUI SAIT SE FAIRE OUBLIER
 • Placez-la dans n’importe quel coin, ou intégrez-la à la barre de commandes du lecteur sur de nombreux lecteurs populaires.
 • Laissez le pointeur sur la vitesse pour ouvrir un menu avec jusqu’à cinq actions rapides au choix, comme le lecteur détaché, 1x, la sourdine, le retour au début, le mode cinéma ou le thème sombre. Chacune peut avoir son propre raccourci clavier.
 • Faites défiler la molette dessus pour changer la vitesse ou vous déplacer dans la vidéo.
+• Son centre affiche la vitesse, ou un bouton lecture et pause à la place, sur tous les sites ou seulement certains.
 
 DOMPTEZ LE LECTEUR, SITE PAR SITE
 • Lecture automatique : la forcer ou la bloquer.
@@ -48,7 +49,8 @@ MALIN AVEC LES DIRECTS ET LE CHARGEMENT
 • En option : si une vidéo n’arrête pas de charger, Play Nice baisse la vitesse puis la remonte quand tout redevient fluide.
 
 C’EST VOUS QUI DÉCIDEZ
-• Réglez chaque site depuis la fenêtre de la barre d’outils, ou tous à la fois dans les paramètres.
+• La fenêtre de la barre d’outils, à onglets (Lecture, Commandes, Affichage), règle tout pour le site où vous êtes. Les onglets s’ouvrent quand vous pointez dessus, ou d’un clic. Les paramètres valent pour tous les sites à la fois.
+• Choisissez une couleur d’accent pour la fenêtre et les paramètres, et une couleur pour le logo.
 • Vous pouvez désactiver Play Nice partout ou site par site.
 • Raccourcis clavier pour la vitesse, les sauts, le son, le lecteur détaché et chaque réglage par site.
 • Laisse tranquilles les sites de musique, de podcasts, de radio et de livres audio. Modifiez la liste quand vous voulez.

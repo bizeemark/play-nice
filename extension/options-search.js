@@ -18,7 +18,7 @@
   /** Everything there is to find, as it is on the page now (lists change, languages differ). */
   function index() {
     const items = [];
-    for (const section of document.querySelectorAll('.page > section.card')) {
+    for (const section of document.querySelectorAll('.tab-panel > section.card')) {
       const h2 = section.querySelector('h2');
       const where = clean(h2 && h2.textContent);
       if (!where || !shown(section)) continue;
@@ -144,6 +144,7 @@
     if (!r) return;
     close();
     const el = r.target;
+    if (globalThis.PlayNiceSettingsTabs) PlayNiceSettingsTabs.show(el); // its tab first, if it's on another
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
     el.classList.remove('search-hit');

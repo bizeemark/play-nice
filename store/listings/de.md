@@ -14,7 +14,7 @@ Play Nice
 Bringt Videoplayer zur Vernunft: Tempo pro Website, Sprungtasten, Autoplay und Ton im Griff, keine Schleifen und mehr.
 ```
 
-### Description (2714 characters)
+### Description (3050 characters)
 
 ```
 Play Nice bringt die Mediaplayer auf Websites zur Vernunft.
@@ -31,6 +31,7 @@ EINE STEUERUNG, DIE NICHT STÖRT
 • In jede Ecke setzen oder bei vielen gängigen Playern direkt in deren eigene Steuerleiste einbetten.
 • Lass den Zeiger kurz auf dem Tempo ruhen, und ein Menü mit bis zu fünf Schnellaktionen deiner Wahl öffnet sich, etwa Player auslagern, 1x, stummschalten, von vorn, Kinoansicht oder dunkles Design. Jede kann ein eigenes Tastenkürzel bekommen.
 • Scrolle darüber, um das Tempo zu ändern oder im Video zu springen.
+• Ihre Mitte zeigt das Tempo oder stattdessen eine Wiedergabe-/Pause-Taste, auf allen Websites oder nur auf einigen.
 
 DEN PLAYER ZÄHMEN, WEBSITE FÜR WEBSITE
 • Autoplay: erzwingen oder blockieren.
@@ -48,7 +49,8 @@ KLUG BEI LIVESTREAMS UND PUFFERN
 • Optional: Puffert ein Video immer wieder, nimmt Play Nice das Tempo zurück und erhöht es wieder, sobald es flüssig läuft.
 
 DU HAST DIE KONTROLLE
-• Stelle jede Website im Symbolleisten-Fenster ein oder alle auf einmal in den Einstellungen.
+• Das Symbolleisten-Fenster mit Tabs (Wiedergabe, Overlay, Ansicht) stellt alles für die aktuelle Website ein. Die Tabs öffnen sich, sobald du darauf zeigst, oder per Klick. Die Einstellungen gelten für alle Websites auf einmal.
+• Wähle eine Akzentfarbe für Fenster und Einstellungen und eine Farbe für das Logo.
 • Du kannst Play Nice überall oder pro Website deaktivieren.
 • Tastenkürzel für Tempo, Sprünge, Ton, Player auslagern und jeden Schalter pro Website.
 • Lässt Musik-, Podcast-, Radio- und Hörbuch-Websites in Ruhe. Die Liste kannst du jederzeit bearbeiten.

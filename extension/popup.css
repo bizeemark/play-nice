@@ -300,3 +300,28 @@ label.row { cursor: pointer; }
    each needs (so "Site default" stays on one line), names the switches' size. */
 .g-body .seg { grid-template-columns: repeat(3, auto); }
 .g-body .tri > span:first-child, .g-body .row > span:first-child { font-size: 12px; }
+
+/* Tabs in a row below the group (the default): the chosen tab hangs from the
+   group's border, the same accent. */
+.tabs.below { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
+.tabs.below .tab-list { order: 2; flex-direction: row; }
+.tabs.below .tab { flex: 1 1 auto; justify-content: center; gap: 6px; padding: 8px 6px; border-radius: 0 0 8px 8px; min-width: 0; }
+.tabs.below .tab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs.below .tab[aria-selected="true"]::before, .tabs.below .tab[aria-selected="true"]::after { top: 0; bottom: auto; right: auto; }
+.tabs.below .tab[aria-selected="true"]::before { left: -8px; background: radial-gradient(circle at 0 100%, transparent 8px, var(--accent) 8px); }
+.tabs.below .tab[aria-selected="true"]::after { left: auto; right: -8px; background: radial-gradient(circle at 100% 100%, transparent 8px, var(--accent) 8px); }
+.tabs.below .tab-list[data-first="true"] .tab[aria-selected="true"]::before,
+.tabs.below .tab-list[data-last="true"] .tab[aria-selected="true"]::after { display: none; }
+.tabs.below .tab-list[data-first="true"] + .tab-panels .group { border-top-left-radius: 8px; border-bottom-left-radius: 0; }
+.tabs.below .tab-list[data-last="true"] + .tab-panels .group { border-bottom-right-radius: 0; }
+.tabs.below .tab-list[data-first="true"] + .tab-panels .group::before { top: auto; bottom: 0; background: radial-gradient(circle at 100% 0, transparent 5px, var(--accent) 5px); }
+.tabs.below .tab-list[data-last="true"] + .tab-panels .group::after {
+  content: ""; position: absolute; bottom: 0; right: 0; width: 5px; height: 5px; pointer-events: none;
+  background: radial-gradient(circle at 0 0, transparent 5px, var(--accent) 5px);
+}
+/* The tab row takes some height: rows a little tighter, so the tallest group
+   still fits Chrome's 600 px (in the longer languages too). */
+.tabs.below .tab { padding-top: 6px; padding-bottom: 6px; }
+.tabs.below .g-body .toggles .row { margin-top: 3px; padding-top: 3px; }
+.tabs.below .g-body .tri { margin-top: 4px; padding-top: 4px; }
+.tabs.below .g-body { padding-bottom: 3px; }

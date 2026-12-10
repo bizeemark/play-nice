@@ -22,558 +22,580 @@
       <ul class="search-results" id="search-results" role="listbox" aria-label="Matching settings" data-i18n-aria="matching_settings" hidden></ul>
     </div>
 
-    <section class="card">
-      <div class="card-head">
-        <h2 data-i18n="default_speed">Default speed</h2>
-        <label class="switch" title="Turn Play Nice on or off everywhere" data-i18n-title="turn_play_nice_on_or_off">
-          <input type="checkbox" id="enabled" aria-label="Play Nice on" data-i18n-aria="play_nice_on"><span></span>
-        </label>
+    <div class="settings" id="settings">
+      <nav class="tab-list" role="tablist" aria-orientation="vertical" id="tab-list" aria-label="Settings sections" data-i18n-aria="settings_sections">
+        <button type="button" class="tab" role="tab" id="t-speed" data-tab="speed" aria-controls="p-speed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14l4-4"/><path d="M3.3 15a9 9 0 1 1 17.4 0"/></svg><span data-i18n="speed">Speed</span></button>
+        <button type="button" class="tab" role="tab" id="t-pill" data-tab="pill" aria-controls="p-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 12h2M14 12h2M15 11v2"/></svg><span data-i18n="settings_tab_pill">Control pill</span></button>
+        <button type="button" class="tab" role="tab" id="t-playback" data-tab="playback" aria-controls="p-playback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-i18n="group_playback">Playback</span></button>
+        <button type="button" class="tab" role="tab" id="t-view" data-tab="view" aria-controls="p-view"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg><span data-i18n="group_page">View</span></button>
+        <button type="button" class="tab" role="tab" id="t-youtube" data-tab="youtube" aria-controls="p-youtube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg><span data-i18n="group_youtube">YouTube</span></button>
+        <button type="button" class="tab" role="tab" id="t-sites" data-tab="sites" aria-controls="p-sites"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-i18n="settings_tab_sites">Sites</span></button>
+        <button type="button" class="tab" role="tab" id="t-keys" data-tab="keys" aria-controls="p-keys"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span data-i18n="keyboard_shortcuts">Keyboard shortcuts</span></button>
+        <button type="button" class="tab" role="tab" id="t-look" data-tab="look" aria-controls="p-look"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a3 3 0 0 1 0-6h1.5a2 2 0 0 0 0-4"/></svg><span data-i18n="settings_tab_look">Appearance and sync</span></button>
+      </nav>
+      <div class="tab-panels">
+      <div class="tab-panel" id="p-speed" role="tabpanel" aria-labelledby="t-speed">
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="default_speed">Default speed</h2>
+            <label class="switch" title="Turn Play Nice on or off everywhere" data-i18n-title="turn_play_nice_on_or_off">
+              <input type="checkbox" id="enabled" aria-label="Play Nice on" data-i18n-aria="play_nice_on"><span></span>
+            </label>
+          </div>
+          <div class="speed-row">
+            <input type="range" id="speed-range" min="0.25" max="4" step="0.05" aria-label="Default speed" data-i18n-aria="default_speed">
+            <input type="number" id="speed-num" min="0.1" max="16" step="0.05" aria-label="Default speed (exact)" data-i18n-aria="default_speed_exact">
+            <span class="unit">x</span>
+          </div>
+          <div class="chips" id="presets"></div>
+          <label class="row max-speed">
+            <span><strong data-i18n="maximum_speed">Maximum speed</strong><br>
+              <span class="muted" data-i18n="the_overlay_popup_shortcuts_and_these">The overlay, popup, shortcuts and these settings won’t go past this speed. Lowering it also brings down any saved speeds above it. Chrome allows up to 16x.</span></span>
+            <span class="inline"><input type="number" id="maxSpeed" min="1" max="16" step="0.25"> x</span>
+          </label>
+        </section>
+        <section class="card">
+          <h2 data-i18n="site_speeds">Site speeds</h2>
+          <p class="muted" data-i18n-html="site_speeds_intro">The overlay’s + and − save the speed for the site you’re on. A site speed also covers its subdomains: <code>youtube.com</code> includes <code>m.youtube.com</code>.</p>
+          <form id="add-rule" class="add-rule" autocomplete="off">
+            <input type="text" id="rule-host" placeholder="example.com or a link" aria-label="Site" required data-i18n-aria="site" data-i18n-placeholder="example_com_or_a_link">
+            <input type="number" id="rule-speed" min="0.1" max="16" step="0.05" value="2" aria-label="Speed for this site" data-i18n-aria="speed_for_this_site">
+            <span class="unit-sm">x</span>
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="rule-error" role="alert"></p>
+          <div class="list-scroll"><table class="rules" id="rules">
+            <thead><tr><th data-i18n="site">Site</th><th data-i18n="speed">Speed</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="muted empty" id="rules-empty" data-i18n="no_site_speeds_yet_use_the">No site speeds yet. Use the overlay on a video, or add one here.</p>
+        </section>
       </div>
-      <div class="speed-row">
-        <input type="range" id="speed-range" min="0.25" max="4" step="0.05" aria-label="Default speed" data-i18n-aria="default_speed">
-        <input type="number" id="speed-num" min="0.1" max="16" step="0.05" aria-label="Default speed (exact)" data-i18n-aria="default_speed_exact">
-        <span class="unit">x</span>
+      <div class="tab-panel" id="p-pill" role="tabpanel" aria-labelledby="t-pill">
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="speed_overlay">Speed overlay</h2>
+            <label class="switch" title="Show the overlay on videos" data-i18n-title="show_the_overlay_on_videos">
+              <input type="checkbox" id="overlay" aria-label="Show speed overlay" data-i18n-aria="show_speed_overlay"><span></span>
+            </label>
+          </div>
+          <p class="muted" data-i18n="a_playback_control_pill_appears_over">A playback control pill appears over the video while your pointer is over it. On players with a progress bar, bottom pill position sits just above the bar.</p>
+          <div class="overlay-setup" id="overlay-setup">
+            <div class="pos-picker" id="pos-picker" role="radiogroup" aria-label="Overlay position" data-i18n-aria="overlay_position"></div>
+            <p class="muted pos-label" id="pos-label"></p>
+          </div>
+          <label class="row slider-row">
+            <span><strong data-i18n="when_to_show_it">When to show it</strong><br>
+              <span class="muted" data-i18n="near_the_pill_keeps_it_out">“Near the pill” keeps it out of sight until your pointer comes within a short distance of where it sits. “Always shown” keeps it up on the main video on screen, wherever the pointer is. In YouTube’s playback dock it shows with the player’s controls (or all the time, with “Always shown”).</span></span>
+            <select id="overlayReveal" aria-label="When to show the overlay" data-i18n-aria="when_to_show_the_overlay">
+              <option value="near" data-i18n="pointer_near_the_pill">Pointer near the pill</option>
+              <option value="video" data-i18n="pointer_anywhere_over_the_video">Pointer anywhere over the video</option>
+              <option value="always" data-i18n="always_shown">Always shown</option>
+            </select>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="pill_center">Middle of the pill</strong><br>
+              <span class="muted" data-i18n="pill_center_note">What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same.</span></span>
+            <select id="pillCenter" aria-label="Middle of the pill" data-i18n-aria="pill_center">
+              <option value="speed" data-i18n="pill_center_speed">Speed, − and +</option>
+              <option value="play" data-i18n="pill_center_play">Play and pause</option>
+            </select>
+          </label>
+          <label class="row" id="pillFold-row">
+            <span><strong data-i18n="fold_away_and">Fold away − and +</strong><br>
+              <span class="muted" data-i18n="the_pill_shows_just_the_speed">The pill shows just the speed and skip buttons; − and + open out when your pointer rests on the speed, and fold away again when it leaves the pill. Off keeps them showing all the time.</span></span>
+            <span class="switch"><input type="checkbox" id="pillFold"><span></span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="scrolling_over_the_pill">Scrolling over the pill</strong><br>
+              <span class="muted" data-i18n="scroll_up_for_faster_or_down">Scroll up for faster or down for slower, or scroll up to move forward and down to move back through the video by the scroll step below. “Off” leaves scrolling to the page.</span></span>
+            <select id="pillScroll" aria-label="What scrolling over the pill does" data-i18n-aria="what_scrolling_over_the_pill_does">
+              <option value="speed" data-i18n="changes_the_speed">Changes the speed</option>
+              <option value="seek" data-i18n="moves_back_or_forward">Moves back or forward</option>
+              <option value="off" data-i18n="off">Off</option>
+            </select>
+          </label>
+          <label class="row" id="pillScrollReverse-row">
+            <span><strong data-i18n="reverse_scroll_direction">Reverse scroll direction</strong><br>
+              <span class="muted" data-i18n="scroll_down_for_faster_or_to">Scroll down for faster or to move forward, and up for slower or to move back.</span></span>
+            <span class="switch"><input type="checkbox" id="pillScrollReverse"><span></span></span>
+          </label>
+          <label class="row" id="scrubStep-row">
+            <span><strong data-i18n="scroll_step">Scroll step</strong><br>
+              <span class="muted" data-i18n="how_far_each_scroll_notch_moves">How far each scroll notch moves through the video, with “Moves back or forward”.</span></span>
+            <span class="inline"><input type="number" id="scrubStep" min="1" max="600" step="1"> <span data-i18n="unit_s">s</span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="background_opacity">Background opacity</strong><br>
+              <span class="muted" data-i18n="how_see_through_the_pill_is">How see-through the pill is. 30% matches YouTube’s own controls.</span></span>
+            <span class="inline"><input type="range" id="overlayOpacity" min="0" max="100" step="5" aria-label="Overlay background opacity" data-i18n-aria="overlay_background_opacity"> <output id="opacity-out"></output></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="add_control_pill_into_the_players">Add control pill into the player’s dock</strong><br>
+              <span class="muted" data-i18n="play_nice_puts_the_control_pill">Play Nice puts the control pill into the video player’s own control bar, beside the time display, and it comes and goes with those controls. On YouTube it sits under the progress bar, sized like the player’s own buttons. Media players differ a lot: where Play Nice can’t find a player’s controls, or there’s no room, the pill uses its usual position instead. This is the default for every site; “Add into player dock” in the toolbar popup (or the per-site list below) turns it on or off for one site, and that choice always wins.</span></span>
+            <span class="switch"><input type="checkbox" id="dock"><span></span></span>
+          </label>
+
+          <div class="card-head sub-head">
+            <h3 data-i18n="hold_menu">Hold menu</h3>
+            <label class="switch" title="Open the hold menu" data-i18n-title="open_the_hold_menu">
+              <input type="checkbox" id="pillMenuOn" aria-label="Open the hold menu" data-i18n-aria="open_the_hold_menu"><span></span>
+            </label>
+          </div>
+          <p class="muted" data-i18n="hold_menu_note">Rest your pointer on the pill’s speed and a small menu opens above it with up to five quick actions. Choose them here and put them in order; an action that can’t be done on a video (no theater button, say) is left out of the menu there. Once you use the pill (scroll over it, or click one of its buttons), the menu stays away until your pointer leaves the pill and comes back. Each action can also have a keyboard shortcut: “Change shortcuts” under Keyboard shortcuts.</p>
+          <div id="hold-menu-setup">
+          <label class="row">
+            <span><strong data-i18n="hold_delay">Hold delay</strong><br>
+              <span class="muted" id="hold-delay-note" data-i18n="hold_delay_note">How long your pointer rests on the speed before the menu opens.</span></span>
+            <span class="inline delay"><input type="range" id="pillMenuDelay-range" min="0.25" max="3" step="0.25" aria-label="Hold delay" data-i18n-aria="hold_delay">
+              <input type="number" id="pillMenuDelay" min="0.1" max="10" step="0.05" aria-label="Custom hold delay, in seconds" data-i18n-aria="custom_hold_delay"> <span data-i18n="unit_s">s</span></span>
+          </label>
+          <p class="muted pill-actions-count" id="pill-actions-count"></p>
+          <ul class="pill-actions" id="pill-actions"></ul>
+          </div>
+
+          <h3 data-i18n="per_site_overlay">Per-site overlay</h3>
+          <p class="muted" data-i18n="show_hide_or_change_when_the">Show, hide or change when the overlay appears on particular sites, where the pill sits on them, and whether it docks in the site’s player controls (for sites where that doesn’t work, turn it Off). Anything left on Default follows the settings above. You can also set these from the toolbar popup.</p>
+          <form id="add-site-overlay" class="add-rule" autocomplete="off">
+            <input type="text" id="site-overlay-host" placeholder="example.com or a link" aria-label="Site" required data-i18n-aria="site" data-i18n-placeholder="example_com_or_a_link">
+            <select id="site-overlay-mode" aria-label="Overlay on this site" data-i18n-aria="overlay_on_this_site"></select>
+            <select id="site-overlay-pos" aria-label="Pill position on this site" data-i18n-aria="pill_position_on_this_site"></select>
+            <select id="site-overlay-dock" aria-label="Dock in the player’s controls on this site" data-i18n-aria="dock_in_the_players_controls_on"></select>
+            <select id="site-overlay-center" aria-label="Middle of the pill on this site" data-i18n-aria="pill_center_on_this_site"></select>
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="site-overlay-error" role="alert"></p>
+          <div class="list-scroll"><table class="rules" id="site-overlays">
+            <thead><tr><th data-i18n="site">Site</th><th data-i18n="overlay">Overlay</th><th data-i18n="position">Position</th><th title="Put the pill in the site’s media player dock (Default follows “Add control pill into other sites’ media player dock”)" data-i18n="player_dock" data-i18n-title="put_the_pill_in_the_sites">Player dock</th><th data-i18n="pill_middle">Middle</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="muted empty" id="site-overlays-empty" data-i18n="no_per_site_overlay_settings">No per-site overlay settings.</p>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="skip_buttons">Skip buttons</h2>
+            <label class="switch" title="Show skip buttons on the overlay" data-i18n-title="show_skip_buttons_on_the_overlay">
+              <input type="checkbox" id="skipButtons" aria-label="Show skip buttons on the overlay" data-i18n-aria="show_skip_buttons_on_the_overlay"><span></span>
+            </label>
+          </div>
+          <p class="muted" data-i18n="circular_arrows_at_each_end_of">Circular arrows at each end of the overlay jump back or ahead in the video. They also appear in the toolbar popup, and you can give them shortcuts. They hide on small players, during YouTube ads and on Netflix, where skipping breaks the player.</p>
+          <label class="row">
+            <span><strong data-i18n="skip_back">Skip back</strong></span>
+            <span class="inline"><input type="number" id="skipBack" min="1" max="600" step="1"> <span data-i18n="unit_s">s</span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="skip_ahead">Skip ahead</strong></span>
+            <span class="inline"><input type="number" id="skipAhead" min="1" max="600" step="1"> <span data-i18n="unit_s">s</span></span>
+          </label>
+        </section>
       </div>
-      <div class="chips" id="presets"></div>
-      <label class="row max-speed">
-        <span><strong data-i18n="maximum_speed">Maximum speed</strong><br>
-          <span class="muted" data-i18n="the_overlay_popup_shortcuts_and_these">The overlay, popup, shortcuts and these settings won’t go past this speed. Lowering it also brings down any saved speeds above it. Chrome allows up to 16x.</span></span>
-        <span class="inline"><input type="number" id="maxSpeed" min="1" max="16" step="0.25"> x</span>
-      </label>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 data-i18n="speed_overlay">Speed overlay</h2>
-        <label class="switch" title="Show the overlay on videos" data-i18n-title="show_the_overlay_on_videos">
-          <input type="checkbox" id="overlay" aria-label="Show speed overlay" data-i18n-aria="show_speed_overlay"><span></span>
-        </label>
+      <div class="tab-panel" id="p-playback" role="tabpanel" aria-labelledby="t-playback">
+        <section class="card">
+          <h2 data-i18n="sound">Sound</h2>
+          <h3 data-i18n="force_unmute">Force unmute</h3>
+          <p class="muted" data-i18n="some_sites_like_x_com_start">Some sites, like x.com, start every video muted. On these sites Play Nice turns the sound on when a video starts playing. If you mute a video with the player’s own button, it stays muted. Chrome only allows sound after you’ve clicked or pressed a key on the page, so the first video may stay muted until you do.</p>
+          <form id="add-unmute" class="add-rule" autocomplete="off">
+            <input type="text" id="unmute-host" placeholder="x.com or a link" aria-label="Site to unmute videos on" required data-i18n-aria="site_to_unmute_videos_on" data-i18n-placeholder="x_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="unmute-error" role="alert"></p>
+          <ul class="excluded" id="unmute-list"></ul>
+          <p class="muted empty" id="unmute-empty" data-i18n="no_sites_yet">No sites yet.</p>
+          <h3 data-i18n="force_mute">Force mute</h3>
+          <p class="muted" data-i18n="other_sites_play_videos_with_sound">Other sites play videos with sound you didn’t ask for. On these sites every video is muted when it starts. Unmute one with the player’s own sound button and it keeps its sound.</p>
+          <form id="add-mute" class="add-rule" autocomplete="off">
+            <input type="text" id="mute-host" placeholder="example.com or a link" aria-label="Site to mute videos on" required data-i18n-aria="site_to_mute_videos_on" data-i18n-placeholder="example_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="mute-error" role="alert"></p>
+          <ul class="excluded" id="mute-list"></ul>
+          <p class="muted empty" id="mute-empty" data-i18n="no_sites_yet">No sites yet.</p>
+        </section>
+        <section class="card">
+          <h2 data-i18n="autoplay">Autoplay</h2>
+          <h3 data-i18n="force_autoplay">Force autoplay</h3>
+          <p class="muted" data-i18n="some_sites_like_facebook_com_wait">Some sites, like facebook.com, wait for you to press play. On these sites the video that’s mostly on screen starts playing, and pauses again when you scroll past it. A video you pause yourself stays paused. If Chrome won’t allow sound yet, it plays muted (add the site to Force unmute too, and the sound comes on after your first click).</p>
+          <form id="add-autoplay" class="add-rule" autocomplete="off">
+            <input type="text" id="autoplay-host" placeholder="facebook.com or a link" aria-label="Site to autoplay videos on" required data-i18n-aria="site_to_autoplay_videos_on" data-i18n-placeholder="facebook_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="autoplay-error" role="alert"></p>
+          <ul class="excluded" id="autoplay-list"></ul>
+          <p class="muted empty" id="autoplay-empty" data-i18n="no_sites_yet">No sites yet.</p>
+          <h3 data-i18n="block_autoplay">Block autoplay</h3>
+          <p class="muted" data-i18n="other_sites_start_videos_by_themselves">Other sites start videos by themselves, often with sound. On these sites a video that starts on its own is paused straight away, and plays once you press play. The next video a player moves on to waits for you too.</p>
+          <form id="add-blockautoplay" class="add-rule" autocomplete="off">
+            <input type="text" id="blockautoplay-host" placeholder="example.com or a link" aria-label="Site to block autoplay on" required data-i18n-aria="site_to_block_autoplay_on" data-i18n-placeholder="example_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="blockautoplay-error" role="alert"></p>
+          <ul class="excluded" id="blockautoplay-list"></ul>
+          <p class="muted empty" id="blockautoplay-empty" data-i18n="no_sites_yet">No sites yet.</p>
+          <h3 data-i18n="block_playing_up_next_videos">Block playing up-next videos</h3>
+          <p class="muted" data-i18n="some_players_like_apnews_coms_go">Some players, like apnews.com’s, go straight on to the next video in their list when one finishes. On these sites that next video is paused as it starts, and plays when you press play. Ads in between still play.</p>
+          <form id="add-nonext" class="add-rule" autocomplete="off">
+            <input type="text" id="nonext-host" placeholder="apnews.com or a link" aria-label="Site to block up-next videos on" required data-i18n-aria="site_to_block_up_next_videos" data-i18n-placeholder="apnews_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="nonext-error" role="alert"></p>
+          <ul class="excluded" id="nonext-list"></ul>
+          <p class="muted empty" id="nonext-empty" data-i18n="no_sites_yet">No sites yet.</p>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="block_looping_videos">Block looping videos</h2>
+            <label class="switch" title="Block looping videos on every site" data-i18n-title="block_looping_videos_on_every_site">
+              <input type="checkbox" id="noReplayAll" aria-label="Block looping videos on every site" data-i18n-aria="block_looping_videos_on_every_site"><span></span>
+            </label>
+          </div>
+          <p class="muted" data-i18n="when_a_video_finishes_it_stays">When a video finishes, it stays on its last frame instead of starting over, whether the video is set to loop or the site restarts it. Pressing play or replay yourself still works. The switch covers every site; the sites below are set differently, from the toolbar popup’s “Block looping videos” or here.</p>
+          <form id="add-replay" class="add-rule" autocomplete="off">
+            <input type="text" id="replay-host" placeholder="instagram.com or a link" aria-label="Site" required data-i18n-aria="site" data-i18n-placeholder="instagram_com_or_a_link">
+            <select id="replay-mode" aria-label="Replays on this site" data-i18n-aria="replays_on_this_site">
+              <option value="stop" data-i18n="block_looping">Block looping</option>
+              <option value="allow" data-i18n="allow_looping">Allow looping</option>
+            </select>
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="replay-error" role="alert"></p>
+          <div class="list-scroll"><table class="rules" id="replay-sites">
+            <thead><tr><th data-i18n="site">Site</th><th data-i18n="replays">Replays</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="muted empty" id="replay-empty" data-i18n="no_sites_set_differently">No sites set differently.</p>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="recap_on_resume">Recap on resume</h2>
+            <label class="switch" title="Recap on resume on every site" data-i18n-title="recap_on_resume_on_every_site">
+              <input type="checkbox" id="recapAll" aria-label="Recap on resume on every site" data-i18n-aria="recap_on_resume_on_every_site"><span></span>
+            </label>
+          </div>
+          <p class="muted" data-i18n="after_youve_paused_a_video_for">After you’ve paused a video for a while, pressing play starts it a few seconds before where you stopped, so you can pick the thread back up. The longer the pause, the further back it goes. A short pause carries on exactly where it was. The overlay shows how far it went back, with an Undo button. It also applies when “Remember where you left off” picks a video back up. Not for live streams, ads, or if you move the playhead yourself while paused, and never on Netflix, where jumping in the video breaks the player.</p>
+          <label class="row">
+            <span><strong data-i18n="how_far_back">How far back</strong></span>
+            <select id="recapLevel" aria-label="How far back Recap on resume goes" data-i18n-aria="how_far_back_recap_on_resume">
+              <option value="gentle" data-i18n="gentle">Gentle</option>
+              <option value="standard" data-i18n="standard">Standard</option>
+              <option value="generous" data-i18n="generous">Generous</option>
+              <option value="custom" data-i18n="custom">Custom</option>
+            </select>
+          </label>
+          <div class="sub-list" id="recap-custom">
+            <label class="row">
+              <span><strong data-i18n="start_after_a_pause_of">Start after a pause of</strong></span>
+              <span class="inline"><input type="number" id="recap-after" min="0.25" max="600" step="0.25"> <span data-i18n="unit_min">min</span></span>
+            </label>
+            <label class="row">
+              <span><strong data-i18n="then_go_back">Then go back</strong></span>
+              <span class="inline"><input type="number" id="recap-first" min="0" max="300" step="1"> <span data-i18n="unit_s">s</span></span>
+            </label>
+            <label class="row">
+              <span><strong data-i18n="plus">Plus</strong></span>
+              <span class="inline"><input type="number" id="recap-add" min="0" max="60" step="1" aria-label="Seconds more" data-i18n-aria="seconds_more"> <span data-i18n="recap_s_every">s every</span>
+                <input type="number" id="recap-every" min="0.25" max="600" step="0.25" aria-label="Minutes" data-i18n-aria="minutes"> <span data-i18n="recap_min_more">min more</span></span>
+            </label>
+            <label class="row">
+              <span><strong data-i18n="never_more_than">Never more than</strong></span>
+              <span class="inline"><input type="number" id="recap-max" min="1" max="600" step="1"> <span data-i18n="unit_s">s</span></span>
+            </label>
+          </div>
+          <label class="row">
+            <span><strong data-i18n="short_videos_no_more_than">Short videos: no more than</strong><br>
+              <span class="muted" data-i18n="a_share_of_the_videos_length">A share of the video’s length, so a 1-minute clip doesn’t jump back to the start.</span></span>
+            <span class="inline"><input type="number" id="recapShare" min="1" max="100" step="1"> %</span>
+          </label>
+          <p class="muted" id="recap-examples"></p>
+          <p class="muted" data-i18n="the_switch_covers_every_site_the">The switch covers every site. The sites below are set differently, from the toolbar popup’s “Recap on resume” or here.</p>
+          <form id="add-recap" class="add-rule" autocomplete="off">
+            <input type="text" id="recap-host" placeholder="youtube.com or a link" aria-label="Site" required data-i18n-aria="site" data-i18n-placeholder="youtube_com_or_a_link">
+            <select id="recap-mode" aria-label="Recap on this site" data-i18n-aria="recap_on_this_site">
+              <option value="on" data-i18n="recap_on">Recap on</option>
+              <option value="off" data-i18n="recap_off">Recap off</option>
+            </select>
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="recap-error" role="alert"></p>
+          <div class="list-scroll"><table class="rules" id="recap-sites">
+            <thead><tr><th data-i18n="site">Site</th><th data-i18n="recap">Recap</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="muted empty" id="recap-empty" data-i18n="no_sites_set_differently">No sites set differently.</p>
+        </section>
+        <section class="card">
+          <h2 data-i18n="behavior">Behavior</h2>
+          <label class="row">
+            <span><strong data-i18n="respect_speeds_i_pick_in_the">Respect speeds I pick in the player</strong><br>
+              <span class="muted" data-i18n="if_you_change_a_videos_speed">If you change a video’s speed yourself, Play Nice stops resetting it until the next video.</span></span>
+            <span class="switch"><input type="checkbox" id="respectManual"><span></span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="play_live_streams_at_1x">Play live streams at 1x</strong><br>
+              <span class="muted" data-i18n="live_video_cant_run_ahead_of">Live video can’t run ahead of the broadcast, so above 1x it keeps stopping to buffer. Live streams play at 1x and other videos keep the site’s speed.</span></span>
+            <span class="switch"><input type="checkbox" id="liveNormal"><span></span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="play_gifs_at_normal_speed">Play GIFs at normal speed</strong><br>
+              <span class="muted" data-i18n="sites_show_gifs_as_short_silent">Sites show GIFs as short, silent, looping videos. A video with no sound track that loops or lasts 30 seconds or less (or one the player labels “GIF”) plays at 1x instead of the site’s speed, without the speed pill, and keeps looping even with “Block looping videos” on. To hide the pill on any other video, right-click the pill and choose “Hide on this video” (until the page reloads).</span></span>
+            <span class="switch"><input type="checkbox" id="gifNormal"><span></span></span>
+          </label>
+          <div class="sub-list">
+            <p class="muted" data-i18n="sites_where_nothing_is_treated_as">Sites where nothing is treated as a live stream (for players that make ordinary videos look live). Added from the popup’s “Not live?” too.</p>
+            <form id="add-liveoff" class="add-rule" autocomplete="off">
+              <input type="text" id="liveoff-host" placeholder="abcnews.com or a link" aria-label="Site to turn live detection off on" required data-i18n-aria="site_to_turn_live_detection_off" data-i18n-placeholder="abcnews_com_or_a_link">
+              <button class="btn primary" type="submit" data-i18n="add">Add</button>
+            </form>
+            <p class="error" id="liveoff-error" role="alert"></p>
+            <ul class="excluded" id="liveoff-list"></ul>
+            <p class="muted empty" id="liveoff-empty" data-i18n="no_sites">No sites.</p>
+          </div>
+          <label class="row">
+            <span><strong data-i18n="remember_where_you_left_off">Remember where you left off</strong><br>
+              <span class="muted" data-i18n="close_or_reload_a_page_mid">Close or reload a page mid-video and it picks up from the same spot if you come back within 24 hours. Only for videos of 2 minutes or more, not live streams or Incognito. Positions stay on this computer and are forgotten once a video is finished (95% or the last 30 seconds), after 24 hours, or when you turn this off.</span></span>
+            <span class="switch"><input type="checkbox" id="rememberPosition"><span></span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="slow_down_when_a_video_keeps">Slow down when a video keeps buffering</strong><br>
+              <span class="muted" data-i18n="if_a_video_playing_above_1x">If a video playing above 1x stops to buffer twice within a minute, it drops one speed step (2x to 1.75x, and so on, not below 1x), for that video only. After two minutes of smooth playing it steps back up. The pill says when it eases off, with an Undo button.</span></span>
+            <span class="switch"><input type="checkbox" id="easeOnBuffer"><span></span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="skip_short_clips">Skip short clips</strong><br>
+              <span class="muted" data-i18n="leave_videos_shorter_than_this_at">Leave videos shorter than this at normal speed, such as previews and looping clips. 0 speeds up everything.</span></span>
+            <span class="inline"><input type="number" id="minDuration" min="0" max="36000" step="1"> <span data-i18n="unit_s">s</span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="shortcut_step">Shortcut step</strong><br>
+              <span class="muted" data-i18n="how_much_each_click_or_shortcut">How much each + / − click or shortcut changes the speed.</span></span>
+            <span class="inline"><input type="number" id="step" min="0.05" max="4" step="0.05"> x</span>
+          </label>
+        </section>
       </div>
-      <p class="muted" data-i18n="a_playback_control_pill_appears_over">A playback control pill appears over the video while your pointer is over it. On players with a progress bar, bottom pill position sits just above the bar.</p>
-      <div class="overlay-setup" id="overlay-setup">
-        <div class="pos-picker" id="pos-picker" role="radiogroup" aria-label="Overlay position" data-i18n-aria="overlay_position"></div>
-        <p class="muted pos-label" id="pos-label"></p>
+      <div class="tab-panel" id="p-view" role="tabpanel" aria-labelledby="t-view">
+        <section class="card">
+          <h2 data-i18n="viewing_mode_and_live_chat">Viewing mode and live chat</h2>
+          <p class="muted" data-i18n="on_these_sites_play_nice_presses">On these sites Play Nice presses the player’s own buttons when a video page opens, once per page, so you can switch back. Set them from the popup’s “Viewing mode” too. It knows YouTube and Rumble, and players with a “Theater mode” or “Hide/Close/Collapse chat” button.</p>
+          <h3 data-i18n="theater">Theater</h3>
+          <form id="add-theater" class="add-rule" autocomplete="off">
+            <input type="text" id="theater-host" placeholder="youtube.com or a link" aria-label="Site to open in theater view" required data-i18n-aria="site_to_open_in_theater_view" data-i18n-placeholder="youtube_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="theater-error" role="alert"></p>
+          <ul class="excluded" id="theater-list"></ul>
+          <p class="muted empty" id="theater-empty" data-i18n="no_sites_yet">No sites yet.</p>
+          <h3 data-i18n="standard">Standard</h3>
+          <form id="add-standard" class="add-rule" autocomplete="off">
+            <input type="text" id="standard-host" placeholder="youtube.com or a link" aria-label="Site to keep in standard view" required data-i18n-aria="site_to_keep_in_standard_view" data-i18n-placeholder="youtube_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="standard-error" role="alert"></p>
+          <ul class="excluded" id="standard-list"></ul>
+          <p class="muted empty" id="standard-empty" data-i18n="no_sites_yet">No sites yet.</p>
+          <h3 data-i18n="hide_live_chat">Hide live chat</h3>
+          <form id="add-hidechat" class="add-rule" autocomplete="off">
+            <input type="text" id="hidechat-host" placeholder="rumble.com or a link" aria-label="Site to hide live chat on" required data-i18n-aria="site_to_hide_live_chat_on" data-i18n-placeholder="rumble_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="hidechat-error" role="alert"></p>
+          <ul class="excluded" id="hidechat-list"></ul>
+          <p class="muted empty" id="hidechat-empty" data-i18n="no_sites_yet">No sites yet.</p>
+        </section>
+        <section class="card">
+          <h2 data-i18n="force_dark_theme">Site dark theme</h2>
+          <p class="caution" role="note"><span aria-hidden="true">⚠</span> <span data-i18n="dark_theme_caution">Use with caution: a forced dark theme can make some sites look wrong or misbehave (missing or unreadable parts, menus that don’t work). If a site acts up, turn Site dark theme off for it.</span></p>
+          <p class="muted" data-i18n="dark_mode_sites_note">These sites get a dark theme. Play Nice presses the site’s own dark theme switch when it has one, and otherwise flips the page’s colors, keeping pictures, videos, the player and parts already dark as they are (not while a video is fullscreen). Turned off, a site Play Nice switched goes back to light. Set it from the popup’s “Site dark theme” switch too.</p>
+          <label class="row">
+            <span><strong data-i18n="dark_shade">Shade</strong><br>
+              <span class="muted" data-i18n="dark_shade_note">How dark the page goes where Play Nice flips its colors, for sites without a shade of their own (set one beside a site below, or in the popup). Gray and Gray darker are easier on the eyes. Pictures and videos stay as they are in all three.</span></span>
+            <select id="dark-shade" aria-label="Shade" data-i18n-aria="dark_shade">
+              <option value="gray" data-i18n="dark_shade_gray">Gray</option>
+              <option value="darker" data-i18n="dark_shade_darker">Gray darker</option>
+              <option value="black" data-i18n="dark_shade_black">Blackout</option>
+            </select>
+          </label>
+          <form id="add-dark" class="add-rule" autocomplete="off">
+            <input type="text" id="dark-host" placeholder="udemy.com or a link" aria-label="Site to turn dark" required data-i18n-aria="site_to_turn_dark" data-i18n-placeholder="udemy_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="dark-error" role="alert"></p>
+          <ul class="excluded" id="dark-list"></ul>
+          <p class="muted empty" id="dark-empty" data-i18n="no_sites_yet">No sites yet.</p>
+        </section>
       </div>
-      <label class="row slider-row">
-        <span><strong data-i18n="when_to_show_it">When to show it</strong><br>
-          <span class="muted" data-i18n="near_the_pill_keeps_it_out">“Near the pill” keeps it out of sight until your pointer comes within a short distance of where it sits. “Always shown” keeps it up on the main video on screen, wherever the pointer is. In YouTube’s playback dock it shows with the player’s controls (or all the time, with “Always shown”).</span></span>
-        <select id="overlayReveal" aria-label="When to show the overlay" data-i18n-aria="when_to_show_the_overlay">
-          <option value="near" data-i18n="pointer_near_the_pill">Pointer near the pill</option>
-          <option value="video" data-i18n="pointer_anywhere_over_the_video">Pointer anywhere over the video</option>
-          <option value="always" data-i18n="always_shown">Always shown</option>
-        </select>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="pill_center">Middle of the pill</strong><br>
-          <span class="muted" data-i18n="pill_center_note">What the pill shows between the skip buttons. With “Play and pause”, the speed with its − and + moves into the hold menu below, next to the pill; scrolling over the pill works just the same.</span></span>
-        <select id="pillCenter" aria-label="Middle of the pill" data-i18n-aria="pill_center">
-          <option value="speed" data-i18n="pill_center_speed">Speed, − and +</option>
-          <option value="play" data-i18n="pill_center_play">Play and pause</option>
-        </select>
-      </label>
-      <label class="row" id="pillFold-row">
-        <span><strong data-i18n="fold_away_and">Fold away − and +</strong><br>
-          <span class="muted" data-i18n="the_pill_shows_just_the_speed">The pill shows just the speed and skip buttons; − and + open out when your pointer rests on the speed, and fold away again when it leaves the pill. Off keeps them showing all the time.</span></span>
-        <span class="switch"><input type="checkbox" id="pillFold"><span></span></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="scrolling_over_the_pill">Scrolling over the pill</strong><br>
-          <span class="muted" data-i18n="scroll_up_for_faster_or_down">Scroll up for faster or down for slower, or scroll up to move forward and down to move back through the video by the scroll step below. “Off” leaves scrolling to the page.</span></span>
-        <select id="pillScroll" aria-label="What scrolling over the pill does" data-i18n-aria="what_scrolling_over_the_pill_does">
-          <option value="speed" data-i18n="changes_the_speed">Changes the speed</option>
-          <option value="seek" data-i18n="moves_back_or_forward">Moves back or forward</option>
-          <option value="off" data-i18n="off">Off</option>
-        </select>
-      </label>
-      <label class="row" id="pillScrollReverse-row">
-        <span><strong data-i18n="reverse_scroll_direction">Reverse scroll direction</strong><br>
-          <span class="muted" data-i18n="scroll_down_for_faster_or_to">Scroll down for faster or to move forward, and up for slower or to move back.</span></span>
-        <span class="switch"><input type="checkbox" id="pillScrollReverse"><span></span></span>
-      </label>
-      <label class="row" id="scrubStep-row">
-        <span><strong data-i18n="scroll_step">Scroll step</strong><br>
-          <span class="muted" data-i18n="how_far_each_scroll_notch_moves">How far each scroll notch moves through the video, with “Moves back or forward”.</span></span>
-        <span class="inline"><input type="number" id="scrubStep" min="1" max="600" step="1"> <span data-i18n="unit_s">s</span></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="background_opacity">Background opacity</strong><br>
-          <span class="muted" data-i18n="how_see_through_the_pill_is">How see-through the pill is. 30% matches YouTube’s own controls.</span></span>
-        <span class="inline"><input type="range" id="overlayOpacity" min="0" max="100" step="5" aria-label="Overlay background opacity" data-i18n-aria="overlay_background_opacity"> <output id="opacity-out"></output></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="add_control_pill_into_the_players">Add control pill into the player’s dock</strong><br>
-          <span class="muted" data-i18n="play_nice_puts_the_control_pill">Play Nice puts the control pill into the video player’s own control bar, beside the time display, and it comes and goes with those controls. On YouTube it sits under the progress bar, sized like the player’s own buttons. Media players differ a lot: where Play Nice can’t find a player’s controls, or there’s no room, the pill uses its usual position instead. This is the default for every site; “Add into player dock” in the toolbar popup (or the per-site list below) turns it on or off for one site, and that choice always wins.</span></span>
-        <span class="switch"><input type="checkbox" id="dock"><span></span></span>
-      </label>
-
-      <div class="card-head sub-head">
-        <h3 data-i18n="hold_menu">Hold menu</h3>
-        <label class="switch" title="Open the hold menu" data-i18n-title="open_the_hold_menu">
-          <input type="checkbox" id="pillMenuOn" aria-label="Open the hold menu" data-i18n-aria="open_the_hold_menu"><span></span>
-        </label>
+      <div class="tab-panel" id="p-youtube" role="tabpanel" aria-labelledby="t-youtube">
+        <section class="card">
+          <h2>YouTube</h2>
+          <label class="row">
+            <span><strong data-i18n="yt_video_quality">Video quality</strong><br>
+              <span class="muted" data-i18n="yt_video_quality_desc">Every YouTube video starts at this quality, or the nearest one below it that the video has. “Best” picks the highest it has; “Auto” leaves it to YouTube. A quality you pick in YouTube’s own menu stays until the next video.</span></span>
+            <select id="ytQuality" aria-label="Video quality" data-i18n-aria="yt_video_quality">
+              <option value="auto" data-i18n="yt_quality_auto">Auto</option>
+              <option value="best" data-i18n="yt_quality_best">Best</option>
+              <option value="2160">4K</option>
+              <option value="1440">1440p</option>
+              <option value="1080">1080p</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+              <option value="360">360p</option>
+            </select>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="yt_codec">Video format</strong><br>
+              <span class="muted" data-i18n="yt_codec_desc">YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video.</span></span>
+            <select id="ytCodec" aria-label="Video format" data-i18n-aria="yt_codec">
+              <option value="site" data-i18n="yt_codec_site">YouTube’s choice</option>
+              <option value="hardware" data-i18n="yt_codec_hardware">Hardware decoded</option>
+              <option value="noav1" data-i18n="yt_codec_noav1">No AV1</option>
+              <option value="h264" data-i18n="yt_codec_h264">H.264 only</option>
+            </select>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="yt_preview_tab">New-tab button</strong><br>
+              <span class="muted" data-i18n="yt_preview_tab_desc">A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab.</span></span>
+            <span class="switch"><input type="checkbox" id="ytPreviewTab"><span></span></span>
+          </label>
+          <label class="row" id="ytPreviewTabSwitch-row">
+            <span><strong data-i18n="yt_preview_tab_open">The new tab</strong><br>
+              <span class="muted" data-i18n="yt_preview_tab_open_desc">Opens behind the one you’re on, so you can carry on browsing, or opens and is switched to straight away.</span></span>
+            <select id="ytPreviewTabSwitch" aria-label="The new tab" data-i18n-aria="yt_preview_tab_open">
+              <option value="background" data-i18n="yt_preview_tab_background">Opens in the background</option>
+              <option value="switch" data-i18n="yt_preview_tab_switch">Is switched to</option>
+            </select>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="yt_columns">Videos per row</strong><br>
+              <span class="muted" data-i18n="yt_columns_desc">How many videos each row of Home and Subscriptions shows.</span></span>
+            <select id="ytColumns" aria-label="Videos per row" data-i18n-aria="yt_columns">
+              <option value="auto" data-i18n="yt_quality_auto">Auto</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="yt_feed">Feed</strong><br>
+              <span class="muted" data-i18n="yt_feed_desc">What Home and Subscriptions show.</span></span>
+            <select id="ytFeed" aria-label="Feed" data-i18n-aria="yt_feed">
+              <option value="all" data-i18n="yt_feed_all">All</option>
+              <option value="videos" data-i18n="yt_feed_videos">Videos</option>
+              <option value="shorts" data-i18n="yt_feed_shorts">Shorts</option>
+            </select>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="yt_start_subs">Open on Subscriptions</strong><br>
+              <span class="muted" data-i18n="yt_start_subs_desc">Opening YouTube takes you to Subscriptions instead of Home.</span></span>
+            <span class="switch"><input type="checkbox" id="ytStartSubs"><span></span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="yt_expand_relevant">Expand Most relevant</strong><br>
+              <span class="muted" data-i18n="yt_expand_relevant_desc">On Subscriptions, the “Most relevant” shelf opens in full.</span></span>
+            <span class="switch"><input type="checkbox" id="ytExpandRelevant"><span></span></span>
+          </label>
+        </section>
       </div>
-      <p class="muted" data-i18n="hold_menu_note">Rest your pointer on the pill’s speed and a small menu opens above it with up to five quick actions. Choose them here and put them in order; an action that can’t be done on a video (no theater button, say) is left out of the menu there. Once you use the pill (scroll over it, or click one of its buttons), the menu stays away until your pointer leaves the pill and comes back. Each action can also have a keyboard shortcut: “Change shortcuts” under Keyboard shortcuts.</p>
-      <div id="hold-menu-setup">
-      <label class="row">
-        <span><strong data-i18n="hold_delay">Hold delay</strong><br>
-          <span class="muted" id="hold-delay-note" data-i18n="hold_delay_note">How long your pointer rests on the speed before the menu opens.</span></span>
-        <span class="inline delay"><input type="range" id="pillMenuDelay-range" min="0.25" max="3" step="0.25" aria-label="Hold delay" data-i18n-aria="hold_delay">
-          <input type="number" id="pillMenuDelay" min="0.1" max="10" step="0.05" aria-label="Custom hold delay, in seconds" data-i18n-aria="custom_hold_delay"> <span data-i18n="unit_s">s</span></span>
-      </label>
-      <p class="muted pill-actions-count" id="pill-actions-count"></p>
-      <ul class="pill-actions" id="pill-actions"></ul>
+      <div class="tab-panel" id="p-sites" role="tabpanel" aria-labelledby="t-sites">
+        <section class="card">
+          <h2 data-i18n="excluded_sites">Excluded sites</h2>
+          <p class="muted" data-i18n="play_nice_doesnt_change_speeds_or">Play Nice doesn’t change speeds or show the overlay on these sites. You can also exclude the site you’re on, or turn it back on, from the toolbar popup: choose “Disable this site” or “Enabled” at the top.</p>
+          <form id="add-excluded" class="add-rule" autocomplete="off">
+            <input type="text" id="excluded-host" placeholder="example.com or a link" aria-label="Site to exclude" required data-i18n-aria="site_to_exclude" data-i18n-placeholder="example_com_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="exclude">Exclude</button>
+          </form>
+          <p class="error" id="excluded-error" role="alert"></p>
+          <ul class="excluded" id="excluded"></ul>
+          <p class="muted empty" id="excluded-empty" data-i18n="no_excluded_sites">No excluded sites.</p>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="audio_only_sites">Audio-only sites</h2>
+            <label class="switch" title="Leave audio-only sites alone" data-i18n-title="leave_audio_only_sites_alone">
+              <input type="checkbox" id="skipAudioSites" aria-label="Leave audio-only sites alone" data-i18n-aria="leave_audio_only_sites_alone"><span></span>
+            </label>
+          </div>
+          <p class="muted" data-i18n="music_podcast_radio_and_audiobook_sites">Music, podcast, radio and audiobook sites play sound, not video, so Play Nice leaves them alone: no speed changes, overlay or other options. Turn the switch off to treat them like any other site. Choosing Enabled in the toolbar popup on one of these sites takes it off the list. If you turn the switch off, you’ll usually want “Also speed up audio players” below on too, since many of these sites play through plain audio players.</p>
+          <form id="add-audio" class="add-rule" autocomplete="off">
+            <input type="text" id="audio-host" placeholder="example.fm or a link" aria-label="Audio-only site to add" required data-i18n-aria="audio_only_site_to_add" data-i18n-placeholder="example_fm_or_a_link">
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="audio-error" role="alert"></p>
+          <ul class="excluded" id="audio-list"></ul>
+          <p class="muted empty" id="audio-empty" data-i18n="no_audio_only_sites">No audio-only sites.</p>
+          <p class="audio-restore" id="audio-restore-row" hidden>
+            <button type="button" class="btn link" id="audio-restore"></button>
+          </p>
+          <label class="row audio-players">
+            <span><strong data-i18n="also_speed_up_audio_players">Also speed up audio players</strong><br>
+              <span class="muted" data-i18n-html="audio_players_desc">Podcasts and other <code>&lt;audio&gt;</code> players on any site get the same speed, like a podcast embedded in an article. Sites in the Audio-only list above are still left alone.</span></span>
+            <span class="switch"><input type="checkbox" id="includeAudio"><span></span></span>
+          </label>
+        </section>
       </div>
-
-      <h3 data-i18n="per_site_overlay">Per-site overlay</h3>
-      <p class="muted" data-i18n="show_hide_or_change_when_the">Show, hide or change when the overlay appears on particular sites, where the pill sits on them, and whether it docks in the site’s player controls (for sites where that doesn’t work, turn it Off). Anything left on Default follows the settings above. You can also set these from the toolbar popup.</p>
-      <form id="add-site-overlay" class="add-rule" autocomplete="off">
-        <input type="text" id="site-overlay-host" placeholder="example.com or a link" aria-label="Site" required data-i18n-aria="site" data-i18n-placeholder="example_com_or_a_link">
-        <select id="site-overlay-mode" aria-label="Overlay on this site" data-i18n-aria="overlay_on_this_site"></select>
-        <select id="site-overlay-pos" aria-label="Pill position on this site" data-i18n-aria="pill_position_on_this_site"></select>
-        <select id="site-overlay-dock" aria-label="Dock in the player’s controls on this site" data-i18n-aria="dock_in_the_players_controls_on"></select>
-        <select id="site-overlay-center" aria-label="Middle of the pill on this site" data-i18n-aria="pill_center_on_this_site"></select>
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="site-overlay-error" role="alert"></p>
-      <div class="list-scroll"><table class="rules" id="site-overlays">
-        <thead><tr><th data-i18n="site">Site</th><th data-i18n="overlay">Overlay</th><th data-i18n="position">Position</th><th title="Put the pill in the site’s media player dock (Default follows “Add control pill into other sites’ media player dock”)" data-i18n="player_dock" data-i18n-title="put_the_pill_in_the_sites">Player dock</th><th data-i18n="pill_middle">Middle</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <p class="muted empty" id="site-overlays-empty" data-i18n="no_per_site_overlay_settings">No per-site overlay settings.</p>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 data-i18n="skip_buttons">Skip buttons</h2>
-        <label class="switch" title="Show skip buttons on the overlay" data-i18n-title="show_skip_buttons_on_the_overlay">
-          <input type="checkbox" id="skipButtons" aria-label="Show skip buttons on the overlay" data-i18n-aria="show_skip_buttons_on_the_overlay"><span></span>
-        </label>
+      <div class="tab-panel" id="p-keys" role="tabpanel" aria-labelledby="t-keys">
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="keyboard_shortcuts">Keyboard shortcuts</h2>
+            <button type="button" class="btn" id="edit-shortcuts" data-i18n="change_shortcuts">Change shortcuts</button>
+          </div>
+          <ul class="shortcuts" id="shortcuts"></ul>
+        </section>
       </div>
-      <p class="muted" data-i18n="circular_arrows_at_each_end_of">Circular arrows at each end of the overlay jump back or ahead in the video. They also appear in the toolbar popup, and you can give them shortcuts. They hide on small players, during YouTube ads and on Netflix, where skipping breaks the player.</p>
-      <label class="row">
-        <span><strong data-i18n="skip_back">Skip back</strong></span>
-        <span class="inline"><input type="number" id="skipBack" min="1" max="600" step="1"> <span data-i18n="unit_s">s</span></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="skip_ahead">Skip ahead</strong></span>
-        <span class="inline"><input type="number" id="skipAhead" min="1" max="600" step="1"> <span data-i18n="unit_s">s</span></span>
-      </label>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="site_speeds">Site speeds</h2>
-      <p class="muted" data-i18n-html="site_speeds_intro">The overlay’s + and − save the speed for the site you’re on. A site speed also covers its subdomains: <code>youtube.com</code> includes <code>m.youtube.com</code>.</p>
-      <form id="add-rule" class="add-rule" autocomplete="off">
-        <input type="text" id="rule-host" placeholder="example.com or a link" aria-label="Site" required data-i18n-aria="site" data-i18n-placeholder="example_com_or_a_link">
-        <input type="number" id="rule-speed" min="0.1" max="16" step="0.05" value="2" aria-label="Speed for this site" data-i18n-aria="speed_for_this_site">
-        <span class="unit-sm">x</span>
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="rule-error" role="alert"></p>
-      <div class="list-scroll"><table class="rules" id="rules">
-        <thead><tr><th data-i18n="site">Site</th><th data-i18n="speed">Speed</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <p class="muted empty" id="rules-empty" data-i18n="no_site_speeds_yet_use_the">No site speeds yet. Use the overlay on a video, or add one here.</p>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="excluded_sites">Excluded sites</h2>
-      <p class="muted" data-i18n="play_nice_doesnt_change_speeds_or">Play Nice doesn’t change speeds or show the overlay on these sites. You can also exclude the site you’re on, or turn it back on, from the toolbar popup: choose “Disable this site” or “Enabled” at the top.</p>
-      <form id="add-excluded" class="add-rule" autocomplete="off">
-        <input type="text" id="excluded-host" placeholder="example.com or a link" aria-label="Site to exclude" required data-i18n-aria="site_to_exclude" data-i18n-placeholder="example_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="exclude">Exclude</button>
-      </form>
-      <p class="error" id="excluded-error" role="alert"></p>
-      <ul class="excluded" id="excluded"></ul>
-      <p class="muted empty" id="excluded-empty" data-i18n="no_excluded_sites">No excluded sites.</p>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 data-i18n="audio_only_sites">Audio-only sites</h2>
-        <label class="switch" title="Leave audio-only sites alone" data-i18n-title="leave_audio_only_sites_alone">
-          <input type="checkbox" id="skipAudioSites" aria-label="Leave audio-only sites alone" data-i18n-aria="leave_audio_only_sites_alone"><span></span>
-        </label>
+      <div class="tab-panel" id="p-look" role="tabpanel" aria-labelledby="t-look">
+        <section class="card">
+          <h2 data-i18n="appearance">Appearance</h2>
+          <label class="row">
+            <span><strong data-i18n="theme">Theme</strong><br>
+              <span class="muted" data-i18n="for_this_settings_page_and_the">For this settings page and the toolbar popup. “Browser default” follows your browser’s or system’s light or dark mode.</span></span>
+            <select id="theme" aria-label="Theme" data-i18n-aria="theme">
+              <option value="auto" data-i18n="browser_default">Browser default</option>
+              <option value="light" data-i18n="light">Light</option>
+              <option value="dark" data-i18n="dark">Dark</option>
+            </select>
+          </label>
+          <div class="row">
+            <span><strong id="accent-label" data-i18n="accent_color">Accent color</strong><br>
+              <span class="muted" data-i18n="accent_color_note">The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options.</span></span>
+            <span class="swatches" id="accent" role="radiogroup" aria-labelledby="accent-label"></span>
+          </div>
+          <div class="row">
+            <span><strong id="logo-color-label" data-i18n="logo_color">Logo color</strong><br>
+              <span class="muted" data-i18n="logo_color_note">The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above.</span></span>
+            <span class="swatches logo-swatches" id="logoColor" role="radiogroup" aria-labelledby="logo-color-label"></span>
+          </div>
+          <label class="row">
+            <span><strong data-i18n="popup_tabs">Popup tabs</strong><br>
+              <span class="muted" data-i18n="popup_tabs_note">Where the toolbar popup’s tabs (Playback, Overlay, View, YouTube) sit: in a row below their options, or down the left side.</span></span>
+            <select id="popupTabs" aria-label="Popup tabs" data-i18n-aria="popup_tabs">
+              <option value="below" data-i18n="popup_tabs_below">Below the options</option>
+              <option value="side" data-i18n="popup_tabs_side">Down the left side</option>
+            </select>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="popup_tab_hover">Pick popup tabs by pointing</strong><br>
+              <span class="muted" data-i18n="popup_tab_hover_note">The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it.</span></span>
+            <span class="switch"><input type="checkbox" id="popupTabHover"><span></span></span>
+          </label>
+        </section>
+        <section class="card">
+          <h2 data-i18n="sync_and_backup">Sync and backup</h2>
+          <label class="row">
+            <span><strong data-i18n="sync_settings_with_chrome">Sync settings with Chrome</strong><br>
+              <span class="muted" data-i18n="your_site_speeds_and_settings_follow">Your site speeds and settings follow you to every computer signed in to this Chrome profile. Turn off to keep them on this computer only.</span></span>
+            <span class="switch"><input type="checkbox" id="sync"><span></span></span>
+          </label>
+          <div class="row backup-row">
+            <span><strong data-i18n="back_up_settings">Back up settings</strong><br>
+              <span class="muted" data-i18n="save_everything_to_a_file_or">Save everything to a file, or load a file you saved. Loading replaces your current settings.</span></span>
+            <span class="inline">
+              <button type="button" class="btn" id="export" data-i18n="export">Export</button>
+              <button type="button" class="btn" id="import" data-i18n="import">Import</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </span>
+          </div>
+          <p class="muted backup-status" id="backup-status" role="status"></p>
+        </section>
       </div>
-      <p class="muted" data-i18n="music_podcast_radio_and_audiobook_sites">Music, podcast, radio and audiobook sites play sound, not video, so Play Nice leaves them alone: no speed changes, overlay or other options. Turn the switch off to treat them like any other site. Choosing Enabled in the toolbar popup on one of these sites takes it off the list. If you turn the switch off, you’ll usually want “Also speed up audio players” below on too, since many of these sites play through plain audio players.</p>
-      <form id="add-audio" class="add-rule" autocomplete="off">
-        <input type="text" id="audio-host" placeholder="example.fm or a link" aria-label="Audio-only site to add" required data-i18n-aria="audio_only_site_to_add" data-i18n-placeholder="example_fm_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="audio-error" role="alert"></p>
-      <ul class="excluded" id="audio-list"></ul>
-      <p class="muted empty" id="audio-empty" data-i18n="no_audio_only_sites">No audio-only sites.</p>
-      <p class="audio-restore" id="audio-restore-row" hidden>
-        <button type="button" class="btn link" id="audio-restore"></button>
-      </p>
-      <label class="row audio-players">
-        <span><strong data-i18n="also_speed_up_audio_players">Also speed up audio players</strong><br>
-          <span class="muted" data-i18n-html="audio_players_desc">Podcasts and other <code>&lt;audio&gt;</code> players on any site get the same speed, like a podcast embedded in an article. Sites in the Audio-only list above are still left alone.</span></span>
-        <span class="switch"><input type="checkbox" id="includeAudio"><span></span></span>
-      </label>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="sound">Sound</h2>
-      <h3 data-i18n="force_unmute">Force unmute</h3>
-      <p class="muted" data-i18n="some_sites_like_x_com_start">Some sites, like x.com, start every video muted. On these sites Play Nice turns the sound on when a video starts playing. If you mute a video with the player’s own button, it stays muted. Chrome only allows sound after you’ve clicked or pressed a key on the page, so the first video may stay muted until you do.</p>
-      <form id="add-unmute" class="add-rule" autocomplete="off">
-        <input type="text" id="unmute-host" placeholder="x.com or a link" aria-label="Site to unmute videos on" required data-i18n-aria="site_to_unmute_videos_on" data-i18n-placeholder="x_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="unmute-error" role="alert"></p>
-      <ul class="excluded" id="unmute-list"></ul>
-      <p class="muted empty" id="unmute-empty" data-i18n="no_sites_yet">No sites yet.</p>
-      <h3 data-i18n="force_mute">Force mute</h3>
-      <p class="muted" data-i18n="other_sites_play_videos_with_sound">Other sites play videos with sound you didn’t ask for. On these sites every video is muted when it starts. Unmute one with the player’s own sound button and it keeps its sound.</p>
-      <form id="add-mute" class="add-rule" autocomplete="off">
-        <input type="text" id="mute-host" placeholder="example.com or a link" aria-label="Site to mute videos on" required data-i18n-aria="site_to_mute_videos_on" data-i18n-placeholder="example_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="mute-error" role="alert"></p>
-      <ul class="excluded" id="mute-list"></ul>
-      <p class="muted empty" id="mute-empty" data-i18n="no_sites_yet">No sites yet.</p>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="autoplay">Autoplay</h2>
-      <h3 data-i18n="force_autoplay">Force autoplay</h3>
-      <p class="muted" data-i18n="some_sites_like_facebook_com_wait">Some sites, like facebook.com, wait for you to press play. On these sites the video that’s mostly on screen starts playing, and pauses again when you scroll past it. A video you pause yourself stays paused. If Chrome won’t allow sound yet, it plays muted (add the site to Force unmute too, and the sound comes on after your first click).</p>
-      <form id="add-autoplay" class="add-rule" autocomplete="off">
-        <input type="text" id="autoplay-host" placeholder="facebook.com or a link" aria-label="Site to autoplay videos on" required data-i18n-aria="site_to_autoplay_videos_on" data-i18n-placeholder="facebook_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="autoplay-error" role="alert"></p>
-      <ul class="excluded" id="autoplay-list"></ul>
-      <p class="muted empty" id="autoplay-empty" data-i18n="no_sites_yet">No sites yet.</p>
-      <h3 data-i18n="block_autoplay">Block autoplay</h3>
-      <p class="muted" data-i18n="other_sites_start_videos_by_themselves">Other sites start videos by themselves, often with sound. On these sites a video that starts on its own is paused straight away, and plays once you press play. The next video a player moves on to waits for you too.</p>
-      <form id="add-blockautoplay" class="add-rule" autocomplete="off">
-        <input type="text" id="blockautoplay-host" placeholder="example.com or a link" aria-label="Site to block autoplay on" required data-i18n-aria="site_to_block_autoplay_on" data-i18n-placeholder="example_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="blockautoplay-error" role="alert"></p>
-      <ul class="excluded" id="blockautoplay-list"></ul>
-      <p class="muted empty" id="blockautoplay-empty" data-i18n="no_sites_yet">No sites yet.</p>
-      <h3 data-i18n="block_playing_up_next_videos">Block playing up-next videos</h3>
-      <p class="muted" data-i18n="some_players_like_apnews_coms_go">Some players, like apnews.com’s, go straight on to the next video in their list when one finishes. On these sites that next video is paused as it starts, and plays when you press play. Ads in between still play.</p>
-      <form id="add-nonext" class="add-rule" autocomplete="off">
-        <input type="text" id="nonext-host" placeholder="apnews.com or a link" aria-label="Site to block up-next videos on" required data-i18n-aria="site_to_block_up_next_videos" data-i18n-placeholder="apnews_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="nonext-error" role="alert"></p>
-      <ul class="excluded" id="nonext-list"></ul>
-      <p class="muted empty" id="nonext-empty" data-i18n="no_sites_yet">No sites yet.</p>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="viewing_mode_and_live_chat">Viewing mode and live chat</h2>
-      <p class="muted" data-i18n="on_these_sites_play_nice_presses">On these sites Play Nice presses the player’s own buttons when a video page opens, once per page, so you can switch back. Set them from the popup’s “Viewing mode” too. It knows YouTube and Rumble, and players with a “Theater mode” or “Hide/Close/Collapse chat” button.</p>
-      <h3 data-i18n="theater">Theater</h3>
-      <form id="add-theater" class="add-rule" autocomplete="off">
-        <input type="text" id="theater-host" placeholder="youtube.com or a link" aria-label="Site to open in theater view" required data-i18n-aria="site_to_open_in_theater_view" data-i18n-placeholder="youtube_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="theater-error" role="alert"></p>
-      <ul class="excluded" id="theater-list"></ul>
-      <p class="muted empty" id="theater-empty" data-i18n="no_sites_yet">No sites yet.</p>
-      <h3 data-i18n="standard">Standard</h3>
-      <form id="add-standard" class="add-rule" autocomplete="off">
-        <input type="text" id="standard-host" placeholder="youtube.com or a link" aria-label="Site to keep in standard view" required data-i18n-aria="site_to_keep_in_standard_view" data-i18n-placeholder="youtube_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="standard-error" role="alert"></p>
-      <ul class="excluded" id="standard-list"></ul>
-      <p class="muted empty" id="standard-empty" data-i18n="no_sites_yet">No sites yet.</p>
-      <h3 data-i18n="hide_live_chat">Hide live chat</h3>
-      <form id="add-hidechat" class="add-rule" autocomplete="off">
-        <input type="text" id="hidechat-host" placeholder="rumble.com or a link" aria-label="Site to hide live chat on" required data-i18n-aria="site_to_hide_live_chat_on" data-i18n-placeholder="rumble_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="hidechat-error" role="alert"></p>
-      <ul class="excluded" id="hidechat-list"></ul>
-      <p class="muted empty" id="hidechat-empty" data-i18n="no_sites_yet">No sites yet.</p>
-    </section>
-
-    <section class="card">
-      <h2>YouTube</h2>
-      <label class="row">
-        <span><strong data-i18n="yt_video_quality">Video quality</strong><br>
-          <span class="muted" data-i18n="yt_video_quality_desc">Every YouTube video starts at this quality, or the nearest one below it that the video has. “Best” picks the highest it has; “Auto” leaves it to YouTube. A quality you pick in YouTube’s own menu stays until the next video.</span></span>
-        <select id="ytQuality" aria-label="Video quality" data-i18n-aria="yt_video_quality">
-          <option value="auto" data-i18n="yt_quality_auto">Auto</option>
-          <option value="best" data-i18n="yt_quality_best">Best</option>
-          <option value="2160">4K</option>
-          <option value="1440">1440p</option>
-          <option value="1080">1080p</option>
-          <option value="720">720p</option>
-          <option value="480">480p</option>
-          <option value="360">360p</option>
-        </select>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="yt_codec">Video format</strong><br>
-          <span class="muted" data-i18n="yt_codec_desc">YouTube streams each video as H.264, VP9 or AV1. On a computer whose graphics hardware can’t decode AV1 or VP9 (common on Linux, and on older graphics cards), those play on the processor instead and can stutter or run hot. “Hardware decoded” lets YouTube use only formats this computer decodes in hardware; H.264 is always allowed, though YouTube has it only up to 1080p. Takes effect from the next video.</span></span>
-        <select id="ytCodec" aria-label="Video format" data-i18n-aria="yt_codec">
-          <option value="site" data-i18n="yt_codec_site">YouTube’s choice</option>
-          <option value="hardware" data-i18n="yt_codec_hardware">Hardware decoded</option>
-          <option value="noav1" data-i18n="yt_codec_noav1">No AV1</option>
-          <option value="h264" data-i18n="yt_codec_h264">H.264 only</option>
-        </select>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="yt_preview_tab">New-tab button</strong><br>
-          <span class="muted" data-i18n="yt_preview_tab_desc">A round button on YouTube’s hover previews, under the mute and captions buttons, that opens the video in a new tab.</span></span>
-        <span class="switch"><input type="checkbox" id="ytPreviewTab"><span></span></span>
-      </label>
-      <label class="row" id="ytPreviewTabSwitch-row">
-        <span><strong data-i18n="yt_preview_tab_open">The new tab</strong><br>
-          <span class="muted" data-i18n="yt_preview_tab_open_desc">Opens behind the one you’re on, so you can carry on browsing, or opens and is switched to straight away.</span></span>
-        <select id="ytPreviewTabSwitch" aria-label="The new tab" data-i18n-aria="yt_preview_tab_open">
-          <option value="background" data-i18n="yt_preview_tab_background">Opens in the background</option>
-          <option value="switch" data-i18n="yt_preview_tab_switch">Is switched to</option>
-        </select>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="yt_columns">Videos per row</strong><br>
-          <span class="muted" data-i18n="yt_columns_desc">How many videos each row of Home and Subscriptions shows.</span></span>
-        <select id="ytColumns" aria-label="Videos per row" data-i18n-aria="yt_columns">
-          <option value="auto" data-i18n="yt_quality_auto">Auto</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="yt_feed">Feed</strong><br>
-          <span class="muted" data-i18n="yt_feed_desc">What Home and Subscriptions show.</span></span>
-        <select id="ytFeed" aria-label="Feed" data-i18n-aria="yt_feed">
-          <option value="all" data-i18n="yt_feed_all">All</option>
-          <option value="videos" data-i18n="yt_feed_videos">Videos</option>
-          <option value="shorts" data-i18n="yt_feed_shorts">Shorts</option>
-        </select>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="yt_start_subs">Open on Subscriptions</strong><br>
-          <span class="muted" data-i18n="yt_start_subs_desc">Opening YouTube takes you to Subscriptions instead of Home.</span></span>
-        <span class="switch"><input type="checkbox" id="ytStartSubs"><span></span></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="yt_expand_relevant">Expand Most relevant</strong><br>
-          <span class="muted" data-i18n="yt_expand_relevant_desc">On Subscriptions, the “Most relevant” shelf opens in full.</span></span>
-        <span class="switch"><input type="checkbox" id="ytExpandRelevant"><span></span></span>
-      </label>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="force_dark_theme">Site dark theme</h2>
-      <p class="caution" role="note"><span aria-hidden="true">⚠</span> <span data-i18n="dark_theme_caution">Use with caution: a forced dark theme can make some sites look wrong or misbehave (missing or unreadable parts, menus that don’t work). If a site acts up, turn Site dark theme off for it.</span></p>
-      <p class="muted" data-i18n="dark_mode_sites_note">These sites get a dark theme. Play Nice presses the site’s own dark theme switch when it has one, and otherwise flips the page’s colors, keeping pictures, videos, the player and parts already dark as they are (not while a video is fullscreen). Turned off, a site Play Nice switched goes back to light. Set it from the popup’s “Site dark theme” switch too.</p>
-      <label class="row">
-        <span><strong data-i18n="dark_shade">Shade</strong><br>
-          <span class="muted" data-i18n="dark_shade_note">How dark the page goes where Play Nice flips its colors, for sites without a shade of their own (set one beside a site below, or in the popup). Gray and Gray darker are easier on the eyes. Pictures and videos stay as they are in all three.</span></span>
-        <select id="dark-shade" aria-label="Shade" data-i18n-aria="dark_shade">
-          <option value="gray" data-i18n="dark_shade_gray">Gray</option>
-          <option value="darker" data-i18n="dark_shade_darker">Gray darker</option>
-          <option value="black" data-i18n="dark_shade_black">Blackout</option>
-        </select>
-      </label>
-      <form id="add-dark" class="add-rule" autocomplete="off">
-        <input type="text" id="dark-host" placeholder="udemy.com or a link" aria-label="Site to turn dark" required data-i18n-aria="site_to_turn_dark" data-i18n-placeholder="udemy_com_or_a_link">
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="dark-error" role="alert"></p>
-      <ul class="excluded" id="dark-list"></ul>
-      <p class="muted empty" id="dark-empty" data-i18n="no_sites_yet">No sites yet.</p>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 data-i18n="block_looping_videos">Block looping videos</h2>
-        <label class="switch" title="Block looping videos on every site" data-i18n-title="block_looping_videos_on_every_site">
-          <input type="checkbox" id="noReplayAll" aria-label="Block looping videos on every site" data-i18n-aria="block_looping_videos_on_every_site"><span></span>
-        </label>
       </div>
-      <p class="muted" data-i18n="when_a_video_finishes_it_stays">When a video finishes, it stays on its last frame instead of starting over, whether the video is set to loop or the site restarts it. Pressing play or replay yourself still works. The switch covers every site; the sites below are set differently, from the toolbar popup’s “Block looping videos” or here.</p>
-      <form id="add-replay" class="add-rule" autocomplete="off">
-        <input type="text" id="replay-host" placeholder="instagram.com or a link" aria-label="Site" required data-i18n-aria="site" data-i18n-placeholder="instagram_com_or_a_link">
-        <select id="replay-mode" aria-label="Replays on this site" data-i18n-aria="replays_on_this_site">
-          <option value="stop" data-i18n="block_looping">Block looping</option>
-          <option value="allow" data-i18n="allow_looping">Allow looping</option>
-        </select>
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="replay-error" role="alert"></p>
-      <div class="list-scroll"><table class="rules" id="replay-sites">
-        <thead><tr><th data-i18n="site">Site</th><th data-i18n="replays">Replays</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <p class="muted empty" id="replay-empty" data-i18n="no_sites_set_differently">No sites set differently.</p>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 data-i18n="recap_on_resume">Recap on resume</h2>
-        <label class="switch" title="Recap on resume on every site" data-i18n-title="recap_on_resume_on_every_site">
-          <input type="checkbox" id="recapAll" aria-label="Recap on resume on every site" data-i18n-aria="recap_on_resume_on_every_site"><span></span>
-        </label>
-      </div>
-      <p class="muted" data-i18n="after_youve_paused_a_video_for">After you’ve paused a video for a while, pressing play starts it a few seconds before where you stopped, so you can pick the thread back up. The longer the pause, the further back it goes. A short pause carries on exactly where it was. The overlay shows how far it went back, with an Undo button. It also applies when “Remember where you left off” picks a video back up. Not for live streams, ads, or if you move the playhead yourself while paused, and never on Netflix, where jumping in the video breaks the player.</p>
-      <label class="row">
-        <span><strong data-i18n="how_far_back">How far back</strong></span>
-        <select id="recapLevel" aria-label="How far back Recap on resume goes" data-i18n-aria="how_far_back_recap_on_resume">
-          <option value="gentle" data-i18n="gentle">Gentle</option>
-          <option value="standard" data-i18n="standard">Standard</option>
-          <option value="generous" data-i18n="generous">Generous</option>
-          <option value="custom" data-i18n="custom">Custom</option>
-        </select>
-      </label>
-      <div class="sub-list" id="recap-custom">
-        <label class="row">
-          <span><strong data-i18n="start_after_a_pause_of">Start after a pause of</strong></span>
-          <span class="inline"><input type="number" id="recap-after" min="0.25" max="600" step="0.25"> <span data-i18n="unit_min">min</span></span>
-        </label>
-        <label class="row">
-          <span><strong data-i18n="then_go_back">Then go back</strong></span>
-          <span class="inline"><input type="number" id="recap-first" min="0" max="300" step="1"> <span data-i18n="unit_s">s</span></span>
-        </label>
-        <label class="row">
-          <span><strong data-i18n="plus">Plus</strong></span>
-          <span class="inline"><input type="number" id="recap-add" min="0" max="60" step="1" aria-label="Seconds more" data-i18n-aria="seconds_more"> <span data-i18n="recap_s_every">s every</span>
-            <input type="number" id="recap-every" min="0.25" max="600" step="0.25" aria-label="Minutes" data-i18n-aria="minutes"> <span data-i18n="recap_min_more">min more</span></span>
-        </label>
-        <label class="row">
-          <span><strong data-i18n="never_more_than">Never more than</strong></span>
-          <span class="inline"><input type="number" id="recap-max" min="1" max="600" step="1"> <span data-i18n="unit_s">s</span></span>
-        </label>
-      </div>
-      <label class="row">
-        <span><strong data-i18n="short_videos_no_more_than">Short videos: no more than</strong><br>
-          <span class="muted" data-i18n="a_share_of_the_videos_length">A share of the video’s length, so a 1-minute clip doesn’t jump back to the start.</span></span>
-        <span class="inline"><input type="number" id="recapShare" min="1" max="100" step="1"> %</span>
-      </label>
-      <p class="muted" id="recap-examples"></p>
-      <p class="muted" data-i18n="the_switch_covers_every_site_the">The switch covers every site. The sites below are set differently, from the toolbar popup’s “Recap on resume” or here.</p>
-      <form id="add-recap" class="add-rule" autocomplete="off">
-        <input type="text" id="recap-host" placeholder="youtube.com or a link" aria-label="Site" required data-i18n-aria="site" data-i18n-placeholder="youtube_com_or_a_link">
-        <select id="recap-mode" aria-label="Recap on this site" data-i18n-aria="recap_on_this_site">
-          <option value="on" data-i18n="recap_on">Recap on</option>
-          <option value="off" data-i18n="recap_off">Recap off</option>
-        </select>
-        <button class="btn primary" type="submit" data-i18n="add">Add</button>
-      </form>
-      <p class="error" id="recap-error" role="alert"></p>
-      <div class="list-scroll"><table class="rules" id="recap-sites">
-        <thead><tr><th data-i18n="site">Site</th><th data-i18n="recap">Recap</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
-        <tbody></tbody>
-      </table></div>
-      <p class="muted empty" id="recap-empty" data-i18n="no_sites_set_differently">No sites set differently.</p>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="behavior">Behavior</h2>
-      <label class="row">
-        <span><strong data-i18n="respect_speeds_i_pick_in_the">Respect speeds I pick in the player</strong><br>
-          <span class="muted" data-i18n="if_you_change_a_videos_speed">If you change a video’s speed yourself, Play Nice stops resetting it until the next video.</span></span>
-        <span class="switch"><input type="checkbox" id="respectManual"><span></span></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="play_live_streams_at_1x">Play live streams at 1x</strong><br>
-          <span class="muted" data-i18n="live_video_cant_run_ahead_of">Live video can’t run ahead of the broadcast, so above 1x it keeps stopping to buffer. Live streams play at 1x and other videos keep the site’s speed.</span></span>
-        <span class="switch"><input type="checkbox" id="liveNormal"><span></span></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="play_gifs_at_normal_speed">Play GIFs at normal speed</strong><br>
-          <span class="muted" data-i18n="sites_show_gifs_as_short_silent">Sites show GIFs as short, silent, looping videos. A video with no sound track that loops or lasts 30 seconds or less (or one the player labels “GIF”) plays at 1x instead of the site’s speed, without the speed pill, and keeps looping even with “Block looping videos” on. To hide the pill on any other video, right-click the pill and choose “Hide on this video” (until the page reloads).</span></span>
-        <span class="switch"><input type="checkbox" id="gifNormal"><span></span></span>
-      </label>
-      <div class="sub-list">
-        <p class="muted" data-i18n="sites_where_nothing_is_treated_as">Sites where nothing is treated as a live stream (for players that make ordinary videos look live). Added from the popup’s “Not live?” too.</p>
-        <form id="add-liveoff" class="add-rule" autocomplete="off">
-          <input type="text" id="liveoff-host" placeholder="abcnews.com or a link" aria-label="Site to turn live detection off on" required data-i18n-aria="site_to_turn_live_detection_off" data-i18n-placeholder="abcnews_com_or_a_link">
-          <button class="btn primary" type="submit" data-i18n="add">Add</button>
-        </form>
-        <p class="error" id="liveoff-error" role="alert"></p>
-        <ul class="excluded" id="liveoff-list"></ul>
-        <p class="muted empty" id="liveoff-empty" data-i18n="no_sites">No sites.</p>
-      </div>
-      <label class="row">
-        <span><strong data-i18n="remember_where_you_left_off">Remember where you left off</strong><br>
-          <span class="muted" data-i18n="close_or_reload_a_page_mid">Close or reload a page mid-video and it picks up from the same spot if you come back within 24 hours. Only for videos of 2 minutes or more, not live streams or Incognito. Positions stay on this computer and are forgotten once a video is finished (95% or the last 30 seconds), after 24 hours, or when you turn this off.</span></span>
-        <span class="switch"><input type="checkbox" id="rememberPosition"><span></span></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="slow_down_when_a_video_keeps">Slow down when a video keeps buffering</strong><br>
-          <span class="muted" data-i18n="if_a_video_playing_above_1x">If a video playing above 1x stops to buffer twice within a minute, it drops one speed step (2x to 1.75x, and so on, not below 1x), for that video only. After two minutes of smooth playing it steps back up. The pill says when it eases off, with an Undo button.</span></span>
-        <span class="switch"><input type="checkbox" id="easeOnBuffer"><span></span></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="skip_short_clips">Skip short clips</strong><br>
-          <span class="muted" data-i18n="leave_videos_shorter_than_this_at">Leave videos shorter than this at normal speed, such as previews and looping clips. 0 speeds up everything.</span></span>
-        <span class="inline"><input type="number" id="minDuration" min="0" max="36000" step="1"> <span data-i18n="unit_s">s</span></span>
-      </label>
-      <label class="row">
-        <span><strong data-i18n="shortcut_step">Shortcut step</strong><br>
-          <span class="muted" data-i18n="how_much_each_click_or_shortcut">How much each + / − click or shortcut changes the speed.</span></span>
-        <span class="inline"><input type="number" id="step" min="0.05" max="4" step="0.05"> x</span>
-      </label>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 data-i18n="keyboard_shortcuts">Keyboard shortcuts</h2>
-        <button type="button" class="btn" id="edit-shortcuts" data-i18n="change_shortcuts">Change shortcuts</button>
-      </div>
-      <ul class="shortcuts" id="shortcuts"></ul>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="appearance">Appearance</h2>
-      <label class="row">
-        <span><strong data-i18n="theme">Theme</strong><br>
-          <span class="muted" data-i18n="for_this_settings_page_and_the">For this settings page and the toolbar popup. “Browser default” follows your browser’s or system’s light or dark mode.</span></span>
-        <select id="theme" aria-label="Theme" data-i18n-aria="theme">
-          <option value="auto" data-i18n="browser_default">Browser default</option>
-          <option value="light" data-i18n="light">Light</option>
-          <option value="dark" data-i18n="dark">Dark</option>
-        </select>
-      </label>
-      <div class="row">
-        <span><strong id="accent-label" data-i18n="accent_color">Accent color</strong><br>
-          <span class="muted" data-i18n="accent_color_note">The highlight color of this settings page and the toolbar popup: switches, buttons and chosen options.</span></span>
-        <span class="swatches" id="accent" role="radiogroup" aria-labelledby="accent-label"></span>
-      </div>
-      <div class="row">
-        <span><strong id="logo-color-label" data-i18n="logo_color">Logo color</strong><br>
-          <span class="muted" data-i18n="logo_color_note">The Play Nice logo on the toolbar button, in the popup and on this page. “Same as accent” follows the accent color above.</span></span>
-        <span class="swatches logo-swatches" id="logoColor" role="radiogroup" aria-labelledby="logo-color-label"></span>
-      </div>
-      <label class="row">
-        <span><strong data-i18n="popup_tab_hover">Pick popup tabs by pointing</strong><br>
-          <span class="muted" data-i18n="popup_tab_hover_note">The toolbar popup’s tabs (Playback, Overlay, View, YouTube) open as your pointer moves over them. Off, a tab opens when you click it.</span></span>
-        <span class="switch"><input type="checkbox" id="popupTabHover"><span></span></span>
-      </label>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="sync_and_backup">Sync and backup</h2>
-      <label class="row">
-        <span><strong data-i18n="sync_settings_with_chrome">Sync settings with Chrome</strong><br>
-          <span class="muted" data-i18n="your_site_speeds_and_settings_follow">Your site speeds and settings follow you to every computer signed in to this Chrome profile. Turn off to keep them on this computer only.</span></span>
-        <span class="switch"><input type="checkbox" id="sync"><span></span></span>
-      </label>
-      <div class="row backup-row">
-        <span><strong data-i18n="back_up_settings">Back up settings</strong><br>
-          <span class="muted" data-i18n="save_everything_to_a_file_or">Save everything to a file, or load a file you saved. Loading replaces your current settings.</span></span>
-        <span class="inline">
-          <button type="button" class="btn" id="export" data-i18n="export">Export</button>
-          <button type="button" class="btn" id="import" data-i18n="import">Import</button>
-          <input type="file" id="import-file" accept="application/json,.json" hidden>
-        </span>
-      </div>
-      <p class="muted backup-status" id="backup-status" role="status"></p>
-    </section>
+    </div>
 
     <footer>
       <span class="foot-left"><span class="muted" id="version"></span><span class="muted" id="saved" aria-live="polite"></span></span>
@@ -585,6 +607,7 @@
   <script src="lib/store.js"></script>
   <script src="lib/i18n.js"></script>
   <script src="options.js"></script>
+  <script src="options-tabs.js"></script>
   <script src="options-search.js"></script>
 </body>
 </html>

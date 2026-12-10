@@ -1039,6 +1039,10 @@
     save(0);
   });
 
+  $('popupTabs').addEventListener('change', (e) => {
+    settings.popupTabs = e.target.value;
+    save(0);
+  });
   $('popupTabHover').addEventListener('change', (e) => {
     settings.popupTabHover = e.target.checked;
     save(0);
@@ -1190,6 +1194,7 @@
     $('theme').value = settings.theme;
     renderAccent();
     $('popupTabHover').checked = settings.popupTabHover;
+    $('popupTabs').value = settings.popupTabs;
     $('dark-shade').value = settings.darkShade;
     renderDefault();
     renderOverlay();
