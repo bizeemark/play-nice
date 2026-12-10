@@ -1555,27 +1555,27 @@
     "message": "工具栏弹窗的标签页（播放、浮层、视图、YouTube）在鼠标指针移到上面时打开。关闭后，点击标签页才会打开。"
   },
   "popup_tabs": {
-    "message": "Popup tabs"
+    "message": "弹窗标签页"
   },
   "popup_tabs_note": {
-    "message": "Where the toolbar popup’s tabs (Playback, Overlay, View, YouTube) sit: in a row below their options, or down the left side."
+    "message": "工具栏弹窗的标签页（播放、浮层、视图、YouTube）的位置：在选项下方排成一行，或沿左侧排列。"
   },
   "popup_tabs_below": {
-    "message": "Below the options"
+    "message": "选项下方"
   },
   "popup_tabs_side": {
-    "message": "Down the left side"
+    "message": "沿左侧"
   },
   "settings_tab_pill": {
-    "message": "Control pill"
+    "message": "控制条"
   },
   "settings_tab_sites": {
-    "message": "Sites"
+    "message": "网站"
   },
   "settings_tab_look": {
-    "message": "Appearance and sync"
+    "message": "外观和同步"
   },
   "settings_sections": {
-    "message": "Settings sections"
+    "message": "设置分区"
   }
 }

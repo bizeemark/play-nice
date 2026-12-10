@@ -1555,27 +1555,27 @@
     "message": "Las pestañas de la ventana de la barra de herramientas (Reproducción, Controles, Vista, YouTube) se abren al pasar el puntero por encima. Desactivado, una pestaña se abre al hacer clic en ella."
   },
   "popup_tabs": {
-    "message": "Popup tabs"
+    "message": "Pestañas de la ventana"
   },
   "popup_tabs_note": {
-    "message": "Where the toolbar popup’s tabs (Playback, Overlay, View, YouTube) sit: in a row below their options, or down the left side."
+    "message": "Dónde van las pestañas de la ventana de la barra de herramientas (Reproducción, Controles, Vista, YouTube): en una fila debajo de sus opciones o a lo largo del lado izquierdo."
   },
   "popup_tabs_below": {
-    "message": "Below the options"
+    "message": "Debajo de las opciones"
   },
   "popup_tabs_side": {
-    "message": "Down the left side"
+    "message": "A lo largo del lado izquierdo"
   },
   "settings_tab_pill": {
-    "message": "Control pill"
+    "message": "Cápsula de control"
   },
   "settings_tab_sites": {
-    "message": "Sites"
+    "message": "Sitios"
   },
   "settings_tab_look": {
-    "message": "Appearance and sync"
+    "message": "Apariencia y sincronización"
   },
   "settings_sections": {
-    "message": "Settings sections"
+    "message": "Secciones de la configuración"
   }
 }
