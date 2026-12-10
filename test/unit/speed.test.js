@@ -637,3 +637,20 @@ test('YouTube ads: sound left alone and no dimming by default; only known choice
   assert.equal(L.css('auto', 'all', false, false), '');
   assert.match(L.css('auto', 'all', false, true), /\.html5-video-player\.ad-showing video \{ filter: brightness\(\.3\)/);
 });
+
+test('pauseBoostOn: off by default at 3x; the every-site switch, then per-site exceptions', () => {
+  const d = S.normalizeSettings(null);
+  assert.equal(d.pauseBoostAll, false);
+  assert.equal(d.pauseBoostSpeed, 3);
+  assert.equal(S.pauseBoostOn(d, 'www.youtube.com'), false);
+  assert.equal(d.experimental, false);
+  // Experimental: off while experimental settings are, whatever its own switches say.
+  assert.equal(S.pauseBoostOn(S.normalizeSettings({ pauseBoostAll: true }), 'www.youtube.com'), false);
+  const s = S.normalizeSettings({ experimental: true, pauseBoostAll: true, pauseBoostSites: { 'x.com': false }, pauseBoostSpeed: '4' });
+  assert.equal(s.pauseBoostSpeed, 4);
+  assert.equal(S.pauseBoostOn(s, 'www.youtube.com'), true);
+  assert.equal(S.pauseBoostOn(s, 'x.com'), false);
+  assert.equal(S.normalizeSettings({ pauseBoostSpeed: 10 }).pauseBoostSpeed, 3);
+  assert.equal(S.pauseBoostOn(S.normalizeSettings({ experimental: true, pauseBoostSites: { 'youtube.com': true } }), 'm.youtube.com'), true);
+  assert.equal(S.normalizeSettings({ experimental: 'yes' }).experimental, false);
+});

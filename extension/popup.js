@@ -358,6 +358,11 @@
       $('site-bgpause-row').hidden = excluded;
       $('site-bgpause').checked = S.bgPauseOn(settings, host);
       $('site-bgpause-note').textContent = bgPauseNote();
+      $('site-pauseboost-row').hidden = excluded || !settings.experimental; // experimental: shown once unlocked in settings
+      $('site-pauseboost').checked = S.pauseBoostOn(settings, host);
+      $('site-pauseboost-note').textContent = settings.pauseBoostAll
+        ? (S.pauseBoostOn(settings, host) ? t('bgpause_on_all_sites') : t('bgpause_off_here_only'))
+        : (S.pauseBoostOn(settings, host) ? t('bgpause_on_here_only') : '');
       $('site-recap-row').hidden = excluded || /(^|\.)netflix\.com$/.test(host);
       $('site-recap').checked = S.recapOn(settings, host);
       $('site-overlay-default').textContent = t('default_with', MODE_NAMES[S.defaultOverlayMode(settings)]);
@@ -566,6 +571,17 @@
     d.showModal();
     $('bgpause-intro-all').focus();
   }
+
+  $('site-pauseboost').addEventListener('change', (e) => {
+    const map = { ...settings.pauseBoostSites };
+    const key = S.matchRule(map, host);
+    if (key) delete map[key];
+    // Only keep a site entry when it differs from the "every site" setting.
+    if (e.target.checked !== settings.pauseBoostAll) map[S.siteKey(host)] = e.target.checked;
+    settings.pauseBoostSites = map;
+    render();
+    save(true);
+  });
 
   // Sound, Autoplay and Viewing mode: each choice is a { host: true } list; "Site default" is in neither.
   for (const [name, lists] of [

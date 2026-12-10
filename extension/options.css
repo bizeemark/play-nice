@@ -297,3 +297,20 @@ br.info-text.info-shown { display: none; } /* the description is a block now: no
   .info-text.info-shown { animation: info-open .18s ease-out; }
 }
 @keyframes info-open { from { opacity: 0; transform: translateY(-3px); } }
+
+/* Experimental settings: hidden until the logo is clicked 10 times (options.js);
+   then a faded note beside the title, and their cards in a violet of their
+   own, whatever the accent. */
+[data-experimental][hidden] { display: none; }
+header .brand .experimental-note { align-self: center; margin-left: 4px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); opacity: .75; }
+header .brand .unlock-count { align-self: center; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+header .brand #logo { cursor: default; -webkit-user-select: none; user-select: none; }
+section.card.experimental { --xp: #7048e8; --xp-soft: #f3f0ff; --xp-line: #d0bfff; background: var(--xp-soft); border-color: var(--xp-line); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) section.card.experimental { --xp: #b197fc; --xp-soft: #231d38; --xp-line: #4c3d80; } }
+:root[data-theme="dark"] section.card.experimental { --xp: #b197fc; --xp-soft: #231d38; --xp-line: #4c3d80; }
+.experimental-tag {
+  display: inline-block; margin-bottom: 8px; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+  color: var(--xp); border: 1px solid var(--xp-line);
+}
+section.card.experimental .switch input:checked + span { background: var(--xp); }

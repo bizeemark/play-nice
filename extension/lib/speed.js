@@ -62,6 +62,10 @@
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
     bgPauseAll: false, // pause what's playing when its tab goes out of sight, and play it again on return, on every site
     bgPauseSites: Object.freeze({}), // per-site exceptions to the above: { "youtube.com": true, "twitch.tv": false }
+    experimental: false, // experimental settings shown and working (the settings page's logo clicked 10 times)
+    pauseBoostAll: false, // speed through pauses in speech (quiet stretches play faster), on every site; experimental
+    pauseBoostSites: Object.freeze({}), // per-site exceptions to the above: { "youtube.com": true, "x.com": false }
+    pauseBoostSpeed: 3, // how fast a pause plays (PAUSE_BOOST_SPEEDS); never slower than the video's own speed
     skipAudioSites: true, // leave music, podcast, radio and audiobook sites (AUDIO_SITES) alone
     audioSites: Object.freeze({}), // the viewer's own additions to AUDIO_SITES: { "example.fm": true }
     audioSitesOff: Object.freeze({}), // built-in AUDIO_SITES the viewer took off the list: { "bandcamp.com": true }
@@ -90,6 +94,8 @@
   const YT_QUALITIES = Object.freeze(['auto', 'best', '2160', '1440', '1080', '720', '480', '360']);
   // YouTube ads' sound: left alone, turned down, or off. AD_VOLUME is the share of the normal volume.
   const YT_AD_SOUNDS = Object.freeze(['site', 'quieter', 'mute']);
+  // How fast pauses in speech play with "Speed through pauses".
+  const PAUSE_BOOST_SPEEDS = Object.freeze([2, 3, 4]);
   const AD_VOLUME = Object.freeze({ quieter: 0.25, mute: 0 });
   const YT_CODECS = Object.freeze(['site', 'hardware', 'noav1', 'h264']);
   // YouTube Home and Subscriptions layout (yt-layout.js).
@@ -401,6 +407,7 @@
     };
     const noReplaySites = siteChoice(s.noReplaySites);
     const bgPauseSites = siteChoice(s.bgPauseSites);
+    const pauseBoostSites = siteChoice(s.pauseBoostSites);
     const recapSites = siteChoice(s.recapSites);
     const recapCustom = {};
     const rc = s.recapCustom && typeof s.recapCustom === 'object' ? s.recapCustom : {};
@@ -474,6 +481,10 @@
       noReplaySites,
       bgPauseAll: bool('bgPauseAll'),
       bgPauseSites,
+      experimental: bool('experimental'),
+      pauseBoostAll: bool('pauseBoostAll'),
+      pauseBoostSites,
+      pauseBoostSpeed: PAUSE_BOOST_SPEEDS.includes(Number(s.pauseBoostSpeed)) ? Number(s.pauseBoostSpeed) : DEFAULTS.pauseBoostSpeed,
       skipAudioSites: bool('skipAudioSites'),
       audioSites,
       audioSitesOff,
@@ -664,6 +675,16 @@
   function bgPauseOn(settings, hostname) {
     const key = matchRule(settings && settings.bgPauseSites, hostname);
     return key ? settings.bgPauseSites[key] : !!(settings && settings.bgPauseAll);
+  }
+
+  /**
+   * Whether pauses in speech on `hostname` play faster: its own choice, else
+   * the every-site switch. Experimental: never while experimental settings are off.
+   */
+  function pauseBoostOn(settings, hostname) {
+    if (!settings || !settings.experimental) return false;
+    const key = matchRule(settings && settings.pauseBoostSites, hostname);
+    return key ? settings.pauseBoostSites[key] : !!(settings && settings.pauseBoostAll);
   }
 
   /** Whether "Recap on resume" is on for `hostname`: its own choice, else the every-site switch. */
@@ -946,6 +967,7 @@
     unmuteOn,
     noReplayOn,
     bgPauseOn,
+    pauseBoostOn,
     RECAP_LEVELS,
     RECAP_LEVEL_NAMES,
     RECAP_LIMITS,
@@ -992,6 +1014,7 @@
     siteDarkShade,
     YT_QUALITIES,
     YT_AD_SOUNDS,
+    PAUSE_BOOST_SPEEDS,
     AD_VOLUME,
     YT_CODECS,
     YT_COLUMNS,

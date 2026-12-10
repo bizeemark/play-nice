@@ -11,7 +11,7 @@
 <body>
   <div class="page">
     <header>
-      <div class="brand"><img src="icons/logo.svg" data-logo="icons/logo.svg" alt="">Play Nice</div>
+      <div class="brand"><img src="icons/logo.svg" data-logo="icons/logo.svg" alt="" id="logo">Play Nice<span class="experimental-note" id="experimental-note" data-i18n="experimental_on" hidden>Experimental settings on</span><span class="unlock-count" id="unlock-count" aria-live="polite"></span></div>
       <p class="muted" data-i18n="makes_web_video_players_behave_your">Makes web video players behave: your speed on every site, plus control over autoplay, sound, looping, up-next videos, theater view and live chat. Everything here is the default; the toolbar popup sets things for the site you’re on.</p>
     </header>
 
@@ -286,6 +286,38 @@
             <tbody></tbody>
           </table></div>
           <p class="muted empty" id="bgpause-empty" data-i18n="no_sites_set_differently">No sites set differently.</p>
+        </section>
+        <section class="card experimental" data-experimental hidden>
+          <span class="experimental-tag" data-i18n="experimental">Experimental</span>
+          <div class="card-head">
+            <h2 data-i18n="speed_through_pauses">Speed through pauses</h2>
+            <label class="switch" title="Speed through pauses on every site" data-i18n-title="speed_through_pauses_on_every_site">
+              <input type="checkbox" id="pauseBoostAll" aria-label="Speed through pauses on every site" data-i18n-aria="speed_through_pauses_on_every_site"><span></span>
+            </label>
+          </div>
+          <p class="muted" data-i18n="pause_boost_desc">Play Nice listens to the video, and when nobody’s talking (a pause between sentences, a silent stretch) it plays faster until speech starts again, then drops straight back to your speed. Talks, podcasts and lectures finish sooner without anyone sounding rushed. Not for live streams, ads or GIFs, and not for videos Play Nice can’t listen to (some sites don’t allow it). The switch covers every site; the sites below are set differently, from the toolbar popup’s “Speed through pauses” or here.</p>
+          <label class="row">
+            <span><strong data-i18n="pause_speed">Pause speed</strong></span>
+            <select id="pauseBoostSpeed" aria-label="Pause speed" data-i18n-aria="pause_speed">
+              <option value="2">2x</option>
+              <option value="3">3x</option>
+              <option value="4">4x</option>
+            </select>
+          </label>
+          <form id="add-pauseboost" class="add-rule" autocomplete="off">
+            <input type="text" id="pauseboost-host" placeholder="youtube.com or a link" aria-label="Site" required data-i18n-aria="site">
+            <select id="pauseboost-mode" aria-label="Pauses on this site" data-i18n-aria="pauses_on_this_site">
+              <option value="on" data-i18n="speed_through">Speed through</option>
+              <option value="off" data-i18n="play_as_is">Play as is</option>
+            </select>
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="pauseboost-error" role="alert"></p>
+          <div class="list-scroll"><table class="rules" id="pauseboost-sites">
+            <thead><tr><th data-i18n="site">Site</th><th data-i18n="pauses">Pauses</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="muted empty" id="pauseboost-empty" data-i18n="no_sites_set_differently">No sites set differently.</p>
         </section>
         <section class="card">
           <div class="card-head">

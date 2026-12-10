@@ -848,6 +848,112 @@
     save(0);
   });
 
+  // ----------------------------------------------------- experimental settings
+
+  // Hidden until the logo is clicked 10 times in a row (each within 2 s of
+  // the last), as in Bread Crumbs; a countdown shows from the 7th click. 10
+  // more hide them again. Hidden means off: an experimental setting only
+  // works while experimental settings are on.
+  const UNLOCK_CLICKS = 10;
+  let unlockClicks = 0;
+  let unlockLast = 0;
+  function renderExperimental() {
+    const on = settings.experimental;
+    for (const el of document.querySelectorAll('[data-experimental]')) el.hidden = !on;
+    $('experimental-note').hidden = !on;
+  }
+  $('logo').addEventListener('click', () => {
+    const now = Date.now();
+    unlockClicks = now - unlockLast > 2000 ? 1 : unlockClicks + 1;
+    unlockLast = now;
+    const left = UNLOCK_CLICKS - unlockClicks;
+    const count = $('unlock-count');
+    clearTimeout(count.timer);
+    if (left > 0) {
+      count.textContent = unlockClicks >= 7 ? (left === 1 ? t('unlock_one_more') : t('unlock_more', String(left))) : '';
+      count.timer = setTimeout(() => { count.textContent = ''; }, 2000); // the run ran out
+      return;
+    }
+    unlockClicks = 0;
+    count.textContent = '';
+    settings.experimental = !settings.experimental;
+    renderExperimental();
+    save(0);
+  });
+  $('logo').addEventListener('mousedown', (e) => { if (e.detail > 1) e.preventDefault(); }); // quick clicks don't select the title
+
+  // ----------------------------------------------------- speed through pauses
+
+  $('pauseBoostAll').addEventListener('change', (e) => {
+    settings.pauseBoostAll = e.target.checked;
+    save(0);
+  });
+  $('pauseBoostSpeed').addEventListener('change', (e) => {
+    settings.pauseBoostSpeed = Number(e.target.value);
+    save(0);
+  });
+
+  function renderPauseBoost() {
+    $('pauseBoostAll').checked = settings.pauseBoostAll;
+    $('pauseBoostSpeed').value = String(settings.pauseBoostSpeed);
+    const tbody = $('pauseboost-sites').tBodies[0];
+    tbody.replaceChildren();
+    const hosts = Object.keys(settings.pauseBoostSites).sort();
+    $('pauseboost-sites').hidden = hosts.length === 0;
+    $('pauseboost-empty').hidden = hosts.length > 0;
+    for (const host of hosts) {
+      const tr = document.createElement('tr');
+      const site = document.createElement('td');
+      site.textContent = host;
+      const mode = document.createElement('td');
+      const sel = document.createElement('select');
+      for (const [v, label] of [['on', t('speed_through')], ['off', t('play_as_is')]]) {
+        const o = document.createElement('option');
+        o.value = v;
+        o.textContent = label;
+        sel.appendChild(o);
+      }
+      sel.value = settings.pauseBoostSites[host] ? 'on' : 'off';
+      sel.setAttribute('aria-label', t('pauses_on_host', host));
+      sel.addEventListener('change', () => {
+        settings.pauseBoostSites = { ...settings.pauseBoostSites, [host]: sel.value === 'on' };
+        save(0);
+      });
+      mode.appendChild(sel);
+      const actions = document.createElement('td');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = '×';
+      remove.title = t('remove_host_switch', host);
+      remove.setAttribute('aria-label', remove.title);
+      remove.addEventListener('click', () => {
+        const map = { ...settings.pauseBoostSites };
+        delete map[host];
+        settings.pauseBoostSites = map;
+        renderPauseBoost();
+        save(0);
+      });
+      actions.appendChild(remove);
+      tr.append(site, mode, actions);
+      tbody.appendChild(tr);
+    }
+  }
+
+  $('add-pauseboost').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const host = S.normalizeHost($('pauseboost-host').value);
+    if (!host) {
+      $('pauseboost-error').textContent = t('enter_a_site_like', 'youtube.com');
+      return;
+    }
+    settings.pauseBoostSites = { ...settings.pauseBoostSites, [host]: $('pauseboost-mode').value === 'on' };
+    $('pauseboost-error').textContent = '';
+    $('pauseboost-host').value = '';
+    renderPauseBoost();
+    save(0);
+  });
+
   // ---------------------------------------------------------- recap on resume
 
   const RECAP_FIELDS = ['after', 'first', 'add', 'every', 'max'];
@@ -1283,6 +1389,8 @@
     renderDark();
     renderReplay();
     renderBgPause();
+    renderPauseBoost();
+    renderExperimental();
     renderRecap();
     renderRules();
     renderExcluded();

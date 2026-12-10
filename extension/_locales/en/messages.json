@@ -575,6 +575,58 @@
   "about_this_setting": {
     "message": "About this setting"
   },
+  "speed_through_pauses": {
+    "message": "Speed through pauses"
+  },
+  "speed_through_pauses_on_every_site": {
+    "message": "Speed through pauses on every site"
+  },
+  "pause_boost_desc": {
+    "message": "Play Nice listens to the video, and when nobody’s talking (a pause between sentences, a silent stretch) it plays faster until speech starts again, then drops straight back to your speed. Talks, podcasts and lectures finish sooner without anyone sounding rushed. Not for live streams, ads or GIFs, and not for videos Play Nice can’t listen to (some sites don’t allow it). The switch covers every site; the sites below are set differently, from the toolbar popup’s “Speed through pauses” or here."
+  },
+  "pause_boost_title": {
+    "message": "When nobody’s talking, the video here plays faster until speech starts again."
+  },
+  "pause_speed": {
+    "message": "Pause speed"
+  },
+  "pauses_on_this_site": {
+    "message": "Pauses on this site"
+  },
+  "speed_through": {
+    "message": "Speed through"
+  },
+  "play_as_is": {
+    "message": "Play as is"
+  },
+  "pauses": {
+    "message": "Pauses"
+  },
+  "pauses_on_host": {
+    "message": "Pauses on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "experimental_on": {
+    "message": "Experimental settings on"
+  },
+  "experimental": {
+    "message": "Experimental"
+  },
+  "unlock_more": {
+    "message": "$COUNT$ more clicks…",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unlock_one_more": {
+    "message": "1 more click…"
+  },
   "replays": {
     "message": "Replays"
   },

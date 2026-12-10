@@ -113,8 +113,20 @@
     return out;
   }
 
+  /**
+   * The speed a video is playing at, as far as anything but the pause boost
+   * is concerned: while a pause plays faster ("Speed through pauses"), the
+   * speed it'll drop back to. What the pill shows, and what − and + step from.
+   */
+  function rateOf(media) {
+    const st = tracked.get(media);
+    return st && st.pbBoosted && st.pbBase != null ? st.pbBase : media.playbackRate;
+  }
+
   function setRate(media, rate) {
     const st = stateOf(media);
+    st.pbBoosted = false; // a real change of speed ends a pause's boost (the next pause boosts from here)
+    if (st.pb) st.pb.token++; // and wins over a boost change still waiting in its dip
     st.expected = rate;
     try {
       media.defaultPlaybackRate = rate; // survives the element's next load()
@@ -147,7 +159,7 @@
     const want = targetFor(st);
     if (want == null || st.userRate != null) return;
     if (!st.live && settings.minDuration > 0 && Number.isFinite(media.duration) && media.duration < settings.minDuration) return;
-    if (Math.abs(media.playbackRate - want) < EPS && Math.abs(media.defaultPlaybackRate - want) < EPS) return;
+    if (Math.abs(rateOf(media) - want) < EPS && Math.abs(media.defaultPlaybackRate - want) < EPS) return;
     setRate(media, want);
   }
 
@@ -362,6 +374,7 @@
         st.noEase = false;
         st.playingSince = 0;
         st.pauseAt = 0; // recap: when this video was paused (0: not paused, or not counting)
+        pbNewSource(media, st);
         // A new video the site started straight away (its play can arrive
         // before this loadstart): it needs the viewer's go-ahead too.
         if (!media.paused && !stopNext(media)) blockAutoplay(media, st);
@@ -475,6 +488,8 @@
       return;
     }
     st.expected = null;
+    if (st.pbBoosted) st.pbBoosted = false; // changed mid-pause by the viewer or the site: that's the speed now
+    if (st.pb) st.pb.token++;
     // Live, held at 1x: players nudge the speed a little to catch up with the
     // live edge (Twitch's 1.03x after a skip back). That's never the viewer's
     // choice, nor a fight to give up on: back to 1x every time.
@@ -536,7 +551,7 @@
     const now = performance.now();
     // Not while it's getting going: after loading, starting or a seek.
     if (!st.playingSince || now - st.playingSince < 3000 || now - (st.seekAt || -Infinity) < 2000) return;
-    if (media.playbackRate <= 1 + EPS) return;
+    if (rateOf(media) <= 1 + EPS) return;
     st.stallAt = now;
   }
 
@@ -552,7 +567,7 @@
     st.lastStallAt = now;
     debug(`buffering: stalled ${Math.round(length)}ms at ${S.formatSpeed(media.playbackRate)} (${st.stalls.length} in the last minute)`, media);
     if (st.stalls.length < STALLS_TO_EASE || st.userRate != null || st.noEase) return;
-    const from = media.playbackRate;
+    const from = rateOf(media);
     const to = Math.max(1, S.stepSpeed(from, -1, settings.step));
     if (to >= from - EPS) return;
     st.cap = to;
@@ -740,7 +755,7 @@
   function adjust(action, only) {
     const list = only ? [only] : activeMedia();
     if (!list.length) return null;
-    const base = list[0].playbackRate;
+    const base = rateOf(list[0]);
     const live = liveHeld(list[0]);
     let rate;
     if (action === 'up') rate = S.stepSpeed(base, 1, settings.step, settings.maxSpeed);
@@ -793,7 +808,7 @@
    */
   function toggleNormal(media) {
     const st = stateOf(media);
-    const rate = media.playbackRate;
+    const rate = rateOf(media);
     let next;
     if (Math.abs(rate - 1) > EPS) {
       st.toggleFrom = rate;
@@ -1712,6 +1727,206 @@
   }
   window.addEventListener('visibilitychange', checkBackground, true);
   setInterval(checkBackground, BG_POLL_MS);
+
+  // ----------------------------------------------------- speed through pauses
+
+  // "Speed through pauses": Play Nice listens to the video (Web Audio), and
+  // while nobody's talking it plays at the pause speed, dropping straight
+  // back the moment there's sound again. What counts as quiet follows the
+  // video: well below its speech level (the loud end of the last ten
+  // seconds), so a quiet recording works as well as a loud one.
+  //
+  // Connecting a video to Web Audio can't be undone, and its sound goes
+  // through Play Nice from then on, so:
+  //  - only once the audio context is running (a suspended one would play
+  //    nothing; it waits for a click or key if Chrome wants one);
+  //  - only a video whose sound Web Audio is allowed to read: a stream
+  //    (blob:, YouTube's), the page's own site's, or one marked crossorigin.
+  //    Any other comes out silent through Web Audio;
+  //  - its sound always goes straight on to the speakers as well, so
+  //    switching the setting off later changes nothing you hear.
+  const PB_TICK_MS = 25; // at 3x that's 75 ms of video between looks: speech coming back is caught within a syllable
+  const PB_QUIET_MS = 250; // quiet this long before speeding up
+  const PB_BELOW_DB = 15; // quiet: this far below the speech level
+  const PB_FLOOR_DB = -70; // always quiet below this
+  const PB_HISTORY = 200; // ten seconds of levels for the speech level
+  const PB_WARMUP = 40; // two seconds of listening before the first speed-up
+  const PB_DEAD_MS = 8000; // not a sound since connecting, for this long: Play Nice can't hear this video
+  // Changing the speed restarts Chrome's pitch-keeping stretcher, which clicks,
+  // and the first moment of new speech has already played fast. So each change
+  // happens inside a dip in the sound: faded out, the speed changed in the
+  // silence, held a moment while the stretcher settles, faded back in.
+  const PB_FADE_OUT_S = 0.006;
+  const PB_HOLD_S = 0.03;
+  const PB_FADE_IN_S = 0.025;
+  let pauseBoostHere = false;
+  let audioCtx = null;
+  let audioWaiting = false;
+  let pbTimer = 0;
+
+  /** Whether Web Audio may read this video's sound (else it'd come out silent). */
+  function readableAudio(media) {
+    if (media.crossOrigin != null) return true; // the site allows it (CORS)
+    const src = media.currentSrc || media.src;
+    if (!src) return false; // nothing yet, or a camera or call (srcObject)
+    if (/^(blob|data):/.test(src)) return true;
+    try {
+      return new URL(src, location.href).origin === location.origin;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function pbCanBoost(media, st) {
+    return pauseBoostHere && media instanceof HTMLVideoElement && !media.paused && !media.ended && !media.seeking &&
+      media.readyState >= 3 && !media.muted && media.volume > 0 && !st.live && !st.gif && !isAdVideo(media);
+  }
+
+  /** The analyser listening to this video, connected the first time it's needed; null if it can't be (yet). */
+  function pbListen(media, st) {
+    if (st.pb || st.pbFailed) return st.pb || null;
+    if (!readableAudio(media)) return null;
+    try {
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state !== 'running') {
+        // Chrome wants a click or key on the page first: connect then.
+        audioCtx.resume().catch(() => {});
+        if (!audioWaiting) {
+          audioWaiting = true;
+          const go = () => {
+            audioWaiting = false;
+            audioCtx.resume().catch(() => {});
+          };
+          window.addEventListener('pointerdown', go, { capture: true, once: true });
+          window.addEventListener('keydown', go, { capture: true, once: true });
+        }
+        return null;
+      }
+      const source = audioCtx.createMediaElementSource(media);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      const gain = audioCtx.createGain(); // full volume, but for the dip around each speed change
+      source.connect(gain);
+      gain.connect(audioCtx.destination); // the sound as ever
+      source.connect(analyser); // and Play Nice listening (before the dip, so it hears speech start)
+      st.pb = { analyser, gain, buf: new Float32Array(analyser.fftSize), token: 0 };
+      pbNewSource(media, st);
+      debug('pauses: listening to this video', media);
+    } catch (err) {
+      st.pbFailed = true; // another extension already has its sound, or the browser won't allow it
+      debug(`pauses: can’t listen to this video (${err && err.name})`, media);
+    }
+    return st.pb || null;
+  }
+
+  /** A new video in the element: its levels are learned afresh. */
+  function pbNewSource(media, st) {
+    if (st.pbBoosted) pbBoost(media, st, false);
+    if (!st.pb) return;
+    Object.assign(st.pb, { levels: [], speech: null, speechAt: 0, quietSince: 0, heard: false, silentSince: 0, deaf: false });
+  }
+
+  function pbBoost(media, st, on) {
+    let rate;
+    if (on) {
+      const base = media.playbackRate;
+      rate = Math.min(Math.max(settings.pauseBoostSpeed, base), settings.maxSpeed || 16);
+      if (rate <= base + EPS) return; // already this fast
+      st.pbBase = base;
+      st.pbBoosted = true;
+    } else {
+      st.pbBoosted = false;
+      rate = st.pbBase;
+      if (rate == null || Math.abs(media.playbackRate - rate) < EPS) return void overlay.refresh(media);
+    }
+    overlay.refresh(media);
+    const pb = st.pb;
+    const set = () => {
+      st.expected = rate;
+      media.playbackRate = rate;
+    };
+    if (!pb || !pb.gain || !audioCtx) return set();
+    // Out, change, hold, in (see PB_FADE_OUT_S).
+    const g = pb.gain.gain;
+    const t = audioCtx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(0, t + PB_FADE_OUT_S);
+    g.setValueAtTime(0, t + PB_FADE_OUT_S + PB_HOLD_S);
+    g.linearRampToValueAtTime(1, t + PB_FADE_OUT_S + PB_HOLD_S + PB_FADE_IN_S);
+    const token = ++pb.token;
+    setTimeout(() => {
+      if (token !== pb.token) return; // changed again since: that change does it
+      set();
+    }, PB_FADE_OUT_S * 1000 + 2);
+  }
+
+  function pbCheck(media, st) {
+    if (!pbCanBoost(media, st)) {
+      if (st.pbBoosted) pbBoost(media, st, false);
+      if (st.pb) st.pb.quietSince = 0;
+      return;
+    }
+    const pb = pbListen(media, st);
+    if (!pb || pb.deaf) return;
+    pb.analyser.getFloatTimeDomainData(pb.buf);
+    let sum = 0;
+    for (const x of pb.buf) sum += x * x;
+    const rms = Math.sqrt(sum / pb.buf.length);
+    const now = performance.now();
+    if (rms < 1e-6) {
+      // Nothing at all. Since connecting, for a long while: Play Nice can't
+      // hear this video, so it never speeds it up (rather than speeding
+      // through the whole thing as one long "pause").
+      if (!pb.heard) {
+        if (!pb.silentSince) pb.silentSince = now;
+        else if (now - pb.silentSince > PB_DEAD_MS) {
+          pb.deaf = true;
+          debug('pauses: no sound reaches Play Nice from this video; leaving its speed alone', media);
+          return;
+        }
+      }
+    } else pb.heard = true;
+    const db = rms < 1e-7 ? -140 : 20 * Math.log10(rms);
+    pb.levels.push(db);
+    if (pb.levels.length > PB_HISTORY) pb.levels.shift();
+    if (!pb.heard || pb.levels.length < PB_WARMUP) return;
+    if (now - pb.speechAt > 1000) {
+      const sorted = [...pb.levels].sort((a, b) => a - b);
+      pb.speech = sorted[Math.floor(sorted.length * 0.8)];
+      pb.speechAt = now;
+    }
+    const quiet = db < PB_FLOOR_DB || db < pb.speech - PB_BELOW_DB;
+    if (!quiet) {
+      pb.quietSince = 0;
+      if (st.pbBoosted) pbBoost(media, st, false);
+      return;
+    }
+    if (!pb.quietSince) pb.quietSince = now;
+    if (!st.pbBoosted && now - pb.quietSince >= PB_QUIET_MS) pbBoost(media, st, true);
+  }
+
+  function pbTick() {
+    if (!ready) return;
+    for (const m of liveMedia()) {
+      const st = tracked.get(m);
+      if (st) pbCheck(m, st);
+    }
+  }
+
+  /** On, a listener ticks; off, any pause playing faster drops back. */
+  function pbSetting(on) {
+    pauseBoostHere = on;
+    if (on && !pbTimer) pbTimer = setInterval(pbTick, PB_TICK_MS);
+    if (!on && pbTimer) {
+      clearInterval(pbTimer);
+      pbTimer = 0;
+      for (const m of liveMedia()) {
+        const st = tracked.get(m);
+        if (st && st.pbBoosted) pbBoost(m, st, false);
+      }
+    }
+  }
 
   // ------------------------------------------------- theater view and chat
 
@@ -3366,6 +3581,7 @@
           .plus:hover { color: #51cf66; }
           /* Yellow while a double-click holds the video at 1x (double-click again to go back). */
           .speed.held { color: #ffd43b; }
+          .speed.boost { color: #74c0fc; } /* a pause playing faster */
           button:active { background: rgba(255, 255, 255, .3); }
           button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
           .speed {
@@ -3752,9 +3968,9 @@
     function updateSpeedRow(row = menuBox && menuBox.querySelector('.menu-speed')) {
       if (!row || !current) return;
       const rate = row.querySelector('.menu-rate');
-      rate.textContent = S.formatSpeed(current.playbackRate);
+      rate.textContent = S.formatSpeed(rateOf(current));
       const st = tracked.get(current);
-      rate.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(current.playbackRate - 1) < EPS);
+      rate.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(rateOf(current) - 1) < EPS);
       // Held at 1x (live): nothing here can change it.
       const live = liveHeld(current);
       for (const b of row.querySelectorAll('button')) b.disabled = live;
@@ -3821,7 +4037,7 @@
         updateSpeedRow();
       } else {
         delete label.dataset.icon;
-        label.textContent = S.formatSpeed(media.playbackRate);
+        label.textContent = S.formatSpeed(rateOf(media));
         label.removeAttribute('role');
         label.removeAttribute('aria-label');
       }
@@ -3830,7 +4046,8 @@
       // Held at 1x: − and + can't change it, so they stay folded away (with "Fold away" off too).
       pill.classList.toggle('locked', live);
       const st = tracked.get(media);
-      label.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(media.playbackRate - 1) < EPS);
+      label.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(rateOf(media) - 1) < EPS);
+      label.classList.toggle('boost', !!st && !!st.pbBoosted); // a pause playing faster
       // No tooltips anywhere on the pill (the viewer's choice): they sat over
       // the video where the pointer rests. Buttons keep their aria-labels.
     }
@@ -4948,13 +5165,13 @@
         return document.pictureInPictureEnabled ? (document.pictureInPictureElement === video ? tr('back_to_page') : tr('pop_out_player')) : '';
       case 'normal': {
         if (liveHeld(video)) return '';
-        if (Math.abs(video.playbackRate - 1) > EPS) return tr('menu_play_at_1x');
+        if (Math.abs(rateOf(video) - 1) > EPS) return tr('menu_play_at_1x');
         const back = st.toggleFrom || targetFor(st) || siteSpeed;
         return Math.abs(back - 1) > EPS ? tr('menu_back_to_speed', S.formatSpeed(back)) : '';
       }
       case 'default': {
         const want = targetFor(st) ?? siteSpeed;
-        return !liveHeld(video) && Math.abs(video.playbackRate - want) > EPS ? tr('menu_site_speed', S.formatSpeed(want)) : '';
+        return !liveHeld(video) && Math.abs(rateOf(video) - want) > EPS ? tr('menu_site_speed', S.formatSpeed(want)) : '';
       }
       case 'mute':
         return video.muted ? tr('menu_unmute') : tr('menu_mute');
@@ -5154,7 +5371,7 @@
       sendResponse({
         host: pageHost,
         count: media.length,
-        rate: playing ? playing.playbackRate : null,
+        rate: playing ? rateOf(playing) : null,
         live: !!playing && liveHeld(playing),
         dark: pageDarkNow(), // the page's own theme too, not just Play Nice's setting
         // Play Nice darkens this site itself (no theme switch of its own): the popup offers a shade for it.
@@ -5210,6 +5427,7 @@
     muteHere = active && !unmuteHere && S.siteListed(settings, 'muteSites', pageHost);
     noReplayHere = active && S.noReplayOn(settings, pageHost);
     bgPauseHere = active && S.bgPauseOn(settings, pageHost);
+    pbSetting(active && S.pauseBoostOn(settings, pageHost));
     autoplayHere = active && S.autoplayOn(settings, pageHost);
     noNextHere = active && S.siteListed(settings, 'noNextSites', pageHost);
     const wasBlocking = blockAutoplayHere;
@@ -5287,7 +5505,7 @@
         // video on the page, including ones given a speed in the player.
         st.fights = 0;
         st.userRate = null;
-        if (target == null && prevTarget != null && Math.abs(media.playbackRate - prevTarget) < EPS) {
+        if (target == null && prevTarget != null && Math.abs(rateOf(media) - prevTarget) < EPS) {
           setRate(media, 1);
         }
       }
