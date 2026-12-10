@@ -1555,27 +1555,27 @@
     "message": "ツールバーのポップアップのタブ（再生、オーバーレイ、表示、YouTube）は、ポインターを乗せるだけで開きます。オフにすると、クリックしたときに開きます。"
   },
   "popup_tabs": {
-    "message": "Popup tabs"
+    "message": "ポップアップのタブ"
   },
   "popup_tabs_note": {
-    "message": "Where the toolbar popup’s tabs (Playback, Overlay, View, YouTube) sit: in a row below their options, or down the left side."
+    "message": "ツールバーのポップアップのタブ（再生、オーバーレイ、表示、YouTube）の位置：オプションの下に横一列で並べるか、左側に縦に並べます。"
   },
   "popup_tabs_below": {
-    "message": "Below the options"
+    "message": "オプションの下"
   },
   "popup_tabs_side": {
-    "message": "Down the left side"
+    "message": "左側"
   },
   "settings_tab_pill": {
-    "message": "Control pill"
+    "message": "操作パネル"
   },
   "settings_tab_sites": {
-    "message": "Sites"
+    "message": "サイト"
   },
   "settings_tab_look": {
-    "message": "Appearance and sync"
+    "message": "外観と同期"
   },
   "settings_sections": {
-    "message": "Settings sections"
+    "message": "設定のセクション"
   }
 }

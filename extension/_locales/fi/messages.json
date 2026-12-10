@@ -1555,27 +1555,27 @@
     "message": "Työkalupalkin ponnahdusikkunan välilehdet (Toisto, Peitto, Näkymä, YouTube) avautuvat, kun osoitin liikkuu niiden päälle. Pois päältä välilehti avautuu napsauttamalla."
   },
   "popup_tabs": {
-    "message": "Popup tabs"
+    "message": "Ponnahdusikkunan välilehdet"
   },
   "popup_tabs_note": {
-    "message": "Where the toolbar popup’s tabs (Playback, Overlay, View, YouTube) sit: in a row below their options, or down the left side."
+    "message": "Missä työkalupalkin ponnahdusikkunan välilehdet (Toisto, Peitto, Näkymä, YouTube) ovat: rivissä asetustensa alla tai vasemmassa reunassa."
   },
   "popup_tabs_below": {
-    "message": "Below the options"
+    "message": "Asetusten alla"
   },
   "popup_tabs_side": {
-    "message": "Down the left side"
+    "message": "Vasemmassa reunassa"
   },
   "settings_tab_pill": {
-    "message": "Control pill"
+    "message": "Säätöpalkki"
   },
   "settings_tab_sites": {
-    "message": "Sites"
+    "message": "Sivustot"
   },
   "settings_tab_look": {
-    "message": "Appearance and sync"
+    "message": "Ulkoasu ja synkronointi"
   },
   "settings_sections": {
-    "message": "Settings sections"
+    "message": "Asetusten osiot"
   }
 }

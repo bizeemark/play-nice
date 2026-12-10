@@ -1555,27 +1555,27 @@
     "message": "Filele ferestrei barei de instrumente (Redare, Suprapunere, Vizualizare, YouTube) se deschid când cursorul trece peste ele. Oprit, o filă se deschide când dai clic pe ea."
   },
   "popup_tabs": {
-    "message": "Popup tabs"
+    "message": "File fereastră"
   },
   "popup_tabs_note": {
-    "message": "Where the toolbar popup’s tabs (Playback, Overlay, View, YouTube) sit: in a row below their options, or down the left side."
+    "message": "Unde stau filele ferestrei barei de instrumente (Redare, Suprapunere, Vizualizare, YouTube): pe un rând sub opțiunile lor sau de-a lungul părții stângi."
   },
   "popup_tabs_below": {
-    "message": "Below the options"
+    "message": "Sub opțiuni"
   },
   "popup_tabs_side": {
-    "message": "Down the left side"
+    "message": "De-a lungul părții stângi"
   },
   "settings_tab_pill": {
-    "message": "Control pill"
+    "message": "Bara de control"
   },
   "settings_tab_sites": {
-    "message": "Sites"
+    "message": "Site-uri"
   },
   "settings_tab_look": {
-    "message": "Appearance and sync"
+    "message": "Aspect și sincronizare"
   },
   "settings_sections": {
-    "message": "Settings sections"
+    "message": "Secțiunile setărilor"
   }
 }

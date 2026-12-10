@@ -1555,27 +1555,27 @@
     "message": "As abas da janela da barra de ferramentas (Reprodução, Controles, Exibição, YouTube) abrem quando o ponteiro passa sobre elas. Desligado, uma aba abre quando você clica nela."
   },
   "popup_tabs": {
-    "message": "Popup tabs"
+    "message": "Abas da janela"
   },
   "popup_tabs_note": {
-    "message": "Where the toolbar popup’s tabs (Playback, Overlay, View, YouTube) sit: in a row below their options, or down the left side."
+    "message": "Onde ficam as abas da janela da barra de ferramentas (Reprodução, Controles, Exibição, YouTube): em uma fileira abaixo das opções ou ao longo do lado esquerdo."
   },
   "popup_tabs_below": {
-    "message": "Below the options"
+    "message": "Abaixo das opções"
   },
   "popup_tabs_side": {
-    "message": "Down the left side"
+    "message": "Ao longo do lado esquerdo"
   },
   "settings_tab_pill": {
-    "message": "Control pill"
+    "message": "Cápsula de controle"
   },
   "settings_tab_sites": {
     "message": "Sites"
   },
   "settings_tab_look": {
-    "message": "Appearance and sync"
+    "message": "Aparência e sincronização"
   },
   "settings_sections": {
-    "message": "Settings sections"
+    "message": "Seções das configurações"
   }
 }

@@ -1555,27 +1555,27 @@
     "message": "Les onglets de la fenêtre de la barre d’outils (Lecture, Commandes, Affichage, YouTube) s’ouvrent dès que le pointeur passe dessus. Désactivé, un onglet s’ouvre quand vous cliquez dessus."
   },
   "popup_tabs": {
-    "message": "Popup tabs"
+    "message": "Onglets de la fenêtre"
   },
   "popup_tabs_note": {
-    "message": "Where the toolbar popup’s tabs (Playback, Overlay, View, YouTube) sit: in a row below their options, or down the left side."
+    "message": "Où se placent les onglets de la fenêtre de la barre d’outils (Lecture, Commandes, Affichage, YouTube) : en rangée sous leurs options, ou le long du côté gauche."
   },
   "popup_tabs_below": {
-    "message": "Below the options"
+    "message": "Sous les options"
   },
   "popup_tabs_side": {
-    "message": "Down the left side"
+    "message": "Le long du côté gauche"
   },
   "settings_tab_pill": {
-    "message": "Control pill"
+    "message": "Pastille de contrôle"
   },
   "settings_tab_sites": {
     "message": "Sites"
   },
   "settings_tab_look": {
-    "message": "Appearance and sync"
+    "message": "Apparence et synchronisation"
   },
   "settings_sections": {
-    "message": "Settings sections"
+    "message": "Sections des paramètres"
   }
 }
