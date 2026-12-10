@@ -80,6 +80,10 @@
               <span data-i18n="block_looping_videos">Block looping videos</span>
               <span class="switch"><input type="checkbox" id="site-replay"><span></span></span>
             </label>
+            <label class="row" id="site-bgpause-row" title="When you switch to another tab or minimize the window, what’s playing here pauses, and plays again when you come back." data-i18n-title="when_this_tab_goes_out_of_sight">
+              <span><span data-i18n="pause_in_background_tabs">Pause playback of background tabs</span><span class="row-note" id="site-bgpause-note"></span></span>
+              <span class="switch"><input type="checkbox" id="site-bgpause"><span></span></span>
+            </label>
             <label class="row" id="site-nonext-row" title="When a video here finishes, the player doesn’t go on to the next one by itself. Press play to start it." data-i18n-title="when_a_video_here_finishes_the">
               <span data-i18n="block_playing_up_next_videos">Block playing up-next videos</span>
               <span class="switch"><input type="checkbox" id="site-nonext"><span></span></span>
@@ -250,6 +254,17 @@
     </div>
 
   </main>
+
+  <dialog id="bgpause-intro" aria-labelledby="bgpause-intro-title">
+    <h2 id="bgpause-intro-title" data-i18n="pause_in_background_tabs">Pause playback of background tabs</h2>
+    <p data-i18n="bgpause_intro_what">When you switch to another tab or minimize the window, video and audio pause. They pick up where they left off when you come back.</p>
+    <p data-i18n="bgpause_intro_kept">A window you can still see keeps playing, and so do picture-in-picture, video calls, and music, podcast and radio sites.</p>
+    <form method="dialog">
+      <button type="submit" class="btn primary" value="all" id="bgpause-intro-all" data-i18n="turn_on_for_all_sites">Turn on for all sites</button>
+      <button type="submit" class="btn" value="here" id="bgpause-intro-here">Only on this site</button>
+      <button type="submit" class="btn link" value="" id="bgpause-intro-not" data-i18n="not_now">Not now</button>
+    </form>
+  </dialog>
 
   <dialog id="dark-caution" aria-labelledby="dark-caution-title">
     <h2 id="dark-caution-title"><span aria-hidden="true">⚠</span> <span data-i18n="force_dark_theme">Site dark theme</span></h2>

@@ -353,6 +353,9 @@
       renderGroups(excluded);
       $('site-replay-row').hidden = excluded;
       $('site-replay').checked = S.noReplayOn(settings, host);
+      $('site-bgpause-row').hidden = excluded;
+      $('site-bgpause').checked = S.bgPauseOn(settings, host);
+      $('site-bgpause-note').textContent = bgPauseNote();
       $('site-recap-row').hidden = excluded || /(^|\.)netflix\.com$/.test(host);
       $('site-recap').checked = S.recapOn(settings, host);
       $('site-overlay-default').textContent = t('default_with', MODE_NAMES[S.defaultOverlayMode(settings)]);
@@ -505,6 +508,62 @@
     render();
     save(true);
   });
+
+  // Which switch is in effect here, under the row's name: nothing while it's
+  // off everywhere, so the row stays one line until it's been used.
+  function bgPauseNote() {
+    const here = S.bgPauseOn(settings, host);
+    if (settings.bgPauseAll) return here ? t('bgpause_on_all_sites') : t('bgpause_off_here_only');
+    return here ? t('bgpause_on_here_only') : '';
+  }
+
+  function setBgPauseHere(on) {
+    const map = { ...settings.bgPauseSites };
+    const key = S.matchRule(map, host);
+    if (key) delete map[key];
+    // Only keep a site entry when it differs from the "every site" setting.
+    if (on !== settings.bgPauseAll) map[S.siteKey(host)] = on;
+    settings.bgPauseSites = map;
+    render();
+    save(true);
+  }
+
+  $('site-bgpause').addEventListener('change', async (e) => {
+    const on = e.target.checked;
+    if (on && !settings.bgPauseAll && !(await bgPauseIntroSeen())) {
+      e.target.checked = false; // until a choice is made in the explainer
+      return bgPauseIntro();
+    }
+    setBgPauseHere(on);
+  });
+
+  // The first time the switch is turned on: what it does, and whether to turn
+  // it on everywhere or only here. Shown once, whatever is picked (storage.local, this browser).
+  async function bgPauseIntroSeen() {
+    try {
+      return !!(await chrome.storage.local.get('bgPauseIntroSeen')).bgPauseIntroSeen;
+    } catch (_) {
+      return true; // can't tell: don't hold the switch up
+    }
+  }
+
+  function bgPauseIntro() {
+    const d = $('bgpause-intro');
+    if (d.open) return;
+    $('bgpause-intro-here').textContent = t('only_on_host', S.siteKey(host));
+    d.returnValue = '';
+    d.addEventListener('close', () => {
+      chrome.storage.local.set({ bgPauseIntroSeen: true }).catch(() => {});
+      if (d.returnValue === 'all') {
+        settings.bgPauseAll = true;
+        setBgPauseHere(true); // drops a "keep playing" exception for this site, if it had one
+      } else if (d.returnValue === 'here') {
+        setBgPauseHere(true);
+      }
+    }, { once: true });
+    d.showModal();
+    $('bgpause-intro-all').focus();
+  }
 
   // Sound, Autoplay and Viewing mode: each choice is a { host: true } list; "Site default" is in neither.
   for (const [name, lists] of [

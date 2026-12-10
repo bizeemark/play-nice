@@ -266,6 +266,29 @@
         </section>
         <section class="card">
           <div class="card-head">
+            <h2 data-i18n="pause_in_background_tabs">Pause playback of background tabs</h2>
+            <label class="switch" title="Pause playback of background tabs on every site" data-i18n-title="pause_in_background_tabs_on_every_site">
+              <input type="checkbox" id="bgPauseAll" aria-label="Pause playback of background tabs on every site" data-i18n-aria="pause_in_background_tabs_on_every_site"><span></span>
+            </label>
+          </div>
+          <p class="muted" data-i18n="when_a_tab_goes_out_of_sight">When you switch to another tab or minimize the window, whatever is playing pauses, and it plays again when you come back.</p>
+          <form id="add-bgpause" class="add-rule" autocomplete="off">
+            <input type="text" id="bgpause-host" placeholder="youtube.com or a link" aria-label="Site" required data-i18n-aria="site">
+            <select id="bgpause-mode" aria-label="In background tabs" data-i18n-aria="in_background_tabs">
+              <option value="pause" data-i18n="pause_in_background">Pause</option>
+              <option value="play" data-i18n="keep_playing_in_background">Keep playing</option>
+            </select>
+            <button class="btn primary" type="submit" data-i18n="add">Add</button>
+          </form>
+          <p class="error" id="bgpause-error" role="alert"></p>
+          <div class="list-scroll"><table class="rules" id="bgpause-sites">
+            <thead><tr><th data-i18n="site">Site</th><th data-i18n="in_background_tabs">In background tabs</th><th><span class="sr" data-i18n="remove">Remove</span></th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="muted empty" id="bgpause-empty" data-i18n="no_sites_set_differently">No sites set differently.</p>
+        </section>
+        <section class="card">
+          <div class="card-head">
             <h2 data-i18n="recap_on_resume">Recap on resume</h2>
             <label class="switch" title="Recap on resume on every site" data-i18n-title="recap_on_resume_on_every_site">
               <input type="checkbox" id="recapAll" aria-label="Recap on resume on every site" data-i18n-aria="recap_on_resume_on_every_site"><span></span>
@@ -613,6 +636,7 @@
   <script src="lib/i18n.js"></script>
   <script src="options.js"></script>
   <script src="options-tabs.js"></script>
+  <script src="options-info.js"></script>
   <script src="options-search.js"></script>
 </body>
 </html>
