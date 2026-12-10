@@ -197,8 +197,12 @@
     for (const g of ['overlay', 'playback', 'page']) $(`g-${g}`).hidden = excluded;
     $('g-youtube').hidden = excluded || !onYouTube();
     $('tabs').hidden = excluded;
+    // The tabs in a row below the group (the default), or down its left side.
+    const below = settings.popupTabs === 'below';
+    $('tabs').classList.toggle('below', below);
+    $('tab-list').setAttribute('aria-orientation', below ? 'horizontal' : 'vertical');
     for (const g of GROUPS) $(`t-${g}`).hidden = $(`g-${g}`).hidden;
-    if ($(`g-${shownGroup}`).hidden) showGroup('playback');
+    showGroup($(`g-${shownGroup}`).hidden ? 'playback' : shownGroup); // the first and last tabs may have changed
   }
   // One group shown at a time (Playback, each time the popup opens). Its tab
   // is picked by pointing at it (unless "Pick popup tabs by pointing" is
@@ -213,7 +217,10 @@
       tab.setAttribute('aria-selected', String(on));
       tab.tabIndex = on ? 0 : -1;
     }
-    $('tab-list').dataset.first = String(GROUPS.find((x) => !$(`t-${x}`).hidden) === g); // the panel's corner squared off where the top tab meets it
+    // The group's corner squared off where the first or last tab meets it.
+    const shown = GROUPS.filter((x) => !$(`t-${x}`).hidden);
+    $('tab-list').dataset.first = String(shown[0] === g);
+    $('tab-list').dataset.last = String(shown[shown.length - 1] === g);
   }
   // The popup keeps one size whichever tab is shown: as tall as its tallest
   // tab, so Chrome never resizes it and fit() never rescales it.
@@ -245,7 +252,7 @@
   $('tab-list').addEventListener('keydown', (e) => {
     const shown = GROUPS.filter((g) => !$(`t-${g}`).hidden);
     const i = shown.indexOf(document.activeElement.dataset.g || shownGroup);
-    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: shown.length - 1 }[e.key];
+    const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: shown.length - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
     const g = shown[(to + shown.length) % shown.length];

@@ -14,7 +14,7 @@ Play Nice
 Haz que los reproductores de vídeo se porten bien: velocidad por sitio, saltos, control de autoplay y sonido, sin bucles y más.
 ```
 
-### Description (2734 characters)
+### Description (3057 characters)
 
 ```
 Play Nice hace que los reproductores multimedia de las webs se porten bien.
@@ -31,6 +31,7 @@ UN CONTROL QUE NO ESTORBA
 • Colócalo en cualquier esquina, o intégralo en la barra de controles del propio reproductor en muchos reproductores populares.
 • Deja el puntero sobre la velocidad y se abre un menú con hasta cinco acciones rápidas que eliges tú, como reproductor flotante, 1x, silenciar, desde el principio, modo cine o tema oscuro. Cada una puede tener su propio atajo de teclado.
 • Desplaza la rueda sobre él para cambiar la velocidad o avanzar por el vídeo.
+• Su centro muestra la velocidad, o un botón de reproducir y pausar, en todos los sitios o solo en algunos.
 
 DOMA EL REPRODUCTOR, SITIO A SITIO
 • Reproducción automática: forzarla o bloquearla.
@@ -48,7 +49,8 @@ LISTO PARA DIRECTOS Y CORTES DE CARGA
 • Opcional: si un vídeo se queda cargando una y otra vez, Play Nice baja la velocidad y la vuelve a subir cuando va fluido.
 
 TÚ TIENES EL CONTROL
-• Ajusta cada sitio desde la ventana de la barra de herramientas, o todos a la vez desde los ajustes.
+• La ventana de la barra de herramientas, con pestañas (Reproducción, Controles, Vista), ajusta todo para el sitio en el que estás. Las pestañas se abren al apuntarlas, o con un clic. Los ajustes cubren todos los sitios a la vez.
+• Elige un color de acento para la ventana y los ajustes, y un color para el logotipo.
 • Puedes desactivar Play Nice en todas partes o sitio a sitio.
 • Atajos de teclado para la velocidad, los saltos, el sonido, el reproductor flotante y cada ajuste por sitio.
 • No toca los sitios de música, pódcast, radio y audiolibros. Puedes editar la lista cuando quieras.

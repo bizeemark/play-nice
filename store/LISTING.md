@@ -46,6 +46,7 @@ A CONTROLLER THAT STAYS OUT OF THE WAY
 • Place it in any corner, or optionally dock it in the website player's own control bar on YouTube and many other players.
 • Rest the pointer on its speed to open a menu of up to five quick actions you pick, such as pop-out player, 1x, mute, start over, theater view or dark theme. Each can have its own keyboard shortcut.
 • Scroll over it to change the speed or move through the video.
+• Its middle shows the speed, or a play/pause button instead, on every site or just some.
 
 TAME THE PLAYER, SITE BY SITE
 • Autoplay: force it or block it.
@@ -63,7 +64,8 @@ SMART ABOUT LIVE STREAMS AND BUFFERING
 • Optional: if a video keeps buffering, Play Nice eases off the speed and steps back up once it's smooth again.
 
 YOURS TO CONTROL
-• Set things per site from the toolbar popup, or everywhere from settings.
+• A tabbed toolbar popup (Playback, Overlay, View) sets everything for the site you’re on. Tabs open as you point at them, or with a click. Settings covers every site at once.
+• Pick an accent color for the popup and settings, and a color for the logo.
 • You can disable Play Nice everywhere or per site.
 • Keyboard shortcuts for speed, skips, mute, pop-out and every per-site switch.
 • Leaves music, podcast, radio and audiobook sites alone. Edit the list any time.

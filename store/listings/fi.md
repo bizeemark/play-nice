@@ -14,7 +14,7 @@ Play Nice
 Saa videosoittimet käyttäytymään: sivustokohtainen nopeus, hypyt, automaattitoiston ja äänen hallinta, ei silmukoita ja muuta.
 ```
 
-### Description (2624 characters)
+### Description (2927 characters)
 
 ```
 Play Nice saa sivustojen mediasoittimet käyttäytymään.
@@ -31,6 +31,7 @@ SÄÄDIN, JOKA EI OLE TIELLÄ
 • Sijoita se mihin tahansa kulmaan tai upota se monien suosittujen soittimien omaan säätöpalkkiin.
 • Pidä osoitinta hetki nopeuden päällä, niin avautuu valikko, jossa on enintään viisi valitsemaasi pikatoimintoa, kuten irrotettava soitin, 1x, mykistys, alusta, teatteritila tai tumma teema. Kullekin voi antaa oman pikanäppäimen.
 • Vieritä sen päällä muuttaaksesi nopeutta tai liikkuaksesi videossa.
+• Sen keskiosa näyttää nopeuden tai sen sijaan toisto- ja taukopainikkeen, kaikilla sivustoilla tai vain osalla.
 
 KESYTÄ SOITIN SIVUSTO KERRALLAAN
 • Automaattitoisto: pakota tai estä.
@@ -48,7 +49,8 @@ FIKSU SUORIEN LÄHETYSTEN JA PUSKUROINNIN KANSSA
 • Valinnainen: jos video puskuroi jatkuvasti, Play Nice laskee nopeutta ja nostaa sen takaisin, kun toisto sujuu.
 
 SINÄ PÄÄTÄT
-• Säädä yksittäisiä sivustoja työkalupalkin ponnahdusikkunasta tai kaikkia kerralla asetuksista.
+• Välilehdillinen työkalupalkin ponnahdusikkuna (Toisto, Peitto, Näkymä) säätää kaiken nykyiselle sivustolle. Välilehdet avautuvat osoittamalla tai napsauttamalla. Asetukset koskevat kaikkia sivustoja kerralla.
+• Valitse korostusväri ponnahdusikkunalle ja asetuksille sekä väri logolle.
 • Voit poistaa Play Nicen käytöstä kaikkialla tai sivustoittain.
 • Pikanäppäimet nopeudelle, hypyille, äänelle, irrotettavalle soittimelle ja jokaiselle sivustokohtaiselle valinnalle.
 • Jättää musiikki-, podcast-, radio- ja äänikirjasivustot rauhaan. Voit muokata luetteloa milloin vain.

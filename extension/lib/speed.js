@@ -28,7 +28,8 @@
     scrubStep: 5, // seconds per wheel notch when pillScroll is 'seek'
     pillScrollReverse: false, // scrolling over the pill: down for faster / ahead instead of up
     pillMenuOn: true, // the hold menu at all (off: resting on the pill's middle opens nothing)
-    popupTabHover: true, // the popup's tabs are picked by pointing at them (off: by clicking)
+    popupTabHover: false, // the popup's tabs are picked by pointing at them (off: by clicking)
+    popupTabs: 'below', // where the popup's tabs sit: 'below' the options, or 'side' (down the left)
     pillMenu: Object.freeze(['popout']), // the hold menu's quick actions, in order (PILL_ACTIONS, up to MAX_PILL_ACTIONS); [] for no menu
     pillMenuDelay: 1, // seconds the pointer rests on the speed before the hold menu opens (MIN_/MAX_PILL_MENU_DELAY)
     overlayOpacity: 30, // % opacity of the pill's dark background, like YouTube's own controls
@@ -148,6 +149,7 @@
   const REVEALS = Object.freeze(['video', 'near', 'always']);
   const PILL_SCROLLS = Object.freeze(['speed', 'seek', 'off']);
   const PILL_CENTERS = Object.freeze(['speed', 'play']);
+  const POPUP_TABS = Object.freeze(['below', 'side']);
   // Quick actions the pill's hold menu can offer, and the keyboard shortcut
   // (manifest command) that does the same, if there is one.
   const PILL_ACTIONS = Object.freeze([
@@ -435,6 +437,7 @@
         : [...DEFAULTS.pillMenu],
       pillMenuOn: bool('pillMenuOn'),
       popupTabHover: bool('popupTabHover'),
+      popupTabs: POPUP_TABS.includes(s.popupTabs) ? s.popupTabs : DEFAULTS.popupTabs,
       pillMenuDelay: menuDelay(s.pillMenuDelay),
       skipButtons: bool('skipButtons'),
       skipBack: skip(s.skipBack, DEFAULTS.skipBack),

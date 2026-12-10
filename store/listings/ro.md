@@ -14,7 +14,7 @@ Play Nice
 Face playerele video să se poarte frumos: viteză pe site, salturi, control pentru redare automată și sunet, fără bucle și altele.
 ```
 
-### Description (2661 characters)
+### Description (2989 characters)
 
 ```
 Play Nice face playerele media de pe site-uri să se poarte frumos.
@@ -31,6 +31,7 @@ O BARĂ DE CONTROL CARE NU ÎNCURCĂ
 • Pune-o în orice colț sau integreaz-o în bara de comenzi a playerului la multe playere populare.
 • Ține cursorul pe viteză și se deschide un meniu cu până la cinci acțiuni rapide alese de tine, ca player detașat, 1x, fără sunet, de la început, modul cinema sau tema întunecată. Fiecare poate avea propria comandă rapidă de la tastatură.
 • Derulează deasupra ei ca să schimbi viteza sau să te miști prin videoclip.
+• Mijlocul ei arată viteza sau, în schimb, un buton de redare și pauză, pe toate site-urile sau doar pe unele.
 
 ÎMBLÂNZEȘTE PLAYERUL, SITE CU SITE
 • Redare automată: forțeaz-o sau blocheaz-o.
@@ -48,7 +49,8 @@ ISTEȚ CU TRANSMISIUNILE LIVE ȘI ÎNCĂRCAREA
 • Opțional: dacă un videoclip tot încarcă, Play Nice scade viteza și o crește la loc când merge fluent.
 
 TU DECIZI
-• Setează fiecare site din fereastra barei de instrumente sau pe toate odată din setări.
+• Fereastra barei de instrumente, cu file (Redare, Suprapunere, Vizualizare), setează totul pentru site-ul pe care ești. Filele se deschid când arăți spre ele sau cu un clic. Setările se aplică tuturor site-urilor deodată.
+• Alege o culoare de accent pentru fereastră și setări, și o culoare pentru siglă.
 • Poți dezactiva Play Nice peste tot sau pe fiecare site.
 • Comenzi rapide de la tastatură pentru viteză, salturi, sunet, player detașat și fiecare comutator pe site.
 • Lasă în pace site-urile de muzică, podcasturi, radio și cărți audio. Poți edita lista oricând.

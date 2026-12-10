@@ -1,6 +1,6 @@
 body { background: var(--surface); }
 
-.page { max-width: 680px; margin: 0 auto; padding: 32px 16px 48px; }
+.page { max-width: 1180px; margin: 0 auto; padding: 32px 24px 48px; }
 
 header .brand { font-size: 38px; letter-spacing: -0.01em; }
 header .brand { gap: 20px; }
@@ -175,11 +175,11 @@ ul.excluded { max-height: 320px; overflow-y: auto; overscroll-behavior: contain;
 .caution { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--accent); border-radius: 6px; background: var(--accent-soft); font-size: 13px; }
 
 /* Settings search: stays at the top as the page scrolls. */
-.search { position: sticky; top: 0; z-index: 5; margin: 0 -16px 16px; padding: 10px 16px; background: var(--surface); }
+.search { position: sticky; top: 0; z-index: 5; margin: 0 -24px 16px; padding: 10px 24px; background: var(--surface); }
 .search input { width: 100%; box-sizing: border-box; padding: 10px 12px 10px 38px; font-size: 15px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); }
 .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.search-icon { position: absolute; left: 30px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
-.search-results { position: absolute; left: 16px; right: 16px; top: calc(100% - 4px); margin: 0; padding: 4px; list-style: none; max-height: 60vh; overflow: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); }
+.search-icon { position: absolute; left: 38px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.search-results { position: absolute; left: 24px; right: 24px; top: calc(100% - 4px); margin: 0; padding: 4px; list-style: none; max-height: 60vh; overflow: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); }
 .search-results li { padding: 7px 10px; border-radius: 6px; cursor: pointer; }
 .search-results li[aria-selected="true"] { background: var(--accent-soft); }
 .search-results .where { display: block; font-size: 12px; color: var(--muted); }
@@ -218,3 +218,59 @@ ul.excluded { max-height: 320px; overflow-y: auto; overscroll-behavior: contain;
 .sub-head { margin: 18px 0 4px; padding-top: 14px; border-top: 1px solid var(--border); }
 .sub-head h3 { margin: 0; padding: 0; border: 0; }
 #hold-menu-setup.off { opacity: .45; pointer-events: none; }
+
+/* Sections as tabs down the left: the chosen tab filled with the accent,
+   which runs on as a 3px border round its panel (as in the toolbar popup). */
+.settings { display: grid; grid-template-columns: minmax(170px, max-content) minmax(0, 1fr); align-items: start; }
+.settings .tab-list { position: sticky; top: 72px; display: flex; flex-direction: column; }
+.settings .tab {
+  all: unset; box-sizing: border-box; position: relative; z-index: 1; cursor: pointer;
+  display: flex; align-items: center; gap: 9px; padding: 11px 14px 11px 12px;
+  border-radius: 10px 0 0 10px; font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap;
+}
+.settings .tab svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.settings .tab:hover { color: var(--accent-strong); }
+.settings .tab:hover svg { stroke: var(--accent-strong); }
+.settings .tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.settings .tab[aria-selected="true"] svg { stroke: var(--on-accent); }
+.settings .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.settings .tab[aria-selected="true"]:focus-visible { outline-color: var(--on-accent); outline-offset: -4px; }
+.settings .tab[aria-selected="true"]::before, .settings .tab[aria-selected="true"]::after {
+  content: ""; position: absolute; right: 0; width: 10px; height: 10px; pointer-events: none;
+}
+.settings .tab[aria-selected="true"]::before { top: -10px; background: radial-gradient(circle at 0 0, transparent 10px, var(--accent) 10px); }
+.settings .tab[aria-selected="true"]::after { bottom: -10px; background: radial-gradient(circle at 0 100%, transparent 10px, var(--accent) 10px); }
+.settings .tab-list[data-first="true"] .tab[aria-selected="true"]::before { display: none; }
+.tab-panels { position: relative; min-width: 0; border: 3px solid var(--accent); border-radius: 12px; padding: 18px; background: var(--surface); }
+.settings .tab-list[data-first="true"] + .tab-panels { border-top-left-radius: 0; }
+.settings .tab-list[data-first="true"] + .tab-panels::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 9px; height: 9px; pointer-events: none;
+  background: radial-gradient(circle at 100% 100%, transparent 9px, var(--accent) 9px);
+}
+/* Other tabs' panels: out of sight and out of reach, but still laid out, so
+   the settings search finds what's on them. */
+.tab-panel:not(.on) { position: absolute; left: 0; right: 0; top: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+.tab-panel > .card:last-child { margin-bottom: 0; }
+
+/* Lists of sites: the site names on one line, the menus beside them. */
+.rules td:first-child { overflow-wrap: normal; word-break: normal; white-space: nowrap; padding-right: 14px; }
+.rules td select { max-width: 100%; }
+
+/* Narrow windows: the tabs in a row along the top of the panel. */
+@media (max-width: 760px) {
+  .settings { grid-template-columns: minmax(0, 1fr); }
+  .settings .tab-list { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .settings .tab { border-radius: 10px; }
+  .settings .tab[aria-selected="true"]::before, .settings .tab[aria-selected="true"]::after { display: none; }
+  .settings .tab-list[data-first="true"] + .tab-panels { border-top-left-radius: 12px; }
+  .settings .tab-list[data-first="true"] + .tab-panels::before { display: none; }
+}
+
+/* No border round the panel: the chosen tab alone in the accent, rounded
+   all round. */
+.settings .tab { border-radius: 10px; }
+.tab-panels { border: 0; border-radius: 0; padding: 0 0 0 20px; background: none; }
+.settings .tab-list[data-first="true"] + .tab-panels::before,
+.settings .tab[aria-selected="true"]::before,
+.settings .tab[aria-selected="true"]::after { display: none; }
+@media (max-width: 760px) { .tab-panels { padding-left: 0; } }
