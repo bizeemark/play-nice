@@ -336,6 +336,8 @@
   function onMediaEvent(e) {
     const media = e.currentTarget;
     const st = stateOf(media);
+    // Paused, muted, sought, an ad: a pause playing faster drops back at once.
+    if (st.pbBoosted && !pbCanBoost(media, st)) pbBoost(media, st, false);
     switch (e.type) {
       case 'loadstart':
         // A new source: forget the previous video's manual choice.
@@ -1745,7 +1747,10 @@
   //    Any other comes out silent through Web Audio;
   //  - its sound always goes straight on to the speakers as well, so
   //    switching the setting off later changes nothing you hear.
+  // Listening: on the audio thread (pause-worklet.js, 128 samples at a time)
+  // where the page allows it; else from here, every PB_TICK_MS.
   const PB_TICK_MS = 25; // at 3x that's 75 ms of video between looks: speech coming back is caught within a syllable
+  const PB_SLOW_MS = 250; // with the worklet listening, the timer only watches for pausing, muting, ads
   const PB_QUIET_MS = 250; // quiet this long before speeding up
   const PB_BELOW_DB = 15; // quiet: this far below the speech level
   const PB_FLOOR_DB = -70; // always quiet below this
@@ -1756,13 +1761,66 @@
   // and the first moment of new speech has already played fast. So each change
   // happens inside a dip in the sound: faded out, the speed changed in the
   // silence, held a moment while the stretcher settles, faded back in.
-  const PB_FADE_OUT_S = 0.006;
-  const PB_HOLD_S = 0.03;
-  const PB_FADE_IN_S = 0.025;
+  // With the worklet in the sound's path, it hides the click itself instead (pause-worklet.js).
+  const PB_DIP = { out: 0.006, hold: 0.03, in: 0.025 };
   let pauseBoostHere = false;
   let audioCtx = null;
   let audioWaiting = false;
   let pbTimer = 0;
+  let workletLoaded = null; // a promise: whether pause-worklet.js loaded into audioCtx
+
+  /** pause-worklet.js in the page's audio context, once; false where the page won't allow it. */
+  function loadWorklet() {
+    if (!workletLoaded) {
+      workletLoaded = audioCtx.audioWorklet
+        .addModule(chrome.runtime.getURL('pause-worklet.js'))
+        .then(() => true, (err) => {
+          debug(`pauses: the audio worklet can’t load here (${err && err.name}); listening from the page instead`);
+          return false;
+        });
+    }
+    return workletLoaded;
+  }
+
+  /** Listen on the audio thread from now on, if the worklet loads. */
+  function pbUseWorklet(media, st) {
+    const pb = st.pb;
+    loadWorklet().then((ok) => {
+      if (!ok || st.pb !== pb) return;
+      try {
+        // In the sound's path from now on (pause-worklet.js): source → worklet → gain → speakers.
+        const node = new AudioWorkletNode(audioCtx, 'playnice-pauses', { numberOfInputs: 1, numberOfOutputs: 1 });
+        node.port.onmessage = (e) => pbHeard(media, st, e.data);
+        pb.source.disconnect(pb.gain);
+        pb.source.connect(node);
+        node.connect(pb.gain);
+        pb.node = node;
+        pb.quiet = false;
+        debug('pauses: listening on the audio thread', media);
+      } catch (err) {
+        debug(`pauses: the audio worklet didn’t start (${err && err.name}); listening from the page instead`, media);
+      }
+    });
+  }
+
+  /** What the worklet heard: a pause began, sound came back, or nothing reaches it at all. */
+  function pbHeard(media, st, msg) {
+    const pb = st.pb;
+    if (!pb) return;
+    if (msg.deaf) {
+      pb.deaf = true;
+      debug('pauses: no sound reaches Play Nice from this video; leaving its speed alone', media);
+      if (st.pbBoosted) pbBoost(media, st, false);
+      return;
+    }
+    if (msg.click) return debug(`pauses: hid a click ${msg.click.ms} ms after the speed change (${msg.click.ratio}× sharper than around it)`, media);
+    if (msg.noClick) return debug(`pauses: no click after the speed change (sharpest ${msg.noClick.best}×)`, media);
+    if (!('quiet' in msg)) return;
+    pb.quiet = msg.quiet;
+    if (!msg.quiet) {
+      if (st.pbBoosted) pbBoost(media, st, false);
+    } else if (!st.pbBoosted && pbCanBoost(media, st)) pbBoost(media, st, true);
+  }
 
   /** Whether Web Audio may read this video's sound (else it'd come out silent). */
   function readableAudio(media) {
@@ -1809,9 +1867,10 @@
       source.connect(gain);
       gain.connect(audioCtx.destination); // the sound as ever
       source.connect(analyser); // and Play Nice listening (before the dip, so it hears speech start)
-      st.pb = { analyser, gain, buf: new Float32Array(analyser.fftSize), token: 0 };
+      st.pb = { source, analyser, gain, buf: new Float32Array(analyser.fftSize), token: 0 };
       pbNewSource(media, st);
       debug('pauses: listening to this video', media);
+      pbUseWorklet(media, st);
     } catch (err) {
       st.pbFailed = true; // another extension already has its sound, or the browser won't allow it
       debug(`pauses: can’t listen to this video (${err && err.name})`, media);
@@ -1823,7 +1882,8 @@
   function pbNewSource(media, st) {
     if (st.pbBoosted) pbBoost(media, st, false);
     if (!st.pb) return;
-    Object.assign(st.pb, { levels: [], speech: null, speechAt: 0, quietSince: 0, heard: false, silentSince: 0, deaf: false });
+    Object.assign(st.pb, { levels: [], speech: null, speechAt: 0, quietSince: 0, heard: false, silentSince: 0, deaf: false, quiet: false });
+    if (st.pb.node) st.pb.node.port.postMessage('reset');
   }
 
   function pbBoost(media, st, on) {
@@ -1846,19 +1906,26 @@
       media.playbackRate = rate;
     };
     if (!pb || !pb.gain || !audioCtx) return set();
-    // Out, change, hold, in (see PB_FADE_OUT_S).
+    if (pb.node) {
+      // The worklet watches for this change's click and hides just that.
+      pb.node.port.postMessage({ change: true });
+      pb.token++;
+      return set();
+    }
+    // Listening from the page: out, change, hold, in (see PB_DIP).
+    const dip = PB_DIP;
     const g = pb.gain.gain;
     const t = audioCtx.currentTime;
     g.cancelScheduledValues(t);
     g.setValueAtTime(g.value, t);
-    g.linearRampToValueAtTime(0, t + PB_FADE_OUT_S);
-    g.setValueAtTime(0, t + PB_FADE_OUT_S + PB_HOLD_S);
-    g.linearRampToValueAtTime(1, t + PB_FADE_OUT_S + PB_HOLD_S + PB_FADE_IN_S);
+    g.linearRampToValueAtTime(0, t + dip.out);
+    g.setValueAtTime(0, t + dip.out + dip.hold);
+    g.linearRampToValueAtTime(1, t + dip.out + dip.hold + dip.in);
     const token = ++pb.token;
     setTimeout(() => {
       if (token !== pb.token) return; // changed again since: that change does it
       set();
-    }, PB_FADE_OUT_S * 1000 + 2);
+    }, dip.out * 1000 + 2);
   }
 
   function pbCheck(media, st) {
@@ -1869,6 +1936,12 @@
     }
     const pb = pbListen(media, st);
     if (!pb || pb.deaf) return;
+    if (pb.node) {
+      // The worklet does the listening; here, only catch up with a pause that
+      // began while the video couldn't be sped up (paused, muted, an ad).
+      if (pb.quiet && !st.pbBoosted) pbBoost(media, st, true);
+      return;
+    }
     pb.analyser.getFloatTimeDomainData(pb.buf);
     let sum = 0;
     for (const x of pb.buf) sum += x * x;
@@ -1906,20 +1979,29 @@
     if (!st.pbBoosted && now - pb.quietSince >= PB_QUIET_MS) pbBoost(media, st, true);
   }
 
+  /** One look at every video; whether any is listened to from the page (and so needs the next look soon). */
   function pbTick() {
-    if (!ready) return;
+    if (!ready) return true;
+    let fast = false;
     for (const m of liveMedia()) {
       const st = tracked.get(m);
-      if (st) pbCheck(m, st);
+      if (!st) continue;
+      pbCheck(m, st);
+      if (st.pb ? !st.pb.node && !st.pb.deaf : pbCanBoost(m, st)) fast = true;
     }
+    return fast;
+  }
+
+  function pbLoop() {
+    pbTimer = setTimeout(pbLoop, pbTick() ? PB_TICK_MS : PB_SLOW_MS);
   }
 
   /** On, a listener ticks; off, any pause playing faster drops back. */
   function pbSetting(on) {
     pauseBoostHere = on;
-    if (on && !pbTimer) pbTimer = setInterval(pbTick, PB_TICK_MS);
+    if (on && !pbTimer) pbLoop();
     if (!on && pbTimer) {
-      clearInterval(pbTimer);
+      clearTimeout(pbTimer);
       pbTimer = 0;
       for (const m of liveMedia()) {
         const st = tracked.get(m);
