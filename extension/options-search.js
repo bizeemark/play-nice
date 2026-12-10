@@ -22,7 +22,10 @@
       const h2 = section.querySelector('h2');
       const where = clean(h2 && h2.textContent);
       if (!where || !shown(section)) continue;
-      const intro = section.querySelector(':scope > p.muted');
+      // The card's own description: the one right under its heading, not
+      // the first of its parts' (Sound's first is Force unmute's).
+      const next = (h2.closest('.card-head') || h2).nextElementSibling;
+      const intro = next && next.matches('p.muted') ? next : null;
       items.push({ title: where, where: '', text: intro ? intro.textContent : '', target: section, rank: 0 });
       // A setting: a row with its name in bold, or a part of the card with a heading of its own.
       for (const row of section.querySelectorAll('.row')) {
@@ -145,6 +148,7 @@
     close();
     const el = r.target;
     if (globalThis.PlayNiceSettingsTabs) PlayNiceSettingsTabs.show(el); // its tab first, if it's on another
+    if (globalThis.PlayNiceInfo) PlayNiceInfo.open(el); // its description too, if it's folded away
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
     el.classList.remove('search-hit');
@@ -153,8 +157,8 @@
     setTimeout(() => el.classList.remove('search-hit'), 2600);
     const control = el.matches('input, select, button')
       ? el
-      : el.querySelector('input:not([type="hidden"]), select, button, [tabindex]') ||
-        (el.matches('h3') && el.nextElementSibling && el.parentElement.querySelector('input, select, button'));
+      : el.querySelector('input:not([type="hidden"]), select, button:not(.info-btn), [tabindex]') ||
+        (el.matches('h3') && el.nextElementSibling && el.parentElement.querySelector('input, select, button:not(.info-btn)'));
     if (control && shown(control)) control.focus({ preventScroll: true });
   }
 

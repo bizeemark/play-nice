@@ -781,6 +781,73 @@
     save(0);
   });
 
+  // ------------------------------------------------- pause in background tabs
+
+  $('bgPauseAll').addEventListener('change', (e) => {
+    settings.bgPauseAll = e.target.checked;
+    save(0);
+  });
+
+  function renderBgPause() {
+    $('bgPauseAll').checked = settings.bgPauseAll;
+    const tbody = $('bgpause-sites').tBodies[0];
+    tbody.replaceChildren();
+    const hosts = Object.keys(settings.bgPauseSites).sort();
+    $('bgpause-sites').hidden = hosts.length === 0;
+    $('bgpause-empty').hidden = hosts.length > 0;
+    for (const host of hosts) {
+      const tr = document.createElement('tr');
+      const site = document.createElement('td');
+      site.textContent = host;
+      const mode = document.createElement('td');
+      const sel = document.createElement('select');
+      for (const [v, label] of [['pause', t('pause_in_background')], ['play', t('keep_playing_in_background')]]) {
+        const o = document.createElement('option');
+        o.value = v;
+        o.textContent = label;
+        sel.appendChild(o);
+      }
+      sel.value = settings.bgPauseSites[host] ? 'pause' : 'play';
+      sel.setAttribute('aria-label', t('background_tabs_on_host', host));
+      sel.addEventListener('change', () => {
+        settings.bgPauseSites = { ...settings.bgPauseSites, [host]: sel.value === 'pause' };
+        save(0);
+      });
+      mode.appendChild(sel);
+      const actions = document.createElement('td');
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = '×';
+      remove.title = t('remove_host_switch', host);
+      remove.setAttribute('aria-label', remove.title);
+      remove.addEventListener('click', () => {
+        const map = { ...settings.bgPauseSites };
+        delete map[host];
+        settings.bgPauseSites = map;
+        renderBgPause();
+        save(0);
+      });
+      actions.appendChild(remove);
+      tr.append(site, mode, actions);
+      tbody.appendChild(tr);
+    }
+  }
+
+  $('add-bgpause').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const host = S.normalizeHost($('bgpause-host').value);
+    if (!host) {
+      $('bgpause-error').textContent = t('enter_a_site_like', 'youtube.com');
+      return;
+    }
+    settings.bgPauseSites = { ...settings.bgPauseSites, [host]: $('bgpause-mode').value === 'pause' };
+    $('bgpause-error').textContent = '';
+    $('bgpause-host').value = '';
+    renderBgPause();
+    save(0);
+  });
+
   // ---------------------------------------------------------- recap on resume
 
   const RECAP_FIELDS = ['after', 'first', 'add', 'every', 'max'];
@@ -1210,6 +1277,7 @@
     renderHideChat();
     renderDark();
     renderReplay();
+    renderBgPause();
     renderRecap();
     renderRules();
     renderExcluded();

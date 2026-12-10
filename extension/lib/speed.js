@@ -60,6 +60,8 @@
     darkShadeSites: Object.freeze({}), // per-site shade, overriding darkShade: { "udemy.com": "gray" }
     noReplayAll: false, // stop videos replaying when they finish, on every site
     noReplaySites: Object.freeze({}), // per-site exceptions to the above: { "instagram.com": true, "x.com": false }
+    bgPauseAll: false, // pause what's playing when its tab goes out of sight, and play it again on return, on every site
+    bgPauseSites: Object.freeze({}), // per-site exceptions to the above: { "youtube.com": true, "twitch.tv": false }
     skipAudioSites: true, // leave music, podcast, radio and audiobook sites (AUDIO_SITES) alone
     audioSites: Object.freeze({}), // the viewer's own additions to AUDIO_SITES: { "example.fm": true }
     audioSitesOff: Object.freeze({}), // built-in AUDIO_SITES the viewer took off the list: { "bandcamp.com": true }
@@ -392,6 +394,7 @@
       return out;
     };
     const noReplaySites = siteChoice(s.noReplaySites);
+    const bgPauseSites = siteChoice(s.bgPauseSites);
     const recapSites = siteChoice(s.recapSites);
     const recapCustom = {};
     const rc = s.recapCustom && typeof s.recapCustom === 'object' ? s.recapCustom : {};
@@ -463,6 +466,8 @@
       noNextSites,
       noReplayAll: bool('noReplayAll'),
       noReplaySites,
+      bgPauseAll: bool('bgPauseAll'),
+      bgPauseSites,
       skipAudioSites: bool('skipAudioSites'),
       audioSites,
       audioSitesOff,
@@ -644,6 +649,12 @@
   function noReplayOn(settings, hostname) {
     const key = matchRule(settings && settings.noReplaySites, hostname);
     return key ? settings.noReplaySites[key] : !!(settings && settings.noReplayAll);
+  }
+
+  /** Whether what plays on `hostname` should pause while its tab is out of sight: its own choice, else the every-site switch. */
+  function bgPauseOn(settings, hostname) {
+    const key = matchRule(settings && settings.bgPauseSites, hostname);
+    return key ? settings.bgPauseSites[key] : !!(settings && settings.bgPauseAll);
   }
 
   /** Whether "Recap on resume" is on for `hostname`: its own choice, else the every-site switch. */
@@ -925,6 +936,7 @@
     pillPosition,
     unmuteOn,
     noReplayOn,
+    bgPauseOn,
     RECAP_LEVELS,
     RECAP_LEVEL_NAMES,
     RECAP_LIMITS,

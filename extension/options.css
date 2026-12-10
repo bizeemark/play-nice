@@ -274,3 +274,26 @@ ul.excluded { max-height: 320px; overflow-y: auto; overscroll-behavior: contain;
 .settings .tab[aria-selected="true"]::before,
 .settings .tab[aria-selected="true"]::after { display: none; }
 @media (max-width: 760px) { .tab-panels { padding-left: 0; } }
+
+/* Long descriptions fold away behind an (i) beside the setting's name
+   (options-info.js); opened, they're tinted in the theme's accent. */
+.info-text:not(.info-shown) { display: none; }
+.info-btn {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: -3px;
+  width: 20px; height: 20px; margin-left: 6px; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--muted); cursor: pointer;
+}
+.info-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--accent); }
+.info-btn[aria-expanded="true"] { background: var(--accent-soft); }
+.info-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+p.info-text.info-shown, span.info-text.info-shown {
+  display: block; margin: 6px 0 10px; padding: 8px 12px;
+  border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0;
+  background: var(--accent-soft); color: var(--text);
+}
+br.info-text.info-shown { display: none; } /* the description is a block now: no extra line */
+@media (prefers-reduced-motion: no-preference) {
+  .info-text.info-shown { animation: info-open .18s ease-out; }
+}
+@keyframes info-open { from { opacity: 0; transform: translateY(-3px); } }

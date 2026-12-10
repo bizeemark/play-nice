@@ -299,6 +299,18 @@ label.row { cursor: pointer; }
 #dark-caution p { margin: 0 0 12px; font-size: 13px; line-height: 1.4; }
 #dark-caution form { display: flex; justify-content: flex-end; margin: 0; }
 
+/* Pause playback of background tabs: which switch is in effect, under its name. */
+.row-note { display: block; font-size: 11px; color: var(--muted); }
+.row-note:empty { display: none; }
+
+/* Pause playback of background tabs: what it does, shown once, the first time it's switched on. */
+#bgpause-intro { max-width: 320px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--bg); color: var(--text); }
+#bgpause-intro::backdrop { background: rgba(0, 0, 0, .45); }
+#bgpause-intro h2 { margin: 0 0 6px; font-size: 14px; }
+#bgpause-intro p { margin: 0 0 8px; font-size: 13px; line-height: 1.4; }
+#bgpause-intro form { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; }
+#bgpause-intro form .link { align-self: center; color: var(--muted); }
+
 /* YouTube: the format playing now; amber when the processor decodes it (no hardware decoding). */
 .codec-now { justify-self: end; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .codec-now.slow { color: #e8a33d; }

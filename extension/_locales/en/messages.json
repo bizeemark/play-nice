@@ -514,6 +514,67 @@
   "allow_looping": {
     "message": "Allow looping"
   },
+  "pause_in_background_tabs": {
+    "message": "Pause playback of background tabs"
+  },
+  "pause_in_background_tabs_on_every_site": {
+    "message": "Pause playback of background tabs on every site"
+  },
+  "when_a_tab_goes_out_of_sight": {
+    "message": "When you switch to another tab or minimize the window, whatever is playing pauses, and it plays again when you come back. A video in a window you can still see keeps playing even while you work in another window, and so do picture-in-picture and video calls. Music, podcast and radio sites are left alone. The switch covers every site; the sites below are set differently, from the toolbar popup’s “Pause playback of background tabs” or here."
+  },
+  "when_this_tab_goes_out_of_sight": {
+    "message": "When you switch to another tab or minimize the window, what’s playing here pauses, and plays again when you come back."
+  },
+  "pause_in_background": {
+    "message": "Pause"
+  },
+  "keep_playing_in_background": {
+    "message": "Keep playing"
+  },
+  "in_background_tabs": {
+    "message": "In background tabs"
+  },
+  "background_tabs_on_host": {
+    "message": "Background tabs on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgpause_intro_what": {
+    "message": "When you switch to another tab or minimize the window, video and audio pause. They pick up where they left off when you come back."
+  },
+  "bgpause_intro_kept": {
+    "message": "A window you can still see keeps playing, and so do picture-in-picture, video calls, and music, podcast and radio sites."
+  },
+  "turn_on_for_all_sites": {
+    "message": "Turn on for all sites"
+  },
+  "only_on_host": {
+    "message": "Only on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_now": {
+    "message": "Not now"
+  },
+  "bgpause_on_all_sites": {
+    "message": "On for all sites"
+  },
+  "bgpause_on_here_only": {
+    "message": "On for this site only"
+  },
+  "bgpause_off_here_only": {
+    "message": "Off here; on for other sites"
+  },
+  "about_this_setting": {
+    "message": "About this setting"
+  },
   "replays": {
     "message": "Replays"
   },

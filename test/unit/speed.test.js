@@ -603,3 +603,18 @@ test('logo tint: orange as drawn, other colors keep lightness order', () => {
   assert.equal(S.tintSvg('<stop stop-color="#f27a45"/>', 'orange'), '<stop stop-color="#f27a45"/>');
   assert.match(S.tintSvg('<stop stop-color="#f27a45"/><path fill="#FEE27A"/>', 'red'), /^<stop stop-color="#[0-9a-f]{6}"\/><path fill="#[0-9a-f]{6}"\/>$/);
 });
+
+test('bgPauseOn: off by default, the every-site switch, then per-site exceptions (subdomains too)', () => {
+  const d = S.normalizeSettings(null);
+  assert.equal(d.bgPauseAll, false);
+  assert.deepEqual(d.bgPauseSites, {});
+  assert.equal(S.bgPauseOn(d, 'www.youtube.com'), false);
+  const s = S.normalizeSettings({ bgPauseAll: true, bgPauseSites: { 'twitch.tv': false, 'https://Example.org/x': true, 'bad.com': 'yes' } });
+  assert.deepEqual(s.bgPauseSites, { 'twitch.tv': false, 'example.org': true });
+  assert.equal(S.bgPauseOn(s, 'www.youtube.com'), true);
+  assert.equal(S.bgPauseOn(s, 'm.twitch.tv'), false);
+  const off = S.normalizeSettings({ bgPauseAll: false, bgPauseSites: { 'youtube.com': true } });
+  assert.equal(S.bgPauseOn(off, 'www.youtube.com'), true);
+  assert.equal(S.bgPauseOn(off, 'vimeo.com'), false);
+  assert.equal(S.normalizeSettings({ bgPauseAll: 'yes' }).bgPauseAll, false);
+});

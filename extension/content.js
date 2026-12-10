@@ -392,7 +392,7 @@
         savePosition(media, st, true);
         notePause(media, st);
         // Paused by the viewer: autoplay leaves this video alone from now on.
-        if (viewerJustActedOn(media)) st.userPaused = true;
+        if (!bgPaused.has(media) && viewerJustActedOn(media)) st.userPaused = true;
         break;
       case 'seeking':
         st.seekAt = performance.now();
@@ -1541,6 +1541,102 @@
     },
     { capture: true, passive: true }
   );
+
+  // ---------------------------------------------- pause in background tabs
+
+  // "Pause playback of background tabs": when this tab goes out of sight (another tab
+  // picked in its window, the window minimized, or, on Windows and Mac, the
+  // window fully covered), whatever is playing pauses, and plays again when
+  // the tab is seen again. Losing focus isn't going out of sight: a video in a
+  // window beside the one you're working in keeps playing. So does one in
+  // picture-in-picture, which is what picture-in-picture is for, and video
+  // calls (see liveFeed). Audio-only sites never get here (Play Nice isn't
+  // active on them).
+  const BG_PAUSE_AFTER_MS = 400; // a quick look at another tab and straight back doesn't pause
+  const BG_REPAUSE_MS = 2000; // started again this soon after the pause: the site, not the viewer
+  const BG_MAX_REPAUSES = 5;
+  let bgPauseHere = false;
+  let bgTimer = 0;
+  const bgPaused = new Map(); // media Play Nice paused → { at, repauses }
+
+  function inPictureInPicture(media) {
+    if (document.pictureInPictureElement === media) return true;
+    // Document picture-in-picture moves the player into a window of its own.
+    if (media.ownerDocument !== document) return true;
+    const pip = window.documentPictureInPicture && window.documentPictureInPicture.window;
+    return !!(pip && pip.document.contains(media));
+  }
+
+  /**
+   * Media fed straight from a camera, microphone or call (Meet, Zoom, Teams,
+   * Discord show the other people this way): pausing it would cut you off
+   * from the call, and there's nothing to come back to later anyway.
+   */
+  function liveFeed(media) {
+    return typeof MediaStream !== 'undefined' && media.srcObject instanceof MediaStream;
+  }
+
+  function pauseForBackground() {
+    bgTimer = 0;
+    if (!ready || !bgPauseHere || !document.hidden) return;
+    // <audio> too, whether or not "Also speed up audio players" is on: sound
+    // from a tab you can't see is the point.
+    const all = new Set(liveMedia());
+    for (const m of document.querySelectorAll('video, audio')) all.add(m);
+    for (const m of all) {
+      if (m.paused || m.ended || inPictureInPicture(m) || liveFeed(m)) continue;
+      bgPaused.set(m, { at: performance.now(), repauses: 0 });
+      m.addEventListener('play', onBackgroundPlay, true); // added once however often it's called
+      debug('background pause: tab out of sight; pausing', m);
+      m.pause();
+    }
+  }
+
+  function onBackgroundPlay(e) {
+    const m = e.currentTarget;
+    const b = bgPaused.get(m);
+    if (!b || !document.hidden) return;
+    if (performance.now() - b.at < BG_REPAUSE_MS && b.repauses < BG_MAX_REPAUSES) {
+      // The site started it straight back up: pause it again.
+      b.repauses++;
+      b.at = performance.now();
+      debug('background pause: the site started it again; pausing', m);
+      m.pause();
+      return;
+    }
+    // Played a while after the pause (a media key, or Chrome's media
+    // controls in the toolbar): the viewer wants it playing, so it's theirs.
+    debug('background pause: played while out of sight; leaving it playing', m);
+    bgPaused.delete(m);
+  }
+
+  function resumeFromBackground() {
+    for (const m of [...bgPaused.keys()]) {
+      bgPaused.delete(m);
+      if (!m.isConnected || !m.paused || m.ended) continue;
+      debug('background pause: tab back in sight; playing', m);
+      m.play().catch(() => {});
+    }
+  }
+
+  // Watched by polling as well as by the event: some pages (YouTube, or an
+  // extension running there before Play Nice) swallow visibilitychange at
+  // the window, so it never reaches anyone else. document.hidden itself
+  // can't be hidden from Play Nice's own world, so reading it always works.
+  // A hidden tab's timers run at most once a second, which is soon enough.
+  const BG_POLL_MS = 500;
+  let bgWasHidden = document.hidden;
+  function checkBackground() {
+    const hidden = document.hidden;
+    if (hidden === bgWasHidden) return;
+    bgWasHidden = hidden;
+    clearTimeout(bgTimer);
+    bgTimer = 0;
+    if (!hidden) resumeFromBackground();
+    else if (bgPauseHere) bgTimer = setTimeout(pauseForBackground, BG_PAUSE_AFTER_MS);
+  }
+  window.addEventListener('visibilitychange', checkBackground, true);
+  setInterval(checkBackground, BG_POLL_MS);
 
   // ------------------------------------------------- theater view and chat
 
@@ -5037,6 +5133,7 @@
     const wasMuting = muteHere;
     muteHere = active && !unmuteHere && S.siteListed(settings, 'muteSites', pageHost);
     noReplayHere = active && S.noReplayOn(settings, pageHost);
+    bgPauseHere = active && S.bgPauseOn(settings, pageHost);
     autoplayHere = active && S.autoplayOn(settings, pageHost);
     noNextHere = active && S.siteListed(settings, 'noNextSites', pageHost);
     const wasBlocking = blockAutoplayHere;
