@@ -519,6 +519,20 @@
               <span class="muted" data-i18n="yt_hide_members_desc">Videos only a channel’s paying members can watch are left out of every list.</span></span>
             <span class="switch"><input type="checkbox" id="ytHideMembers"><span></span></span>
           </label>
+          <label class="row">
+            <span><strong data-i18n="yt_ad_sound">Ad sound</strong><br>
+              <span class="muted" data-i18n="yt_ad_sound_desc">While an ad plays, its sound is turned down to a quarter, or off, and comes back as it was when your video returns. Only the ad is quieter: YouTube’s volume slider and the volume it remembers stay as you set them. Change the volume yourself during an ad and it’s left as you set it.</span></span>
+            <select id="ytAdSound" aria-label="Ad sound" data-i18n-aria="yt_ad_sound">
+              <option value="site" data-i18n="yt_ad_sound_site">As is</option>
+              <option value="quieter" data-i18n="yt_ad_sound_quieter">Quieter</option>
+              <option value="mute" data-i18n="yt_ad_sound_mute">Muted</option>
+            </select>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="yt_ad_dim">Dim ads</strong><br>
+              <span class="muted" data-i18n="yt_ad_dim_desc">While an ad plays, the picture is darkened so it draws less of your attention. The ad’s own buttons, like Skip, stay as they are.</span></span>
+            <span class="switch"><input type="checkbox" id="ytAdDim"><span></span></span>
+          </label>
         </section>
       </div>
       <div class="tab-panel" id="p-sites" role="tabpanel" aria-labelledby="t-sites">

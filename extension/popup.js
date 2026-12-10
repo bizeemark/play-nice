@@ -349,6 +349,8 @@
       $('yt-startsubs').checked = settings.ytStartSubs;
       $('yt-relevant').checked = settings.ytExpandRelevant;
       $('yt-members').checked = settings.ytHideMembers;
+      $('yt-adsound').value = settings.ytAdSound;
+      $('yt-addim').checked = settings.ytAdDim;
       checkRadio('yt-feed', settings.ytFeed === 'all' ? '' : settings.ytFeed);
       renderGroups(excluded);
       $('site-replay-row').hidden = excluded;
@@ -660,6 +662,10 @@
     render();
     save(true);
   });
+  $('yt-adsound').addEventListener('change', (e) => {
+    settings.ytAdSound = e.target.value; // one choice for all of YouTube, as in settings
+    save(true);
+  });
   $('yt-quality').addEventListener('change', (e) => {
     settings.ytQuality = e.target.value; // one choice for all of YouTube, as in settings
     save(true);
@@ -670,7 +676,7 @@
     render();
     save(true);
   });
-  for (const [id, key] of [['yt-startsubs', 'ytStartSubs'], ['yt-relevant', 'ytExpandRelevant'], ['yt-members', 'ytHideMembers']]) {
+  for (const [id, key] of [['yt-startsubs', 'ytStartSubs'], ['yt-relevant', 'ytExpandRelevant'], ['yt-members', 'ytHideMembers'], ['yt-addim', 'ytAdDim']]) {
     $(id).addEventListener('change', (e) => {
       settings[key] = e.target.checked;
       render();

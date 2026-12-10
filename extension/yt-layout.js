@@ -1,7 +1,8 @@
 // Play Nice: YouTube Home and Subscriptions layout. Videos per row, and
 // Videos | Shorts: only the feed's videos (every shelf and Short hidden), or
 // only the Shorts, as one grid. And members-only videos hidden from every
-// list of videos, on any YouTube page.
+// list of videos, on any YouTube page. And the picture dimmed while an ad
+// plays (its sound is content.js's).
 //
 // Loaded twice: in the service worker, which builds the stylesheet and
 // inserts it as a user stylesheet (nothing added to the page's DOM, like the
@@ -23,11 +24,13 @@
   const CARDS = ':is(ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, ytd-playlist-video-renderer, ytd-playlist-panel-video-renderer, yt-lockup-view-model)';
 
   // The stylesheet for videos per row ('auto', '3', '4', '5'), the feed
-  // ('all', 'videos', 'shorts') and hiding members-only videos; '' when it
-  // would change nothing.
-  function css(columns, feed, hideMembers) {
+  // ('all', 'videos', 'shorts'), hiding members-only videos and dimming ads;
+  // '' when it would change nothing.
+  function css(columns, feed, hideMembers, dimAds) {
     const out = [];
     if (hideMembers) out.push(`${CARDS}:has(${MEMBERS_BADGE}) { display: none !important; }`);
+    // The ad's picture only: its Skip button and countdown sit over it, not in it.
+    if (dimAds) out.push('.html5-video-player.ad-showing video { filter: brightness(.3) !important; transition: filter .4s; }');
     const n = columns === 'auto' ? 0 : Number(columns);
     if (n) {
       // YouTube picks the number from the window width; this sets it, for the
@@ -113,7 +116,7 @@ ${SHORTS_SECTION} ${SHELF} ytd-rich-item-renderer {
         const nav = performance.getEntriesByType('navigation')[0];
         if (!nav || nav.type === 'navigate') return void location.replace('/feed/subscriptions');
       }
-      const next = layout ? css(layout.columns, layout.feed, layout.hideMembers) : '';
+      const next = layout ? css(layout.columns, layout.feed, layout.hideMembers, layout.dimAds) : '';
       if (next !== sheet) {
         try {
           chrome.runtime.sendMessage({ type: 'playnice-ytlayout', add: next, remove: sheet }).catch(() => {});

@@ -81,11 +81,16 @@
     ytStartSubs: false, // YouTube: opening youtube.com goes to Subscriptions instead of Home
     ytExpandRelevant: false, // YouTube Subscriptions: press "Show more" on the "Most relevant" shelf
     ytHideMembers: false, // YouTube: members-only videos left out of every list (feeds, channels, search, Up next)
+    ytAdSound: 'site', // YouTube ads' sound (YT_AD_SOUNDS): 'site' leaves it, 'quieter' a quarter of the volume, 'mute' off
+    ytAdDim: false, // YouTube: the picture darkened while an ad plays
   });
 
   // YouTube video quality choices: 'auto' is YouTube's own, 'best' the
   // highest a video has, a height the highest at or below it.
   const YT_QUALITIES = Object.freeze(['auto', 'best', '2160', '1440', '1080', '720', '480', '360']);
+  // YouTube ads' sound: left alone, turned down, or off. AD_VOLUME is the share of the normal volume.
+  const YT_AD_SOUNDS = Object.freeze(['site', 'quieter', 'mute']);
+  const AD_VOLUME = Object.freeze({ quieter: 0.25, mute: 0 });
   const YT_CODECS = Object.freeze(['site', 'hardware', 'noav1', 'h264']);
   // YouTube Home and Subscriptions layout (yt-layout.js).
   const YT_COLUMNS = Object.freeze(['auto', '3', '4', '5']);
@@ -485,6 +490,8 @@
       ytStartSubs: bool('ytStartSubs'),
       ytExpandRelevant: bool('ytExpandRelevant'),
       ytHideMembers: bool('ytHideMembers'),
+      ytAdSound: YT_AD_SOUNDS.includes(s.ytAdSound) ? s.ytAdSound : DEFAULTS.ytAdSound,
+      ytAdDim: bool('ytAdDim'),
       ytCodec: YT_CODECS.includes(s.ytCodec) ? s.ytCodec : DEFAULTS.ytCodec,
       ytPreviewTab: bool('ytPreviewTab'),
       ytPreviewTabSwitch: bool('ytPreviewTabSwitch'),
@@ -984,6 +991,8 @@
     darkShade,
     siteDarkShade,
     YT_QUALITIES,
+    YT_AD_SOUNDS,
+    AD_VOLUME,
     YT_CODECS,
     YT_COLUMNS,
     YT_FEEDS,

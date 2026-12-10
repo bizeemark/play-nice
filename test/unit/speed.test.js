@@ -622,3 +622,18 @@ test('bgPauseOn: off by default, the every-site switch, then per-site exceptions
   assert.equal(S.bgPauseOn(off, 'vimeo.com'), false);
   assert.equal(S.normalizeSettings({ bgPauseAll: 'yes' }).bgPauseAll, false);
 });
+
+test('YouTube ads: sound left alone and no dimming by default; only known choices', () => {
+  const d = S.normalizeSettings(null);
+  assert.equal(d.ytAdSound, 'site');
+  assert.equal(d.ytAdDim, false);
+  assert.equal(S.normalizeSettings({ ytAdSound: 'quieter', ytAdDim: true }).ytAdSound, 'quieter');
+  assert.equal(S.normalizeSettings({ ytAdSound: 'loud' }).ytAdSound, 'site');
+  assert.equal(S.normalizeSettings({ ytAdDim: 'yes' }).ytAdDim, false);
+  assert.deepEqual(S.YT_AD_SOUNDS, ['site', 'quieter', 'mute']);
+  assert.equal(S.AD_VOLUME.quieter, 0.25);
+  assert.equal(S.AD_VOLUME.mute, 0);
+  const L = require('../../extension/yt-layout.js');
+  assert.equal(L.css('auto', 'all', false, false), '');
+  assert.match(L.css('auto', 'all', false, true), /\.html5-video-player\.ad-showing video \{ filter: brightness\(\.3\)/);
+});

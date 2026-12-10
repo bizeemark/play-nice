@@ -1495,6 +1495,33 @@
   "yt_hide_members_desc": {
     "message": "Videos only a channel’s paying members can watch (marked “Members only” or “Members first”) are left out of Home, Subscriptions, channel pages, search results, playlists and Up next. Opening one from a link still works."
   },
+  "yt_ad_sound": {
+    "message": "Ad sound"
+  },
+  "yt_ad_sound_desc": {
+    "message": "While an ad plays, its sound is turned down to a quarter, or off, and comes back as it was when your video returns. Only the ad is quieter: YouTube’s volume slider and the volume it remembers stay as you set them. Change the volume yourself during an ad and it’s left as you set it."
+  },
+  "yt_ad_sound_title": {
+    "message": "While an ad plays, its sound is turned down or off, and comes back when your video returns."
+  },
+  "yt_ad_sound_site": {
+    "message": "As is"
+  },
+  "yt_ad_sound_quieter": {
+    "message": "Quieter"
+  },
+  "yt_ad_sound_mute": {
+    "message": "Muted"
+  },
+  "yt_ad_dim": {
+    "message": "Dim ads"
+  },
+  "yt_ad_dim_desc": {
+    "message": "While an ad plays, the picture is darkened so it draws less of your attention. The ad’s own buttons, like Skip, stay as they are."
+  },
+  "yt_ad_dim_title": {
+    "message": "While an ad plays, the picture is darkened."
+  },
   "pill_center": {
     "message": "Middle of the pill"
   },

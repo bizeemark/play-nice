@@ -955,7 +955,7 @@
 
   // ------------------------------------------------------------ behavior
 
-  const TOGGLES = ['enabled', 'respectManual', 'includeAudio', 'liveNormal', 'gifNormal', 'rememberPosition', 'easeOnBuffer', 'skipButtons', 'ytStartSubs', 'ytExpandRelevant', 'ytHideMembers'];
+  const TOGGLES = ['enabled', 'respectManual', 'includeAudio', 'liveNormal', 'gifNormal', 'rememberPosition', 'easeOnBuffer', 'skipButtons', 'ytStartSubs', 'ytExpandRelevant', 'ytHideMembers', 'ytAdDim'];
   const NUMBERS = ['minDuration', 'step', 'skipBack', 'skipAhead', 'scrubStep'];
   for (const id of TOGGLES) {
     $(id).addEventListener('change', (e) => {
@@ -1243,6 +1243,10 @@
     settings.ytQuality = e.target.value;
     save(0);
   });
+  $('ytAdSound').addEventListener('change', (e) => {
+    settings.ytAdSound = e.target.value;
+    save(0);
+  });
   for (const id of ['ytColumns', 'ytFeed']) {
     $(id).addEventListener('change', (e) => {
       settings[id] = e.target.value;
@@ -1252,6 +1256,7 @@
 
   function renderAll() {
     $('ytQuality').value = settings.ytQuality;
+    $('ytAdSound').value = settings.ytAdSound;
     $('ytCodec').value = settings.ytCodec;
     renderPreviewTab();
     $('ytColumns').value = settings.ytColumns;

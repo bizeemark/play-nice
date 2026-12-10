@@ -380,6 +380,7 @@
         apply(media);
         tryUnmute(media);
         recapOnPlay(media, st);
+        checkAdSound(media, st);
         break;
       case 'ended':
         st.endedAt = performance.now();
@@ -412,6 +413,7 @@
         }
         if (!media.seeking) st.lastTime = media.currentTime;
         savePosition(media, st, false);
+        checkAdSound(media, st);
         break;
       case 'loadedmetadata':
       case 'durationchange':
@@ -429,6 +431,7 @@
         tryResume(media, st);
         break;
       case 'volumechange':
+        if (adVolumeChanged(media, st)) break;
         if (muteHere && !media.muted && !st.userUnmuted) {
           // Sound came on. After a click or key press that came after our
           // own mute, it's the viewer using the player's sound button.
@@ -456,6 +459,7 @@
         break;
       case 'playing':
         notePlaying(media, st);
+        checkAdSound(media, st);
         break;
       case 'ratechange':
         onRateChange(media, st);
@@ -839,6 +843,7 @@
     if (!ready || !active || !unmuteHere || !(media instanceof HTMLVideoElement)) return;
     if (!media.muted || media.paused || media.ended) return;
     const st = stateOf(media);
+    if (st.adSaved && !st.adViewer) return; // an ad Play Nice muted: "Ad sound" has it
     if (st.userMuted) return debug('unmute: viewer muted this video');
     const now = performance.now();
     st.unmuteTimes = (st.unmuteTimes || []).filter((t) => now - t < UNMUTE_WINDOW_MS);
@@ -928,6 +933,76 @@
     st.muteTimes.push(now);
     debug('force mute: muting', media);
     media.muted = true;
+  }
+
+  // ------------------------------------------------------- YouTube ad sound
+
+  // "Ad sound": while an ad plays in a YouTube player (the player has
+  // ad-showing), its sound is turned down to a share of the normal volume, or
+  // off, and put back when the video returns. Only the <video> element's own
+  // volume is changed: YouTube's slider and the volume it saves never see it,
+  // so an ad's level can't stick. YouTube sets the element's volume again each
+  // time an ad or the video loads, so it's turned down again each time. Turned
+  // up or down by the viewer during an ad (a click or key just before): left
+  // as they set it, and not put back afterwards.
+  const AD_FIGHTS = 20; // per ad: YouTube re-applying its volume, not an endless tug of war
+  let adSoundHere = 'site';
+
+  function inYouTubeAd(media) {
+    return media instanceof HTMLVideoElement && !!media.closest('.html5-video-player.ad-showing');
+  }
+
+  /** The volume an ad plays at: the normal volume turned down, or muted. */
+  function adLevel(saved) {
+    const share = S.AD_VOLUME[adSoundHere];
+    return share === 0 ? { volume: saved.volume, muted: true } : { volume: saved.volume * share, muted: saved.muted };
+  }
+
+  const sameSound = (media, want) => media.muted === want.muted && Math.abs(media.volume - want.volume) < 0.01;
+
+  function checkAdSound(media, st) {
+    if (!ready) return;
+    if (inYouTubeAd(media) && adSoundHere !== 'site') {
+      if (st.adViewer) return;
+      if (!st.adSaved) {
+        st.adSaved = { volume: media.volume, muted: media.muted };
+        st.adFights = 0;
+      }
+      const want = adLevel(st.adSaved);
+      st.adWant = want; // what's put back from, whatever the setting is by then
+      if (sameSound(media, want) || st.adFights >= AD_FIGHTS) return;
+      st.adFights++;
+      debug(`ad sound: ad playing; ${want.muted ? 'muting it' : `turning it down to ${Math.round(want.volume * 100)}%`}`, media);
+      media.volume = want.volume;
+      media.muted = want.muted;
+      return;
+    }
+    if (!st.adSaved) return;
+    // The ad's over (or the setting's off): put the sound back, unless the
+    // viewer set it during the ad or YouTube already has.
+    const saved = st.adSaved;
+    const viewer = st.adViewer;
+    const ours = st.adWant;
+    st.adSaved = null;
+    st.adViewer = false;
+    st.adWant = null;
+    if (viewer || !ours || !sameSound(media, ours)) return;
+    debug('ad sound: ad over; sound back as it was', media);
+    media.volume = saved.volume;
+    media.muted = saved.muted;
+  }
+
+  /** A volume change during an ad Play Nice turned down: the viewer's, or YouTube setting it again. */
+  function adVolumeChanged(media, st) {
+    if (!st.adSaved || st.adViewer || !inYouTubeAd(media)) return false;
+    if (st.adWant && sameSound(media, st.adWant)) return true; // our own change
+    if (viewerJustActedOn(media)) {
+      st.adViewer = true;
+      debug('ad sound: viewer changed the volume during the ad; leaving it', media);
+      return true;
+    }
+    checkAdSound(media, st);
+    return true;
   }
 
   const BUTTON_CLICK_GAP_MS = 2000; // don't toggle a site's button twice while its label catches up
@@ -5128,6 +5203,7 @@
     }
     const wasUnmuting = unmuteHere;
     unmuteHere = active && S.unmuteOn(settings, pageHost);
+    adSoundHere = active ? settings.ytAdSound : 'site';
     resumeHere = active && !incognito && settings.rememberPosition;
     recapHere = active && !skipBlocked && S.recapOn(settings, pageHost);
     const wasMuting = muteHere;
@@ -5187,6 +5263,7 @@
         startSubs: settings.ytStartSubs,
         expandRelevant: settings.ytExpandRelevant,
         hideMembers: settings.ytHideMembers,
+        dimAds: settings.ytAdDim,
       } : null);
     }
     ready = true;
@@ -5199,6 +5276,7 @@
         else st.viewerPlayed = true;
       }
       if (muteHere && !wasMuting) forceMute(media, st); // switched on: mute what's playing now
+      checkAdSound(media, st); // "Ad sound" changed mid-ad: turned down now, or put back
       if (resumeHere && st.posKey === undefined && media.readyState >= 1) {
         // Already loaded when the settings arrived (or switched on just now):
         // remember it from here on, and resume it if it's barely begun.

@@ -192,6 +192,18 @@
               <span data-i18n="yt_hide_members">Hide members-only videos</span>
               <span class="switch"><input type="checkbox" id="yt-members"><span></span></span>
             </label>
+            <div class="row" id="yt-adsound-row" title="While an ad plays, its sound is turned down or off, and comes back when your video returns." data-i18n-title="yt_ad_sound_title">
+              <span data-i18n="yt_ad_sound">Ad sound</span>
+              <select id="yt-adsound" aria-label="Ad sound" data-i18n-aria="yt_ad_sound">
+                <option value="site" data-i18n="yt_ad_sound_site">As is</option>
+                <option value="quieter" data-i18n="yt_ad_sound_quieter">Quieter</option>
+                <option value="mute" data-i18n="yt_ad_sound_mute">Muted</option>
+              </select>
+            </div>
+            <label class="row" id="yt-addim-row" title="While an ad plays, the picture is darkened." data-i18n-title="yt_ad_dim_title">
+              <span data-i18n="yt_ad_dim">Dim ads</span>
+              <span class="switch"><input type="checkbox" id="yt-addim"><span></span></span>
+            </label>
             <div class="row" id="yt-quality-row" title="Every YouTube video starts at this quality. “Auto” leaves it to YouTube." data-i18n-title="yt_quality_title">
               <span data-i18n="yt_video_quality">Video quality</span>
               <select id="yt-quality" aria-label="Video quality" data-i18n-aria="yt_video_quality">
