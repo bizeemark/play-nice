@@ -16,6 +16,11 @@
 // about 14 ms, only when there is a break, and never on a word's start (a
 // word starts with many strong samples; a break is one or two, alone).
 //
+// Paces the talk. It counts syllables (bumps in loudness during speech) and,
+// about once a second, tells content.js how many it heard in how many seconds
+// of the video's speech (heard time × the speed it played at, so the count
+// is the speaker's own pace), over the last few seconds, for "Match speaking pace".
+//
 // Kept light: per sample, a copy through the delay and a few subtractions;
 // per block, a sum of squares; once a second, a sort of the last ten
 // seconds' levels (1,000 numbers) for the speech level.
@@ -28,6 +33,15 @@ const FLOOR_DB = -70; // always quiet below this
 const HISTORY = 1000; // ten seconds of 10 ms levels
 const WARMUP = 200; // two seconds of sound before the first pause
 const DEAF_S = 8; // not a sound since the start, for this long: nothing reaches here (see content.js)
+
+// Syllables: a bump in the 10 ms level that rises SYL_RISE_DB over the dip
+// before it and falls as much after, near the speech level, not too soon after
+// the last one.
+const SYL_RISE_DB = 4;
+const SYL_NEAR_DB = 20; // within this of the speech level (not a breath or a cough far below it)
+const SYL_GAP_S = 0.09; // syllables come no faster than about 11 a second
+const PACE_SPAN = 8; // seconds kept for the pace (one bucket a second)
+const PACE_MIN_S = 3; // at least this much speech in them before saying anything
 
 const DELAY = 256; // samples the sound runs late, so a break is seen before it's heard
 const WATCH_S = 0.2; // after a speed change, look for its break this long
@@ -55,8 +69,10 @@ class PauseListener extends AudioWorkletProcessor {
     this.watchFrom = 0;
     this.best = 0; // the sharpest spike while looking (for the debug log)
     this.reset();
+    this.speed = 1; // the video's playback speed, from content.js: speech time is counted in the video's own time
     this.port.onmessage = (e) => {
       if (e.data === 'reset') this.reset();
+      else if (e.data && e.data.speed) this.speed = e.data.speed;
       else if (e.data && e.data.change) {
         this.watch = Math.round(WATCH_S * sampleRate);
         this.watchFrom = this.n;
@@ -79,6 +95,55 @@ class PauseListener extends AudioWorkletProcessor {
     this.heard = false;
     this.silentFor = 0;
     this.deaf = false;
+    // Syllables
+    this.env = null; // smoothed 10 ms level
+    this.valley = Infinity;
+    this.top = -Infinity;
+    this.lastSyl = -Infinity;
+    this.t = 0; // seconds heard since reset
+    this.buckets = []; // per second: [syllables, seconds of speech]
+    this.bucket = [0, 0];
+    this.bucketT = 0;
+  }
+
+  /** Syllables and speech time, from each 10 ms level. */
+  pace(db, quiet, hopS) {
+    this.t += hopS;
+    this.env = this.env == null ? db : this.env * 0.5 + db * 0.5; // a little smoothing
+    const e = this.env;
+    if (!quiet) {
+      this.bucket[1] += hopS * this.speed; // seconds of the video's talk, whatever speed it played at
+      if (e > this.top) this.top = e;
+      if (this.top - this.valley >= SYL_RISE_DB && this.top - e >= SYL_RISE_DB) {
+        // Came up from the dip and went back down: one syllable (if not too soon, and near speech level).
+        if (this.t - this.lastSyl >= SYL_GAP_S && this.top > this.speech - SYL_NEAR_DB) {
+          this.bucket[0]++;
+          this.lastSyl = this.t;
+        }
+        this.valley = e;
+        this.top = e;
+      } else if (e < this.valley) {
+        this.valley = e;
+        if (this.top - e < SYL_RISE_DB) this.top = e; // still going down from the last one
+      }
+    } else {
+      this.valley = Infinity;
+      this.top = -Infinity;
+    }
+    this.bucketT += hopS;
+    if (this.bucketT >= 1) {
+      this.bucketT -= 1;
+      this.buckets.push(this.bucket);
+      if (this.buckets.length > PACE_SPAN) this.buckets.shift();
+      this.bucket = [0, 0];
+      let syl = 0;
+      let speech = 0;
+      for (const [n, sp] of this.buckets) {
+        syl += n;
+        speech += sp;
+      }
+      if (speech >= PACE_MIN_S) this.port.postMessage({ pace: { syllables: syl, speechS: Math.round(speech * 100) / 100 } });
+    }
   }
 
   /** The volume at output sample `k`: 1, but for a duck around a break. */
@@ -208,6 +273,7 @@ class PauseListener extends AudioWorkletProcessor {
     if (this.speech == null) return;
 
     const quiet = db < FLOOR_DB || db < this.speech - BELOW_DB;
+    if (this.sinceHist === 0) this.pace(db, quiet, WINDOW_BLOCKS * this.blockS);
     if (quiet) {
       this.quietFor += this.blockS;
       if (!this.quiet && this.quietFor >= PAUSE_S) {

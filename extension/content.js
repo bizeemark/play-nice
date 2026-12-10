@@ -120,12 +120,14 @@
    */
   function rateOf(media) {
     const st = tracked.get(media);
-    return st && st.pbBoosted && st.pbBase != null ? st.pbBase : media.playbackRate;
+    return st && (st.pbBoosted || st.pbPace != null) && st.pbBase != null ? st.pbBase : media.playbackRate;
   }
 
   function setRate(media, rate) {
     const st = stateOf(media);
     st.pbBoosted = false; // a real change of speed ends a pause's boost (the next pause boosts from here)
+    st.pbPace = null; // and the pace speed (worked out afresh from the new speed)
+    st.pbWantPace = undefined;
     if (st.pb) st.pb.token++; // and wins over a boost change still waiting in its dip
     st.expected = rate;
     try {
@@ -338,6 +340,8 @@
     const st = stateOf(media);
     // Paused, muted, sought, an ad: a pause playing faster drops back at once.
     if (st.pbBoosted && !pbCanBoost(media, st)) pbBoost(media, st, false);
+    // Any change of speed (the viewer's, the site's): the pace counter counts in the video's time.
+    if (e.type === 'ratechange' && st.pb && st.pb.node) st.pb.node.port.postMessage({ speed: media.playbackRate });
     switch (e.type) {
       case 'loadstart':
         // A new source: forget the previous video's manual choice.
@@ -491,6 +495,8 @@
     }
     st.expected = null;
     if (st.pbBoosted) st.pbBoosted = false; // changed mid-pause by the viewer or the site: that's the speed now
+    st.pbPace = null;
+    st.pbWantPace = undefined;
     if (st.pb) st.pb.token++;
     // Live, held at 1x: players nudge the speed a little to catch up with the
     // live edge (Twitch's 1.03x after a skip back). That's never the viewer's
@@ -1796,6 +1802,7 @@
         node.connect(pb.gain);
         pb.node = node;
         pb.quiet = false;
+        node.port.postMessage({ speed: media.playbackRate });
         debug('pauses: listening on the audio thread', media);
       } catch (err) {
         debug(`pauses: the audio worklet didn’t start (${err && err.name}); listening from the page instead`, media);
@@ -1815,11 +1822,46 @@
     }
     if (msg.click) return debug(`pauses: hid a click ${msg.click.ms} ms after the speed change (${msg.click.ratio}× sharper than around it)`, media);
     if (msg.noClick) return debug(`pauses: no click after the speed change (sharpest ${msg.noClick.best}×)`, media);
+    if (msg.pace) return pbPaced(media, st, msg.pace);
     if (!('quiet' in msg)) return;
     pb.quiet = msg.quiet;
     if (!msg.quiet) {
       if (st.pbBoosted) pbBoost(media, st, false);
-    } else if (!st.pbBoosted && pbCanBoost(media, st)) pbBoost(media, st, true);
+    } else if (!st.pbBoosted && pbCanBoost(media, st)) {
+      pbTakePace(st);
+      pbBoost(media, st, true);
+    }
+  }
+
+  // "Match speaking pace": the worklet counts syllables; the speed while
+  // someone talks is whatever brings them to the target pace, never slower
+  // than the viewer's own speed nor faster than the pace limit. Changed only
+  // in a pause (pbTakePace), so a change of speed never lands mid-word.
+  function pbPaced(media, st, p) {
+    if (!settings.paceMatch || !pbCanBoost(media, st) || !(p.speechS > 0)) return;
+    const own = rateOf(media);
+    const natural = p.syllables / p.speechS; // the speaker's own pace (the worklet counts in the video's time)
+    if (!(natural > 0.5)) return;
+    let want = Math.min(settings.paceTarget / natural, settings.paceMax, settings.maxSpeed || 16);
+    want = Math.round(want * 20) / 20; // 0.05x steps
+    if (want < own + 0.05) want = null; // no faster than their own speed: leave it at that
+    const now = st.pbPace != null ? st.pbPace : null;
+    // Small wobbles aren't worth a change.
+    if ((want == null) === (now == null) && (want == null || Math.abs(want - now) < 0.1)) {
+      st.pbWantPace = undefined;
+      return;
+    }
+    st.pbWantPace = want;
+    debug(`pauses: speaker at ${natural.toFixed(1)} syllables a second; at the next pause, talk plays at ${S.formatSpeed(want != null ? want : own)}`, media);
+  }
+
+  /** At the start of a pause: the pace speed worked out since the last one takes over. */
+  function pbTakePace(st) {
+    if (st.pbWantPace === undefined) return;
+    if (st.pbPace == null && !st.pbBoosted) st.pbBase = null; // set from the playing speed below
+    st.pbPace = st.pbWantPace;
+    st.pbWantPace = undefined;
+    st.pbPaceNew = true;
   }
 
   /** Whether Web Audio may read this video's sound (else it'd come out silent). */
@@ -1880,30 +1922,48 @@
 
   /** A new video in the element: its levels are learned afresh. */
   function pbNewSource(media, st) {
-    if (st.pbBoosted) pbBoost(media, st, false);
+    pbClear(media, st);
     if (!st.pb) return;
     Object.assign(st.pb, { levels: [], speech: null, speechAt: 0, quietSince: 0, heard: false, silentSince: 0, deaf: false, quiet: false });
     if (st.pb.node) st.pb.node.port.postMessage('reset');
   }
 
+  /** Back to the viewer's own speed: no boost, no pace (a new video, the setting off). */
+  function pbClear(media, st) {
+    const changed = st.pbBoosted || st.pbPace != null;
+    st.pbBoosted = false;
+    st.pbPace = null;
+    st.pbWantPace = undefined;
+    if (changed) pbMove(media, st);
+  }
+
   function pbBoost(media, st, on) {
-    let rate;
     if (on) {
-      const base = media.playbackRate;
-      rate = Math.min(Math.max(settings.pauseBoostSpeed, base), settings.maxSpeed || 16);
-      if (rate <= base + EPS) return; // already this fast
-      st.pbBase = base;
-      st.pbBoosted = true;
+      if (st.pbBase == null || (!st.pbBoosted && st.pbPace == null && !st.pbPaceNew)) st.pbBase = media.playbackRate;
+      if (st.pbBase == null) st.pbBase = media.playbackRate;
+      st.pbPaceNew = false;
+      const speech = st.pbPace != null ? st.pbPace : st.pbBase;
+      // Pauses no faster than talk (the pace is already that fast): no boost,
+      // but the pause still moves the talk to its new pace.
+      st.pbBoosted = Math.min(Math.max(settings.pauseBoostSpeed, speech), settings.maxSpeed || 16) > speech + EPS;
     } else {
       st.pbBoosted = false;
-      rate = st.pbBase;
-      if (rate == null || Math.abs(media.playbackRate - rate) < EPS) return void overlay.refresh(media);
     }
+    pbMove(media, st);
+  }
+
+  /** The speed the state calls for: boosted in a pause, else the pace speed, else the viewer's own. */
+  function pbMove(media, st) {
     overlay.refresh(media);
+    if (st.pbBase == null) return;
+    const speech = st.pbPace != null ? st.pbPace : st.pbBase;
+    const rate = st.pbBoosted ? Math.min(Math.max(settings.pauseBoostSpeed, speech), settings.maxSpeed || 16) : speech;
+    if (Math.abs(media.playbackRate - rate) < EPS) return;
     const pb = st.pb;
     const set = () => {
       st.expected = rate;
       media.playbackRate = rate;
+      if (pb && pb.node) pb.node.port.postMessage({ speed: rate }); // so the worklet's pace is the speaker's own
     };
     if (!pb || !pb.gain || !audioCtx) return set();
     if (pb.node) {
@@ -2005,7 +2065,17 @@
       pbTimer = 0;
       for (const m of liveMedia()) {
         const st = tracked.get(m);
-        if (st && st.pbBoosted) pbBoost(m, st, false);
+        if (st) pbClear(m, st);
+      }
+    }
+    // "Match speaking pace" off: talk back at the viewer's speed now.
+    if (on && !settings.paceMatch) {
+      for (const m of liveMedia()) {
+        const st = tracked.get(m);
+        if (st && st.pbPace != null) {
+          st.pbPace = null;
+          pbMove(m, st);
+        }
       }
     }
   }
@@ -3664,6 +3734,7 @@
           /* Yellow while a double-click holds the video at 1x (double-click again to go back). */
           .speed.held { color: #ffd43b; }
           .speed.boost { color: #74c0fc; } /* a pause playing faster */
+          .speed.paced { color: #8ce99a; } /* talk at the matched pace */
           button:active { background: rgba(255, 255, 255, .3); }
           button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
           .speed {
@@ -4119,7 +4190,8 @@
         updateSpeedRow();
       } else {
         delete label.dataset.icon;
-        label.textContent = S.formatSpeed(rateOf(media));
+        const stp = tracked.get(media);
+        label.textContent = S.formatSpeed(stp && stp.pbPace != null && !stp.pbBoosted ? stp.pbPace : rateOf(media)); // paced: the talk's speed
         label.removeAttribute('role');
         label.removeAttribute('aria-label');
       }
@@ -4130,6 +4202,7 @@
       const st = tracked.get(media);
       label.classList.toggle('held', !!st && st.toggleFrom != null && Math.abs(rateOf(media) - 1) < EPS);
       label.classList.toggle('boost', !!st && !!st.pbBoosted); // a pause playing faster
+      label.classList.toggle('paced', !!st && !st.pbBoosted && st.pbPace != null); // talk at the matched pace
       // No tooltips anywhere on the pill (the viewer's choice): they sat over
       // the video where the pointer rests. Buttons keep their aria-labels.
     }

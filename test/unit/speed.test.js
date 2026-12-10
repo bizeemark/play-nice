@@ -654,3 +654,16 @@ test('pauseBoostOn: off by default at 3x; the every-site switch, then per-site e
   assert.equal(S.pauseBoostOn(S.normalizeSettings({ experimental: true, pauseBoostSites: { 'youtube.com': true } }), 'm.youtube.com'), true);
   assert.equal(S.normalizeSettings({ experimental: 'yes' }).experimental, false);
 });
+
+test('Match speaking pace: off by default, Natural (4) up to 2x; only known choices', () => {
+  const d = S.normalizeSettings(null);
+  assert.equal(d.paceMatch, false);
+  assert.equal(d.paceTarget, 4);
+  assert.equal(d.paceMax, 2);
+  const s = S.normalizeSettings({ paceMatch: true, paceTarget: '4.5', paceMax: 2.5 });
+  assert.equal(s.paceMatch, true);
+  assert.equal(s.paceTarget, 4.5);
+  assert.equal(s.paceMax, 2.5);
+  assert.equal(S.normalizeSettings({ paceTarget: 5.5, paceMax: 10 }).paceTarget, 4); // the first version's choices fall back
+  assert.equal(S.normalizeSettings({ paceTarget: 9, paceMax: 10 }).paceMax, 2);
+});

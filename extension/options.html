@@ -304,6 +304,29 @@
               <option value="4">4x</option>
             </select>
           </label>
+          <label class="row">
+            <span><strong data-i18n="match_speaking_pace">Match speaking pace</strong><br>
+              <span class="muted" data-i18n="match_speaking_pace_desc">Play Nice also counts how fast people talk and speeds up slow talkers to the pace below, while fast talkers stay at your speed. The speed only changes in a pause, never mid-sentence, and never goes past the limit. The pill shows the speed talk is playing at, in green.</span></span>
+            <span class="switch"><input type="checkbox" id="paceMatch"><span></span></span>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="target_pace">Target pace</strong></span>
+            <select id="paceTarget" aria-label="Target pace" data-i18n-aria="target_pace">
+              <option value="3.5" data-i18n="pace_relaxed">Relaxed</option>
+              <option value="4" data-i18n="pace_natural">Natural</option>
+              <option value="4.5" data-i18n="pace_brisk">Brisk</option>
+              <option value="5" data-i18n="pace_fast">Fast</option>
+            </select>
+          </label>
+          <label class="row">
+            <span><strong data-i18n="pace_limit">Speed limit for talk</strong></span>
+            <select id="paceMax" aria-label="Speed limit for talk" data-i18n-aria="pace_limit">
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+              <option value="2.5">2.5x</option>
+              <option value="3">3x</option>
+            </select>
+          </label>
           <form id="add-pauseboost" class="add-rule" autocomplete="off">
             <input type="text" id="pauseboost-host" placeholder="youtube.com or a link" aria-label="Site" required data-i18n-aria="site">
             <select id="pauseboost-mode" aria-label="Pauses on this site" data-i18n-aria="pauses_on_this_site">

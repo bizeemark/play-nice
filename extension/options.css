@@ -314,3 +314,5 @@ section.card.experimental { --xp: #7048e8; --xp-soft: #f3f0ff; --xp-line: #d0bff
   color: var(--xp); border: 1px solid var(--xp-line);
 }
 section.card.experimental .switch input:checked + span { background: var(--xp); }
+section.card.experimental .switch input:focus-visible + span { outline-color: var(--xp); }
+section.card.experimental .list-scroll .rules thead th { background: var(--xp-soft); }

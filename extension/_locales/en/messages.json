@@ -627,6 +627,30 @@
   "unlock_one_more": {
     "message": "1 more click…"
   },
+  "match_speaking_pace": {
+    "message": "Match speaking pace"
+  },
+  "match_speaking_pace_desc": {
+    "message": "Play Nice also counts how fast people talk and speeds up slow talkers to the pace below, while fast talkers stay at your speed. The speed only changes in a pause, never mid-sentence, and never goes past the limit. The pill shows the speed talk is playing at, in green."
+  },
+  "target_pace": {
+    "message": "Target pace"
+  },
+  "pace_relaxed": {
+    "message": "Relaxed"
+  },
+  "pace_natural": {
+    "message": "Natural"
+  },
+  "pace_brisk": {
+    "message": "Brisk"
+  },
+  "pace_fast": {
+    "message": "Fast"
+  },
+  "pace_limit": {
+    "message": "Speed limit for talk"
+  },
   "replays": {
     "message": "Replays"
   },

@@ -892,10 +892,25 @@
     settings.pauseBoostSpeed = Number(e.target.value);
     save(0);
   });
+  $('paceMatch').addEventListener('change', (e) => {
+    settings.paceMatch = e.target.checked;
+    renderPauseBoost();
+    save(0);
+  });
+  for (const id of ['paceTarget', 'paceMax']) {
+    $(id).addEventListener('change', (e) => {
+      settings[id] = Number(e.target.value);
+      save(0);
+    });
+  }
 
   function renderPauseBoost() {
     $('pauseBoostAll').checked = settings.pauseBoostAll;
     $('pauseBoostSpeed').value = String(settings.pauseBoostSpeed);
+    $('paceMatch').checked = settings.paceMatch;
+    $('paceTarget').value = String(settings.paceTarget);
+    $('paceMax').value = String(settings.paceMax);
+    $('paceTarget').disabled = $('paceMax').disabled = !settings.paceMatch;
     const tbody = $('pauseboost-sites').tBodies[0];
     tbody.replaceChildren();
     const hosts = Object.keys(settings.pauseBoostSites).sort();

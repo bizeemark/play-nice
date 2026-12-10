@@ -66,6 +66,9 @@
     pauseBoostAll: false, // speed through pauses in speech (quiet stretches play faster), on every site; experimental
     pauseBoostSites: Object.freeze({}), // per-site exceptions to the above: { "youtube.com": true, "x.com": false }
     pauseBoostSpeed: 3, // how fast a pause plays (PAUSE_BOOST_SPEEDS); never slower than the video's own speed
+    paceMatch: false, // with Speed through pauses: talk sped up to the target pace (slow speakers faster), changed only in pauses
+    paceTarget: 4, // syllables a second to bring speech up to (PACE_TARGETS)
+    paceMax: 2, // never faster than this for talk (PACE_MAXES)
     skipAudioSites: true, // leave music, podcast, radio and audiobook sites (AUDIO_SITES) alone
     audioSites: Object.freeze({}), // the viewer's own additions to AUDIO_SITES: { "example.fm": true }
     audioSitesOff: Object.freeze({}), // built-in AUDIO_SITES the viewer took off the list: { "bandcamp.com": true }
@@ -96,6 +99,11 @@
   const YT_AD_SOUNDS = Object.freeze(['site', 'quieter', 'mute']);
   // How fast pauses in speech play with "Speed through pauses".
   const PAUSE_BOOST_SPEEDS = Object.freeze([2, 3, 4]);
+  // "Match speaking pace": target syllables a second (relaxed … fast), and the most talk is sped up.
+  // Relaxed conversation runs about 3.3–4 a second (150–170 words a minute);
+  // 5 is about 210 words a minute. Measured on a YouTube interview: 2.6–4.1.
+  const PACE_TARGETS = Object.freeze([3.5, 4, 4.5, 5]);
+  const PACE_MAXES = Object.freeze([1.5, 2, 2.5, 3]);
   const AD_VOLUME = Object.freeze({ quieter: 0.25, mute: 0 });
   const YT_CODECS = Object.freeze(['site', 'hardware', 'noav1', 'h264']);
   // YouTube Home and Subscriptions layout (yt-layout.js).
@@ -485,6 +493,9 @@
       pauseBoostAll: bool('pauseBoostAll'),
       pauseBoostSites,
       pauseBoostSpeed: PAUSE_BOOST_SPEEDS.includes(Number(s.pauseBoostSpeed)) ? Number(s.pauseBoostSpeed) : DEFAULTS.pauseBoostSpeed,
+      paceMatch: bool('paceMatch'),
+      paceTarget: PACE_TARGETS.includes(Number(s.paceTarget)) ? Number(s.paceTarget) : DEFAULTS.paceTarget,
+      paceMax: PACE_MAXES.includes(Number(s.paceMax)) ? Number(s.paceMax) : DEFAULTS.paceMax,
       skipAudioSites: bool('skipAudioSites'),
       audioSites,
       audioSitesOff,
@@ -1015,6 +1026,8 @@
     YT_QUALITIES,
     YT_AD_SOUNDS,
     PAUSE_BOOST_SPEEDS,
+    PACE_TARGETS,
+    PACE_MAXES,
     AD_VOLUME,
     YT_CODECS,
     YT_COLUMNS,
