@@ -83,6 +83,16 @@ check('CANCEL_NEXT', [
   'Closed captions', 'Fermeture', 'Cancelación', '取消静音', 'Subtítulos', 'Untertitel',
 ]);
 
+check('AD_TEXT', [
+  'Ad', 'Ad · 0:15', 'Ad: 0:15', 'Ad 1 of 2', 'Ad (1 of 2)', 'Advertisement', 'Sponsored', 'Skip ad', 'Skip Ad in 5', 'Your video will play after the ad',
+  'Anuncio', 'Anuncio · 0:15', 'Publicidad', 'Omitir anuncio', 'Anúncio', 'Pular anúncio', 'Publicité', 'Pub', 'Ignorer l’annonce',
+  'Werbung', 'Anzeige', 'Werbung überspringen', 'Mainos', 'Ohita mainos', 'Reclamă', 'Omite reclama', '広告', '広告をスキップ', '广告', '跳过广告',
+], [
+  // Caption lines and player text that start with the same words.
+  'Ad lib', 'Ads are everywhere', 'Advertisement for the show ran yesterday', 'Add to queue', 'Address',
+  'Anuncio del presidente hoy', 'Werbung ist überall', 'Mainoskatko alkaa', '0:00 / 0:24', 'en', 'Up next',
+]);
+
 check('THEATER_LABEL', [
   'Theater mode (t)', 'Theatre mode', 'Cinema mode',
   'Modo cine (t)', 'Modo teatro (t)', 'Modo cinema', 'Mode cinéma (t)', 'Kinomodus (t)', 'シアター モード (t)', '影院模式 (t)',

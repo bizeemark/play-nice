@@ -3,7 +3,7 @@
  * speaks (English, Spanish, Portuguese, French, German, Japanese, Chinese,
  * Finnish, Romanian). The content script reads them to find a player's
  * buttons and labels: its unmute and play buttons, its LIVE badge, an
- * "Up next" panel and the button that closes it, theater view and live chat
+ * "Up next" panel and the button that closes it, an ad label, theater view and live chat
  * buttons. Each pattern is used only through .test().
  *
  * The English patterns are as they always were. Other languages sit beside
@@ -88,6 +88,21 @@
     ])}|閉じる|キャンセル|关闭|取消自动播放|取消播放)`),
   );
 
+  // An ad label the player shows while an ad plays in the video itself: the
+  // whole text is "Ad", "Advertisement", "Ad · 0:15", "Ad 1 of 2", "Skip ad",
+  // or "Your video will play after the ad". Never a caption line ("Ad lib…").
+  const AD_TEXT = either(
+    /^\s*(?:(?:ad|ads|advertisement|sponsored)(?:\s*[:·•|\-–]?\s*(?:\d+:\d\d|\(?\d+ of \d+\)?))?|skip(?: this)? ads?(?: in \d+)?|your video will (?:play|begin|resume)\b.*)\s*$/i,
+    intl(`^\\s*(?:${words([
+      'anuncio', 'publicidad', 'patrocinado', '(?:omitir|saltar) (?:el )?anuncio',
+      'anúncio', 'publicidade', 'pular (?:o )?anúncio', 'ignorar anúncio',
+      'annonce', 'publicité', 'pub', 'sponsorisé', 'ignorer (?:l[’\']|la )?(?:annonce|pub(?:licité)?)', 'passer (?:l[’\']|la )?(?:annonce|pub(?:licité)?)',
+      'werbung', 'anzeige', 'gesponsert', 'werbung überspringen', 'anzeige überspringen',
+      'mainos', 'sponsoroitu', 'ohita mainos',
+      'reclamă', 'anunț', 'sponsorizat', 'omite reclama', 'treci peste reclamă',
+    ])}(?:\\s*[:·•|\\-–]?\\s*\\d+:\\d\\d)?|広告|広告をスキップ|スポンサー|广告|跳过广告|赞助)\\s*$`),
+  );
+
   // Theater view buttons (on sites other than YouTube, whose page says it plainly).
   // Udemy calls it "Expanded view".
   const THEATER_LABEL = either(
@@ -140,7 +155,7 @@
     intl(`^\\s*(?:cambiar tema|alternar tema|changer de thème|design wechseln|vaihda teema|schimbă tema|テーマを切り替え|切换主题)\\s*$`),
   );
 
-  const api = { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL, THEME_DARK_LABEL, THEME_LIGHT_LABEL, THEME_TOGGLE_LABEL };
+  const api = { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, AD_TEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL, THEME_DARK_LABEL, THEME_LIGHT_LABEL, THEME_TOGGLE_LABEL };
   root.PlayNiceSiteText = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

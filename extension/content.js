@@ -11,7 +11,7 @@
 
   const S = globalThis.PlayNiceSpeed;
   // Words sites' players show, in every language Play Nice speaks (see lib/sitetext.js).
-  const { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL, THEME_DARK_LABEL, THEME_LIGHT_LABEL, THEME_TOGGLE_LABEL } = globalThis.PlayNiceSiteText;
+  const { LIVE_TEXT, UNMUTE_LABEL, PLAY_LABEL, UP_NEXT_TEXT, CANCEL_NEXT, AD_TEXT, THEATER_LABEL, THEATER_ON_LABEL, HIDE_CHAT_LABEL, THEME_DARK_LABEL, THEME_LIGHT_LABEL, THEME_TOGGLE_LABEL } = globalThis.PlayNiceSiteText;
   const tr = globalThis.PlayNiceI18n.t; // translated text (see lib/i18n.js)
   // For a message placed in an attribute of markup built here.
   const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -380,6 +380,7 @@
         st.noEase = false;
         st.playingSince = 0;
         st.pauseAt = 0; // recap: when this video was paused (0: not paused, or not counting)
+        st.adLabel = false; // stop auto-next: this source labeled an ad
         pbNewSource(media, st);
         // A new video the site started straight away (its play can arrive
         // before this loadstart): it needs the viewer's go-ahead too.
@@ -479,6 +480,11 @@
       case 'playing':
         notePlaying(media, st);
         checkAdSound(media, st);
+        // A short video: look for an ad label now and once the player's had a moment to show it.
+        if (noNextHere && media.duration <= MIN_CONTENT_S) {
+          noteAdLabel(media);
+          setTimeout(() => noteAdLabel(media), 1500);
+        }
         break;
       case 'ratechange':
         onRateChange(media, st);
@@ -1377,13 +1383,18 @@
   // player or another, is paused until the viewer starts something
   // themselves. Ads in between still play. Replays of the same video are
   // "Block looping videos".
+  // A short video (MIN_CONTENT_S or less) may be an ad playing in the video
+  // itself, before the real one: it counts as one if it's marked as an ad
+  // (an ad class, or an "Ad" / "Skip ad" label on the player, AD_TEXT in
+  // lib/sitetext.js). Otherwise it's a short news clip (KY3's are 25 s), and
+  // the next video on the same player waits; others (a feed's) don't.
   const NEXT_WINDOW_MS = 10 * 60 * 1000; // until the viewer starts something themselves (or 10 minutes)
-  const MIN_CONTENT_S = 31; // shorter videos that end are probably ads
+  const MIN_CONTENT_S = 31; // shorter videos are checked for ad labels
   const AD_CLASS = /(^|[-_\s])(ad|ads|ima|googima|imasdk|vast|vpaid|preroll|midroll|postroll|sell|advert\w*)([-_\s]|$)/i;
   // An "up next" panel the player shows when a video ends (JW Player's "More
   // Videos", "Up next" countdowns): UP_NEXT_TEXT and CANCEL_NEXT in lib/sitetext.js.
   let noNextHere = false;
-  let lastEnded = { at: -Infinity, src: '' };
+  let lastEnded = { at: -Infinity, src: '', media: null, sameOnly: false };
 
   function isAdVideo(media) {
     const yt = media.closest && media.closest('.html5-video-player');
@@ -1398,12 +1409,15 @@
   function noteEnded(media) {
     if (!noNextHere || !(media instanceof HTMLVideoElement)) return;
     const now = performance.now();
-    if (isAdVideo(media) || !(media.duration > MIN_CONTENT_S)) {
+    const short = !(media.duration > MIN_CONTENT_S);
+    if (short) noteAdLabel(media);
+    if (isAdVideo(media) || (short && stateOf(media).adLabel)) {
       // An ad between videos: keep a window that's already open going.
       if (now - lastEnded.at < NEXT_WINDOW_MS) lastEnded.at = now;
       return;
     }
-    lastEnded = { at: now, src: media.currentSrc || media.src || '' };
+    if (short) debug('stop auto-next: a short video with no ad label ended; holding the next one on this player', media);
+    lastEnded = { at: now, src: media.currentSrc || media.src || '', media, sameOnly: short };
     // Close the player's "up next" countdown, if it shows one, so it doesn't
     // even start the next video (or keep counting down).
     let tries = 0;
@@ -1422,20 +1436,44 @@
     setTimeout(cancel, 400);
   }
 
-  /** Whether the player around `media` is showing an "up next" / "more videos" panel. */
-  function upNextShown(media) {
+  /** Whether the player around `media` shows a text that `pattern` matches (inside open shadow roots too: KY3's player is in one). */
+  function playerShowsText(media, pattern) {
     const scope = playerScope(media);
     if (!scope) return false;
-    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
-    for (let tn = walker.nextNode(), i = 0; tn && i < 1500; tn = walker.nextNode(), i++) {
-      if (UP_NEXT_TEXT.test(tn.data) && tn.parentElement && tn.parentElement.getClientRects().length && isShown(tn.parentElement)) return true;
+    let budget = 1500;
+    const search = (root) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      for (let n = walker.nextNode(); n && budget-- > 0; n = walker.nextNode()) {
+        if (n.nodeType === Node.ELEMENT_NODE) {
+          if (n.shadowRoot && search(n.shadowRoot)) return true;
+        } else if (n.data.length <= 80 && pattern.test(n.data) && n.parentElement && n.parentElement.getClientRects().length && isShown(n.parentElement)) {
+          return true;
+        }
+      }
+      return false;
+    };
+    return search(scope);
+  }
+
+  /** Whether the player around `media` is showing an "up next" / "more videos" panel. */
+  function upNextShown(media) {
+    return playerShowsText(media, UP_NEXT_TEXT);
+  }
+
+  /** Short videos only: remember if the player marks this one as an ad (its label may be gone by the end). */
+  function noteAdLabel(media) {
+    if (!noNextHere || !(media instanceof HTMLVideoElement) || media.duration > MIN_CONTENT_S) return;
+    const st = stateOf(media);
+    if (!st.adLabel && playerShowsText(media, AD_TEXT)) {
+      st.adLabel = true;
+      debug('stop auto-next: the player labels this video an ad', media);
     }
-    return false;
   }
 
   function stopNext(media) {
     if (!noNextHere || !(media instanceof HTMLVideoElement) || performance.now() - lastEnded.at > NEXT_WINDOW_MS) return false;
     if (isAdVideo(media)) return false; // the ad plays; the video after it is the one to stop
+    if (lastEnded.sameOnly && media !== lastEnded.media) return false; // after a short clip: only its own player's next
     const src = media.currentSrc || media.src || '';
     if (src && src === lastEnded.src && media.currentTime < 1) return false; // the same video again: a replay
     if (viewerJustActedOn(media, VIEWER_PLAY_MS)) {
