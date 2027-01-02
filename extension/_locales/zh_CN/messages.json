@@ -514,6 +514,143 @@
   "allow_looping": {
     "message": "允许循环"
   },
+  "pause_in_background_tabs": {
+    "message": "暂停后台标签页的播放"
+  },
+  "pause_in_background_tabs_on_every_site": {
+    "message": "在所有网站上暂停后台标签页的播放"
+  },
+  "when_a_tab_goes_out_of_sight": {
+    "message": "当你切换到其他标签页或最小化窗口时，正在播放的内容会暂停，回来后继续播放。仍然看得见的窗口中的视频会继续播放，即使你正在另一个窗口中工作；画中画和视频通话也一样。音乐、播客和电台网站不受影响。开关适用于所有网站；下方的网站有单独设置，来自工具栏弹窗的“暂停后台标签页的播放”或此处。"
+  },
+  "when_this_tab_goes_out_of_sight": {
+    "message": "当你切换到其他标签页或最小化窗口时，此处的播放会暂停，回来后继续。"
+  },
+  "pause_in_background": {
+    "message": "暂停"
+  },
+  "keep_playing_in_background": {
+    "message": "继续播放"
+  },
+  "in_background_tabs": {
+    "message": "在后台标签页中"
+  },
+  "background_tabs_on_host": {
+    "message": "$SITE$ 的后台标签页",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgpause_intro_what": {
+    "message": "当你切换到其他标签页或最小化窗口时，视频和音频会暂停。回来后会从停下的地方继续。"
+  },
+  "bgpause_intro_kept": {
+    "message": "仍然看得见的窗口会继续播放，画中画、视频通话以及音乐、播客和电台网站也一样。"
+  },
+  "turn_on_for_all_sites": {
+    "message": "在所有网站上开启"
+  },
+  "only_on_host": {
+    "message": "仅在 $SITE$ 上",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_now": {
+    "message": "暂不"
+  },
+  "bgpause_on_all_sites": {
+    "message": "已在所有网站上开启"
+  },
+  "bgpause_on_here_only": {
+    "message": "仅在此网站上开启"
+  },
+  "bgpause_off_here_only": {
+    "message": "在此关闭；在其他网站上开启"
+  },
+  "about_this_setting": {
+    "message": "关于此设置"
+  },
+  "speed_through_pauses": {
+    "message": "快速略过停顿"
+  },
+  "speed_through_pauses_on_every_site": {
+    "message": "在所有网站上快速略过停顿"
+  },
+  "pause_boost_desc": {
+    "message": "Play Nice 会聆听视频的声音，在没人说话时（句子之间的停顿或一段安静的时间）加快播放，直到再次有人说话，然后立即恢复到你的速度。演讲、播客和课程能更快听完，说话声也不会显得匆忙。不适用于直播、广告或 GIF，也不适用于 Play Nice 无法聆听的视频（有些网站不允许）。开关适用于所有网站；下方的网站有单独设置，来自工具栏弹窗的“快速略过停顿”或此处。"
+  },
+  "pause_boost_title": {
+    "message": "没人说话时，此处的视频会加快播放，直到再次有人说话。"
+  },
+  "pause_speed": {
+    "message": "停顿时的速度"
+  },
+  "pauses_on_this_site": {
+    "message": "此网站的停顿"
+  },
+  "speed_through": {
+    "message": "快速略过"
+  },
+  "play_as_is": {
+    "message": "照常播放"
+  },
+  "pauses": {
+    "message": "停顿"
+  },
+  "pauses_on_host": {
+    "message": "$SITE$ 的停顿",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "experimental_on": {
+    "message": "实验性设置已开启"
+  },
+  "experimental": {
+    "message": "实验性"
+  },
+  "unlock_more": {
+    "message": "再点击 $COUNT$ 次…",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unlock_one_more": {
+    "message": "再点击 1 次…"
+  },
+  "match_speaking_pace": {
+    "message": "匹配语速"
+  },
+  "match_speaking_pace_desc": {
+    "message": "Play Nice 还会测量说话的快慢，把说得慢的人加快到下方的语速，说得快的人则保持你的速度。速度只在停顿时改变，绝不会在句子中间改变，也绝不会超过上限。控制条会用绿色显示说话部分的播放速度。"
+  },
+  "target_pace": {
+    "message": "目标语速"
+  },
+  "pace_relaxed": {
+    "message": "舒缓"
+  },
+  "pace_natural": {
+    "message": "自然"
+  },
+  "pace_brisk": {
+    "message": "轻快"
+  },
+  "pace_fast": {
+    "message": "快速"
+  },
+  "pace_limit": {
+    "message": "说话部分的速度上限"
+  },
   "replays": {
     "message": "重播"
   },
@@ -1383,13 +1520,40 @@
     "message": "在订阅内容页面，“最相关”版块会完全展开，就像点了“显示更多”。点“收起”后，它会保持收起，直到再次打开页面。"
   },
   "yt_hide_members": {
-    "message": "Hide members-only videos"
+    "message": "隐藏会员专享视频"
   },
   "yt_hide_members_title": {
-    "message": "Videos only a channel’s paying members can watch are left out of Home, Subscriptions, channel pages, search and Up next."
+    "message": "只有频道付费会员才能观看的视频不会出现在首页、订阅内容、频道页面、搜索和接下来播放的视频中。"
   },
   "yt_hide_members_desc": {
-    "message": "Videos only a channel’s paying members can watch (marked “Members only” or “Members first”) are left out of Home, Subscriptions, channel pages, search results, playlists and Up next. Opening one from a link still works."
+    "message": "只有频道付费会员才能观看的视频（标有“会员专享”或“会员抢先看”）不会出现在首页、订阅内容、频道页面、搜索结果、播放列表和接下来播放的视频中。通过链接仍可打开。"
+  },
+  "yt_ad_sound": {
+    "message": "广告声音"
+  },
+  "yt_ad_sound_desc": {
+    "message": "播放广告时，广告的声音会降到四分之一或静音，回到你的视频后恢复原样。变小的只有广告：YouTube 的音量滑块和它记住的音量保持你的设置不变。如果你在广告期间自己调整音量，则保持你调整后的音量。"
+  },
+  "yt_ad_sound_title": {
+    "message": "播放广告时，广告的声音会降低或静音，回到你的视频后恢复。"
+  },
+  "yt_ad_sound_site": {
+    "message": "保持原样"
+  },
+  "yt_ad_sound_quieter": {
+    "message": "更小声"
+  },
+  "yt_ad_sound_mute": {
+    "message": "静音"
+  },
+  "yt_ad_dim": {
+    "message": "调暗广告"
+  },
+  "yt_ad_dim_desc": {
+    "message": "播放广告时画面会变暗，减少对你的干扰。广告自带的按钮（如“跳过”）保持不变。"
+  },
+  "yt_ad_dim_title": {
+    "message": "播放广告时画面会变暗。"
   },
   "pill_center": {
     "message": "控制条中间"

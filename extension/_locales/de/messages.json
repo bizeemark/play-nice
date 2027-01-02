@@ -514,6 +514,143 @@
   "allow_looping": {
     "message": "Schleife erlauben"
   },
+  "pause_in_background_tabs": {
+    "message": "Wiedergabe in Hintergrund-Tabs pausieren"
+  },
+  "pause_in_background_tabs_on_every_site": {
+    "message": "Wiedergabe in Hintergrund-Tabs auf allen Websites pausieren"
+  },
+  "when_a_tab_goes_out_of_sight": {
+    "message": "Wenn du zu einem anderen Tab wechselst oder das Fenster minimierst, pausiert die laufende Wiedergabe und geht weiter, sobald du zurückkommst. Ein Video in einem Fenster, das du noch siehst, läuft weiter, auch wenn du in einem anderen Fenster arbeitest, ebenso Bild-im-Bild und Videoanrufe. Musik-, Podcast- und Radio-Websites bleiben unberührt. Der Schalter gilt für alle Websites; die Websites unten sind anders eingestellt, über „Wiedergabe in Hintergrund-Tabs pausieren“ im Symbolleisten-Fenster oder hier."
+  },
+  "when_this_tab_goes_out_of_sight": {
+    "message": "Wenn du zu einem anderen Tab wechselst oder das Fenster minimierst, pausiert die Wiedergabe hier und geht weiter, sobald du zurückkommst."
+  },
+  "pause_in_background": {
+    "message": "Pausieren"
+  },
+  "keep_playing_in_background": {
+    "message": "Weiterlaufen lassen"
+  },
+  "in_background_tabs": {
+    "message": "In Hintergrund-Tabs"
+  },
+  "background_tabs_on_host": {
+    "message": "Hintergrund-Tabs auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgpause_intro_what": {
+    "message": "Wenn du zu einem anderen Tab wechselst oder das Fenster minimierst, pausieren Video und Audio. Sie machen dort weiter, wo sie aufgehört haben, sobald du zurückkommst."
+  },
+  "bgpause_intro_kept": {
+    "message": "Ein Fenster, das du noch siehst, spielt weiter, ebenso Bild-im-Bild, Videoanrufe sowie Musik-, Podcast- und Radio-Websites."
+  },
+  "turn_on_for_all_sites": {
+    "message": "Für alle Websites einschalten"
+  },
+  "only_on_host": {
+    "message": "Nur auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_now": {
+    "message": "Nicht jetzt"
+  },
+  "bgpause_on_all_sites": {
+    "message": "Für alle Websites an"
+  },
+  "bgpause_on_here_only": {
+    "message": "Nur für diese Website an"
+  },
+  "bgpause_off_here_only": {
+    "message": "Hier aus, auf anderen Websites an"
+  },
+  "about_this_setting": {
+    "message": "Über diese Einstellung"
+  },
+  "speed_through_pauses": {
+    "message": "Sprechpausen schneller abspielen"
+  },
+  "speed_through_pauses_on_every_site": {
+    "message": "Sprechpausen auf allen Websites schneller abspielen"
+  },
+  "pause_boost_desc": {
+    "message": "Play Nice hört beim Video mit, und wenn niemand spricht (eine Pause zwischen Sätzen, eine stille Strecke), läuft es schneller, bis wieder gesprochen wird, und kehrt dann sofort zu deinem Tempo zurück. Vorträge, Podcasts und Vorlesungen sind früher zu Ende, ohne dass jemand gehetzt klingt. Nicht für Livestreams, Werbung oder GIFs und nicht für Videos, bei denen Play Nice nicht mithören kann (manche Websites erlauben es nicht). Der Schalter gilt für alle Websites; die Websites unten sind anders eingestellt, über „Sprechpausen schneller abspielen“ im Symbolleisten-Fenster oder hier."
+  },
+  "pause_boost_title": {
+    "message": "Wenn niemand spricht, läuft das Video hier schneller, bis wieder gesprochen wird."
+  },
+  "pause_speed": {
+    "message": "Tempo in Pausen"
+  },
+  "pauses_on_this_site": {
+    "message": "Sprechpausen auf dieser Website"
+  },
+  "speed_through": {
+    "message": "Schneller abspielen"
+  },
+  "play_as_is": {
+    "message": "Unverändert abspielen"
+  },
+  "pauses": {
+    "message": "Sprechpausen"
+  },
+  "pauses_on_host": {
+    "message": "Sprechpausen auf $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "experimental_on": {
+    "message": "Experimentelle Einstellungen an"
+  },
+  "experimental": {
+    "message": "Experimentell"
+  },
+  "unlock_more": {
+    "message": "Noch $COUNT$ Klicks…",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unlock_one_more": {
+    "message": "Noch 1 Klick…"
+  },
+  "match_speaking_pace": {
+    "message": "Sprechtempo angleichen"
+  },
+  "match_speaking_pace_desc": {
+    "message": "Play Nice zählt auch, wie schnell gesprochen wird, und beschleunigt langsame Sprecher auf das Sprechtempo unten; schnelle Sprecher bleiben bei deinem Tempo. Das Tempo ändert sich nur in einer Pause, nie mitten im Satz, und überschreitet nie die Grenze. Die Leiste zeigt in Grün, mit welchem Tempo Gesprochenes läuft."
+  },
+  "target_pace": {
+    "message": "Ziel-Sprechtempo"
+  },
+  "pace_relaxed": {
+    "message": "Entspannt"
+  },
+  "pace_natural": {
+    "message": "Natürlich"
+  },
+  "pace_brisk": {
+    "message": "Zügig"
+  },
+  "pace_fast": {
+    "message": "Schnell"
+  },
+  "pace_limit": {
+    "message": "Höchsttempo für Gesprochenes"
+  },
   "replays": {
     "message": "Wiederholung"
   },
@@ -1383,13 +1520,40 @@
     "message": "Bei den Abos öffnet sich der Bereich „Am relevantesten“ ganz, als hättest du „Mehr anzeigen“ gedrückt. Drückst du „Weniger anzeigen“, bleibt er zu, bis die Seite neu geöffnet wird."
   },
   "yt_hide_members": {
-    "message": "Hide members-only videos"
+    "message": "Kanalmitglieder-Videos ausblenden"
   },
   "yt_hide_members_title": {
-    "message": "Videos only a channel’s paying members can watch are left out of Home, Subscriptions, channel pages, search and Up next."
+    "message": "Videos, die nur zahlende Kanalmitglieder ansehen können, fehlen auf der Startseite, in Abos, auf Kanalseiten, in der Suche und unter den nächsten Videos."
   },
   "yt_hide_members_desc": {
-    "message": "Videos only a channel’s paying members can watch (marked “Members only” or “Members first”) are left out of Home, Subscriptions, channel pages, search results, playlists and Up next. Opening one from a link still works."
+    "message": "Videos, die nur zahlende Kanalmitglieder ansehen können (mit „Nur für Mitglieder“ oder „Mitglieder zuerst“ markiert), fehlen auf der Startseite, in Abos, auf Kanalseiten, in Suchergebnissen, in Playlists und unter den nächsten Videos. Über einen Link lassen sie sich weiterhin öffnen."
+  },
+  "yt_ad_sound": {
+    "message": "Ton bei Werbung"
+  },
+  "yt_ad_sound_desc": {
+    "message": "Während Werbung läuft, wird ihr Ton auf ein Viertel gesenkt oder ausgeschaltet und ist wieder wie vorher, sobald dein Video weitergeht. Nur die Werbung wird leiser: YouTubes Lautstärkeregler und die gespeicherte Lautstärke bleiben, wie du sie eingestellt hast. Änderst du die Lautstärke während der Werbung selbst, bleibt sie so."
+  },
+  "yt_ad_sound_title": {
+    "message": "Während Werbung läuft, wird ihr Ton leiser oder ausgeschaltet und kommt zurück, sobald dein Video weitergeht."
+  },
+  "yt_ad_sound_site": {
+    "message": "Unverändert"
+  },
+  "yt_ad_sound_quieter": {
+    "message": "Leiser"
+  },
+  "yt_ad_sound_mute": {
+    "message": "Stumm"
+  },
+  "yt_ad_dim": {
+    "message": "Werbung abdunkeln"
+  },
+  "yt_ad_dim_desc": {
+    "message": "Während Werbung läuft, wird das Bild abgedunkelt, damit es weniger ablenkt. Die Tasten der Werbung, etwa „Überspringen“, bleiben unverändert."
+  },
+  "yt_ad_dim_title": {
+    "message": "Während Werbung läuft, wird das Bild abgedunkelt."
   },
   "pill_center": {
     "message": "Mitte der Leiste"

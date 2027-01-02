@@ -514,6 +514,143 @@
   "allow_looping": {
     "message": "Autoriser la boucle"
   },
+  "pause_in_background_tabs": {
+    "message": "Mettre en pause les onglets en arrière-plan"
+  },
+  "pause_in_background_tabs_on_every_site": {
+    "message": "Mettre en pause les onglets en arrière-plan sur tous les sites"
+  },
+  "when_a_tab_goes_out_of_sight": {
+    "message": "Quand vous passez à un autre onglet ou réduisez la fenêtre, la lecture en cours se met en pause, puis reprend à votre retour. Une vidéo dans une fenêtre encore visible continue même si vous travaillez dans une autre fenêtre, tout comme l’image dans l’image et les appels vidéo. Les sites de musique, de podcasts et de radio ne sont pas touchés. L’interrupteur vaut pour tous les sites ; les sites ci-dessous sont réglés autrement, depuis « Mettre en pause les onglets en arrière-plan » dans la fenêtre de la barre d’outils ou ici."
+  },
+  "when_this_tab_goes_out_of_sight": {
+    "message": "Quand vous passez à un autre onglet ou réduisez la fenêtre, la lecture ici se met en pause, puis reprend à votre retour."
+  },
+  "pause_in_background": {
+    "message": "Mettre en pause"
+  },
+  "keep_playing_in_background": {
+    "message": "Continuer la lecture"
+  },
+  "in_background_tabs": {
+    "message": "Dans les onglets en arrière-plan"
+  },
+  "background_tabs_on_host": {
+    "message": "Onglets en arrière-plan sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgpause_intro_what": {
+    "message": "Quand vous passez à un autre onglet ou réduisez la fenêtre, la vidéo et l’audio se mettent en pause. Ils reprennent là où ils en étaient à votre retour."
+  },
+  "bgpause_intro_kept": {
+    "message": "Une fenêtre encore visible continue la lecture, tout comme l’image dans l’image, les appels vidéo et les sites de musique, de podcasts et de radio."
+  },
+  "turn_on_for_all_sites": {
+    "message": "Activer sur tous les sites"
+  },
+  "only_on_host": {
+    "message": "Seulement sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_now": {
+    "message": "Pas maintenant"
+  },
+  "bgpause_on_all_sites": {
+    "message": "Activé sur tous les sites"
+  },
+  "bgpause_on_here_only": {
+    "message": "Activé sur ce site seulement"
+  },
+  "bgpause_off_here_only": {
+    "message": "Désactivé ici ; activé sur les autres sites"
+  },
+  "about_this_setting": {
+    "message": "À propos de ce réglage"
+  },
+  "speed_through_pauses": {
+    "message": "Accélérer les silences"
+  },
+  "speed_through_pauses_on_every_site": {
+    "message": "Accélérer les silences sur tous les sites"
+  },
+  "pause_boost_desc": {
+    "message": "Play Nice écoute la vidéo et, quand personne ne parle (une pause entre deux phrases, un passage silencieux), l’accélère jusqu’à ce que la parole reprenne, puis revient aussitôt à votre vitesse. Conférences, podcasts et cours se terminent plus tôt sans que personne n’ait l’air pressé. Ne s’applique pas aux directs, aux pubs ni aux GIF, ni aux vidéos que Play Nice ne peut pas écouter (certains sites ne le permettent pas). L’interrupteur vaut pour tous les sites ; les sites ci-dessous sont réglés autrement, depuis « Accélérer les silences » dans la fenêtre de la barre d’outils ou ici."
+  },
+  "pause_boost_title": {
+    "message": "Quand personne ne parle, la vidéo accélère ici jusqu’à ce que la parole reprenne."
+  },
+  "pause_speed": {
+    "message": "Vitesse des silences"
+  },
+  "pauses_on_this_site": {
+    "message": "Silences sur ce site"
+  },
+  "speed_through": {
+    "message": "Accélérer"
+  },
+  "play_as_is": {
+    "message": "Laisser tels quels"
+  },
+  "pauses": {
+    "message": "Silences"
+  },
+  "pauses_on_host": {
+    "message": "Silences sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "experimental_on": {
+    "message": "Réglages expérimentaux activés"
+  },
+  "experimental": {
+    "message": "Expérimental"
+  },
+  "unlock_more": {
+    "message": "Encore $COUNT$ clics…",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unlock_one_more": {
+    "message": "Encore 1 clic…"
+  },
+  "match_speaking_pace": {
+    "message": "Adapter le débit de parole"
+  },
+  "match_speaking_pace_desc": {
+    "message": "Play Nice mesure aussi le débit de parole et accélère les personnes qui parlent lentement jusqu’au débit ci-dessous ; celles qui parlent vite restent à votre vitesse. La vitesse ne change que pendant une pause, jamais au milieu d’une phrase, et ne dépasse jamais la limite. La pastille affiche en vert la vitesse de lecture de la parole."
+  },
+  "target_pace": {
+    "message": "Débit visé"
+  },
+  "pace_relaxed": {
+    "message": "Détendu"
+  },
+  "pace_natural": {
+    "message": "Naturel"
+  },
+  "pace_brisk": {
+    "message": "Soutenu"
+  },
+  "pace_fast": {
+    "message": "Rapide"
+  },
+  "pace_limit": {
+    "message": "Vitesse maximale de la parole"
+  },
   "replays": {
     "message": "Relectures"
   },
@@ -1383,13 +1520,40 @@
     "message": "Sur Abonnements, la section « Les plus pertinentes » s’ouvre en entier, comme si vous aviez cliqué sur Afficher plus. Cliquez sur Afficher moins et elle reste fermée jusqu’à la prochaine ouverture de la page."
   },
   "yt_hide_members": {
-    "message": "Hide members-only videos"
+    "message": "Masquer les vidéos réservées aux membres"
   },
   "yt_hide_members_title": {
-    "message": "Videos only a channel’s paying members can watch are left out of Home, Subscriptions, channel pages, search and Up next."
+    "message": "Les vidéos que seuls les membres payants d’une chaîne peuvent voir sont retirées de l’Accueil, des Abonnements, des pages de chaînes, de la recherche et des vidéos suivantes."
   },
   "yt_hide_members_desc": {
-    "message": "Videos only a channel’s paying members can watch (marked “Members only” or “Members first”) are left out of Home, Subscriptions, channel pages, search results, playlists and Up next. Opening one from a link still works."
+    "message": "Les vidéos que seuls les membres payants d’une chaîne peuvent voir (marquées « Réservé aux membres » ou « Les membres d’abord ») sont retirées de l’Accueil, des Abonnements, des pages de chaînes, des résultats de recherche, des playlists et des vidéos suivantes. En ouvrir une depuis un lien fonctionne toujours."
+  },
+  "yt_ad_sound": {
+    "message": "Son des pubs"
+  },
+  "yt_ad_sound_desc": {
+    "message": "Pendant une pub, son volume est réduit au quart, ou coupé, puis redevient comme avant au retour de votre vidéo. Seule la pub est moins forte : le curseur de volume de YouTube et le volume qu’il mémorise restent tels que vous les avez réglés. Si vous changez le volume pendant une pub, votre réglage est conservé."
+  },
+  "yt_ad_sound_title": {
+    "message": "Pendant une pub, le son est baissé ou coupé, puis revient avec votre vidéo."
+  },
+  "yt_ad_sound_site": {
+    "message": "Inchangé"
+  },
+  "yt_ad_sound_quieter": {
+    "message": "Moins fort"
+  },
+  "yt_ad_sound_mute": {
+    "message": "Muet"
+  },
+  "yt_ad_dim": {
+    "message": "Assombrir les pubs"
+  },
+  "yt_ad_dim_desc": {
+    "message": "Pendant une pub, l’image est assombrie pour moins attirer votre attention. Les boutons de la pub, comme Ignorer, restent tels quels."
+  },
+  "yt_ad_dim_title": {
+    "message": "Pendant une pub, l’image est assombrie."
   },
   "pill_center": {
     "message": "Centre de la pastille"

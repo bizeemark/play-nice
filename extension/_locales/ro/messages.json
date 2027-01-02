@@ -514,6 +514,143 @@
   "allow_looping": {
     "message": "Permite bucla"
   },
+  "pause_in_background_tabs": {
+    "message": "Pune pe pauză redarea din filele din fundal"
+  },
+  "pause_in_background_tabs_on_every_site": {
+    "message": "Pune pe pauză redarea din filele din fundal pe toate site-urile"
+  },
+  "when_a_tab_goes_out_of_sight": {
+    "message": "Când treci la altă filă sau minimizezi fereastra, redarea se pune pe pauză și continuă când revii. Un videoclip dintr-o fereastră pe care încă o vezi continuă chiar dacă lucrezi în altă fereastră, la fel și modul imagine în imagine și apelurile video. Site-urile de muzică, podcasturi și radio sunt lăsate în pace. Comutatorul acoperă toate site-urile; site-urile de mai jos sunt setate altfel, din „Pune pe pauză redarea din filele din fundal” în fereastra barei de instrumente sau de aici."
+  },
+  "when_this_tab_goes_out_of_sight": {
+    "message": "Când treci la altă filă sau minimizezi fereastra, redarea de aici se pune pe pauză și continuă când revii."
+  },
+  "pause_in_background": {
+    "message": "Pune pe pauză"
+  },
+  "keep_playing_in_background": {
+    "message": "Continuă redarea"
+  },
+  "in_background_tabs": {
+    "message": "În filele din fundal"
+  },
+  "background_tabs_on_host": {
+    "message": "Filele din fundal pe $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgpause_intro_what": {
+    "message": "Când treci la altă filă sau minimizezi fereastra, videoclipurile și sunetul se pun pe pauză. Continuă de unde au rămas când revii."
+  },
+  "bgpause_intro_kept": {
+    "message": "O fereastră pe care încă o vezi continuă redarea, la fel și modul imagine în imagine, apelurile video și site-urile de muzică, podcasturi și radio."
+  },
+  "turn_on_for_all_sites": {
+    "message": "Pornește pe toate site-urile"
+  },
+  "only_on_host": {
+    "message": "Doar pe $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_now": {
+    "message": "Nu acum"
+  },
+  "bgpause_on_all_sites": {
+    "message": "Pornit pe toate site-urile"
+  },
+  "bgpause_on_here_only": {
+    "message": "Pornit doar pe acest site"
+  },
+  "bgpause_off_here_only": {
+    "message": "Oprit aici; pornit pe alte site-uri"
+  },
+  "about_this_setting": {
+    "message": "Despre această setare"
+  },
+  "speed_through_pauses": {
+    "message": "Accelerează pauzele din vorbire"
+  },
+  "speed_through_pauses_on_every_site": {
+    "message": "Accelerează pauzele din vorbire pe toate site-urile"
+  },
+  "pause_boost_desc": {
+    "message": "Play Nice ascultă videoclipul și, când nu vorbește nimeni (o pauză între propoziții, o porțiune de liniște), îl redă mai repede până când se vorbește din nou, apoi revine imediat la viteza ta. Discursurile, podcasturile și cursurile se termină mai devreme fără ca cineva să pară grăbit. Nu se aplică transmisiunilor live, reclamelor sau GIF-urilor și nici videoclipurilor pe care Play Nice nu le poate asculta (unele site-uri nu permit). Comutatorul acoperă toate site-urile; site-urile de mai jos sunt setate altfel, din „Accelerează pauzele din vorbire” în fereastra barei de instrumente sau de aici."
+  },
+  "pause_boost_title": {
+    "message": "Când nu vorbește nimeni, videoclipul de aici rulează mai repede până când se vorbește din nou."
+  },
+  "pause_speed": {
+    "message": "Viteza în pauze"
+  },
+  "pauses_on_this_site": {
+    "message": "Pauzele din vorbire pe acest site"
+  },
+  "speed_through": {
+    "message": "Accelerează"
+  },
+  "play_as_is": {
+    "message": "Redă neschimbat"
+  },
+  "pauses": {
+    "message": "Pauze din vorbire"
+  },
+  "pauses_on_host": {
+    "message": "Pauzele din vorbire pe $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "experimental_on": {
+    "message": "Setările experimentale sunt pornite"
+  },
+  "experimental": {
+    "message": "Experimental"
+  },
+  "unlock_more": {
+    "message": "Încă $COUNT$ clicuri…",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unlock_one_more": {
+    "message": "Încă 1 clic…"
+  },
+  "match_speaking_pace": {
+    "message": "Potrivește ritmul vorbirii"
+  },
+  "match_speaking_pace_desc": {
+    "message": "Play Nice măsoară și cât de repede se vorbește și îi accelerează pe cei care vorbesc rar până la ritmul de mai jos; cei care vorbesc repede rămân la viteza ta. Viteza se schimbă doar într-o pauză, niciodată la mijlocul propoziției, și nu depășește niciodată limita. Bara arată cu verde viteza la care se redă vorbirea."
+  },
+  "target_pace": {
+    "message": "Ritm dorit"
+  },
+  "pace_relaxed": {
+    "message": "Relaxat"
+  },
+  "pace_natural": {
+    "message": "Natural"
+  },
+  "pace_brisk": {
+    "message": "Alert"
+  },
+  "pace_fast": {
+    "message": "Rapid"
+  },
+  "pace_limit": {
+    "message": "Limita de viteză pentru vorbire"
+  },
   "replays": {
     "message": "Reluări"
   },
@@ -1383,13 +1520,40 @@
     "message": "La Abonamente, secțiunea „Cele mai relevante” se deschide complet, ca și cum ai fi apăsat Afișează mai mult. Apasă Afișează mai puțin și rămâne închisă până redeschizi pagina."
   },
   "yt_hide_members": {
-    "message": "Hide members-only videos"
+    "message": "Ascunde videoclipurile rezervate membrilor"
   },
   "yt_hide_members_title": {
-    "message": "Videos only a channel’s paying members can watch are left out of Home, Subscriptions, channel pages, search and Up next."
+    "message": "Videoclipurile pe care le pot vedea doar membrii plătitori ai unui canal nu apar pe Pagina principală, în Abonamente, pe paginile canalelor, în căutare și printre videoclipurile următoare."
   },
   "yt_hide_members_desc": {
-    "message": "Videos only a channel’s paying members can watch (marked “Members only” or “Members first”) are left out of Home, Subscriptions, channel pages, search results, playlists and Up next. Opening one from a link still works."
+    "message": "Videoclipurile pe care le pot vedea doar membrii plătitori ai unui canal (marcate „Doar pentru membri” sau „Membrii mai întâi”) nu apar pe Pagina principală, în Abonamente, pe paginile canalelor, în rezultatele căutării, în playlisturi și printre videoclipurile următoare. Deschiderea unuia dintr-un link funcționează în continuare."
+  },
+  "yt_ad_sound": {
+    "message": "Sunetul reclamelor"
+  },
+  "yt_ad_sound_desc": {
+    "message": "Cât timp rulează o reclamă, sunetul ei e redus la un sfert sau oprit și revine cum era când se întoarce videoclipul tău. Doar reclama se aude mai încet: glisorul de volum al YouTube și volumul pe care îl ține minte rămân cum le-ai setat. Dacă schimbi volumul în timpul unei reclame, rămâne cum l-ai pus."
+  },
+  "yt_ad_sound_title": {
+    "message": "Cât timp rulează o reclamă, sunetul ei e redus sau oprit și revine când se întoarce videoclipul tău."
+  },
+  "yt_ad_sound_site": {
+    "message": "Neschimbat"
+  },
+  "yt_ad_sound_quieter": {
+    "message": "Mai încet"
+  },
+  "yt_ad_sound_mute": {
+    "message": "Fără sunet"
+  },
+  "yt_ad_dim": {
+    "message": "Întunecă reclamele"
+  },
+  "yt_ad_dim_desc": {
+    "message": "Cât timp rulează o reclamă, imaginea e întunecată ca să-ți atragă mai puțin atenția. Butoanele reclamei, cum ar fi Omite, rămân cum sunt."
+  },
+  "yt_ad_dim_title": {
+    "message": "Cât timp rulează o reclamă, imaginea e întunecată."
   },
   "pill_center": {
     "message": "Mijlocul barei"

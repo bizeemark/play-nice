@@ -514,6 +514,143 @@
   "allow_looping": {
     "message": "Permitir bucle"
   },
+  "pause_in_background_tabs": {
+    "message": "Pausar la reproducción en pestañas en segundo plano"
+  },
+  "pause_in_background_tabs_on_every_site": {
+    "message": "Pausar la reproducción en pestañas en segundo plano en todos los sitios"
+  },
+  "when_a_tab_goes_out_of_sight": {
+    "message": "Cuando cambias a otra pestaña o minimizas la ventana, lo que se esté reproduciendo se pausa y sigue cuando vuelves. Un vídeo en una ventana que aún ves sigue reproduciéndose aunque trabajes en otra ventana, igual que la imagen en imagen y las videollamadas. Los sitios de música, podcasts y radio no se tocan. El interruptor cubre todos los sitios; los de abajo tienen otro ajuste, puesto desde «Pausar la reproducción en pestañas en segundo plano» en la ventana de la barra de herramientas o aquí."
+  },
+  "when_this_tab_goes_out_of_sight": {
+    "message": "Cuando cambias a otra pestaña o minimizas la ventana, lo que se reproduce aquí se pausa y sigue cuando vuelves."
+  },
+  "pause_in_background": {
+    "message": "Pausar"
+  },
+  "keep_playing_in_background": {
+    "message": "Seguir reproduciendo"
+  },
+  "in_background_tabs": {
+    "message": "En pestañas en segundo plano"
+  },
+  "background_tabs_on_host": {
+    "message": "Pestañas en segundo plano en $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "bgpause_intro_what": {
+    "message": "Cuando cambias a otra pestaña o minimizas la ventana, el vídeo y el audio se pausan. Siguen donde se quedaron cuando vuelves."
+  },
+  "bgpause_intro_kept": {
+    "message": "Una ventana que aún ves sigue reproduciendo, igual que la imagen en imagen, las videollamadas y los sitios de música, podcasts y radio."
+  },
+  "turn_on_for_all_sites": {
+    "message": "Activar en todos los sitios"
+  },
+  "only_on_host": {
+    "message": "Solo en $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "not_now": {
+    "message": "Ahora no"
+  },
+  "bgpause_on_all_sites": {
+    "message": "Activado en todos los sitios"
+  },
+  "bgpause_on_here_only": {
+    "message": "Activado solo en este sitio"
+  },
+  "bgpause_off_here_only": {
+    "message": "Desactivado aquí; activado en otros sitios"
+  },
+  "about_this_setting": {
+    "message": "Acerca de este ajuste"
+  },
+  "speed_through_pauses": {
+    "message": "Acelerar los silencios"
+  },
+  "speed_through_pauses_on_every_site": {
+    "message": "Acelerar los silencios en todos los sitios"
+  },
+  "pause_boost_desc": {
+    "message": "Play Nice escucha el vídeo y, cuando nadie habla (una pausa entre frases, un tramo en silencio), lo reproduce más rápido hasta que se vuelve a hablar, y entonces regresa de inmediato a tu velocidad. Las charlas, los podcasts y las clases acaban antes sin que nadie suene apresurado. No se aplica a directos, anuncios ni GIF, ni a vídeos que Play Nice no puede escuchar (algunos sitios no lo permiten). El interruptor cubre todos los sitios; los de abajo tienen otro ajuste, puesto desde «Acelerar los silencios» en la ventana de la barra de herramientas o aquí."
+  },
+  "pause_boost_title": {
+    "message": "Cuando nadie habla, el vídeo de aquí va más rápido hasta que se vuelve a hablar."
+  },
+  "pause_speed": {
+    "message": "Velocidad en los silencios"
+  },
+  "pauses_on_this_site": {
+    "message": "Silencios en este sitio"
+  },
+  "speed_through": {
+    "message": "Acelerar"
+  },
+  "play_as_is": {
+    "message": "Dejar como están"
+  },
+  "pauses": {
+    "message": "Silencios"
+  },
+  "pauses_on_host": {
+    "message": "Silencios en $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "experimental_on": {
+    "message": "Ajustes experimentales activados"
+  },
+  "experimental": {
+    "message": "Experimental"
+  },
+  "unlock_more": {
+    "message": "$COUNT$ clics más…",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "unlock_one_more": {
+    "message": "1 clic más…"
+  },
+  "match_speaking_pace": {
+    "message": "Igualar el ritmo del habla"
+  },
+  "match_speaking_pace_desc": {
+    "message": "Play Nice también mide lo rápido que se habla y acelera a quienes hablan despacio hasta el ritmo de abajo; quienes hablan rápido se quedan en tu velocidad. La velocidad solo cambia en una pausa, nunca a mitad de frase, y nunca pasa del límite. La cápsula muestra en verde la velocidad a la que suena el habla."
+  },
+  "target_pace": {
+    "message": "Ritmo deseado"
+  },
+  "pace_relaxed": {
+    "message": "Relajado"
+  },
+  "pace_natural": {
+    "message": "Natural"
+  },
+  "pace_brisk": {
+    "message": "Ágil"
+  },
+  "pace_fast": {
+    "message": "Rápido"
+  },
+  "pace_limit": {
+    "message": "Límite de velocidad para el habla"
+  },
   "replays": {
     "message": "Repeticiones"
   },
@@ -1383,13 +1520,40 @@
     "message": "En Suscripciones, la sección «Más relevantes» se abre entera, como si hubieras pulsado «Mostrar más». Si pulsas «Mostrar menos», se queda cerrada hasta que vuelvas a abrir la página."
   },
   "yt_hide_members": {
-    "message": "Hide members-only videos"
+    "message": "Ocultar vídeos exclusivos para miembros"
   },
   "yt_hide_members_title": {
-    "message": "Videos only a channel’s paying members can watch are left out of Home, Subscriptions, channel pages, search and Up next."
+    "message": "Los vídeos que solo pueden ver los miembros de pago de un canal no aparecen en Inicio, Suscripciones, las páginas de canales, la búsqueda ni los vídeos siguientes."
   },
   "yt_hide_members_desc": {
-    "message": "Videos only a channel’s paying members can watch (marked “Members only” or “Members first”) are left out of Home, Subscriptions, channel pages, search results, playlists and Up next. Opening one from a link still works."
+    "message": "Los vídeos que solo pueden ver los miembros de pago de un canal (marcados como «Solo para miembros» o «Miembros primero») no aparecen en Inicio, Suscripciones, las páginas de canales, los resultados de búsqueda, las listas de reproducción ni los vídeos siguientes. Abrir uno desde un enlace sigue funcionando."
+  },
+  "yt_ad_sound": {
+    "message": "Sonido de los anuncios"
+  },
+  "yt_ad_sound_desc": {
+    "message": "Mientras se reproduce un anuncio, su sonido baja a una cuarta parte, o se quita, y vuelve a estar como antes cuando regresa tu vídeo. Solo baja el anuncio: el control de volumen de YouTube y el volumen que recuerda se quedan como los pusiste. Si cambias el volumen durante un anuncio, se queda como lo dejes."
+  },
+  "yt_ad_sound_title": {
+    "message": "Mientras se reproduce un anuncio, su sonido baja o se quita, y vuelve cuando regresa tu vídeo."
+  },
+  "yt_ad_sound_site": {
+    "message": "Sin cambios"
+  },
+  "yt_ad_sound_quieter": {
+    "message": "Más bajo"
+  },
+  "yt_ad_sound_mute": {
+    "message": "Silenciado"
+  },
+  "yt_ad_dim": {
+    "message": "Oscurecer los anuncios"
+  },
+  "yt_ad_dim_desc": {
+    "message": "Mientras se reproduce un anuncio, la imagen se oscurece para que llame menos la atención. Los botones del anuncio, como Saltar, se quedan como están."
+  },
+  "yt_ad_dim_title": {
+    "message": "Mientras se reproduce un anuncio, la imagen se oscurece."
   },
   "pill_center": {
     "message": "Centro de la cápsula"
