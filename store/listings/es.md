@@ -14,7 +14,7 @@ Play Nice
 Haz que los reproductores de vídeo se porten bien: velocidad por sitio, saltos, control de autoplay y sonido, sin bucles y más.
 ```
 
-### Description (3057 characters)
+### Description (3146 characters)
 
 ```
 Play Nice hace que los reproductores multimedia de las webs se porten bien.
@@ -37,6 +37,7 @@ DOMA EL REPRODUCTOR, SITIO A SITIO
 • Reproducción automática: forzarla o bloquearla.
 • Sonido: forzar sonido o forzar silencio.
 • Bloquear bucles y el siguiente vídeo.
+• Opcional: pausar la reproducción en pestañas en segundo plano y seguir cuando vuelves.
 • Abrir los vídeos en modo cine o estándar.
 • Ocultar el chat en directo junto a las emisiones.
 • Tema oscuro: activa el tema oscuro del propio sitio si lo tiene y, si no, oscurece la página en gris o negro.

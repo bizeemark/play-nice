@@ -14,7 +14,7 @@ Play Nice
 Bringt Videoplayer zur Vernunft: Tempo pro Website, Sprungtasten, Autoplay und Ton im Griff, keine Schleifen und mehr.
 ```
 
-### Description (3050 characters)
+### Description (3143 characters)
 
 ```
 Play Nice bringt die Mediaplayer auf Websites zur Vernunft.
@@ -37,6 +37,7 @@ DEN PLAYER ZÄHMEN, WEBSITE FÜR WEBSITE
 • Autoplay: erzwingen oder blockieren.
 • Ton: Ton erzwingen oder stumm erzwingen.
 • Schleifen und das nächste Video blockieren.
+• Optional: Wiedergabe in Hintergrund-Tabs pausieren und fortsetzen, sobald du zurückkommst.
 • Videos in der Kino- oder Standardansicht öffnen.
 • Den Live-Chat neben Streams ausblenden.
 • Dunkles Design: schaltet das eigene dunkle Design der Website ein, wenn sie eins hat, und dunkelt sonst die Seite ab, in Grau oder Schwarz.

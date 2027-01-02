@@ -14,7 +14,7 @@ Play Nice
 Face playerele video să se poarte frumos: viteză pe site, salturi, control pentru redare automată și sunet, fără bucle și altele.
 ```
 
-### Description (2989 characters)
+### Description (3071 characters)
 
 ```
 Play Nice face playerele media de pe site-uri să se poarte frumos.
@@ -37,6 +37,7 @@ O BARĂ DE CONTROL CARE NU ÎNCURCĂ
 • Redare automată: forțeaz-o sau blocheaz-o.
 • Sunet: forțează sunetul sau forțează fără sunet.
 • Blochează buclele și videoclipul următor.
+• Opțional: pune pe pauză redarea din filele din fundal și o continuă când revii.
 • Deschide videoclipurile în modul cinema sau standard.
 • Ascunde chatul live de lângă transmisiuni.
 • Temă întunecată: pornește tema întunecată proprie a site-ului, dacă are una, iar altfel întunecă pagina, în gri sau negru.

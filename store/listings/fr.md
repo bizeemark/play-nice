@@ -14,7 +14,7 @@ Play Nice
 Fait obéir les lecteurs vidéo : vitesse par site, sauts, lecture auto et son maîtrisés, sans boucles ni vidéo suivante, et plus.
 ```
 
-### Description (3161 characters)
+### Description (3248 characters)
 
 ```
 Play Nice fait obéir les lecteurs multimédias des sites web.
@@ -37,6 +37,7 @@ DOMPTEZ LE LECTEUR, SITE PAR SITE
 • Lecture automatique : la forcer ou la bloquer.
 • Son : forcer le son ou forcer la sourdine.
 • Bloquer les boucles et la vidéo suivante.
+• En option : mettre en pause les onglets en arrière-plan et reprendre à votre retour.
 • Ouvrir les vidéos en mode cinéma ou standard.
 • Masquer le chat en direct à côté des directs.
 • Thème sombre : active le thème sombre du site lui-même s’il en a un, sinon assombrit la page, en gris ou en noir.

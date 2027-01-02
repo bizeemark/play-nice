@@ -52,6 +52,7 @@ TAME THE PLAYER, SITE BY SITE
 • Autoplay: force it or block it.
 • Sound: force unmute or force mute.
 • Block looping and up-next videos.
+• Optional: pause playback of background tabs, and pick up again when you come back.
 • Open videos in theater or standard view.
 • Hide live chat beside streams.
 • Dark theme: turns on the site's own dark theme when it has one, or else darkens the page in gray or black.
@@ -132,7 +133,7 @@ Play Nice controls how HTML5 video plays on web pages, and how the pages around 
 storage
 
 ```
-Stores the user's settings: their default and per-site playback speeds, per-site choices for the overlay, autoplay, sound, looping, up-next videos, viewing mode, live chat, recap on resume and site dark theme (with its shade), and the quick actions and shortcuts they pick for the on-video control. Settings use chrome.storage.sync (or chrome.storage.local if the user turns sync off). On the user's computer only (chrome.storage.local, never synced): for each site with the dark theme on, whether that site had its own dark theme switch or needed its colors flipped; whether the user has seen the one-time dark theme caution; and, optionally, a list of video positions (for "Remember where you left off"), kept for 24 hours.
+Stores the user's settings: their default and per-site playback speeds, per-site choices for the overlay, autoplay, sound, looping, up-next videos, viewing mode, live chat, background tabs, recap on resume and site dark theme (with its shade), and the quick actions and shortcuts they pick for the on-video control. Settings use chrome.storage.sync (or chrome.storage.local if the user turns sync off). On the user's computer only (chrome.storage.local, never synced): for each site with the dark theme on, whether that site had its own dark theme switch or needed its colors flipped; whether the user has seen the one-time dark theme caution and the one-time note about pausing background tabs; and, optionally, a list of video positions (for "Remember where you left off"), kept for 24 hours.
 ```
 
 scripting
@@ -150,7 +151,7 @@ Runs an hourly cleanup that deletes saved video positions older than 24 hours (t
 Host permissions (<all_urls>)
 
 ```
-Video plays on every kind of site, and the user decides which sites Play Nice works on. The content script needs to run on any page with an HTML5 video to set its playback speed, show the on-video control, and apply the user's per-site choices (autoplay, sound, looping, up-next videos, viewing mode, live chat, recap on resume, pop-out player). For those it reads and changes only the page's video elements and the player's own buttons. Only on sites where the user turns on Site dark theme, it also turns on the site's own dark theme setting if the site has one, or else reads the page's colors and styles and changes them so the page shows dark (pictures and videos are left as they are). Page text and content are never collected or stored, and nothing is sent anywhere. The user can turn the dark theme off, or Play Nice entirely, for any site from the popup.
+Video plays on every kind of site, and the user decides which sites Play Nice works on. The content script needs to run on any page with an HTML5 video to set its playback speed, show the on-video control, and apply the user's per-site choices (autoplay, sound, looping, up-next videos, viewing mode, live chat, pausing in background tabs, recap on resume, pop-out player). For those it reads and changes only the page's video elements and the player's own buttons. On YouTube, if the user turns these options on, it also hides videos marked as members-only, and lowers the sound of ads or darkens them while they play; ads are never blocked or skipped. An experimental option, off by default, listens to a video's sound to play pauses in speech faster; the sound is analyzed in the page as it plays and never recorded, stored or sent. Only on sites where the user turns on Site dark theme, it also turns on the site's own dark theme setting if the site has one, or else reads the page's colors and styles and changes them so the page shows dark (pictures and videos are left as they are). Page text and content are never collected or stored, and nothing is sent anywhere. The user can turn the dark theme off, or Play Nice entirely, for any site from the popup.
 ```
 
 ### Remote code
